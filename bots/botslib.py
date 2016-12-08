@@ -1,48 +1,50 @@
+# -*- coding: utf-8 -*-
 from __future__ import unicode_literals
-import sys
-if sys.version_info[0] > 2:
-    basestring = unicode = str
-import os
-import datetime as python_datetime
+"""
+Base library for bots. Botslib should not import code from other Bots-modules.
+"""
 import codecs
-import traceback
-import socket
-import platform
 import collections
+import datetime as python_datetime
+import importlib
+import os
+import platform
+import socket
+import sys
+import traceback
 try:
     import cPickle as pickle
 except ImportError:
     import pickle
-try:
-    import importlib
-except:
-    from . import bots_importlib as importlib   #for python 2.6
 import django
 from django.utils.translation import ugettext as _
-#bots-modules (no code)
+
+if sys.version_info[0] > 2:
+    basestring = unicode = str
+
+# bots-modules (no code)
 from . import botsglobal
-from .botsconfig import *
-'''
-Base library for bots. Botslib should not import code from other Bots-modules.
-'''
-MAXINT = (2**31) -1
-#**********************************************************/**
-#**************getters/setters for some globals***********************/**
-#**********************************************************/**
+from .botsconfig import OK, ERROR, PROCESS, DONE, FILEOUT
+
+
+MAXINT = (2**31) - 1
+# **********************************************************/**
+# **************getters/setters for some globals***********************/**
+# **********************************************************/**
 def setrouteid(routeid):
     botsglobal.routeid = routeid
 
 def getrouteid():
     return botsglobal.routeid
 
-#**********************************************************/**
-#***************** class  Transaction *********************/**
-#**********************************************************/**
+# **********************************************************/**
+# ***************** class  Transaction *********************/**
+# **********************************************************/**
 class _Transaction(object):
     ''' abstract class for db-ta.
         This class is used for communication with db-ta.
     '''
-    #filtering values for db handling to avoid unknown fields in db.
+    # filtering values for db handling to avoid unknown fields in db.
     filterlist = ('statust','status','divtext','parent','child','script','frompartner','topartner','fromchannel','tochannel','editype','messagetype','merge',
                 'testindicator','reference','frommail','tomail','contenttype','errortext','filename','charset','alt','idroute','nrmessages','retransmit',
                 'confirmasked','confirmed','confirmtype','confirmidta','envelope','botskey','cc','rsrv1','filesize','numberofresends','rsrv3')
@@ -57,7 +59,7 @@ class _Transaction(object):
             return
         ta_info['selfid'] = self.idta
         changeq('''UPDATE ta
-                    SET '''+setstring+ '''
+                    SET ''' + setstring + '''
                     WHERE idta=%(selfid)s''',
                     ta_info)
 
@@ -141,9 +143,9 @@ class NewProcess(NewTransaction):
         self.processlist.pop()
 
 
-#**********************************************************/**
-#*************************Database***********************/**
-#**********************************************************/**
+# **********************************************************/**
+# *************************Database***********************/**
+# **********************************************************/**
 def addinfocore(change,where,wherestring):
     ''' core function for add/changes information in db-ta's.
     '''
@@ -297,9 +299,9 @@ def checkunique(domein, receivednumber):
             changeq('''UPDATE uniek SET nummer=%(nummer)s WHERE domein=%(domein)s''',{'domein':domein,'nummer':newnumber-1})
             return False
 
-#**********************************************************/**
-#*************************Logging, Error handling********************/**
-#**********************************************************/**
+# **********************************************************/**
+# *************************Logging, Error handling********************/**
+# **********************************************************/**
 def sendbotserrorreport(subject,reporttext):
     ''' Send an email in case of errors or problems with bots-engine.
         Email is send to MANAGERS in config/settings.py.
@@ -424,9 +426,9 @@ class ErrorProcess(NewTransaction):
                 tochannel = channeldict['idchannel']
         super(ErrorProcess,self).__init__(filename=functionname,status=PROCESS,idroute=getrouteid(),statust=ERROR,errortext=errortext,fromchannel=fromchannel,tochannel=tochannel)
 
-#**********************************************************/**
-#*************************import ***********************/**
-#**********************************************************/**
+# **********************************************************/**
+# *************************import ***********************/**
+# **********************************************************/**
 def botsbaseimport(modulename):
     ''' Do a dynamic import.
         Errors/exceptions are handled in calling functions.
@@ -462,9 +464,9 @@ def botsimport(*args):
     else:
         botsglobal.logger.debug('Imported "%(modulefile)s".',{'modulefile':modulefile})
         return module,modulefile
-#**********************************************************/**
-#*************************File handling os.path etc***********************/**
-#**********************************************************/**
+# **********************************************************/**
+# *************************File handling os.path etc***********************/**
+# **********************************************************/**
 def join(*paths):
     '''Does does more as join.....
         - join the paths (compare os.path.join)
@@ -541,9 +543,9 @@ def writedata_pickled(filename,content):
     pickle.dump(content,filehandler)
     filehandler.close()
 
-#**********************************************************/**
-#*************************calling modules, programs***********************/**
-#**********************************************************/**
+# **********************************************************/**
+# *************************calling modules, programs***********************/**
+# **********************************************************/**
 def runscript(module,modulefile,functioninscript,**argv):
     ''' Execute userscript. Functioninscript is supposed to be there; if not AttributeError is raised.
         Often is checked in advance if Functioninscript does exist.
@@ -578,9 +580,9 @@ def runscriptyield(module,modulefile,functioninscript,**argv):
         _exception.__cause__ = None
         raise _exception
 
-#**********************************************************/**
-#*************** confirmrules *****************************/**
-#**********************************************************/**
+# **********************************************************/**
+# *************** confirmrules *****************************/**
+# **********************************************************/**
 def prepare_confirmrules():
     ''' as confirmrules are often used, read these into memory. Reason: performance.
         additional notes:
@@ -658,9 +660,9 @@ def checkconfirmrules(confirmtype,**kwargs):
                 confirm = not confirmdict['negativerule']
     return confirm
 
-#**********************************************************/**
-#***************###############  misc.   #############
-#**********************************************************/**
+# **********************************************************/**
+# ***************###############  misc.   #############
+# **********************************************************/**
 def set_database_lock():
     try:
         changeq('''INSERT INTO mutex (mutexk) VALUES (1)''')
@@ -870,9 +872,9 @@ class Uri(object):
         else:
             terug = authority
         return scheme + terug
-#**********************************************************/**
-#**************  Exception classes ***************************
-#**********************************************************/**
+# **********************************************************/**
+# **************  Exception classes ***************************
+# **********************************************************/**
 if sys.version_info[0] > 2:
     class BotsError(Exception):
         ''' formats the error messages. Under all circumstances: give (reasonable) output, no errors.
