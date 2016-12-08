@@ -1,19 +1,23 @@
+# -*- coding: utf-8 -*-
+""" converts xml file to a bots grammar.
+    Usage: c:\python27\python  bots-xml2botsgrammar.py  botssys/infile/test.xml   botssys/infile/resultgrammar.py  -cconfig
+    Try to have a 'completely filled' xml file.
+"""
 from __future__ import print_function
 from __future__ import unicode_literals
-import os
-import sys
+
 import atexit
+from collections import OrderedDict
 import copy
 import logging
+import os
+import sys
 try:
     from xml.etree import cElementTree as ET
 except ImportError:
     from xml.etree import ElementTree as ET
-try:
-    from collections import OrderedDict
-except:
-    from .bots_ordereddict import OrderedDict    
-#bots-modules
+
+# bots-modules
 from . import botslib
 from . import botsinit
 from . import botsglobal
@@ -21,10 +25,6 @@ from . import inmessage
 from . import outmessage
 from . import node
 from .botsconfig import *
-''' converts xml file to a bots grammar.
-    Usage: c:\python27\python  bots-xml2botsgrammar.py  botssys/infile/test.xml   botssys/infile/resultgrammar.py  -cconfig
-    Try to have a 'completely filled' xml file.
-'''
 
 #**************************************************************************************
 #***classes used in inmessage for xml2botsgrammar.
