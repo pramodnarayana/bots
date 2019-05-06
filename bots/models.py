@@ -572,7 +572,7 @@ class ta(models.Model):
     confirmtype = StripCharField(max_length=35)       #added 20091019
     confirmidta = models.IntegerField()               #added 20091019
     envelope = StripCharField(max_length=35)          #added 20091024
-    botskey = StripCharField(max_length=35)           #added 20091024
+    botskey = StripCharField(max_length=64)           #added 20091024; 20161122: increase size up to 64
     cc = StripCharField(max_length=512)               #added 20091111
     rsrv1 = StripCharField(max_length=35)             #added 20100501; 20120618: email subject
     rsrv2 = models.IntegerField(null=True)            #added 20100501

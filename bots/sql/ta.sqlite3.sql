@@ -34,7 +34,7 @@ CREATE TABLE ta (
     confirmtype varchar(35) DEFAULT '',
     confirmidta integer DEFAULT 0,
     envelope varchar(35) DEFAULT '',
-    botskey varchar(35) DEFAULT '',
+    botskey varchar(64) DEFAULT '',
     cc varchar(512) DEFAULT '',
     rsrv1 varchar(35) DEFAULT '',
     rsrv2 integer DEFAULT 0,
