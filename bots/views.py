@@ -23,15 +23,17 @@ from .botsconfig import *
 
 
 def server_error(request, template_name='500.html'):
-    ''' the 500 error handler.
+    """ The 500 error handler.
         Templates: `500.html`
         Context: None
-    '''
+    """
     exc_info = traceback.format_exc(None)
-    botsglobal.logger.info(_('Ran into server error: "%(error)s"'),{'error':exc_info})
-    temp = django.template.loader.get_template(template_name)  #You need to create a 500.html template.
-    return django.http.HttpResponseServerError(temp.render(django.template.Context({'exc_info':exc_info})))
-    
+    botsglobal.logger.error(_('Ran into server error: "%(error)s"'), {'error': exc_info})
+    temp = django.template.loader.get_template(template_name)
+    if not botsglobal.settings.DEBUG:
+        exc_info = None
+    return django.http.HttpResponseServerError(temp.render({'exc_info': exc_info}))
+
 
 def index(request,*kw,**kwargs):
     ''' when using eg http://localhost:8080
@@ -136,7 +138,7 @@ def incoming(request,*kw,**kwargs):
                 else:
                     notification = _('No rights for this operation.')
                     botsglobal.logger.info(notification)
-                    messages.add_message(request, messages.INFO, notification)
+                    messages.add_message(request, messages.ERROR, notification)
             elif 'retransmit' in request.POST:        #from ViewIncoming form using star rereceive
                 idta = request.POST['retransmit']
                 filereport = models.filereport.objects.get(idta=viewlib.safe_int(idta))
@@ -334,7 +336,7 @@ def confirm(request,*kw,**kwargs):
                 ta_object.save()
                 messages.add_message(request, messages.INFO, _('Manual confirmed.'))
             else:
-                messages.add_message(request, messages.INFO, _('Manual confirm not possible.'))
+                messages.add_message(request, messages.ERROR, _('Manual confirm not possible.'))
             # then just refresh the current view
             formin = forms.ViewConfirm(request.POST)
             if not formin.is_valid():
@@ -480,7 +482,7 @@ def plugin(request,*kw,**kwargs):
                 except Exception as msg:
                     notification = _('Error reading plugin: "%s".')%unicode(msg)
                     botsglobal.logger.error(notification)
-                    messages.add_message(request, messages.INFO, notification)
+                    messages.add_message(request, messages.ERROR, notification)
                 else:
                     notification = _('Plugin "%s" is read successful.')%request.FILES['file'].name
                     botsglobal.logger.info(notification)
@@ -504,7 +506,7 @@ def plugin_index(request,*kw,**kwargs):
             except Exception as msg:
                 notification = _('Error reading configuration index file: "%s".')%unicode(msg)
                 botsglobal.logger.error(notification)
-                messages.add_message(request, messages.INFO, notification)
+                messages.add_message(request, messages.ERROR, notification)
             else:
                 notification = _('Configuration index file is read successful.')
                 botsglobal.logger.info(notification)
@@ -521,7 +523,7 @@ def plugout_index(request,*kw,**kwargs):
         except Exception as msg:
             notification = _('Error writing configuration index file: "%s".')%unicode(msg)
             botsglobal.logger.error(notification)
-            messages.add_message(request, messages.INFO, notification)
+            messages.add_message(request, messages.ERROR, notification)
         else:
             notification = _('Configuration index file "%s" is written successful.')%filename
             botsglobal.logger.info(notification)
@@ -552,7 +554,7 @@ def plugout_backup_core(request,*kw,**kwargs):
     except Exception as msg:
         notification = 'Error writing backup plugin: "%s".'%unicode(msg)
         botsglobal.logger.error(notification)
-        messages.add_message(request, messages.INFO, notification)
+        messages.add_message(request, messages.ERROR, notification)
     else:
         notification = _('Backup plugin "%s" is written successful.')%filename
         botsglobal.logger.info(notification)
@@ -572,7 +574,7 @@ def plugout(request,*kw,**kwargs):
                     pluglib.make_plugin(form.cleaned_data,filename)
                 except botslib.PluginError as msg:
                     botsglobal.logger.error(unicode(msg))
-                    messages.add_message(request,messages.INFO,unicode(msg))
+                    messages.add_message(request, messages.ERROR, unicode(msg))
                 else:
                     botsglobal.logger.info(_('Plugin "%(file)s" created successful.'),{'file':filename})
                     response = django.http.HttpResponse(open(filename, 'rb').read(), content_type='application/zip')
@@ -715,7 +717,7 @@ def runengine(request,*kw,**kwargs):
                 engine_socket = botslib.check_if_other_engine_is_running()
             except socket.error:
                 notification = _('Trying to run "bots-engine", but another instance of "bots-engine" is running. Please try again later.')
-                messages.add_message(request, messages.INFO, notification)
+                messages.add_message(request, messages.ERROR, notification)
                 botsglobal.logger.info(notification)
                 return django.shortcuts.redirect('/home')
             else:
@@ -725,7 +727,7 @@ def runengine(request,*kw,**kwargs):
                 terug = subprocess.Popen(lijst).pid
             except Exception as msg:
                 notification = _('Errors while trying to run bots-engine: "%s".')%msg
-                messages.add_message(request, messages.INFO, notification)
+                messages.add_message(request, messages.ERROR, notification)
                 botsglobal.logger.info(notification)
             else:
                 messages.add_message(request, messages.INFO, _('Bots-engine is started.'))
@@ -739,7 +741,7 @@ def sendtestmailmanagers(request,*kw,**kwargs):
     if not sendornot:
         notification = _('Trying to send test mail, but in bots.ini, section [settings], "sendreportiferror" is not "True".')
         botsglobal.logger.info(notification)
-        messages.add_message(request, messages.INFO, notification)
+        messages.add_message(request, messages.ERROR, notification)
         return django.shortcuts.redirect('/home')
 
     from django.core.mail import mail_managers
@@ -747,7 +749,7 @@ def sendtestmailmanagers(request,*kw,**kwargs):
         mail_managers(_('testsubject'), _('test content of report'))
     except:
         txt = botslib.txtexc()
-        messages.add_message(request, messages.INFO, _('Sending test mail failed.'))
+        messages.add_message(request, messages.ERROR, _('Sending test mail failed.'))
         botsglobal.logger.info(_('Sending test mail failed, error:\n%(txt)s'), {'txt':txt})
         return django.shortcuts.redirect('/home')
     notification = _('Sending test mail succeeded.')

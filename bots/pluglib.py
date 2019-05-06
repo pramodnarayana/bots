@@ -20,9 +20,11 @@ from . import botsglobal
 #******************************************
 #* read a plugin **************************
 #******************************************
-@django.db.transaction.commit_on_success  #if no exception raised: commit, else rollback.
+### See: https://docs.djangoproject.com/en/dev/topics/db/transactions/#managing-transactions
+# if no exception raised: commit, else rollback.
+@django.db.transaction.non_atomic_requests
 def read_index(filename):
-    ''' process index file in default location. '''
+    """process index file in default location."""
     try:
         importedbotsindex,scriptname = botslib.botsimport('index')
         pluglist = importedbotsindex.plugins[:]
@@ -45,9 +47,10 @@ def read_index(filename):
         botsglobal.logger.info(_('Writing to database is OK.'))
 
 
-@django.db.transaction.commit_on_success  #if no exception raised: commit, else rollback.
+# if no exception raised: commit, else rollback.
+@django.db.transaction.non_atomic_requests
 def read_plugin(pathzipfile):
-    ''' process uploaded plugin. '''
+    """process uploaded plugin."""
     #test if valid zipfile
     if not zipfile.is_zipfile(pathzipfile):
         raise botslib.PluginError(_('Plugin is not a valid file.'))
@@ -199,7 +202,7 @@ def read_index2database(orgpluglist):
         #remember the plugintype
         plugintype = plug['plugintype']
             
-        table = django.db.models.get_model('bots',plugintype)
+        table = django.apps.apps.get_model('bots', plugintype)
 
         #delete fields not in model for compatibility; note that 'plugintype' is also removed.
         for key in list(plug.keys()):
@@ -228,7 +231,7 @@ def read_index2database(orgpluglist):
 
         #get real column names for fields in plug
         for fieldname in list(plug.keys()):
-            fieldobject = table._meta.get_field_by_name(fieldname)[0]
+            fieldobject = table._meta.get_field(fieldname)
             try:
                 if fieldobject.column != fieldname:     #if name in plug is not the real field name (in database)
                     plug[fieldobject.column] = plug[fieldname]  #add new key in plug
@@ -237,7 +240,7 @@ def read_index2database(orgpluglist):
                 raise botslib.PluginError(_('No field column for: "%(fieldname)s".'),{'fieldname':fieldname})
         #get real column names for fields in sleutel; basically the same loop but now for sleutel
         for fieldname in list(sleutel.keys()):
-            fieldobject = table._meta.get_field_by_name(fieldname)[0]
+            fieldobject = table._meta.get_field(fieldname)
             try:
                 if fieldobject.column != fieldname:
                     sleutel[fieldobject.column] = sleutel[fieldname]
@@ -332,8 +335,8 @@ def database2plug(db_table):
     #serialize database objects
     plugs = serializers.serialize('python', db_table.objects.all())
     if plugs:
-        app,tablename = plugs[0]['model'].split('.',1)
-        table = django.db.models.get_model(app,tablename)
+        app, tablename = plugs[0]['model'].split('.', 1)
+        table = django.apps.apps.get_model(app, tablename)
         pk = table._meta.pk.name
         #adapt plugs
         for plug in plugs:

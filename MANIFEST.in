@@ -5,6 +5,7 @@ prune bots/botssys/infile
 prune bots/botssys/outfile
 prune bots/botssys/archive
 prune bots/botssys/data
+prune bots/botssys/static
 prune bots/botssys?*
 prune bots/config?*
 prune bots/usersys?*

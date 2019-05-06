@@ -10,13 +10,14 @@ from django.core.handlers.wsgi import WSGIHandler
 from django.utils.translation import ugettext as _
 import cherrypy
 from cherrypy import wsgiserver
+
 from . import botsglobal
 from . import botsinit
 
 
 def start():
-    #NOTE: bots directory should always be on PYTHONPATH - otherwise it will not start.
-    #***command line arguments**************************
+    # NOTE: bots directory should always be on PYTHONPATH - otherwise it will not start.
+    # ***command line arguments**************************
     usage = '''
     This is "%(name)s" version %(version)s, part of Bots open source edi translator (http://bots.sourceforge.net).
     The %(name)s is the web server for bots; the interface (bots-monitor) can be accessed in a 
@@ -37,28 +38,44 @@ def start():
         else:
             print(usage)
             sys.exit(0)
-    #***end handling command line arguments**************************
-    botsinit.generalinit(configdir)     #find locating of bots, configfiles, init paths etc.
+    # ***end handling command line arguments**************************
+    # find locating of bots, configfiles, init paths etc.
+    botsinit.generalinit(configdir)
+    settings = botsglobal.settings
     process_name = 'webserver'
-    botsglobal.logger = botsinit.initserverlogging(process_name)    #initialise file-logging for web-server. This logging only contains the logging from bots-webserver, not from cherrypy.
+    # initialise file-logging for web-server. This logging only contains the logging from bots-webserver, not from cherrypy.
+    botsglobal.logger = botsinit.initserverlogging(process_name)
 
-    #***init cherrypy as webserver*********************************************
-    #global configuration for cherrypy
-    cherrypy.config.update({'global': {'log.screen': False, 'server.environment': botsglobal.ini.get('webserver','environment','production')}})
-    #cherrypy handling of static files
-    conf = {'/': {'tools.staticdir.on' : True,'tools.staticdir.dir' : 'media' ,'tools.staticdir.root': botsglobal.ini.get('directories','botspath')}}
-    servestaticfiles = cherrypy.tree.mount(None, '/media', conf)    #None: no cherrypy application (as this only serves static files)
-    #cherrypy handling of django
-    servedjango = WSGIHandler()     #was: servedjango = AdminMediaHandler(WSGIHandler())  - django does not need the AdminMediaHandler.
-    #cherrypy uses a dispatcher in order to handle the serving of static files and django.
-    dispatcher = wsgiserver.WSGIPathInfoDispatcher({'/': servedjango, str('/media'): servestaticfiles}) #UNICODEPROBLEM: needs to be binary
-    botswebserver = wsgiserver.CherryPyWSGIServer(bind_addr=('0.0.0.0', botsglobal.ini.getint('webserver','port',8080)), wsgi_app=dispatcher, server_name=botsglobal.ini.get('webserver','name','bots-webserver'))
-    botsglobal.logger.log(25,_('Bots %(process_name)s started.'),
-                                {'process_name':process_name})
-    botsglobal.logger.log(25,_('Bots %(process_name)s configdir: "%(configdir)s".'),
-                                {'process_name':process_name, 'configdir':botsglobal.ini.get('directories','config')})
-    botsglobal.logger.log(25,_('Bots %(process_name)s serving at port: "%(port)s".'),
-                                {'process_name':process_name,'port':botsglobal.ini.getint('webserver','port',8080)})
+    # ***init cherrypy as webserver*********************************************
+    # global configuration for cherrypy
+    cherrypy.config.update({
+        'global': {
+            'log.screen': False,
+            'server.environment': botsglobal.ini.get('webserver', 'environment', 'production')
+            }
+        })
+    # cherrypy handling of static files
+    staticdir = settings.STATIC_ROOT.split(os.sep)
+    conf = {'/': {
+        'tools.staticdir.on': True,
+        'tools.staticdir.dir': staticdir[-1],
+        'tools.staticdir.root': os.sep.join((staticdir[:-1])),
+        }}
+    # None: no cherrypy application (as this only serves static files)
+    servestaticfiles = cherrypy.tree.mount(None, settings.STATIC_URL.rstrip('/'), conf)
+    # cherrypy handling of django
+    # was: servedjango = AdminMediaHandler(WSGIHandler()) - django does not need the AdminMediaHandler.
+    servedjango = WSGIHandler()
+    # cherrypy uses a dispatcher in order to handle the serving of static files and django.
+    # UNICODEPROBLEM: needs to be binary
+    dispatcher = wsgiserver.WSGIPathInfoDispatcher({'/': servedjango, str(settings.STATIC_URL.rstrip('/')): servestaticfiles})
+    botswebserver = wsgiserver.CherryPyWSGIServer(bind_addr=('0.0.0.0', botsglobal.ini.getint('webserver', 'port', 8080)), wsgi_app=dispatcher, server_name=botsglobal.ini.get('webserver', 'name', 'bots-webserver'))
+    botsglobal.logger.log(25, _('Bots %(process_name)s started.'),
+                                {'process_name': process_name})
+    botsglobal.logger.log(25, _('Bots %(process_name)s configdir: "%(configdir)s".'),
+                                {'process_name': process_name, 'configdir': botsglobal.ini.get('directories', 'config')})
+    botsglobal.logger.log(25, _('Bots %(process_name)s serving at port: "%(port)s".'),
+                                {'process_name': process_name,'port': botsglobal.ini.getint('webserver', 'port', 8080)})
     #handle ssl: cherrypy < 3.2 always uses pyOpenssl. cherrypy >= 3.2 uses python buildin ssl (python >= 2.6 has buildin support for ssl).
     ssl_certificate = botsglobal.ini.get('webserver','ssl_certificate',None)
     ssl_private_key = botsglobal.ini.get('webserver','ssl_private_key',None)

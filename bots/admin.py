@@ -64,7 +64,7 @@ class ChannelAdmin(BotsAdmin):
     search_fields = ('idchannel', 'inorout', 'type','host', 'username', 'path', 'filename', 'archivepath', 'desc')
     fieldsets = (
         (None,          {'fields':    (('idchannel', 'inorout', 'type'),
-                                        ('remove','communicationscript'),
+                                        'remove','communicationscript',
                                         ('host','port'),
                                         ('username', 'secret'),
                                         ('path','filename'),
@@ -93,6 +93,8 @@ class MyConfirmruleAdminForm(forms.ModelForm):
     class Meta:
         model = models.confirmrule
         widgets = {'idroute': forms.Select(),}
+        fields = ['idroute']
+
     def clean(self):
         super(MyConfirmruleAdminForm, self).clean()
         if self.cleaned_data['ruletype'] == 'route':
@@ -192,6 +194,8 @@ class MyRouteAdminForm(forms.ModelForm):
     ''' customs form for route for additional checks'''
     class Meta:
         model = models.routes
+        exclude = ['']
+
     def clean(self):
         super(MyRouteAdminForm, self).clean()
         if self.cleaned_data['fromchannel'] and self.cleaned_data['translateind'] != 2 and (not self.cleaned_data['fromeditype'] or not self.cleaned_data['frommessagetype']):
@@ -224,6 +228,8 @@ class MyTranslateAdminForm(forms.ModelForm):
     ''' customs form for translations to check if entry exists (unique_together not validated right (because of null values in partner fields))'''
     class Meta:
         model = models.translate
+        exclude = ['']
+
     def clean(self):
         super(MyTranslateAdminForm, self).clean()
         blub = models.translate.objects.filter(fromeditype=self.cleaned_data['fromeditype'],

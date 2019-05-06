@@ -1,4 +1,5 @@
 from __future__ import unicode_literals
+
 import sys
 if sys.version_info[0] > 2:
     basestring = unicode = str
@@ -8,17 +9,20 @@ else:
 import os
 import re
 from django.db import models
-from django.utils.translation import ugettext_lazy as _     #django 1.7: have to use ugettext_lazy here
-#~ from django.core.validators import validate_email
+from django.utils.translation import ugettext_lazy as _
 from django.core.validators import validate_integer
 from django.core.exceptions import ValidationError
 from django.utils.encoding import python_2_unicode_compatible
+from django.utils.safestring import mark_safe
+
 from . import botsglobal
 from . import validate_email
 ''' Declare database tabels. 
     Django is not always perfect in generating db - but improving ;-)). 
     The generated database can be manipulated SQL. see bots/sql/*.
 '''
+
+STATIC_URL = getattr(botsglobal.settings, 'STATIC_URL', '/static/')
 #***Declare constants, mostly codelists.**********************************************
 DEFAULT_ENTRY = ('','---------')
 STATUST = [
@@ -174,18 +178,20 @@ def script_link1(script,linktext):
         used in translate (all scripts should exist, missing script is an error).
     '''
     if os.path.exists(script):
-        return '<a href="/srcfiler/?src=%s" target="_blank">%s</a>'%(urllib_quote(script.encode("utf-8")),linktext)
+        return mark_safe('<a href="/srcfiler/?src=%s" target="_blank">%s</a>' % (
+            urllib_quote(script.encode("utf-8")), linktext))
     else:
-        return '<img src="/media/admin/img/icon-no.gif"></img> %s'%linktext
+        return mark_safe('<img src="%sadmin/img/icon-no.svg" /> %s' % (STATIC_URL, linktext))
 
 def script_link2(script):
     ''' if script exists return "yes" icon + view link; else return "no" icon
         used in routes, channels (scripts are optional)
     '''
     if os.path.exists(script):
-        return '<a class="nowrap" href="/srcfiler/?src=%s" target="_blank"><img src="/media/admin/img/icon-yes.gif"></img> view</a>'%urllib_quote(script.encode("utf-8"))
+        return mark_safe('<a class="nowrap" href="/srcfiler/?src=%s" target="_blank"><img src="%sadmin/img/icon-yes.svg"/> view</a>' % (
+            urllib_quote(script.encode("utf-8")), STATIC_URL))
     else:
-        return '<img src="/media/admin/img/icon-no.gif"></img>'
+        return mark_safe('<img src="%sadmin/img/icon-no.svg" />' % STATIC_URL)
 
 
 class MultipleEmailField(models.CharField):
@@ -405,6 +411,12 @@ class translate(models.Model):
 
 @python_2_unicode_compatible
 class routes(models.Model):
+    TRANSLATE_ICONS = (
+        (0, 'admin/img/icon-no.svg'),
+        (1, 'admin/img/icon-yes.svg'),
+        (2, 'images/icon-pass.gif'),
+        (3, 'images/icon-pass_parse.gif'),
+    )
     #~ id = models.IntegerField(primary_key=True)
     idroute = StripCharField(max_length=35,db_index=True,help_text=_('Identification of route; a composite route consists of multiple parts having the same "idroute".'))
     seq = models.PositiveIntegerField(default=1,verbose_name=_('Sequence'),help_text=_('For routes consisting of multiple parts, this indicates the order these parts are run.'))
@@ -445,17 +457,16 @@ class routes(models.Model):
         verbose_name = _('route')
         unique_together = (('idroute','seq'),)
         ordering = ['idroute','seq']
+
     def __str__(self):
         return unicode(self.idroute) + ' ' + unicode(self.seq)
+
     def translt(self):
-        if self.translateind == 0:
-            return '<img alt="%s" src="/media/admin/img/icon-no.gif"></img>'%(self.get_translateind_display())
-        elif self.translateind == 1:
-            return '<img alt="%s" src="/media/admin/img/icon-yes.gif"></img>'%(self.get_translateind_display())
-        elif self.translateind == 2:
-            return '<img alt="%s" src="/media/images/icon-pass.gif"></img>'%(self.get_translateind_display())
-        elif self.translateind == 3:
-            return '<img alt="%s" src="/media/images/icon-pass_parse.gif"></img>'%(self.get_translateind_display())
+        if self.translateind in [0, 1, 2, 3]:
+            return mark_safe('<img alt="%(title)s" src="%(static)s%(icon)s" title="%(title)s" />' % {
+                'title': self.get_translateind_display(),
+                'static': STATIC_URL,
+                'icon': self.TRANSLATE_ICONS[self.translateind][1]})
     translt.allow_tags = True
     translt.admin_order_field = 'translateind'
 
