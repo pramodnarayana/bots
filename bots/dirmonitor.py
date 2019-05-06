@@ -158,7 +158,7 @@ def start():
     logger.log(25,'Bots %(process_name)s started.',{'process_name':process_name})
     logger.log(25,'Bots %(process_name)s configdir: "%(configdir)s".',{'process_name':process_name,'configdir':botsglobal.ini.get('directories','config')})
     
-    botsenginepath = os.path.join(os.path.dirname(os.path.abspath(sys.argv[0])),'bots-engine.py')        #get path to bots-engine
+    botsenginepath = os.path.join(os.path.dirname(os.path.abspath(sys.argv[0])),'bots-engine')  # get path to bots-engine
     cond = threading.Condition()
     tasks = set()    
     dir_watch_data = []

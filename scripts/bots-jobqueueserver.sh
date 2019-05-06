@@ -7,7 +7,7 @@ DEVDIR="/home/hje/Bots/botsdev/"
 NAME=bots-jobqueueserver
 PIDFILE=$DEVDIR$NAME"_dev.pid"
 DAEMON="/usr/bin/python2.7"
-DAEMON_ARGS=$DEVDIR"bots-jobqueueserver.py"
+DAEMON_ARGS=$DEVDIR"bots-jobqueueserver"
 
 case "$1" in
     start)

@@ -51,9 +51,9 @@ def start():
         -c<directory>   directory for configuration files (default: config).
         -p<priority>    priority of job, 1-9 (default: 5, highest priority is 1).
     Example of usage:
-        %(name)s bots-engine.py
-        %(name)s python2.7 /usr/local/bin/bots-engine.py
-        %(name)s -p1 python2.7 /usr/local/bin/bots-engine.py -cconfig2 myroute
+        %(name)s bots-engine
+        %(name)s python2.7 /usr/local/bin/bots-engine
+        %(name)s -p1 python2.7 /usr/local/bin/bots-engine -cconfig2 myroute
         
     '''%{'name':os.path.basename(sys.argv[0]),'version':botsglobal.version}
     configdir = 'config'    #default value

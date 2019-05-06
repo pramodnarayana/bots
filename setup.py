@@ -1,0 +1,95 @@
+# -*- coding: utf-8 -*-
+
+"""Setup for Bots open source EDI translator
+"""
+import platform
+import setuptools
+
+
+version = '3.3.0'
+
+long_description = """Bots is complete software for edi (Electronic Data Interchange):
+    - translate:
+        All major edi data formats are supported: edifact, x12, tradacoms, xml, json, flat
+    - communicate:
+        http, ftp, email and custom made
+"""
+
+install_requires = [
+    'Cherrypy==8.9.1',
+    'Django==1.7.11',
+    'setuptools',
+    'six',
+]
+
+extras_require = {
+    'docs': [
+        'sphinx',
+        'sphinx_rtd_theme',
+    ],
+    'tools': [
+        'ecdsa',     # dep of paramiko
+        'Genshi',    # for using templates/mapping to HTML)
+        'paramiko',  # SFTP
+        'pdfminer',  # parse pdf-files
+        'pycrypto',  # SFTP
+        'xlrd',      # parse excel-files
+    ],
+}
+
+# Add OS-specific dependencies
+operating_system = platform.system()
+if operating_system == 'Linux':
+    install_requires.append('pyinotify')
+elif operating_system == 'Windows':
+    install_requires.append('pywin32')
+
+classifiers = [
+    'Development Status :: 5 - Production/Stable',
+    'Operating System :: OS Independent',
+    'Programming Language :: Python',
+    'Programming Language :: Python :: 2',
+    'Programming Language :: Python :: 2.7',
+    'Programming Language :: Python :: 3.4',
+    'Programming Language :: Python :: 3.5',
+    'License :: OSI Approved :: GNU General Public License (GPL)',
+    'Topic :: Office/Business',
+    'Topic :: Office/Business :: Financial',
+    'Topic :: Other/Nonlisted Topic',
+    'Topic :: Communications',
+    'Environment :: Console',
+    'Environment :: Web Environment',
+]
+
+setuptools.setup(
+    name='bots',
+    version=version,
+    author='hjebbers',
+    author_email='hjebbers@gmail.com',
+    url='https://github.com/luckylud/bots',
+    description='Bots open source edi translator',
+    long_description=long_description,
+    platforms='OS Independent (Written in an interpreted language)',
+    license='GNU General Public License (GPL)',
+    keywords='edi edifact x12 tradacoms xml fixedfile csv',
+    packages=setuptools.find_packages(),
+    include_package_data=True,
+    zip_safe=False,
+    classifiers=classifiers,
+    install_requires=install_requires,
+    extras_require=extras_require,
+    entry_points={
+        'console_scripts': [
+            'bots-dirmonitor = bots.dirmonitor:start',
+            'bots-engine = bots.engine:start',
+            'bots-engine2 = bots.engine:start',
+            'bots-grammarcheck = bots.grammarcheck:start',
+            'bots-job2queue = bots.job2queue:start',
+            'bots-jobqueueserver = bots.jobqueueserver:start',
+            'bots-plugoutindex = bots.plugoutindex:start',
+            'bots-updatedb = bots.updatedb:start',
+            'bots-webserver = bots.webserver:start',
+            'bots-xml2botsgrammar = bots.xml2botsgrammar:start',
+        ]
+    },
+)
