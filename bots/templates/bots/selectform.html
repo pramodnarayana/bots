@@ -1,29 +1,51 @@
 {% extends "admin/base.html" %}
 {% load i18n static %}
 
-<!-- 20/01/2012 MJG - add datetimepicker widget to the from/until dates
-     http://trentrichardson.com/examples/timepicker/  -->
+<!-- 2019.05.03 LWA - Replace datetimepicker widget with this nice one:
+	https://github.com/xdan/datetimepicker
+-->
 {% block extrahead %}
 <link rel="stylesheet" type="text/css" href="{% static "css/bots.css" %}">
-<link rel="stylesheet" type="text/css" href="{% static "css/jquery-ui.css" %}">
-<link rel="stylesheet" type="text/css" href="{% static "css/jquery-ui-timepicker-addon.css" %}">
+<link rel="stylesheet" type="text/css" href="{% static "css/jquery.datetimepicker.min.css" %}">
 <script src="{% static "admin/js/vendor/jquery/jquery.min.js" %}"></script>
-<script src="{% static "js/jquery-ui.min.js" %}"></script>
-<script src="{% static "js/jquery-ui-timepicker-addon.js" %}"></script>
+<script src="{% static "js/jquery.datetimepicker.full.min.js" %}"></script>
 <script type="text/javascript">
     $(function() {
         $("#id_datefrom").datetimepicker({
-            dateFormat: 'yy-mm-dd',
-            timeFormat: 'hh:mm:ss',
-            minDate: {{ bots_minDate }},
-            maxDate: 0.1,
+            format: 'Y-m-d H:i:s',
+            formatDate: 'Y-m-d',
+            formatTime: 'H:i',
+            step: 15,
+            yearStart: '{{ bots_mindate|date:"%Y" }}',
+            yearEnd: '{{ bots_maxdate|date:"%Y" }}',
+            minDate: '{{ bots_mindate|date:"Y-m-d" }}',
+            maxDate: '{{ bots_maxdate|date:"Y-m-d" }}',
+            //dayOfWeekStart: 1,
+            //roundTime: 'round',
+            //roundTime: 'floor',
+            closeOnDateSelect: true,
+            onShow: function(ct) {
+               this.setOptions({
+                   maxDate: jQuery('#id_dateuntil').val()?jQuery('#id_dateuntil').val():false,
+               })
+            },
         });
         $("#id_dateuntil").datetimepicker({
-            ampm: false,
-            dateFormat: 'yy-mm-dd',
-            timeFormat: 'hh:mm:ss',
-            minDate: {{ bots_minDate }},
-            maxDate: 0.1,
+            format: 'Y-m-d H:i:s',
+            formatDate: 'Y-m-d',
+            formatTime: 'H:i',
+            step: 15,
+            yearStart: '{{ bots_mindate|date:"%Y" }}',
+            yearEnd: '{{ bots_maxdate|date:"%Y" }}',
+            minDate: '{{ bots_mindate|date:"Y-m-d" }}',
+            maxDate: '{{ bots_maxdate|date:"Y-m-d" }}',
+            //dayOfWeekStart: 1,
+            closeOnDateSelect: true,
+            onShow: function(ct) {
+               this.setOptions({
+                   minDate: jQuery('#id_datefrom').val()?jQuery('#id_datefrom').val():false,
+               })
+            },
         });
     });
 </script>

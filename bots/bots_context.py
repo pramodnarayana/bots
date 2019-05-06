@@ -1,6 +1,11 @@
 from __future__ import unicode_literals
+
+import datetime
+
 from . import botsglobal
 from . import models
+from . import viewlib
+
 
 my_context = {}     #save vars initialised at startup
 
@@ -14,7 +19,6 @@ def set_context(request):
         my_context['bots_environment_text_color'] = botsglobal.ini.get('webserver','environment_text_color','#000000')
         my_context['botslogo'] = botsglobal.ini.get('webserver','botslogo','bots/botslogo.html')
         my_context['bots_touchscreen'] = botsglobal.ini.getboolean('webserver','bots_touchscreen',False)
-        my_context['bots_mindate'] = 0 - botsglobal.ini.getint('settings','maxdays',30)
         my_context['menu_automaticretrycommunication'] = botsglobal.ini.getboolean('webserver','menu_automaticretrycommunication',False)
         my_context['menu_cleanup'] = botsglobal.ini.getboolean('webserver','menu_cleanup',False)
         #in bots.ini it is possible to add custom menus
@@ -40,8 +44,12 @@ def set_context(request):
     else:
         bots_http_path = 'home'
     my_context['bots_http_path'] = bots_http_path
-    my_context['bots_minDate'] = 0 - botsglobal.ini.getint('settings','maxdays',30)
 
+    if '/?select' in bots_http_path:
+        my_context['bots_mindate'] = datetime.datetime.strptime(
+            viewlib.datetimefrom(), viewlib.DT_FORMAT)
+        my_context['bots_maxdate'] = datetime.datetime.strptime(
+            viewlib.datetimeuntil(), viewlib.DT_FORMAT)
     
     #***variables are set now for template use, eg {{ bots_environment_text }}
     return my_context

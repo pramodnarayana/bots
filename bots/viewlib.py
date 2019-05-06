@@ -10,6 +10,10 @@ from . import models
 from . import botsglobal
 from .botsconfig import *
 
+
+DT_FORMAT = '%Y-%m-%d %H:%M:%S'
+
+
 def safe_int(value):
     try:
         return int(value)
