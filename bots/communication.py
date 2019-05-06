@@ -697,7 +697,7 @@ class _comsession(object):
         if '{infile' in tofilename:
             ta_list = botslib.trace_origin(ta=ta,where={'status':EXTERNIN})
             if ta_list:
-                ta.infilename = infilestr(os.path.basename(ta_list[-1].filename))
+                ta.infile = ta.infilename = infilestr(os.path.basename(ta_list[-1].filename))
             else:
                 ta.infilename = ''
         if '{datetime' in tofilename:
