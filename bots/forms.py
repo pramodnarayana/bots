@@ -52,6 +52,8 @@ class SelectIncoming(Select):
     outmessagetype = django.forms.ChoiceField(choices=[], required=False)
     infilename = django.forms.CharField(required=False,label='Filename',max_length=70)
     lastrun = django.forms.BooleanField(required=False,initial=False)
+    errortext = django.forms.CharField(required=False, label='Error', max_length=70)
+
     def __init__(self, *args, **kwargs):
         super(SelectIncoming, self).__init__(*args, **kwargs)
         self.fields['idroute'].choices = models.getroutelist()
@@ -75,6 +77,8 @@ class ViewIncoming(View):
     outmessagetype = django.forms.CharField(required=False,widget=HIDDENINPUT())
     infilename = django.forms.CharField(required=False,widget=HIDDENINPUT(),max_length=256)
     lastrun = django.forms.BooleanField(required=False,initial=False,widget=HIDDENINPUT())
+    errortext = django.forms.CharField(required=False, widget=HIDDENINPUT())
+
 
 class SelectDocument(Select):
     template = 'bots/selectform.html'
@@ -123,6 +127,8 @@ class SelectOutgoing(Select):
     messagetype = django.forms.ChoiceField(required=False)
     filename = django.forms.CharField(required=False,label='Filename',max_length=256)
     lastrun = django.forms.BooleanField(required=False,initial=False)
+    errortext = django.forms.CharField(required=False, label='Error', max_length=70)
+
     def __init__(self, *args, **kwargs):
         super(SelectOutgoing, self).__init__(*args, **kwargs)
         self.fields['idroute'].choices = models.getroutelist()
@@ -143,6 +149,8 @@ class ViewOutgoing(View):
     messagetype = django.forms.CharField(required=False,widget=HIDDENINPUT())
     filename = django.forms.CharField(required=False,widget=HIDDENINPUT())
     lastrun = django.forms.BooleanField(required=False,initial=False,widget=HIDDENINPUT())
+    errortext = django.forms.CharField(required=False, widget=HIDDENINPUT())
+
 
 class SelectProcess(Select):
     template = 'bots/selectform.html'

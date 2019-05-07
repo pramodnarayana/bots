@@ -301,6 +301,10 @@ def filterquery(query , org_cleaned_data, incoming=False, paginate=True):
         query = query.filter(infilename__contains=cleaned_data.pop('infilename'))
     if 'filename' in cleaned_data and cleaned_data['filename']:
         query = query.filter(filename__contains=cleaned_data.pop('filename'))
+    if cleaned_data.get('reference'):
+        query = query.filter(reference__contains=cleaned_data.pop('reference'))
+    if cleaned_data.get('errortext'):
+        query = query.filter(errortext__contains=cleaned_data.pop('errortext'))
     for key,value in list(cleaned_data.items()):
         if not value:
             del cleaned_data[key]
