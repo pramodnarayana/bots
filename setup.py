@@ -6,7 +6,7 @@ import platform
 import setuptools
 
 
-version = '3.3.0'
+version = '3.3.1rc1'
 
 long_description = """Bots is complete software for edi (Electronic Data Interchange):
     - translate:
