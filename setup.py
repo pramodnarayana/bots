@@ -66,7 +66,7 @@ setuptools.setup(
     version=version,
     author='hjebbers',
     author_email='hjebbers@gmail.com',
-    url='https://github.com/luckylud/bots',
+    url='https://gitlab.com/bots-ediint/bots',
     description='Bots open source edi translator',
     long_description=long_description,
     platforms='OS Independent (Written in an interpreted language)',
