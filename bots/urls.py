@@ -8,7 +8,7 @@ from django.contrib.auth import views as auth_views
 
 from . import views
 
-if int(django.get_version().split('.')[0]) > 1:
+if django.get_version() > '2':
     from django.urls import re_path
 
     urlpatterns = [
