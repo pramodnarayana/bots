@@ -16,10 +16,11 @@ long_description = """Bots is complete software for edi (Electronic Data Interch
 """
 
 install_requires = [
-    'Cherrypy==8.9.1',
     'Django>=1.10',
     'setuptools',
     'six',
+    'cheroot',
+    'Cherrypy',
 ]
 
 extras_require = {

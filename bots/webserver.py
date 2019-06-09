@@ -1,33 +1,40 @@
 #!/usr/bin/env python
+# -*- coding: utf-8 -*-
+
 from __future__ import unicode_literals, print_function
 
 import os
 import sys
-if sys.version_info[0] > 2:
-    basestring = unicode = str
-
+try:
+    from cheroot.server import get_ssl_adapter_class
+    from cheroot.wsgi import Server, PathInfoDispatcher
+except ImportError:
+    from cherrypy.wsgiserver import (
+        get_ssl_adapter_class,
+        CherryPyWSGIServer as Server,
+        WSGIPathInfoDispatcher as PathInfoDispatcher
+    )
 import cherrypy
-from cherrypy import wsgiserver
 from django.core import management
 from django.core.handlers.wsgi import WSGIHandler
 from django.utils.translation import ugettext as _
 
-from . import botsglobal
-from . import botsinit
+from . import botsinit, botsglobal
 
 
 def start():
     # NOTE: bots directory should always be on PYTHONPATH - otherwise it will not start.
     # ***command line arguments**************************
     usage = """
-    This is "%(name)s" version %(version)s, part of Bots open source edi translator (http://bots.sourceforge.net).
-    The %(name)s is the web server for bots; the interface (bots-monitor) can be accessed in a 
+    This is "%(name)s" version %(version)s,
+    part of Bots open source edi translator (http://bots.sourceforge.net).
+    The %(name)s is the web server for bots; the interface (bots-monitor) can be accessed in a
     browser, eg 'http://localhost:8080'.
     Usage:
         %(name)s  -c<directory>
     Options:
         -c<directory>   directory for configuration files (default: config).
-    
+
     """ % {'name': os.path.basename(sys.argv[0]), 'version': botsglobal.version}
     configdir = 'config'
     for arg in sys.argv[1:]:
@@ -75,14 +82,13 @@ def start():
     servestaticfiles = cherrypy.tree.mount(None, settings.STATIC_URL.rstrip('/'), conf)
 
     # cherrypy handling of django
-    # was: servedjango = AdminMediaHandler(WSGIHandler()) - django does not need the AdminMediaHandler.
     servedjango = WSGIHandler()
     # cherrypy uses a dispatcher in order to handle the serving of static files and django.
     # UNICODEPROBLEM: needs to be binary
-    dispatcher = wsgiserver.WSGIPathInfoDispatcher({
+    dispatcher = PathInfoDispatcher({
         '/': servedjango,
         str(settings.STATIC_URL.rstrip('/')): servestaticfiles})
-    botswebserver = wsgiserver.CherryPyWSGIServer(
+    botswebserver = Server(
         bind_addr=('0.0.0.0', botsglobal.ini.getint('webserver', 'port', 8080)),
         wsgi_app=dispatcher,
         server_name=botsglobal.ini.get('webserver', 'name', 'bots-webserver'))
@@ -98,18 +104,11 @@ def start():
             'process_name': process_name,
             'port': botsglobal.ini.getint('webserver', 'port', 8080)
         })
-    # handle ssl: cherrypy < 3.2 always uses pyOpenssl.
-    # cherrypy >= 3.2 uses python buildin ssl (python >= 2.6 has buildin support for ssl).
     ssl_certificate = botsglobal.ini.get('webserver', 'ssl_certificate', None)
     ssl_private_key = botsglobal.ini.get('webserver', 'ssl_private_key', None)
     if ssl_certificate and ssl_private_key:
-        if cherrypy.__version__ >= '3.2.0':
-            adapter_class = wsgiserver.get_ssl_adapter_class('builtin')
-            botswebserver.ssl_adapter = adapter_class(ssl_certificate, ssl_private_key)
-        else:
-            # but: pyOpenssl should be there!
-            botswebserver.ssl_certificate = ssl_certificate
-            botswebserver.ssl_private_key = ssl_private_key
+        adapter_class = get_ssl_adapter_class('builtin')
+        botswebserver.ssl_adapter = adapter_class(ssl_certificate, ssl_private_key)
         botsglobal.logger.log(
             25, _('Bots %(process_name)s uses ssl (https).'),
             {'process_name': process_name})
@@ -118,7 +117,7 @@ def start():
             25, _('Bots %(process_name)s uses plain http (no ssl).'),
             {'process_name': process_name})
 
-    #***start the cherrypy webserver.************************************************
+    # start the cherrypy webserver.************************************************
     try:
         botswebserver.start()
     except KeyboardInterrupt:
