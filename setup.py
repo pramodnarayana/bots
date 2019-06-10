@@ -1,12 +1,13 @@
 # -*- coding: utf-8 -*-
 
-"""Setup for Bots open source EDI translator
+"""
+Setup for Bots open source EDI translator
 """
 import platform
 import setuptools
 
 
-version = '3.3.1rc1'
+version = '3.3.1rc2'
 
 long_description = """Bots is complete software for edi (Electronic Data Interchange):
     - translate:
