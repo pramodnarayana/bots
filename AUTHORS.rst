@@ -11,6 +11,7 @@ Awesome Contributors
 * Ludovic Watteaux
 * Wouter Vanden Hove
 * Jannik Waschkau
+* Benoit SAGE
 
 
 
