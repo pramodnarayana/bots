@@ -843,7 +843,7 @@ def indent_xml(node, level=0,indentstring='    '):
 
     
 class Uri(object):
-    ''' generate uri from parts/components
+    """generate uri from parts/components
         - different forms of uri (eg with/without password)
         - general layout like 'scheme://user:pass@hostname:80/path/filename?query=argument#fragment'
         - checks: 1. what is required; 2. all parameters need to be valid
@@ -851,27 +851,37 @@ class Uri(object):
         - no filename: path ends with '/'
         Usage: uri = Uri(scheme='http',username='hje',password='password',hostname='test.com',port='80', path='')
         Usage: uri = Uri(scheme='http',hostname='test.com',port='80', path='test')
-    '''
+    """
+
     def __init__(self, **kw):
         self._uri = dict(scheme='',username='',password='',hostname='',port='', path='', filename='',query={},fragment='')
         self.update(**kw)
+
     def update( self, **kw):
         self._uri.update(**kw)
+
     def uri(self, **kw):
+        """Return formated uri str"""
         self.update(**kw)
         return self.__str__()
+
     def __str__(self):
         scheme   = self._uri['scheme'] + ':' if self._uri['scheme'] else ''
         password = ':' + self._uri['password'] if self._uri['password'] else ''
         userinfo = self._uri['username'] + password + '@' if self._uri['username'] else ''
         port     = ':' + unicode(self._uri['port']) if self._uri['port'] else ''
         fullhost = self._uri['hostname'] + port if self._uri['hostname'] else ''
-        authority = '//' + userinfo + fullhost if fullhost else ''
-        if self._uri['path'] or self._uri['filename']:
-            terug = os.path.join(authority,self._uri['path'],self._uri['filename'])
-        else:
-            terug = authority
+        authority = terug = '//' + userinfo + fullhost if fullhost else ''
+        path = self._uri['path']
+        if path or self._uri['filename']:
+            if path:
+                terug = '/'.join([authority, path.lstrip('/')]) if authority else path
+            if terug:
+                terug += '/'
+            if self._uri['filename']:
+                terug += self._uri['filename']
         return scheme + terug
+
 # **********************************************************/**
 # **************  Exception classes ***************************
 # **********************************************************/**
