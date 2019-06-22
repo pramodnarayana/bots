@@ -9,6 +9,9 @@ Changelog
 
 - Updated ``setup.py``.
 
+- Update for tests
+  [lwatteaux]
+
 - Latest CherryPy support
   [lwatteaux]
 
