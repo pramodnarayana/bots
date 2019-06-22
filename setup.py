@@ -24,6 +24,12 @@ install_requires = [
     'Cherrypy',
 ]
 
+tests_require = [
+    'pytest',
+    'pytest-cov',
+    'pytest-django',
+]
+
 extras_require = {
     'docs': [
         'sphinx',
@@ -37,7 +43,9 @@ extras_require = {
         'pycrypto',  # SFTP
         'xlrd',      # parse excel-files
     ],
+    # 'testing': tests_require,
 }
+
 
 # Add OS-specific dependencies
 operating_system = platform.system()
@@ -79,7 +87,9 @@ setuptools.setup(
     zip_safe=False,
     classifiers=classifiers,
     install_requires=install_requires,
+    tests_require=tests_require,
     extras_require=extras_require,
+    setup_requires=['pytest-runner'],
     entry_points={
         'console_scripts': [
             'bots-dirmonitor = bots.dirmonitor:start',
