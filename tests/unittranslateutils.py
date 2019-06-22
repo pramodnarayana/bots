@@ -1,17 +1,14 @@
 # -*- coding: utf-8 -*-
 from __future__ import print_function
 from __future__ import unicode_literals  #python2: gives problems; this module contains unicode strings; in function ccode ascii strings are needed (for field).
-import sys
-import pickle
-import unittest
-import utilsunit
+
 import time
-import bots.botsglobal as botsglobal
-import bots.botslib as botslib
-import bots.botsinit as botsinit
-import bots.inmessage as inmessage
-import bots.transform as transform
+import unittest
+import sys
+
+from bots import botsinit, botsglobal, botslib, transform
 import bots.validate_email as validate_email
+
 if sys.version_info[0] > 2:
     basestring = unicode = str
 

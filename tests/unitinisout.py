@@ -1,10 +1,11 @@
 from __future__ import print_function
 from __future__ import unicode_literals
+
+import filecmp
 import os
+import shutil
 import sys
 import unittest
-import shutil
-import filecmp 
 try:
     import json as simplejson
 except ImportError:
@@ -19,12 +20,11 @@ except ImportError:
             from xml.etree import cElementTree as ET
         except ImportError:
             from xml.etree import ElementTree as ET    
-import utilsunit
-import bots.botslib as botslib
-import bots.botsinit as botsinit
-import bots.botsglobal as botsglobal
-import bots.inmessage as inmessage
-import bots.outmessage as outmessage
+
+from bots import botsinit, botsglobal, botslib, inmessage, outmessage
+
+from . import utilsunit
+
 if sys.version_info[0] > 2:
     basestring = unicode = str
 

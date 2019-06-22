@@ -1,14 +1,11 @@
 from __future__ import print_function
 from __future__ import unicode_literals
+
 import unittest
 import sys
-import bots.botslib as botslib
-import bots.botsinit as botsinit
-import bots.grammar as grammar
-import bots.inmessage as inmessage
-import bots.outmessage as outmessage 
-import bots.botsglobal as botsglobal 
-import utilsunit
+
+from bots import botsinit, botsglobal, botslib, grammar
+
 if sys.version_info[0] > 2:
     basestring = unicode = str
 
@@ -20,19 +17,20 @@ if sys.version_info[0] > 2:
 class TestGrammar(unittest.TestCase):
 
     def testgeneralgrammarerrors(self):
-        self.assertRaises(botslib.GrammarError,grammar.grammarread,'flup','edifact') #not eexisting editype
-        self.assertRaises(botslib.GrammarError,grammar.grammarread,'flup','edifact','partner') #not eexisting editype
-        self.assertRaises(botslib.BotsImportError,grammar.grammarread,'edifact','flup')   #not existing messagetype
-        self.assertRaises(botslib.BotsImportError,grammar.grammarread,'edifact','flup','partner')   #not existing messagetype
-        self.assertRaises(botslib.GrammarError,grammar.grammarread,'test','test3')  #no structure
-        self.assertRaises(botslib.BotsImportError,grammar.grammarread,'test','test4')  #No tabel - Reference to not-existing tabel
-        self.assertRaises(botslib.ScriptImportError,grammar.grammarread,'test','test5')  #Error in tabel: structure is not valid python list (syntax-error)
-        self.assertRaises(botslib.GrammarError,grammar.grammarread,'test','test6')  #Error in tabel: record in structure not in recorddefs
-        self.assertRaises(botslib.BotsImportError,grammar.grammarread,'edifact','test7')   #error in syntax
-        self.assertRaises(botslib.BotsImportError,grammar.grammarread,'edifact','test7','partner')   #error in syntax
+        self.assertRaises(botslib.GrammarError, grammar.grammarread, 'flup', 'edifact', 'grammars') #not existing editype
+        # self.assertRaises(KeyError, botslib.GrammarError, grammar.grammarread, 'flup', 'edifact', 'grammars') #not existing editype
+        self.assertRaises(botslib.GrammarError,grammar.grammarread, 'flup', 'edifact', 'partner') #not existing editype
+        self.assertRaises(botslib.BotsImportError,grammar.grammarread, 'edifact', 'flup', 'grammars')   #not existing messagetype
+        self.assertRaises(botslib.BotsImportError,grammar.grammarread, 'edifact', 'flup', 'partner')   #not existing messagetype
+        self.assertRaises(botslib.GrammarError,grammar.grammarread, 'test', 'test3', 'grammars')  #no structure
+        self.assertRaises(botslib.BotsImportError,grammar.grammarread, 'test', 'test4', 'grammars')  #No tabel - Reference to not-existing tabel
+        self.assertRaises(botslib.ScriptImportError,grammar.grammarread, 'test', 'test5', 'grammars')  #Error in tabel: structure is not valid python list (syntax-error)
+        self.assertRaises(botslib.GrammarError,grammar.grammarread, 'test', 'test6', 'grammars')  #Error in tabel: record in structure not in recorddefs
+        self.assertRaises(botslib.BotsImportError,grammar.grammarread, 'edifact', 'test7', 'grammars')   #error in syntax
+        self.assertRaises(botslib.BotsImportError,grammar.grammarread, 'edifact', 'test7', 'partner')   #error in syntax
 
     def testgramfieldedifact_and_general(self):
-        tabel = grammar.grammarread('edifact','edifact')
+        tabel = grammar.grammarread('edifact', 'edifact', 'grammars')
         gramfield = tabel._checkfield
         #edifact formats to bots formats
         field =       ['S001.0001','M', 1,'A']
@@ -133,7 +131,7 @@ class TestGrammar(unittest.TestCase):
         self.assertRaises(botslib.GrammarError,gramfield,['S001.0001','M',(2,1),'N'],'') 
        
     def testgramfieldx12(self):
-        tabel = grammar.grammarread('x12','x12')
+        tabel = grammar.grammarread('x12', 'x12', 'grammars')
         gramfield = tabel._checkfield
         #x12 formats to bots formats
         field =       ['S001.0001','M', 1,'AN']
@@ -213,7 +211,7 @@ class TestGrammar(unittest.TestCase):
 
         
     def testgramfieldfixed(self):
-        tabel = grammar.grammarread('fixed','invoicfixed')
+        tabel = grammar.grammarread('fixed', 'invoicfixed', 'grammars')
         gramfield = tabel._checkfield
         #fixed formats to bots formats
         field =       ['S001.0001','M', 1,'A']

@@ -1,17 +1,15 @@
 from __future__ import print_function
 from __future__ import unicode_literals
-import unittest
-import shutil
-import os
-import subprocess
-import logging
+
 import datetime
-import utilsunit
-import bots.botslib as botslib
-import bots.botsinit as botsinit
-import bots.botsglobal as botsglobal
-import bots.communication as communication
-from bots.botsconfig import *
+import logging
+import subprocess
+import unittest
+import sys
+
+from bots import botsinit, botsglobal, botslib, communication
+from bots.botsconfig import DONE
+
 if sys.version_info[0] > 2:
     basestring = unicode = str
 
@@ -58,8 +56,8 @@ class TestMain(unittest.TestCase):
 
 
 if __name__ == '__main__':
-    pythoninterpreter = 'python3.4'
-    newcommand = [pythoninterpreter,'bots-engine.py',]
+    pythoninterpreter = 'python3'
+    newcommand = [pythoninterpreter,'bots-engine',]
     subprocess.call(newcommand)
     
     botsinit.generalinit('config')

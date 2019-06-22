@@ -1,16 +1,16 @@
 from __future__ import print_function
 from __future__ import unicode_literals
+
 import copy
-import sys
-import os
 import glob
 import logging
-import subprocess
+import os
 import shutil
-import bots.botslib as botslib
-import bots.botsglobal as botsglobal
-import bots.inmessage as inmessage
-import bots.outmessage as outmessage
+import subprocess
+import sys
+
+from bots import botsglobal, botslib, inmessage, outmessage
+
 if sys.version_info[0] > 2:
     basestring = unicode = str
 

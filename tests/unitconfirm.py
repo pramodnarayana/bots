@@ -1,21 +1,23 @@
 from __future__ import print_function
 from __future__ import unicode_literals
-import unittest
-import filecmp 
-import glob
-import shutil
-import os
-import sys
-import subprocess
+
 import logging
-import utilsunit
-import bots.botslib as botslib
-import bots.botsinit as botsinit
-import bots.botsglobal as botsglobal
-from bots.botsconfig import *
+import os
+import shutil
+import subprocess
+import sys
+import unittest
+
+from bots import botsinit, botsglobal, botslib
+from bots.botsconfig import DONE
+
+try:
+    import utilsunit
+except ImportError:
+    from . import utilsunit
+
 if sys.version_info[0] > 2:
     basestring = unicode = str
-
 
 '''
 plugin unitconfirm.zip
@@ -36,7 +38,7 @@ class TestMain(unittest.TestCase):
         lijst = utilsunit.getdir(os.path.join(botssys,'outfile/confirm/mdn/*'))
         self.failUnless(len(lijst)==0)
         nr_rows = 0
-        for row in botslib.query(u'''SELECT idta,confirmed,confirmidta
+        for row in botslib.query('''SELECT idta,confirmed,confirmidta
                                 FROM    ta
                                 WHERE   status=%(status)s
                                 AND     statust=%(statust)s
@@ -55,7 +57,7 @@ class TestMain(unittest.TestCase):
             self.failUnless(nr_rows==1)
             
         nr_rows = 0
-        for row in botslib.query(u'''SELECT idta,confirmed,confirmidta
+        for row in botslib.query('''SELECT idta,confirmed,confirmidta
                                 FROM    ta
                                 WHERE   status=%(status)s
                                 AND     statust=%(statust)s
@@ -77,7 +79,7 @@ class TestMain(unittest.TestCase):
         lijst = utilsunit.getdir(os.path.join(botssys,'outfile/confirm/mdn2/*'))
         self.failUnless(len(lijst)==0)
         nr_rows = 0
-        for row in botslib.query(u'''SELECT idta,confirmed,confirmidta
+        for row in botslib.query('''SELECT idta,confirmed,confirmidta
                                 FROM    ta
                                 WHERE   status=%(status)s
                                 AND     statust=%(statust)s
@@ -114,8 +116,8 @@ class TestMain(unittest.TestCase):
         self.failUnless(len(lijst)==0)
         lijst = utilsunit.getdir(os.path.join(botssys,'outfile/confirm/trash/*'))
         self.failUnless(len(lijst)==6)
-        counter=0
-        for row in botslib.query(u'''SELECT idta,confirmed,confirmidta
+        counter = 0
+        for row in botslib.query('''SELECT idta,confirmed,confirmidta
                                 FROM    ta
                                 WHERE   status=%(status)s
                                 AND     statust=%(statust)s
@@ -136,7 +138,7 @@ class TestMain(unittest.TestCase):
                 break
         else:
             self.failUnless(counter!=0)
-        for row in botslib.query(u'''SELECT idta,confirmed,confirmidta
+        for row in botslib.query('''SELECT idta,confirmed,confirmidta
                                 FROM    ta
                                 WHERE   status=%(status)s
                                 AND     statust=%(statust)s
@@ -172,7 +174,7 @@ class TestMain(unittest.TestCase):
         lijst = utilsunit.getdir(os.path.join(botssys,'outfile/confirm/trash/*'))
         self.failUnless(len(lijst)==6)
         counter=0
-        for row in botslib.query(u'''SELECT idta,confirmed,confirmidta
+        for row in botslib.query('''SELECT idta,confirmed,confirmidta
                                 FROM    ta
                                 WHERE   status=%(status)s
                                 AND     statust=%(statust)s
@@ -193,7 +195,7 @@ class TestMain(unittest.TestCase):
                 break
         else:
             self.failUnless(counter!=0)
-        for row in botslib.query(u'''SELECT idta,confirmed,confirmidta
+        for row in botslib.query('''SELECT idta,confirmed,confirmidta
                                 FROM    ta
                                 WHERE   status=%(status)s
                                 AND     statust=%(statust)s
@@ -229,9 +231,10 @@ class TestMain(unittest.TestCase):
 
 
 if __name__ == '__main__':
-    pythoninterpreter = 'python2.7'
-    newcommand = [pythoninterpreter,'bots-engine.py',]
-    shutil.rmtree(os.path.join(botssys, 'outfile'),ignore_errors=True)    #remove whole output directory
+    pythoninterpreter = 'python'
+    newcommand = [pythoninterpreter, 'bots-engine',]
+    # remove whole output directory
+    shutil.rmtree(os.path.join(botssys, 'outfile'), ignore_errors=True)
     subprocess.call(newcommand)
     print('''expect:
     21 files received/processed in run.
@@ -239,8 +242,8 @@ if __name__ == '__main__':
     4 files with errors,
     30 files send in run.
     ''')
-    #connect to database etc
-    #check nrs confirmed etc.
+    # connect to database etc
+    # check nrs confirmed etc.
     botsinit.generalinit('config')
     botsinit.initenginelogging('engine')
     botsinit.connect()

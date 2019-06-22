@@ -88,6 +88,7 @@ setuptools.setup(
     classifiers=classifiers,
     install_requires=install_requires,
     tests_require=tests_require,
+    test_suite='tests.run_unitests',
     extras_require=extras_require,
     setup_requires=['pytest-runner'],
     entry_points={
