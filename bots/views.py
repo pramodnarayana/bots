@@ -597,12 +597,12 @@ def delete(request,*kw,**kwargs):
                     plugout_backup_core(request,*kw,**kwargs)        
                 botsglobal.logger.info(_('Start deleting in configuration.'))
                 if form.cleaned_data['deltransactions']:
-                    #while testing with very big loads, deleting gave error. Using raw SQL solved this.
-                    cursor = connection.cursor()
-                    cursor.execute('''DELETE FROM ta''')
-                    cursor.execute('''DELETE FROM filereport''')
-                    cursor.execute('''DELETE FROM report''')
-                    transaction.commit_unless_managed()
+                    # while testing with very big loads, deleting gave error. Using raw SQL solved this.
+                    with transaction.atomic():
+                        cursor = connection.cursor()
+                        cursor.execute('''DELETE FROM ta''')
+                        cursor.execute('''DELETE FROM filereport''')
+                        cursor.execute('''DELETE FROM report''')
                     messages.add_message(request, messages.INFO, _('Transactions are deleted.'))
                     botsglobal.logger.info(_('Transactions are deleted.'))
                     #clean data files
@@ -645,18 +645,18 @@ def delete(request,*kw,**kwargs):
                     messages.add_message(request, messages.INFO, notification)
                     botsglobal.logger.info(notification)
                 if form.cleaned_data['delcodelists']:
-                    #while testing with very big loads, deleting gave error. Using raw SQL solved this.
-                    cursor = connection.cursor()
-                    cursor.execute('''DELETE FROM ccode''')
-                    cursor.execute('''DELETE FROM ccodetrigger''')
-                    transaction.commit_unless_managed()
+                    # while testing with very big loads, deleting gave error. Using raw SQL solved this.
+                    with transaction.atomic():
+                        cursor = connection.cursor()
+                        cursor.execute('''DELETE FROM ccode''')
+                        cursor.execute('''DELETE FROM ccodetrigger''')
                     notification = _('User code lists are deleted.')
                     messages.add_message(request, messages.INFO, notification)
                     botsglobal.logger.info(notification)
                 if form.cleaned_data['delpersist']:
-                    cursor = connection.cursor()
-                    cursor.execute('''DELETE FROM persist''')
-                    transaction.commit_unless_managed()
+                    with transaction.atomic():
+                        cursor = connection.cursor()
+                        cursor.execute('''DELETE FROM persist''')
                     notification = _('Persist data is deleted.')
                     messages.add_message(request, messages.INFO, notification)
                     botsglobal.logger.info(notification)
