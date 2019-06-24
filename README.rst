@@ -13,7 +13,7 @@ Bots
 
 
 Bots is complete software for EDI (Electronic Data Interchange)
-Bots-Edi is a free, open-source EDI translator. It has the following features:
+Bots is an open source EDI translator with the following features:
 
 ::
 
@@ -24,9 +24,8 @@ Bots-Edi is a free, open-source EDI translator. It has the following features:
     - Bots is very flexible and can be configurated for your specific EDI needs.
 
 This is a fork of Bots, which was created by `Henk-Jan
-Ebbers`_. This fork was
-created in an effort to build a more collaborative community around this
-project.
+Ebbers`_, with somes contributions from bots-edi_ and mine.
+
 
 Getting Started
 ---------------
@@ -40,5 +39,13 @@ License
 Bots is licenced under GNU GENERAL PUBLIC LICENSE Version 3; for full
 text: http://www.gnu.org/copyleft/gpl.html
 
+
+Support
+-------
+
+Commercial support by EDI Intelligentsia, https://www.edi-intelligentsia.com
+
+
 .. _Henk-Jan Ebbers: http://bots.sourceforge.net/en/index.shtml
 .. _documentation: https://bots.readthedocs.io
+.. _bots-edi: https://github.com/bots-edi/bots
