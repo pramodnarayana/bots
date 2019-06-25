@@ -1,9 +1,7 @@
 from __future__ import unicode_literals
 
-import pkg_resources
-
 # Globals used by Bots
-version = pkg_resources.get_distribution('bots').version  # bots version
+version = '3.3.0'       # bots version
 db = None               # db-object
 ini = None              # ini-file-object that is read (bots.ini)
 logger = None           # logger or bots-engine
