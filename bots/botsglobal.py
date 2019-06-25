@@ -1,7 +1,9 @@
 from __future__ import unicode_literals
 
+from .__about__ import __version__
+
 # Globals used by Bots
-version = '3.3.0'       # bots version
+version = __version__   # bots version
 db = None               # db-object
 ini = None              # ini-file-object that is read (bots.ini)
 logger = None           # logger or bots-engine

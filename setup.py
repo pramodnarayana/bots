@@ -3,11 +3,17 @@
 """
 Setup for Bots open source EDI translator
 """
+import os
 import platform
 import setuptools
 
 
-version = '3.3.1rc3'
+setup_dir = os.path.abspath(os.path.dirname(__file__))
+
+about = {}
+with open(os.path.join(setup_dir, 'bots', '__about__.py')) as f:
+        exec(f.read(), about)
+
 
 long_description = """Bots is complete software for edi (Electronic Data Interchange):
     - translate:
@@ -72,15 +78,15 @@ classifiers = [
 ]
 
 setuptools.setup(
-    name='bots',
-    version=version,
-    author='hjebbers',
-    author_email='hjebbers@gmail.com',
-    url='https://gitlab.com/bots-ediint/bots',
-    description='Bots open source edi translator',
+    name=about['__title__'],
+    version=about['__version__'],
+    description=about['__summary__'],
+    author=about['__author__'],
+    author_email=about['__email__'],
+    url=about['__url__'],
     long_description=long_description,
     platforms='OS Independent (Written in an interpreted language)',
-    license='GNU General Public License (GPL)',
+    license=about['__license__'],
     keywords='edi edifact x12 tradacoms xml fixedfile csv',
     packages=setuptools.find_packages(),
     include_package_data=True,
