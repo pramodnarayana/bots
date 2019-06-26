@@ -52,13 +52,14 @@ extras_require = {
     # 'testing': tests_require,
 }
 
-
 # Add OS-specific dependencies
 operating_system = platform.system()
 if operating_system == 'Linux':
     install_requires.append('pyinotify')
 elif operating_system == 'Windows':
     install_requires.append('pywin32')
+
+python_requires = '>=2.7, !=3.0.*, !=3.1.*, !=3.2.*, !=3.3.*, <4'
 
 classifiers = [
     'Development Status :: 5 - Production/Stable',
@@ -68,6 +69,9 @@ classifiers = [
     'Programming Language :: Python :: 2.7',
     'Programming Language :: Python :: 3.4',
     'Programming Language :: Python :: 3.5',
+    'Programming Language :: Python :: 3.6',
+    'Programming Language :: Python :: 3.7',
+    'Programming Language :: Python :: 3.8',
     'License :: OSI Approved :: GNU General Public License (GPL)',
     'Topic :: Office/Business',
     'Topic :: Office/Business :: Financial',
@@ -91,6 +95,7 @@ setuptools.setup(
     packages=setuptools.find_packages(),
     include_package_data=True,
     zip_safe=False,
+    python_requires=python_requires,
     classifiers=classifiers,
     install_requires=install_requires,
     tests_require=tests_require,
