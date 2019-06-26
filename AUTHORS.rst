@@ -1,8 +1,8 @@
 Bots EDI Translator Team
-==================
+========================
 
 Original Authors
-===============
+================
 * Henk-Jan Ebbers
 
 Awesome Contributors
