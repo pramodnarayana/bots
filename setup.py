@@ -111,4 +111,10 @@ setuptools.setup(
             'bots-xml2botsgrammar = bots.xml2botsgrammar:start',
         ]
     },
+    project_urls={
+        'Bug Reports': 'https://gitlab.com/bots-ediint/bots/issues',
+        # 'Funding': '',
+        # 'Say Thanks!': '',
+        'Source': about['__url__'],
+    },
 )
