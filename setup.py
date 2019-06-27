@@ -12,7 +12,7 @@ setup_dir = os.path.abspath(os.path.dirname(__file__))
 
 about = {}
 with open(os.path.join(setup_dir, 'bots', '__about__.py')) as f:
-        exec(f.read(), about)
+    exec(f.read(), about)
 
 
 long_description = """Bots is complete software for edi (Electronic Data Interchange):
