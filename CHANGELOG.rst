@@ -7,19 +7,15 @@ Changelog
 
 - Full Python 3 support
 
-- Updated ``setup.py``.
+- Updated ``setup.py`` and build methods
 
 - Update for tests
-  [lwatteaux]
 
 - Latest CherryPy support
-  [lwatteaux]
 
 - Django 2 support
-  [lwatteaux]
 
 - New datetime picker from https://github.com/xdan/datetimepicker
-  [lwatteaux]
 
 - Restore jobqueueserver. It was broken in 3.3.0 because of unfinished
   python2/3-support. Fixes https://github.com/bots-edi/bots/issues/21.
