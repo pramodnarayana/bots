@@ -6,6 +6,7 @@ Setup for Bots open source EDI translator
 import os
 import platform
 import setuptools
+import sys
 
 
 setup_dir = os.path.abspath(os.path.dirname(__file__))
@@ -52,9 +53,11 @@ extras_require = {
     # 'testing': tests_require,
 }
 
-# Add OS-specific dependencies
+# Add specific OS dependencies
 operating_system = platform.system()
-if operating_system == 'Linux':
+if len(sys.argv) > 1 and 'bdist_wininst' in sys.argv[1:]:
+    install_requires.append('pywin32')
+elif operating_system == 'Linux':
     install_requires.append('pyinotify')
 elif operating_system == 'Windows':
     install_requires.append('pywin32')
