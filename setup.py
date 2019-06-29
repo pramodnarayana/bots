@@ -95,7 +95,7 @@ setuptools.setup(
     platforms='OS Independent (Written in an interpreted language)',
     license=about['__license__'],
     keywords='edi edifact x12 tradacoms xml fixedfile csv',
-    packages=setuptools.find_packages(),
+    packages=setuptools.find_packages(where='.', exclude=['tests']),
     include_package_data=True,
     zip_safe=False,
     python_requires=python_requires,
