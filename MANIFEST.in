@@ -1,7 +1,10 @@
 include *.rst
+include botslogo.bmp
+include postinstall-bots-*
 
 recursive-include bots *
 recursive-include scripts *
+recursive-include requirements *
 recursive-include tests *
 
 global-exclude *.py[cod]
