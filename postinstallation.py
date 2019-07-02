@@ -24,7 +24,7 @@ def start():
     # python version dependencies
     version = str(sys.version_info[0]) + str(sys.version_info[1])
     if version <= '26':
-        raise Exception('Wrong python version, use python 2.7.* or python >= 3.4.*')
+        raise Exception('Wrong python version, use python2 2.7.* or python3 >= 3.4.*')
         
     botsdir = os.path.dirname(botsglobal.__file__)
     print('    Installed bots in "%s".' % (botsdir))
