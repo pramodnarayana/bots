@@ -1,4 +1,5 @@
 # -*- coding: utf-8 -*-
+"""Django settings for bots project."""
 from __future__ import unicode_literals
 
 import os
@@ -6,7 +7,6 @@ import platform
 import bots
 
 
-# Django settings for bots project.
 PROJECT_PATH = os.path.abspath(os.path.dirname(bots.__file__))
 
 BOTSENV = os.getenv('BOTSENV')
@@ -51,7 +51,7 @@ DATABASES = {
         #~ 'NAME': 'botsdb',
         #~ 'USER': 'bots',
         #~ 'PASSWORD': 'botsbots',
-        #~ 'HOST': '192.168.0.9',
+        #~ 'HOST': '127.0.0.1',
         #~ 'PORT': '3306',
         #~ 'OPTIONS': {'use_unicode':True,'charset':'utf8','init_command': 'SET storage_engine=INNODB'},
     #~ }
