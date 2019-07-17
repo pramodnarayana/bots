@@ -696,26 +696,31 @@ def delete(request,*kw,**kwargs):
     return django.shortcuts.redirect('/home')
 
 
-def runengine(request,*kw,**kwargs):
+def runengine(request, *kw, **kwargs):
+    """Start bots-engine from request parameters"""
     if request.method == 'GET':
         # cmd arguments:
         # 1. bots-engine
         # 2. environment (config).
         # 3. commandstorun (eg --new) and routes.
-        environment = '-c' + botsglobal.ini.get('directories','config_org')
+        environment = '-c' + botsglobal.ini.get('directories', 'config_org')
         lijst = ['bots-engine', environment]
         # get 3. commandstorun (eg --new) and routes via request
         if 'clparameter' in request.GET:
             lijst.append(request.GET['clparameter'])
-            
-        #either bots-engine is run directly or via jobqueue-server:
-        if botsglobal.ini.getboolean('jobqueue','enabled',False):   #run bots-engine via jobqueue-server; reports back if job is queued
+
+        # either bots-engine is run directly or via jobqueue-server
+        if botsglobal.ini.getboolean('jobqueue', 'enabled', False):
+            # run bots-engine via jobqueue-server; reports back if job is queued
             terug = job2queue.send_job_to_jobqueue(lijst)
             messages.add_message(request, messages.INFO, job2queue.JOBQUEUEMESSAGE2TXT[terug])
             botsglobal.logger.info(job2queue.JOBQUEUEMESSAGE2TXT[terug])
-        else:                                                       #run bots-engine direct.; reports back if bots-engien is started succesful. **not reported: problems with running.
-            botsglobal.logger.info(_('Run bots-engine with parameters: "%(parameters)s"'),{'parameters':unicode(lijst)})
-            #first check if another instance of bots-engine is running/if port is free
+        else:
+            # run bots-engine direct.
+            # reports back if bots-engine is started succesful. **not reported: problems with running.
+            botsglobal.logger.info(_('Run bots-engine with parameters: "%(parameters)s"'), {'parameters': unicode(lijst)})
+
+            # first check if another instance of bots-engine is running/if port is free
             try:
                 engine_socket = botslib.check_if_other_engine_is_running()
             except socket.error:
@@ -724,17 +729,21 @@ def runengine(request,*kw,**kwargs):
                 botsglobal.logger.info(notification)
                 return django.shortcuts.redirect('/home')
             else:
-                engine_socket.close()   #and close the socket
-            #run engine
+                # Close the socket
+                engine_socket.close()
+
+            # run engine
             try:
                 terug = subprocess.Popen(lijst).pid
             except Exception as msg:
-                notification = _('Errors while trying to run bots-engine: "%s".')%msg
+                notification = _('Errors while trying to run bots-engine: "%s".') % msg
                 messages.add_message(request, messages.ERROR, notification)
                 botsglobal.logger.info(notification)
             else:
                 messages.add_message(request, messages.INFO, _('Bots-engine is started.'))
+
     return django.shortcuts.redirect('/home')
+
 
 def sendtestmailmanagers(request,*kw,**kwargs):
     try:
@@ -754,8 +763,8 @@ def sendtestmailmanagers(request,*kw,**kwargs):
         messages.add_message(request, messages.ERROR, _('Sending test mail failed.'))
         botsglobal.logger.info(_('Sending test mail failed, error:\n%(txt)s'), {'txt':txt})
         return django.shortcuts.redirect('/home')
+
     notification = _('Sending test mail succeeded.')
     messages.add_message(request, messages.INFO, notification)
     botsglobal.logger.info(notification)
     return django.shortcuts.redirect('/home')
-
