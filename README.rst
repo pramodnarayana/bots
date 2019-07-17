@@ -1,5 +1,5 @@
-Bots
-========
+Bots EDI Translator
+===================
 
 .. image:: https://readthedocs.org/projects/bots/badge/?version=latest
     :alt: Documentation Status
@@ -10,41 +10,42 @@ Bots
    :target: https://raw.githubusercontent.com/bots-edi/bots/master/license.rst
    :alt: License
 
+|
+| Bots is complete software for EDI (Electronic Data Interchange),
+| with a powerfull translator engine.
+|
 
+Features
+--------
 
-Bots is complete software for EDI (Electronic Data Interchange)
-Bots is an open source EDI translator with the following features:
+- Supports of many file formats: EDIFACT, x12, Tradacoms, XML, json, csv, ...
+- Runs on Windows, Linux, OSX and Unix.
+- Bots is very stable.
+- Bots handles high volumes of EDI transactions.
+- Bots is very flexible and can be configurated for your specific EDI needs.
 
-::
-
-    - Supports all major EDI data formats: EDIFACT, x12, Tradacoms, XML.
-    - Runs on Windows, Linux, OSX and Unix.
-    - Bots is very stable.
-    - Bots handles high volumes of EDI transactions.
-    - Bots is very flexible and can be configurated for your specific EDI needs.
-
-This is a fork of Bots, which was created by `Henk-Jan
-Ebbers`_, with somes contributions from bots-edi_ and mine.
-
+|
+| This is a fork of Bots from `Henk-Jan Ebbers`_, with somes contributions from bots-edi_.
+|
 
 Getting Started
 ---------------
-
-The documentation_ is a great place to get
-started.
+|
+| The documentation_ is a great place to get started.
+|
 
 License
 -------
-
-Bots is licenced under GNU GENERAL PUBLIC LICENSE Version 3; for full
-text: http://www.gnu.org/copyleft/gpl.html
-
+|
+| Bots is licenced under GNU GENERAL PUBLIC LICENSE Version 3
+| Full license text here: http://www.gnu.org/copyleft/gpl.html
+|
 
 Support
 -------
-
-Commercial support by EDI Intelligentsia, https://www.edi-intelligentsia.com
-
+|
+| Commercial support by EDI Intelligentsia, https://www.edi-intelligentsia.com
+|
 
 .. _Henk-Jan Ebbers: http://bots.sourceforge.net/en/index.shtml
 .. _documentation: https://bots.readthedocs.io
