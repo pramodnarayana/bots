@@ -1,25 +1,34 @@
-from __future__ import unicode_literals
-from __future__ import print_function
+from __future__ import unicode_literals, print_function
+
+import os
+import shutil
+import socket
+import subprocess
 import sys
+import time
+import traceback
+
+import django
+from django.contrib import messages
+from django.core.mail import mail_managers
+from django.db import connection, transaction
+from django.db.models import Min
+from django.utils.translation import ugettext as _
+
+from . import (
+    forms,
+    models,
+    viewlib,
+    botslib,
+    pluglib,
+    botsglobal,
+    job2queue,
+    py2html,
+)
+from .botsconfig import *
+
 if sys.version_info[0] > 2:
     basestring = unicode = str
-import os
-import time
-import shutil
-import subprocess
-import traceback
-import socket
-import django
-from django.utils.translation import ugettext as _
-from django.contrib import messages
-from . import forms
-from . import models
-from . import viewlib
-from . import botslib
-from . import pluglib
-from . import botsglobal
-from . import py2html
-from .botsconfig import *
 
 
 def server_error(request, template_name='500.html'):
@@ -99,12 +108,12 @@ def incoming(request,*kw,**kwargs):
             form = forms.SelectIncoming()
             return django.shortcuts.render(request, form.template, {'form': form})    #go to the SelectIncoming form
         else:                                  #from menu:run->incoming
-            #~ print('XXXXXX1',repr(request.GET))
+            # print('XXXXXX1',repr(request.GET))
             lastrun = bool(viewlib.safe_int(request.GET.get('lastrun',0)))
             idroute = request.GET.get('idroute')
             cleaned_data = {'page':1,'sortedby':'idta','sortedasc':False,'lastrun':lastrun,'idroute':idroute} #go to default incoming-query using these default parameters
-    else: #request.method == 'POST'
-        print('XXXXXX2')
+    else: # request.method == 'POST'
+        # print('XXXXXX2')
         if 'fromselect' in request.POST:        #from SelectIncoming form
             formin = forms.SelectIncoming(request.POST)
             if not formin.is_valid():
@@ -470,12 +479,12 @@ def plugin(request,*kw,**kwargs):
         form = forms.UploadFileForm()
         return django.shortcuts.render(request,'bots/plugin.html',{'form': form})
     else:
-        if 'submit' in request.POST:        #coming from ViewIncoming, go to outgoing form using same criteria
+        if 'submit' in request.POST:  # coming from ViewIncoming, go to outgoing form using same criteria
             form = forms.UploadFileForm(request.POST, request.FILES)
             if form.is_valid():
-                #write backup plugin first
-                plugout_backup_core(request,*kw,**kwargs)        
-                #read the plugin
+                # write backup plugin first
+                plugout_backup_core(request, *kw, **kwargs)
+                # read the plugin
                 try:
                     if pluglib.read_plugin(request.FILES['file'].temporary_file_path()):
                         messages.add_message(request, messages.INFO, _('Overwritten existing files.'))
@@ -497,10 +506,10 @@ def plugin_index(request,*kw,**kwargs):
     if request.method == 'GET':
         return django.shortcuts.render(request,'bots/plugin_index.html')
     else:
-        if 'submit' in request.POST:        #coming from ViewIncoming, go to outgoing form using same criteria
-            #write backup plugin first
-            plugout_backup_core(request,*kw,**kwargs)        
-            #read the plugin
+        if 'submit' in request.POST:  # coming from ViewIncoming, go to outgoing form using same criteria
+            # write backup plugin first
+            plugout_backup_core(request, *kw, **kwargs)
+            # read the plugin
             try:
                 pluglib.read_index('index')
             except Exception as msg:
@@ -532,7 +541,7 @@ def plugout_index(request,*kw,**kwargs):
         
 def plugout_backup(request,*kw,**kwargs):
     if request.method == 'GET':
-        plugout_backup_core(request,*kw,**kwargs)        
+        plugout_backup_core(request, *kw, **kwargs)
     return django.shortcuts.redirect('/home')
         
 def plugout_backup_core(request,*kw,**kwargs):
@@ -591,10 +600,9 @@ def delete(request,*kw,**kwargs):
         if 'submit' in request.POST:
             form = forms.DeleteForm(request.POST)
             if form.is_valid():
-                from django.db import connection, transaction
                 if form.cleaned_data['delconfiguration'] or form.cleaned_data['delcodelists'] or form.cleaned_data['deluserscripts']:
-                    #write backup plugin first
-                    plugout_backup_core(request,*kw,**kwargs)        
+                    # write backup plugin first
+                    plugout_backup_core(request, *kw, **kwargs)
                 botsglobal.logger.info(_('Start deleting in configuration.'))
                 if form.cleaned_data['deltransactions']:
                     # while testing with very big loads, deleting gave error. Using raw SQL solved this.
@@ -613,7 +621,6 @@ def delete(request,*kw,**kwargs):
                     messages.add_message(request, messages.INFO, notification)
                     botsglobal.logger.info(notification)
                 elif form.cleaned_data['delacceptance']:
-                    from django.db.models import Min
                     list_file = []  #list of files for deletion in data-directory
                     report_idta_lowest = 0
                     for acc_report in models.report.objects.filter(acceptance=1): #for each acceptance report. is not very efficient.
@@ -706,7 +713,6 @@ def runengine(request,*kw,**kwargs):
             
         #either bots-engine is run directly or via jobqueue-server:
         if botsglobal.ini.getboolean('jobqueue','enabled',False):   #run bots-engine via jobqueue-server; reports back if job is queued
-            import job2queue
             terug = job2queue.send_job_to_jobqueue(lijst)
             messages.add_message(request, messages.INFO, job2queue.JOBQUEUEMESSAGE2TXT[terug])
             botsglobal.logger.info(job2queue.JOBQUEUEMESSAGE2TXT[terug])
@@ -744,7 +750,6 @@ def sendtestmailmanagers(request,*kw,**kwargs):
         messages.add_message(request, messages.ERROR, notification)
         return django.shortcuts.redirect('/home')
 
-    from django.core.mail import mail_managers
     try:
         mail_managers(_('testsubject'), _('test content of report'))
     except:
