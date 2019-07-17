@@ -698,16 +698,13 @@ def delete(request,*kw,**kwargs):
 
 def runengine(request,*kw,**kwargs):
     if request.method == 'GET':
-        #needed to find out right arguments:
-        # 1. python_executable_path. Problem in virtualenv. Use setting in bots.ini if there
-        # 2. botsengine_path. Problem in apache. Use setting in bots.ini if there
-        # 3. environment (config). OK
-        # 4. commandstorun (eg --new) and routes. OK
-        python_executable_path = botsglobal.ini.get('settings','python_executable_path',sys.executable)
-        botsengine_path = botsglobal.ini.get('settings','botsengine_path',os.path.join(os.path.dirname(os.path.abspath(sys.argv[0])),'bots-engine'))
+        # cmd arguments:
+        # 1. bots-engine
+        # 2. environment (config).
+        # 3. commandstorun (eg --new) and routes.
         environment = '-c' + botsglobal.ini.get('directories','config_org')
-        lijst = [python_executable_path,botsengine_path,environment]
-        # get 4. commandstorun (eg --new) and routes via request
+        lijst = ['bots-engine', environment]
+        # get 3. commandstorun (eg --new) and routes via request
         if 'clparameter' in request.GET:
             lijst.append(request.GET['clparameter'])
             
