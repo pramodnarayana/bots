@@ -7,16 +7,16 @@ TARGET_VERSION ?= 3.7.4
 include mkdist/dist.mk
 
 # python wheel
-# bdist_wheel_args ?= --build-number=
+# bdist_wheel_args += --build-number=
 
 # Red Hat (centos/fedora) .rpm
-bdist_rpm_args ?= --source-only
+bdist_rpm_args += --source-only
 
 # windows
-# bdist_wininst_args ?=
-# bdist_msi_args ?=
+bdist_wininst_args += --title="Bots open source edi translator $(VERSION)"
+# bdist_msi_args +=
 
-RELEASE_EXT ?= .whl
+RELEASE_EXT := .whl
 
 AUTO_CLEAN := 0
 
