@@ -15,12 +15,9 @@ about = {}
 with open(os.path.join(setup_dir, 'bots', '__about__.py')) as f:
     exec(f.read(), about)
 
-long_description = """Bots is complete software for edi (Electronic Data Interchange):
-    - translate:
-        All major edi data formats are supported: edifact, x12, tradacoms, xml, json, flat
-    - communicate:
-        http, ftp, email and custom made
-"""
+with open(os.path.join(setup_dir, 'README.rst')) as rst:
+    long_description = rst.read()
+
 test_suite = 'tests.run_unitests'
 
 setup_requires = [
