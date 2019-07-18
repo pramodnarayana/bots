@@ -71,18 +71,19 @@ def start():
 
     try:
         create_shortcut(
-            sys.executable,
+            join(scriptpath, 'bots-webserver.exe'),
             'bots open source edi translator',
             join(shortcutdir, 'bots-webserver.lnk'),
-            join(scriptpath, 'bots-webserver-script.py'),
+            '',  # Params
             '',  # workdir
             join(botsdir, 'static', 'images', 'favicon.ico')
         )
+        file_created(join(shortcutdir, 'bots-webserver.lnk'))
         shutil.copy(
             join(shortcutdir, 'bots-webserver.lnk'),
             join(DESKTOP_FOLDER, 'bots-webserver.lnk'),
         )
-        file_created(join(shortcutdir, 'bots-webserver.lnk'))
+        file_created(join(DESKTOP_FOLDER, 'bots-webserver.lnk'))
     except:
         print('    Failed to install shortcut/link for bots in your menu.')
     else:
