@@ -16,13 +16,16 @@ bdist_rpm_args ?= --source-only
 # bdist_wininst_args ?=
 # bdist_msi_args ?=
 
+RELEASE_EXT ?= .whl
 
 AUTO_CLEAN := 0
 
 THIRDPARTY_DIR := $(SDIST_DIR)/bots/install
 
 
-all: distinfos sdist
+.PHONY: all
+all: distinfos bdist_wheel
+
 
 .PHONY: test pytest
 test pytest:
