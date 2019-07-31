@@ -54,7 +54,7 @@ extras_require = {
     # Tests
     'testing': tests_require,
 
-    ':python_version <= "3.4"': ['Cherrypy==16.0.3'],
+    ':python_version <= "3.4"': ['Cherrypy==16.0.3', 'django<2'],
     ':python_version == "3.4"': ['django<2.1'],
     # OS dependencies
     ':sys_platform == "linux" or sys_platform == "linux2"': ['pyinotify'],
