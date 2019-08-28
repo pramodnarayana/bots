@@ -97,5 +97,6 @@ nosetests.xml
 coverage.xml
 
 # virtualenv
+.venv/
 venv/
 ENV/
