@@ -46,7 +46,7 @@ def start():
     Routes: list of routes to run. Default: all active routes (in the database)
 
     '''%{'name':os.path.basename(sys.argv[0]),'version':botsglobal.version}
-    configdir = 'config'
+    configdir = None
     commandspossible = ['--automaticretrycommunication','--resend','--rereceive','--new']
     commandstorun = []
     routestorun = []    #list with routes to run

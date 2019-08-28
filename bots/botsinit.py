@@ -36,14 +36,24 @@ class BotsConfig(ConfigParser.RawConfigParser):
         else:
             return default
 
-def generalinit(configdir):
-    ##########################################################################
-    #Configdir: settings.py & bots.ini#########################################
-    #Configdir MUST be importable. So configdir is relative to PYTHONPATH. Try several options for this import.
-    try:                        #first check if is configdir outside bots-directory: import configdir.settings.py
+
+def generalinit(configdir=None):
+    # #########################################################################
+    # Configdir: settings.py & bots.ini #######################################
+    # Configdir MUST be importable. So configdir is relative to PYTHONPATH.
+    # Try several options for this import.
+    botsenv = botsglobal.botsenv = os.environ.get('BOTSENV')
+    if not configdir:
+        configdir = os.environ.get('BOTS_CONFIG_DIR', 'config_' + botsenv if botsenv else 'config')
+
+    botsglobal.configdir = configdir
+
+    try:
+        # first check if is configdir outside bots-directory: import configdir.settings.py
         importnameforsettings = os.path.normpath(os.path.join(configdir,'settings')).replace(os.sep,'.')
         settings = botslib.botsbaseimport(importnameforsettings)
-    except ImportError:         #normal: configdir is in bots directory: import bots.configdir.settings.py
+    except ImportError:
+        # normal: configdir is in bots directory: import bots.configdir.settings.py
         try:
             importnameforsettings = os.path.normpath(os.path.join('bots',configdir,'settings')).replace(os.sep,'.')
             settings = botslib.botsbaseimport(importnameforsettings)

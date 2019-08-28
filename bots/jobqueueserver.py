@@ -145,7 +145,7 @@ def start():
         -c<directory>   directory for configuration files (default: config).
         
     """ % {'name':os.path.basename(sys.argv[0]), 'version': 3.3}
-    configdir = 'config'
+    configdir = None
     for arg in sys.argv[1:]:
         if arg.startswith('-c'):
             configdir = arg[2:]
@@ -158,7 +158,7 @@ def start():
     # ***end handling command line arguments**************************
     botsinit.generalinit(configdir)  # find locating of bots, configfiles, init paths etc.
     if not botsglobal.ini.getboolean('jobqueue', 'enabled', False):
-        print('Error: bots jobqueue cannot start; not enabled in %s/bots.ini' % configdir)
+        print('Error: bots jobqueue cannot start; not enabled in %s/bots.ini' % botsglobal.configdir)
         sys.exit(1)
     nr_threads = 2  # botsglobal.ini.getint('jobqueue','nr_threads')
     process_name = 'jobqueue'

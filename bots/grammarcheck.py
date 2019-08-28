@@ -20,7 +20,7 @@ def startmulti(grammardir,editype):
         grammardir: directory with gramars (eg bots/usersys/grammars/edifact)
         editype: eg edifact
     '''
-    configdir = 'config'
+    configdir = None
     botsinit.generalinit(configdir)     #find locating of bots, configfiles, init paths etc.
     process_name = 'grammarcheck'
     botsglobal.logger = botsinit.initenginelogging(process_name)
@@ -60,7 +60,7 @@ def start():
         %(name)s -cconfig  C:/python27/lib/site-packages/bots/usersys/grammars/edifact/ORDERSD96AUNEAN008.py
         
     '''%{'name':os.path.basename(sys.argv[0]),'version':botsglobal.version}
-    configdir = 'config'
+    configdir = None
     editype =''
     messagetype = ''
     for arg in sys.argv[1:]:

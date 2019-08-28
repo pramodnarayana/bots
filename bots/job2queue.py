@@ -56,7 +56,7 @@ def start():
         %(name)s -p1 python2.7 /usr/local/bin/bots-engine -cconfig2 myroute
         
     '''%{'name':os.path.basename(sys.argv[0]),'version':botsglobal.version}
-    configdir = 'config'    #default value
+    configdir = None
     priority = 5            #default value
     task_args = []
     for arg in sys.argv[1:]:
@@ -81,7 +81,7 @@ def start():
     #***end handling command line arguments**************************
     botsinit.generalinit(configdir)         #needed to read config
     if not botsglobal.ini.getboolean('jobqueue','enabled',False):
-        print('Error: bots jobqueue cannot start; not enabled in %s/bots.ini'%(configdir))
+        print('Error: bots jobqueue cannot start; not enabled in %s/bots.ini' % (botsglobal.configdir))
         sys.exit(1)
         
     terug = send_job_to_jobqueue(task_args,priority)

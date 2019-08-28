@@ -138,7 +138,7 @@ def start():
         -c<directory>   directory for configuration files (default: config).
         
     '''%{'name':os.path.basename(sys.argv[0]),'version':botsglobal.version}
-    configdir = 'config'
+    configdir = None
     for arg in sys.argv[1:]:
         if arg.startswith('-c'):
             configdir = arg[2:]
@@ -151,12 +151,14 @@ def start():
     #***end handling command line arguments**************************
     botsinit.generalinit(configdir)     #find locating of bots, configfiles, init paths etc.
     if not botsglobal.ini.getboolean('jobqueue','enabled',False):
-        print('Error: bots jobqueue cannot start; not enabled in %s/bots.ini'%(configdir))
+        print('Error: bots jobqueue cannot start; not enabled in %s/bots.ini' % (
+            botsglobal.configdir))
         sys.exit(1)
     process_name = 'dirmonitor'
     logger = botsinit.initserverlogging(process_name)
-    logger.log(25,'Bots %(process_name)s started.',{'process_name':process_name})
-    logger.log(25,'Bots %(process_name)s configdir: "%(configdir)s".',{'process_name':process_name,'configdir':botsglobal.ini.get('directories','config')})
+    logger.log(25, 'Bots %(process_name)s started.', {'process_name': process_name})
+    logger.log(25, 'Bots %(process_name)s configdir: "%(configdir)s".', {
+        'process_name': process_name, 'configdir': botsglobal.ini.get('directories','config')})
     
     botsenginepath = os.path.join(os.path.dirname(os.path.abspath(sys.argv[0])),'bots-engine')  # get path to bots-engine
     cond = threading.Condition()
@@ -207,10 +209,16 @@ def start():
                 if current_time - last_time >= timeout:  #cond.wait returned probably because of a timeout
                     try:
                         for task in tasks:
-                            logger.info('Send to queue "%(path)s %(config)s %(task)s".',{'path':botsenginepath,'config':'-c' + configdir,'task':task})
-                            job2queue.send_job_to_jobqueue([sys.executable,botsenginepath,'-c' + configdir,task])
+                            logger.info(
+                                'Send to queue "%(path)s %(config)s %(task)s".',
+                                {'path': botsenginepath, 'config': '-c' + botsglobal.configdir, 'task': task})
+                            job2queue.send_job_to_jobqueue([
+                                sys.executable,
+                                botsenginepath,
+                                '-c' + botsglobal.configdir,
+                                task])
                     except Exception as msg:
-                        logger.info('Error in running task: "%(msg)s".',{'msg':msg})
+                        logger.info('Error in running task: "%(msg)s".', {'msg': msg})
                     tasks.clear()
                     active_receiving = False
                 else:                                   #cond.wait returned probably because of a timeout
