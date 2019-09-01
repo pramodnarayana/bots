@@ -4,6 +4,7 @@
 {% block title %}Bots {{ bots_environment_text }} {{ bots_http_path }}{% endblock %}
 
 {% block extrahead %}
+{{ block.super }}
 <link rel="icon" type="image/png" href="{% static "images/favicon.ico" %}">
 <link rel="stylesheet" type="text/css" href="{% static "css/bots.css" %}">
 {% endblock %}
