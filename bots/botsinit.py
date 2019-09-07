@@ -42,68 +42,78 @@ def generalinit(configdir=None):
     # Configdir: settings.py & bots.ini #######################################
     # Configdir MUST be importable. So configdir is relative to PYTHONPATH.
     # Try several options for this import.
-    botsenv = botsglobal.botsenv = os.environ.get('BOTSENV')
     if not configdir:
-        configdir = os.environ.get('BOTS_CONFIG_DIR', 'config_' + botsenv if botsenv else 'config')
-
+        configdir = os.path.normpath(os.environ.get('BOTS_CONFIG_DIR', 'config'))
     botsglobal.configdir = configdir
-
     try:
         # first check if is configdir outside bots-directory: import configdir.settings.py
-        importnameforsettings = os.path.normpath(os.path.join(configdir,'settings')).replace(os.sep,'.')
+        importnameforsettings = os.path.normpath(os.path.join(configdir, 'settings')).replace(os.sep, '.')
         settings = botslib.botsbaseimport(importnameforsettings)
     except ImportError:
         # normal: configdir is in bots directory: import bots.configdir.settings.py
         try:
-            importnameforsettings = os.path.normpath(os.path.join('bots',configdir,'settings')).replace(os.sep,'.')
+            importnameforsettings = os.path.normpath(os.path.join('bots', configdir, 'settings')).replace(os.sep,'.')
             settings = botslib.botsbaseimport(importnameforsettings)
-        except ImportError:     #set pythonpath to config directory first
-            if not os.path.exists(configdir):    #check if configdir exists.
-                raise botslib.PanicError('In initilisation: path to configuration does not exists: "%(configdir)s".',{'configdir':configdir})
+        except ImportError:     # set pythonpath to config directory first
+            if not os.path.exists(configdir):    # check if configdir exists.
+                raise botslib.PanicError(
+                    'In initilisation: path to configuration does not exists: "%(configdir)s".',
+                    {'configdir': configdir})
             addtopythonpath = os.path.abspath(os.path.dirname(configdir))
             moduletoimport = os.path.basename(configdir)
-            sys.path.append(addtopythonpath)
-            importnameforsettings = os.path.normpath(os.path.join(moduletoimport,'settings')).replace(os.sep,'.')
+            if addtopythonpath not in sys.path:
+                sys.path.append(addtopythonpath)
+            importnameforsettings = '.'.join((moduletoimport, 'settings'))
             settings = botslib.botsbaseimport(importnameforsettings)
-    #settings is imported, so now we know where to find settings.py: importnameforsettings
-    #note: the imported settings.py itself is NOT used, this is doen via django.conf.settings
+
+    # settings is imported, so now we know where to find settings.py: importnameforsettings
+    # note: the imported settings.py itself is NOT used, this is doen via django.conf.settings
     configdirectory = os.path.abspath(os.path.dirname(settings.__file__))
-    #Read configuration-file bots.ini.
+    # Read configuration-file bots.ini.
     botsglobal.ini = BotsConfig()
     botsglobal.ini.read(os.path.join(configdirectory,'bots.ini'))
     # 'directories','botspath': absolute path for bots directory
     botsglobal.ini.set('directories','botspath',os.path.abspath(os.path.dirname(__file__)))
     # 'directories','config': absolute path for config directory
     botsglobal.ini.set('directories','config',configdirectory)
-    #set config as originally received; used in starting engine via bots-monitor
+    # set config as originally received; used in starting engine via bots-monitor
     botsglobal.ini.set('directories','config_org',configdir)
     
-    ############################################################################
-    #Usersys####################################################################
-    #usersys MUST be importable. So usersys is relative to PYTHONPATH. Try several options for this import.
-    usersys = botsglobal.ini.get('directories','usersys','usersys')
-    try:                        #usersys outside bots-directory: import usersys
-        importnameforusersys = os.path.normpath(usersys).replace(os.sep,'.')
+    # ##########################################################################
+    # Usersys ##################################################################
+    # usersys MUST be importable. So usersys is relative to PYTHONPATH.
+    # Try several options for this import.
+    usersys = os.path.normpath(botsglobal.ini.get('directories', 'usersys', 'usersys'))
+    try:
+        # usersys outside bots-directory: import usersys
+        importnameforusersys = usersys.replace(os.sep,'.')
         importedusersys = botslib.botsbaseimport(importnameforusersys)
-    except ImportError:         #usersys is in bots directory: import bots.usersys
+    except ImportError:
         try:
-            importnameforusersys = os.path.normpath(os.path.join('bots',usersys)).replace(os.sep,'.')
+            # usersys is in bots directory: import bots.usersys
+            importnameforusersys = os.path.join('bots', usersys).replace(os.sep,'.')
             importedusersys = botslib.botsbaseimport(importnameforusersys)
-        except ImportError:     #set pythonpath to usersys directory first
-            if not os.path.exists(usersys):    #check if configdir exists.
-                raise botslib.PanicError('In initilisation: path to configuration does not exists: "%(usersys)s".',{'usersys':usersys})
-            addtopythonpath = os.path.abspath(os.path.dirname(usersys))     #????
-            moduletoimport = os.path.basename(usersys)
-            sys.path.append(addtopythonpath)
-            importnameforusersys = os.path.normpath(usersys).replace(os.sep,'.')
+        except ImportError:     # set pythonpath to usersys directory first
+            if not os.path.exists(usersys):    # check if configdir exists.
+                raise botslib.PanicError(
+                    'In initilisation: path to configuration does not exists: "%(usersys)s".',
+                    {'usersys': usersys})
+            # Usersys directory is absolute path
+            addtopythonpath = os.path.abspath(os.path.dirname(usersys))
+            importnameforusersys = os.path.basename(usersys)
+            if addtopythonpath not in sys.path:
+                sys.path.append(addtopythonpath)
             importedusersys = botslib.botsbaseimport(importnameforusersys)
+
     # 'directories','usersysabs': absolute path for config usersysabs
-    botsglobal.ini.set('directories','usersysabs',os.path.abspath(os.path.dirname(importedusersys.__file__)))    #???Find pathname usersys using imported usersys
+    # Find pathname usersys using imported usersys
+    botsglobal.ini.set('directories', 'usersysabs', importedusersys.__path__[0])
     # botsglobal.usersysimportpath: used for imports from usersys
     botsglobal.usersysimportpath = importnameforusersys
-    botsglobal.ini.set('directories','templatehtml',botslib.join(botsglobal.ini.get('directories','usersysabs'),'grammars/templatehtml/templates'))
-    ############################################################################
-    #Botssys####################################################################
+    botsglobal.ini.set('directories', 'templatehtml', botslib.join(
+        botsglobal.ini.get('directories', 'usersysabs'), 'grammars/templatehtml/templates'))
+    # ###########################################################################
+    # Botssys####################################################################
     # 'directories','botssys': absolute path for config botssys
     botssys = botsglobal.ini.get('directories','botssys','botssys')
     botsglobal.ini.set('directories','botssys_org',botssys)             #store original botssys setting

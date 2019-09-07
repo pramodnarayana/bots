@@ -14,5 +14,4 @@ currentrun = None       # needed for minta4query
 routeid = ''            # current route. This is used to set routeid for Processes.
 confirmrules = []       # confirmrules are read into memory at start of run
 not_import = set()      # register modules that are not importable
-botsenv = None
 configdir = None
