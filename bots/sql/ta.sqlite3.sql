@@ -1,5 +1,3 @@
-DROP TABLE ta ;
-
 CREATE TABLE ta (
     idta integer PRIMARY KEY AUTOINCREMENT,
     statust integer DEFAULT 0,

@@ -1,5 +1,3 @@
-DROP TABLE ta ;
-
 CREATE TABLE ta (
     idta serial primary key,
     statust integer DEFAULT 0,

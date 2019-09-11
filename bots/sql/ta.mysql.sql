@@ -1,5 +1,3 @@
-DROP TABLE ta ;
-
 CREATE TABLE ta (
     idta integer PRIMARY KEY AUTO_INCREMENT,
     statust integer DEFAULT 0,
@@ -35,7 +33,7 @@ CREATE TABLE ta (
     confirmidta integer DEFAULT 0,
     envelope varchar(35) DEFAULT '',
     botskey varchar(64) DEFAULT '',
-    cc varchar(512) DEFAULT '', 
+    cc varchar(512) DEFAULT '',
     rsrv1 varchar(35) DEFAULT '',
     rsrv2 integer DEFAULT 0,
     rsrv3 varchar(35) DEFAULT '',
