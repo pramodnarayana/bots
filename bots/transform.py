@@ -133,7 +133,10 @@ def _translate_one_file(row,routedict,endstatus,userscript,scriptname):
                     elif isinstance(doalttranslation,dict):
                         #some extended cases; a dict is returned that contains 'instructions' for some type of chained translations
                         if 'type' not in doalttranslation or 'alt' not in doalttranslation:
-                            raise botslib.BotsError(_('Mappingscript returned "%(alt)s". This dict should not have "type" and "alt.'),{'alt':doalttranslation})
+                            raise botslib.BotsError(
+                                _('Mappingscript returned "%(alt)s". This dict should not have "type" and "alt".'),
+                                {'alt': doalttranslation}
+                            )
                         if alt_from_previous_run == doalttranslation['alt']:
                             number_of_loops_with_same_alt += 1
                         else:
