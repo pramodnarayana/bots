@@ -232,7 +232,7 @@ def connect():
             cursorclass=cursors.DictCursor,
             **botsglobal.settings.DATABASES['default']['OPTIONS']
         )
-    elif db_engine == 'django.db.backends.postgresql_psycopg2':
+    elif db_engine.startswith('django.db.backends.postgresql'):
         import psycopg2
         import psycopg2.extensions
         import psycopg2.extras
