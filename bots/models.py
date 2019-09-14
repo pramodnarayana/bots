@@ -142,14 +142,19 @@ def getroutelist():  # needed because the routeid is needed (and this is not the
 
 def getinmessagetypes():
     return [DEFAULT_ENTRY] + [(l, l) for l in translate.objects.values_list('frommessagetype', flat=True).order_by('frommessagetype').distinct()]
+
 def getoutmessagetypes():
     return [DEFAULT_ENTRY] + [(l, l) for l in translate.objects.values_list('tomessagetype', flat=True).order_by('tomessagetype').distinct()]
+
 def getallmessagetypes():
     return [DEFAULT_ENTRY] + [(l, l) for l in sorted(set(list(translate.objects.values_list('tomessagetype', flat=True).all()) + list(translate.objects.values_list('frommessagetype', flat=True).all())))]
+
 def getpartners():
     return [DEFAULT_ENTRY] + [(l, '%s (%s)' % (l, n)) for (l, n) in partner.objects.values_list('idpartner', 'name').filter(active=True)]
+
 def getfromchannels():
     return [DEFAULT_ENTRY] + [(l, '%s (%s)' % (l, t)) for (l, t) in channel.objects.values_list('idchannel', 'type').filter(inorout='in')]
+
 def gettochannels():
     return [DEFAULT_ENTRY] + [(l, '%s (%s)' % (l, t)) for (l, t) in channel.objects.values_list('idchannel', 'type').filter(inorout='out')]
 
@@ -263,6 +268,7 @@ class confirmrule(models.Model):
     class Meta:
         db_table = 'confirmrule'
         verbose_name = _('confirm rule')
+        verbose_name_plural = _('confirm rules')
         ordering = [
             'confirmtype',
             'ruletype',
@@ -325,30 +331,33 @@ class channel(models.Model):
     )  # 20120828: not used anymore; in database is NOT NULL
     host = StripCharField(max_length=256, blank=True)
     port = models.PositiveIntegerField(default=0, blank=True, null=True)
-    username = StripCharField(max_length=35, blank=True)
+    username = StripCharField(max_length=35, blank=True, verbose_name=_('username'))
     secret = StripCharField(max_length=35, blank=True, verbose_name=_('password'))
     starttls = models.BooleanField(
         default=False,
-        verbose_name='No check from-address',
+        verbose_name=_('No check from-address'),
         help_text=_('Do not check if incoming "from" email addresses is known.'),
     )  # 20091027: used as 'no check on "from:" email address'
     apop = models.BooleanField(
         default=False,
-        verbose_name='No check to-address',
+        verbose_name=_('No check to-address'),
         help_text=_('Do not check if incoming "to" email addresses is known.'),
     )  # 20110104: used as 'no check on "to:" email address'
     remove = models.BooleanField(
         default=False,
+        verbose_name=_('remove'),
         help_text=_(
             'Delete incoming edi files after reading.<br>Use in production else files are read again and again.'
         ),
     )
     path = StripCharField(
-        max_length=256, blank=True
+        max_length=256, blank=True,
+        verbose_name=_('path'),
     )  # different from host - in ftp both host and path are used
     filename = StripCharField(
         max_length=256,
         blank=True,
+        verbose_name=_('filename'),
         help_text=_(
             'Incoming: use wild-cards eg: "*.edi".<br>Outgoing: many options, see <a target="_blank" href="http://code.google.com/p/bots/wiki/Filenames">wiki</a>.<br>Advised: use "*" in filename (is replaced by unique counter per channel).<br>eg "D_*.edi" gives D_1.edi, D_2.edi, etc.'
         ),
@@ -367,7 +376,9 @@ class channel(models.Model):
         help_text=_('Use system file locks for reading or writing edi files (windows, *nix).'),
     )
     parameters = StripCharField(
-        max_length=70, blank=True, help_text=_('For use in user communication scripting.')
+        max_length=70, blank=True,
+        verbose_name=_('Parameters'),
+        help_text=_('For use in user communication scripting.')
     )
     ftpaccount = StripCharField(
         max_length=35,
@@ -469,11 +480,13 @@ class channel(models.Model):
         )
 
     communicationscript.allow_tags = True
-    communicationscript.short_description = 'User script'
+    communicationscript.short_description = _('User script')
 
     class Meta:
         ordering = ['idchannel']
         db_table = 'channel'
+        verbose_name = _('channel')
+        verbose_name_plural = _('channels')
 
     def __str__(self):
         return self.idchannel + ' (' + self.type + ')'
@@ -534,6 +547,8 @@ class partner(models.Model):
     class Meta:
         ordering = ['idpartner']
         db_table = 'partner'
+        verbose_name = _('partner')
+        verbose_name_plural = _('partners')
 
     def __str__(self):
         return unicode(self.idpartner) + ' (' + unicode(self.name) + ')'
@@ -548,6 +563,8 @@ class partnergroep(partner):
         proxy = True
         ordering = ['idpartner']
         db_table = 'partner'
+        verbose_name = _('partnergroup')
+        verbose_name_plural = _('partnergroups')
 
 
 @python_2_unicode_compatible
@@ -662,6 +679,7 @@ class translate(models.Model):
     class Meta:
         db_table = 'translate'
         verbose_name = _('translation rule')
+        verbose_name_plural = _('translation rules')
         ordering = ['fromeditype', 'frommessagetype', 'frompartner', 'topartner', 'alt']
 
     def __str__(self):
@@ -745,7 +763,7 @@ class routes(models.Model):
         max_length=35,
         default='',
         blank=True,
-        verbose_name='Alternative translation',
+        verbose_name=_('Alternative translation'),
         help_text=_(
             'Only use if there is more than one "translation" for the same editype and messagetype.'
         ),
@@ -792,7 +810,7 @@ class routes(models.Model):
     translateind = models.IntegerField(
         default=1,
         choices=TRANSLATETYPES,
-        verbose_name='translate',
+        verbose_name=_('translate'),
         help_text=_('Indicates what to do with incoming files for this route(part).'),
     )
     notindefaultrun = models.BooleanField(
@@ -809,6 +827,7 @@ class routes(models.Model):
     defer = models.BooleanField(
         default=False,
         blank=True,
+        verbose_name=_('Defer'),
         help_text=_(
             'Set ready for communication, defer actual communication. Communication is done later in another route(-part).'
         ),
@@ -844,7 +863,7 @@ class routes(models.Model):
         return not self.notindefaultrun
 
     indefaultrun.boolean = True
-    indefaultrun.short_description = 'Default run'
+    indefaultrun.short_description = _('Default run')
 
     class Meta:
         db_table = 'routes'
