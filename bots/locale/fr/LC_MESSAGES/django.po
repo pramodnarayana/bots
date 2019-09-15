@@ -1,13 +1,13 @@
 # SOME DESCRIPTIVE TITLE.
 # Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
 # This file is distributed under the same license as the PACKAGE package.
-# Ludovic WATTEAUX <l.watteaux@free.fr>, 2013
+# Ludovic WATTEAUX <ludovic.watteaux@gmail.com>, 2019
 #
 msgid ""
 msgstr ""
 "Project-Id-Version: Bots Open Source EDI Translator 3.2\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2019-09-14 18:50+0200\n"
+"POT-Creation-Date: 2019-09-15 22:03+0200\n"
 "PO-Revision-Date: 2013-12-28 17:40+0100\n"
 "Last-Translator: Ludovic WATTEAUX <l.watteaux@free.fr>\n"
 "Language-Team: French <LL@li.org>\n"
@@ -590,6 +590,182 @@ msgid ""
 msgstr ""
 "Création de l'enveloppe \"%(editype)s.%(messagetype)s\", erreur:\n"
 "%(txt)s"
+
+#: forms.py:60 forms.py:142
+msgid "Filename"
+msgstr "Fichier"
+
+#: forms.py:62 forms.py:144 models.py:33 templates/bots/detail.html:27
+#: templates/bots/incoming.html:38 templates/bots/process.html:25
+#: templates/bots/reports.html:23
+msgid "Error"
+msgstr "Erreur"
+
+#: forms.py:105 templates/bots/confirm.html:32 templates/bots/detail.html:25
+#: templates/bots/document.html:20 templates/bots/filer.html:25
+msgid "Reference"
+msgstr "Référence"
+
+#: forms.py:233
+msgid "Plugin to read"
+msgstr "Plugin à importer"
+
+#: forms.py:243
+msgid "Database configuration"
+msgstr "Configuration de la base de données"
+
+#: forms.py:244
+msgid "Routes, channels, translations, partners, etc. from the database."
+msgstr "Routes, canaux, traductions, partenaires, etc."
+
+#: forms.py:249
+msgid "User code lists"
+msgstr "Codes list utilisateur"
+
+#: forms.py:250
+msgid "Your user code data from the database."
+msgstr "Données des codes list utilisateur."
+
+#: forms.py:255
+msgid "Script files"
+msgstr "Scripts"
+
+#: forms.py:256
+msgid "[bots/usersys] Grammars, mapping scrips, routes scripts, etc."
+msgstr ""
+
+#: forms.py:261
+msgid "Input files"
+msgstr "Fichiers entrants"
+
+#: forms.py:262
+msgid "[bots/botssys/infile] Example/test edi files."
+msgstr ""
+
+#: forms.py:267
+msgid "Edifact character sets"
+msgstr ""
+
+#: forms.py:268
+msgid "[bots/usersys/charsets] Seldom needed, only if changed."
+msgstr ""
+
+#: forms.py:273
+msgid "Database transactions"
+msgstr "Transaction base de données"
+
+#: forms.py:275
+msgid ""
+"Transaction details of all bots runs from the database. Only for support "
+"purposes, on request. May generate a very large plugin!"
+msgstr ""
+
+#: forms.py:281
+msgid "All transaction files"
+msgstr "Tous les fichiers de la transaction"
+
+#: forms.py:283
+msgid ""
+"[bots/botssys/data] Copies of all incoming, intermediate and outgoing files. "
+"Only for support purposes, on request. May generate a very large plugin!"
+msgstr ""
+
+#: forms.py:289
+msgid "Log files"
+msgstr "Fichiers de log"
+
+#: forms.py:291
+msgid ""
+"[bots/botssys/logging] Log files from engine, webserver etc. Only for "
+"support purposes, on request."
+msgstr ""
+
+#: forms.py:297
+msgid "Configuration files"
+msgstr "Fichiers de configuration"
+
+#: forms.py:299
+msgid ""
+"[bots/config] Your customised configuration files. Only for support "
+"purposes, on request."
+msgstr ""
+
+#: forms.py:305
+msgid "SQLite database"
+msgstr ""
+
+#: forms.py:307
+msgid ""
+"[bots/botssys/sqlitedb] Entire database file. Only for support purposes, on "
+"request."
+msgstr ""
+
+#: forms.py:315
+msgid "Delete transactions in acceptance testing"
+msgstr "Effacer les transactions des tests d'acceptances"
+
+#: forms.py:318
+msgid ""
+"Delete runs, reports, incoming, outgoing, data files from acceptance testing."
+msgstr ""
+
+#: forms.py:323
+msgid "Delete transactions"
+msgstr "Effacer les transactions"
+
+#: forms.py:325
+msgid "Delete runs, reports, incoming, outgoing, data files."
+msgstr "Effacer rapports, entrants, sortants, fichiers de données"
+
+#: forms.py:329
+msgid "Delete botssys/outfiles"
+msgstr "Effacer botssys/outfiles"
+
+#: forms.py:331
+msgid "Delete files in botssys/outfile."
+msgstr "Effacer les fichiers dans botssys/outfile."
+
+#: forms.py:335
+msgid "Delete user code lists"
+msgstr "Effacer les code lists utilisateur"
+
+#: forms.py:337
+msgid "Delete user code lists."
+msgstr "Effacer les code lists utilisateur."
+
+#: forms.py:341
+msgid "Delete all user scripts"
+msgstr "Effacer tous les scripts utilisateurs"
+
+#: forms.py:343
+msgid "Delete all scripts in usersys (grammars, mappings etc) except charsets."
+msgstr ""
+"Effacer tous les scripts dans usersys (grammars, mappings etc) excepté les "
+"charsets."
+
+#: forms.py:347
+msgid "Delete botssys/infiles"
+msgstr "Effacer botssys/infiles"
+
+#: forms.py:349
+msgid "Delete files in botssys/infile."
+msgstr "Effacer les fichiers dans botssys/infile."
+
+#: forms.py:353
+msgid "Delete configuration"
+msgstr "Effacer la configuration"
+
+#: forms.py:355
+msgid "Delete routes, channels, translations, partners etc."
+msgstr "Effacer routes, canaux, traductions, partenaires, etc."
+
+#: forms.py:359
+msgid "Delete persist"
+msgstr "Effacer persist"
+
+#: forms.py:361
+msgid "Delete the persist information."
+msgstr "Effacer l'information de persist."
 
 #: grammar.py:24
 #, python-format
@@ -1718,11 +1894,6 @@ msgstr ""
 #: models.py:32
 msgid "Open"
 msgstr "Ouvert"
-
-#: models.py:33 templates/bots/detail.html:27 templates/bots/incoming.html:38
-#: templates/bots/process.html:25 templates/bots/reports.html:23
-msgid "Error"
-msgstr "Erreur"
 
 #: models.py:34
 msgid "Stuck"
@@ -3148,11 +3319,6 @@ msgstr "DuPartenaire"
 msgid "ToPartner"
 msgstr "VersPartenaire"
 
-#: templates/bots/confirm.html:32 templates/bots/detail.html:25
-#: templates/bots/document.html:20 templates/bots/filer.html:25
-msgid "Reference"
-msgstr "Référence"
-
 #: templates/bots/confirm.html:41 templates/bots/document.html:40
 #: templates/bots/incoming.html:48 templates/bots/outgoing.html:45
 msgid "View detail"
@@ -3166,9 +3332,17 @@ msgstr "Confirmation manuel"
 msgid "Manual confirm"
 msgstr "Confimation manuel"
 
+#: templates/bots/delete.html:8
+msgid "Bulk delete from configuration, user scripts etc."
+msgstr ""
+
+#: templates/bots/delete.html:9
+msgid "!Deletions can NOT be undone!"
+msgstr ""
+
 #: templates/bots/delete.html:17 templates/bots/menu.html:62
 msgid "Bulk delete"
-msgstr ""
+msgstr "Suppressions"
 
 #: templates/bots/detail.html:9 templates/bots/detail.html:17
 #: templates/bots/filer.html:23 templates/bots/incoming.html:22
@@ -3316,7 +3490,7 @@ msgstr "Déconnexion"
 
 #: templates/bots/menu.html:9
 msgid "Change password"
-msgstr "Changer mot de passe"
+msgstr "Changer de mot de passe"
 
 #: templates/bots/menu.html:12
 msgid "Last run"
@@ -3349,7 +3523,7 @@ msgstr "Rapport (par démarrage)"
 msgid "Confirmations"
 msgstr ""
 
-#: templates/bots/menu.html:30
+#: templates/bots/menu.html:30 templates/bots/selectform.html:62
 msgid "Select"
 msgstr "Recherche"
 
@@ -3451,11 +3625,11 @@ msgstr "Démarrer (les nouveaux)"
 
 #: templates/bots/menu.html:77
 msgid "Run user-indicated rereceives"
-msgstr "Re-Réceptionns"
+msgstr "Re-Réceptions"
 
 #: templates/bots/menu.html:78
 msgid "Run user-indicated resends"
-msgstr "Re-Transmitions."
+msgstr "Re-Transmitions"
 
 #: templates/bots/menu.html:80
 msgid "Retry failed out-communications"
@@ -3499,13 +3673,45 @@ msgstr "de"
 msgid "items"
 msgstr "items"
 
+#: templates/bots/plugin.html:6
+msgid "Read a plugin"
+msgstr "Lire un plugin"
+
+#: templates/bots/plugin.html:7
+msgid "Select a plugin from your file system"
+msgstr "Selectionner un plugin depuis votre systême"
+
 #: templates/bots/plugin.html:15
 msgid "Read"
 msgstr "Lire"
 
+#: templates/bots/plugin_index.html:6
+msgid "Confirm reading index file"
+msgstr "Confirmer la lecture du fichier index"
+
+#: templates/bots/plugin_index.html:7
+msgid ""
+"Please confirm reading the default index file bots/usersys/index.py. This "
+"might change your configuration !"
+msgstr ""
+"Veuillez confirmer la lecture du fichier index par défaut bots/usersys/index."
+"py. Cela peut modifier votre configuration !"
+
 #: templates/bots/plugin_index.html:12
 msgid "Confirm read"
-msgstr "Confirmation lu"
+msgstr "Confirmer la lecture"
+
+#: templates/bots/plugout.html:6
+msgid "Make a plugin"
+msgstr "Créer un plugin"
+
+#: templates/bots/plugout.html:7
+msgid "The plugin that is made will be offered to you as a download."
+msgstr "Le plugin ainsi créer se lancera en téléchagement"
+
+#: templates/bots/plugout.html:8
+msgid "Select what you need in the plugin"
+msgstr "Selectionnez le contenu du plugin"
 
 #: templates/bots/process.html:19 templates/bots/reports.html:17
 msgid "State"
@@ -3566,6 +3772,18 @@ msgstr "erreurs système"
 #: templates/bots/reports.html:69
 msgid "errors in processes"
 msgstr "erreurs dans les processus"
+
+#: templates/bots/selectform.html:57
+msgid "Select process errors"
+msgstr "Rechercher les process en erreurs"
+
+#: templates/bots/selectform.html:60
+msgid "Select confirmations"
+msgstr "Rechercher les confirmation"
+
+#: templates/bots/selectform.html:65
+msgid "Make your required selections below"
+msgstr "Paramètres de recherche"
 
 #: templates/bots/selectform.html:73
 msgid "Show selection"
@@ -3797,7 +4015,7 @@ msgstr "Code lists utilisateur effacés."
 
 #: views.py:667
 msgid "Persist data is deleted."
-msgstr "Fichiers percistants effacés."
+msgstr "Donné Persist effacée."
 
 #: views.py:673
 msgid "Files in botssys/infile are deleted."

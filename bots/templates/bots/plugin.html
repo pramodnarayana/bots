@@ -3,8 +3,8 @@
 
 {% block content %}
 <br/>
-<h1>Read a plugin</h1>
-<p>&nbsp;Select a plugin from your file system:</p>
+<h1>{% trans 'Read a plugin' %}</h1>
+<p>&nbsp;{% trans 'Select a plugin from your file system' %}:</p>
 <br/>
 <form action="/plugin" method="POST" enctype="multipart/form-data">{% csrf_token %}
     <table>

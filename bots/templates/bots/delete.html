@@ -5,8 +5,8 @@
 
 {% block content %}
 <br/>
-<h1>Bulk delete from configuration, user scripts etc.</h1>
-<p>&nbsp;!Deletions can NOT be undone!</p>
+<h1>{% trans 'Bulk delete from configuration, user scripts etc.' %}</h1>
+<p>&nbsp;{% trans '!Deletions can NOT be undone!' %}</p>
 <br/>
 <form action="/delete" method="POST" enctype="multipart/form-data">{% csrf_token %}
     <table>

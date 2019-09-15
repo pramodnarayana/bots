@@ -3,8 +3,8 @@
 
 {% block content %}
 <br/>
-<h1>Confirm reading index file</h1>
-<p>&nbsp;Please confirm reading the default index file bots/usersys/index.py. This might change your configuration!</p>
+<h1>{% trans 'Confirm reading index file' %}</h1>
+<p>&nbsp;{% trans 'Please confirm reading the default index file bots/usersys/index.py. This might change your configuration !' %}</p>
 <br/>
 <form action="/plugin/index" method="POST" enctype="multipart/form-data">{% csrf_token %}
     <br/>&nbsp;
