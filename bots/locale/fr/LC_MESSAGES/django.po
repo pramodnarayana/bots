@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Bots Open Source EDI Translator 3.2\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2019-09-15 22:03+0200\n"
+"POT-Creation-Date: 2019-09-16 12:22+0200\n"
 "PO-Revision-Date: 2013-12-28 17:40+0100\n"
 "Last-Translator: Ludovic WATTEAUX <l.watteaux@free.fr>\n"
 "Language-Team: French <LL@li.org>\n"
@@ -17,73 +17,81 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n > 1);\n"
 
-#: admin.py:31
+#: admin.py:34
 msgid "activate/de-activate"
 msgstr "(de)activer"
 
-#: admin.py:75
+#: admin.py:92
+msgid "For description of user code lists and usage in mapping: see"
+msgstr ""
+
+#: admin.py:161
 msgid "Email specific"
 msgstr "Paramètres email"
 
-#: admin.py:78
+#: admin.py:165
 msgid "FTP specific"
 msgstr "Paramètres FTP"
 
-#: admin.py:81
+#: admin.py:169
 msgid "Safe writing & file locking"
-msgstr ""
+msgstr "Ecriture prudente & fichier verrou"
 
-#: admin.py:85
+#: admin.py:171
+msgid "For more info see"
+msgstr "Pour plus d'info voir"
+
+#: admin.py:175
 msgid "Other"
 msgstr "Autre"
 
-#: admin.py:102
+#: admin.py:195
 msgid "For ruletype \"route\" it is required to indicate a route."
 msgstr ""
 
-#: admin.py:105
+#: admin.py:200
 msgid "For ruletype \"channel\" it is required to indicate a channel."
 msgstr ""
 
-#: admin.py:108
+#: admin.py:205
 msgid "For ruletype \"frompartner\" it is required to indicate a frompartner."
 msgstr ""
 
-#: admin.py:111
+#: admin.py:210
 msgid "For ruletype \"topartner\" it is required to indicate a topartner."
 msgstr ""
 
-#: admin.py:114
+#: admin.py:215
 msgid "For ruletype \"messagetype\" it is required to indicate a messagetype."
 msgstr ""
 
-#: admin.py:155
+#: admin.py:336
 msgid "Address"
 msgstr "Adresse"
 
-#: admin.py:158
+#: admin.py:350
 msgid "Is in groups"
 msgstr "Est dans le groupe"
 
-#: admin.py:161
+#: admin.py:354
 msgid "User defined"
 msgstr "Définie par l'utilisateur"
 
-#: admin.py:202
+#: admin.py:403
 msgid ""
 "When using an inchannel and not pass-through, both \"fromeditype\" and "
 "\"frommessagetype\" are required."
 msgstr ""
 
-#: admin.py:218
+#: admin.py:464
 msgid "Filtering for outchannel"
 msgstr "Filtré par canal sortant"
 
-#: admin.py:221
+#: admin.py:474
 msgid "Advanced"
 msgstr "Avancée"
 
-#: admin.py:241
+#: admin.py:506
 msgid ""
 "Combination of fromeditype,frommessagetype,alt,frompartner,topartner already "
 "exists."
@@ -91,7 +99,7 @@ msgstr ""
 "La combinaison de (fromeditype,frommessagetype,alt,frompartner,topartner) "
 "existe."
 
-#: admin.py:256
+#: admin.py:551
 msgid "Multiple translations per editype/messagetype"
 msgstr "Traduction multiple pour editype/messagetype"
 
@@ -2242,7 +2250,7 @@ msgstr "règles de confirmation"
 msgid "Type of user code"
 msgstr "Type de code utilisateur"
 
-#: models.py:287 models.py:424 models.py:538 models.py:629 models.py:824
+#: models.py:287 models.py:425 models.py:538 models.py:629 models.py:824
 msgid "Description"
 msgstr ""
 
@@ -2302,152 +2310,156 @@ msgstr "chemin"
 msgid "filename"
 msgstr "fichier"
 
-#: models.py:362
-msgid ""
-"Incoming: use wild-cards eg: \"*.edi\".<br>Outgoing: many options, see <a "
-"target=\"_blank\" href=\"http://code.google.com/p/bots/wiki/Filenames"
-"\">wiki</a>.<br>Advised: use \"*\" in filename (is replaced by unique "
-"counter per channel).<br>eg \"D_*.edi\" gives D_1.edi, D_2.edi, etc."
+#: models.py:361
+msgid "Incoming: use wild-cards eg: \"*.edi\"."
 msgstr ""
 
-#: models.py:368
+#: models.py:361
+msgid "Outgoing: many options, see"
+msgstr ""
+
+#: models.py:363
+msgid ""
+"Advised: use \"*\" in filename (is replaced by unique counter per channel)."
+msgstr ""
+
+#: models.py:369
 msgid "Lock-file"
 msgstr "Fichier-verrou"
 
-#: models.py:370
+#: models.py:371
 msgid ""
 "Directory locking: if lock-file exists in directory, directory is locked for "
 "reading/writing."
 msgstr ""
 
-#: models.py:375
+#: models.py:376
 msgid "System locks"
 msgstr "Verrou systême"
 
-#: models.py:376
+#: models.py:377
 msgid "Use system file locks for reading or writing edi files (windows, *nix)."
 msgstr ""
 "Utiliser le verrou de fichier systême pour lire et écrire les fichiers "
 "(windows, *nix)."
 
-#: models.py:380
+#: models.py:381
 msgid "Parameters"
 msgstr "Paramètres"
 
-#: models.py:381
+#: models.py:382
 msgid "For use in user communication scripting."
 msgstr "Pour utiliser un script de communication."
 
-#: models.py:386
+#: models.py:387
 msgid "ftp account"
 msgstr "compte ftp"
 
-#: models.py:387
+#: models.py:388
 msgid "FTP accounting information; note that few systems implement this."
 msgstr ""
 
-#: models.py:391
+#: models.py:392
 msgid "ftp active mode"
 msgstr "ftp actif"
 
-#: models.py:392
+#: models.py:393
 msgid "Passive mode is used unless this is ticked."
 msgstr "Desactive le mode passif."
 
-#: models.py:396
+#: models.py:397
 msgid "ftp binary transfer mode"
 msgstr "Transfert ftp binaire"
 
-#: models.py:397
+#: models.py:398
 msgid "File transfers are ASCII unless this is ticked."
 msgstr ""
 
-#: models.py:400
+#: models.py:401
 msgid "mime encoding"
 msgstr ""
 
-#: models.py:406
+#: models.py:407
 msgid "as body or attachment"
 msgstr "disposition"
 
-#: models.py:411
+#: models.py:412
 msgid "Tmp-part file name"
 msgstr "Nom du fichier temporaire"
 
-#: models.py:413
+#: models.py:414
 msgid ""
 "Write file than rename. Bots renames to filename without this tmp-part."
 "<br>Eg first write \"myfile.edi.tmp\", tmp-part is \".tmp\", rename to "
 "\"myfile.edi\"."
 msgstr ""
 
-#: models.py:419
+#: models.py:420
 msgid "Archive path"
 msgstr "Répertoire d'archivage"
 
 #: models.py:421
-msgid ""
-"Write edi files to an archive.<br>See <a target=\"_blank\" href=\"http://"
-"code.google.com/p/bots/wiki/Archiving\">wiki</a>. Eg: \"C:/edi/archive/"
-"mychannel\"."
-msgstr ""
+msgid "Write edi files to an archive."
+msgstr "Ecrire les fichiers edi dans une archive"
 
-#: models.py:429
+#: models.py:421
+msgid "See"
+msgstr "Voir"
+
+#: models.py:430
 msgid "Max failures"
 msgstr "Max echecs"
 
-#: models.py:431
+#: models.py:432
 msgid ""
 "Max number of connection failures of incommunication before this is reported "
 "as a processerror (default: direct report)."
 msgstr ""
 
-#: models.py:437
+#: models.py:438
 msgid "Max seconds"
 msgstr "Max secondes"
 
-#: models.py:439
+#: models.py:440
 msgid ""
 "Max seconds for in-communication channel to run. Purpose: limit incoming edi "
 "files; for large volumes it is better read more often than all files in one "
 "time."
 msgstr ""
 
-#: models.py:445
+#: models.py:446
 msgid "Max days archive"
 msgstr "Maximum de jours archiver"
 
-#: models.py:447
+#: models.py:448
 msgid ""
 "Max number of days files are kept in archive.<br>Overrules global setting in "
 "bots.ini."
 msgstr ""
 
-#: models.py:454
+#: models.py:455
 msgid "Private key file"
 msgstr "Clef privée"
 
-#: models.py:455
+#: models.py:456
 msgid "Path to file that contains PEM formatted private key."
 msgstr "Répertoire des clefs privées aux format PEM "
 
-#: models.py:461
+#: models.py:462
 msgid "Certificate chain file"
 msgstr "Certificat maitre"
 
-#: models.py:462
+#: models.py:463
 msgid "Path to file that contains PEM formatted certificate chain."
 msgstr "Répertoire des clefs maitre aux format PEM "
 
-#: models.py:467
+#: models.py:468
 msgid "Acceptance test path"
 msgstr "Répertoire du test d'acceptance"
 
 #: models.py:469
-msgid ""
-"Path used during acceptance tests, see <a target=\"_blank\" href=\"http://"
-"code.google.com/p/bots/wiki/DeploymentAcceptance\">wiki</a>."
-msgstr "Voir support tests acceptance"
+msgid "Path used during acceptance tests, see"
+msgstr ""
 
 #: models.py:483
 msgid "User script"
@@ -2527,23 +2539,23 @@ msgstr "Traduction alternative"
 
 #: models.py:602
 msgid "Do translation only for this alternative translation."
-msgstr "Traduction uniquement pour la traduction alternative"
+msgstr "Traduction uniquement pour la traduction alternative."
 
 #: models.py:610
 msgid "Do translation only for this frompartner."
-msgstr "Traduction uniquement pour DuPartner"
+msgstr "Traduction uniquement pour DuPartner."
 
 #: models.py:618
 msgid "Do translation only for this topartner."
-msgstr "Traduction uniquement pour VersPartner"
+msgstr "Traduction uniquement pour VersPartner."
 
 #: models.py:622
 msgid "Mapping Script"
-msgstr "Traducteur"
+msgstr "Script de traduction"
 
 #: models.py:623
 msgid "Mappingscript to use in translation."
-msgstr "Traducteur à utiliser :"
+msgstr "Script à utiliser pour la traduction."
 
 #: models.py:626
 msgid "Editype to translate to."
@@ -2555,11 +2567,11 @@ msgstr "Messages à traduire vers "
 
 #: models.py:681
 msgid "translation rule"
-msgstr "traduction"
+msgstr "règle de traduction"
 
 #: models.py:682
 msgid "translation rules"
-msgstr "Règle de traduction"
+msgstr "règles de traduction"
 
 #: models.py:707
 msgid ""

@@ -14,7 +14,7 @@ from django.core.validators import validate_integer
 from django.utils.encoding import python_2_unicode_compatible
 from django.utils.safestring import mark_safe
 from django.utils.timezone import now
-from django.utils.translation import ugettext_lazy as _
+from django.utils.translation import ugettext as _
 
 from . import botsglobal
 from . import validate_email
@@ -161,10 +161,10 @@ def gettochannels():
 
 # ***Database tables that produced codelists.**********************************************
 class StripCharField(models.CharField):
-    """ strip values before saving to database. this is not default in django #%^&*"""
+    """strip values before saving to database. this is not default in django #%^&*"""
 
     def get_prep_value(self, value, *args, **kwargs):
-        """ Convert Python objects (value) to query values (returned)
+        """Convert Python objects (value) to query values (returned)
         """
         if isinstance(value, basestring):
             return value.strip()
@@ -172,7 +172,7 @@ class StripCharField(models.CharField):
 
 
 def multiple_email_validator(value):
-    """ Problems with validating email adresses:
+    """Problems with validating email adresses:
         django's email validating is to strict. (eg if quoted user part, space is not allowed).
         use case: x400 via IPmail (x400 addresses are used in email-addresses).
         Use re-expressions to get this better/conform email standards.
@@ -187,7 +187,7 @@ def multiple_email_validator(value):
 
 
 def script_link1(script, linktext):
-    """ if script exists return a plain text name as link; else return "no" icon, plain text name
+    """if script exists return a plain text name as link; else return "no" icon, plain text name
         used in translate (all scripts should exist, missing script is an error).
     """
     if os.path.exists(script):
@@ -199,7 +199,7 @@ def script_link1(script, linktext):
 
 
 def script_link2(script):
-    """ if script exists return "yes" icon + view link; else return "no" icon
+    """if script exists return "yes" icon + view link; else return "no" icon
         used in routes, channels (scripts are optional)
     """
     if os.path.exists(script):
@@ -358,9 +358,10 @@ class channel(models.Model):
         max_length=256,
         blank=True,
         verbose_name=_('filename'),
-        help_text=_(
-            'Incoming: use wild-cards eg: "*.edi".<br>Outgoing: many options, see <a target="_blank" href="http://code.google.com/p/bots/wiki/Filenames">wiki</a>.<br>Advised: use "*" in filename (is replaced by unique counter per channel).<br>eg "D_*.edi" gives D_1.edi, D_2.edi, etc.'
-        ),
+        help_text=_('Incoming: use wild-cards eg: "*.edi".') + '<br>' + _('Outgoing: many options, see') + \
+            ' <a target="_blank" href="https://bots.readthedocs.io/en/latest/configuration/channel/filenames/">wiki</a>.<br>' + \
+            _('Advised: use "*" in filename (is replaced by unique counter per channel).') + \
+            '<br>eg "D_*.edi" gives D_1.edi, D_2.edi, etc.',
     )
     lockname = StripCharField(
         max_length=35,
@@ -417,9 +418,9 @@ class channel(models.Model):
         max_length=256,
         blank=True,
         verbose_name=_('Archive path'),
-        help_text=_(
-            'Write edi files to an archive.<br>See <a target="_blank" href="http://code.google.com/p/bots/wiki/Archiving">wiki</a>. Eg: "C:/edi/archive/mychannel".'
-        ),
+        help_text=_('Write edi files to an archive.') + '<br>' + _('See') + \
+            '<a target="_blank" href="https://bots.readthedocs.io/en/latest/deployment/archiving/">wiki</a>.' + \
+            ' Eg: "C:/edi/archive/mychannel".',
     )  # added 20091028
     desc = models.TextField(max_length=256, null=True, blank=True, verbose_name=_('Description'))
     rsrv1 = TextAsInteger(
@@ -465,9 +466,8 @@ class channel(models.Model):
         max_length=256,
         blank=True,
         verbose_name=_('Acceptance test path'),
-        help_text=_(
-            'Path used during acceptance tests, see <a target="_blank" href="http://code.google.com/p/bots/wiki/DeploymentAcceptance">wiki</a>.'
-        ),
+        help_text=_('Path used during acceptance tests, see') + \
+            ' <a target="_blank" href="https://bots.readthedocs.io/en/latest/deployment/change-management/#isolated-acceptance-testing">wiki</a>.',
     )  # added 20120111
 
     def communicationscript(self):
