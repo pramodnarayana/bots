@@ -14,8 +14,7 @@ from . import models
 
 
 class BotsAdmin(admin.ModelAdmin):
-    """all classes in this module are sub-classed from BotsAdmin.
-    """
+    """all classes in this module are sub-classed from BotsAdmin."""
     list_per_page = 30
     if hasattr(botsglobal.ini, 'getint'):
         list_per_page = botsglobal.ini.getint(
@@ -486,7 +485,10 @@ class RoutesAdmin(BotsAdmin):
 
 
 class MyTranslateAdminForm(forms.ModelForm):
-    """customs form for translations to check if entry exists (unique_together not validated right (because of null values in partner fields))"""
+    """
+    customs form for translations to check if entry exists
+    (unique_together not validated right (because of null values in partner fields))
+    """
 
     class Meta:
         model = models.translate

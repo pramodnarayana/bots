@@ -645,7 +645,8 @@ class translate(models.Model):
     tscript_link.short_description = 'Mapping Script'
 
     def frommessagetype_link(self):
-        if self.fromeditype in ('db', 'raw'):  # db and raw have no grammar, this is not an error!
+        # db and raw have no grammar, this is not an error!
+        if self.fromeditype in ('db', 'raw'):
             return self.frommessagetype
         return script_link1(
             os.path.join(

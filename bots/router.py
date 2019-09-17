@@ -31,8 +31,7 @@ if sys.version_info[0] > 2:
 
 @botslib.log_session
 def rundispatcher(command, routestorun):
-    """one run for each command
-    """
+    """one run for each command"""
     # get the route class from this module
     classtocall = globals()[command]
     botsglobal.currentrun = classtocall(command, routestorun)
@@ -63,7 +62,7 @@ class new(object):
     @botslib.log_session
     def router(self, route):
         """for each route (as in self.routestorun).
-            a route can have multiple parts (seq)
+        a route can have multiple parts (seq)
         """
         # is there a user routescript?
         try:
@@ -75,7 +74,7 @@ class new(object):
         self.minta4query_route = botslib._Transaction.processlist[-1]
         foundroute = False
         for row in botslib.query(
-                '''SELECT idroute,
+                """SELECT idroute,
                           fromchannel_id as fromchannel,
                           tochannel_id as tochannel,
                           fromeditype,
@@ -96,7 +95,7 @@ class new(object):
                     FROM routes
                     WHERE idroute=%(idroute)s
                     AND active=%(active)s
-                    ORDER BY seq''',
+                    ORDER BY seq""",
                 {'idroute': route, 'active': True}):
             routedict = dict(
                 row
@@ -115,12 +114,13 @@ class new(object):
 
     @botslib.log_session
     def routepart(self, routedict):
-        """communication.run one route part. variants:
-            -   a route can be a routescript
-            -   a route can do only incoming
-            -   a route can do only outgoing
-            -   a route can do both incoming and outgoing
-            -   at several points functions from a routescript are called - if function is in routescript
+        """
+        communication.run one route part. variants:
+        - a route can be a routescript
+        - a route can do only incoming
+        - a route can do only outgoing
+        - a route can do both incoming and outgoing
+        - at several points functions from a routescript are called - if function is in routescript
         """
         # the idta of routepart
         self.minta4query_routepart = botslib._Transaction.processlist[-1]
@@ -268,17 +268,17 @@ class new(object):
             if routedict['frompartner_tochannel_id']:
                 # use frompartner_tochannel in where-clause of query (partner/group dependent outchannel
                 towhere['frompartner_tochannel_id'] = routedict['frompartner_tochannel_id']
-                wherestring += ''' AND (frompartner=%(frompartner_tochannel_id)s
-                                    OR frompartner in (SELECT from_partner_id
-                                    FROM partnergroup
-                                    WHERE to_partner_id=%(frompartner_tochannel_id)s )) '''
+                wherestring += """ AND (frompartner=%(frompartner_tochannel_id)s
+                                   OR frompartner in (SELECT from_partner_id
+                                   FROM partnergroup
+                                   WHERE to_partner_id=%(frompartner_tochannel_id)s )) """
             if routedict['topartner_tochannel_id']:
                 # use topartner_tochannel in where-clause of query (partner/group dependent outchannel
                 towhere['topartner_tochannel_id'] = routedict['topartner_tochannel_id']
-                wherestring += ''' AND (topartner=%(topartner_tochannel_id)s
-                                    OR topartner in (SELECT from_partner_id
-                                    FROM partnergroup
-                                    WHERE to_partner_id=%(topartner_tochannel_id)s )) '''
+                wherestring += """ AND (topartner=%(topartner_tochannel_id)s
+                                   OR topartner in (SELECT from_partner_id
+                                   FROM partnergroup
+                                   WHERE to_partner_id=%(topartner_tochannel_id)s )) """
             toset = {'status': FILEOUT, 'statust': OK, 'tochannel': routedict['tochannel']}
             towhere['rootidta'] = self.get_minta4query_route()
             nr_of_outgoing_files_for_channel = botslib.addinfocore(
@@ -349,32 +349,28 @@ class new(object):
             return 1
 
     def get_minta4query(self):
-        """get the first idta for queries etc in whole run.
-        """
+        """get the first idta for queries etc in whole run."""
         return self.minta4query
 
     def get_minta4query_route(self):
-        """get the first idta for queries etc in route.
-        """
+        """get the first idta for queries etc in route."""
         return self.minta4query_route
 
     def get_minta4query_routepart(self):
-        """get the first idta for queries etc in route-part.
-        """
+        """get the first idta for queries etc in route-part."""
         return self.minta4query_routepart
 
 
 class crashrecovery(new):
-    """a crashed run is rerun.
-    """
+    """a crashed run is rerun."""
 
     def run(self):
         # get rootidta of crashed run
         for row in botslib.query(
-                '''SELECT MAX(idta) as crashed_idta
+                """SELECT MAX(idta) as crashed_idta
                     FROM ta
                     WHERE idta < %(rootidta_of_current_run)s
-                    AND script = 0 ''',
+                    AND script = 0 """,
                 {'rootidta_of_current_run': self.minta4query}):
             self.minta4query_crash = row[str('crashed_idta')]
         if not self.minta4query_crash:
@@ -386,22 +382,22 @@ class crashrecovery(new):
         # clean up things from crash **********************************
         # delete run report
         botslib.changeq(
-            '''DELETE FROM report WHERE idta = %(rootofcrashedrun)s''',
+            """DELETE FROM report WHERE idta = %(rootofcrashedrun)s""",
             {'rootofcrashedrun': rootofcrashedrun.idta},
         )
         # delete file reports
         botslib.changeq(
-            '''DELETE FROM filereport WHERE idta>%(rootofcrashedrun)s''',
+            """DELETE FROM filereport WHERE idta>%(rootofcrashedrun)s""",
             {'rootofcrashedrun': rootofcrashedrun.idta},
         )
         # delete ta's after ERROR and OK for crashed merges
         mergedidtatodelete = set()
         for row in botslib.query(
-                '''SELECT child FROM ta
+                """SELECT child FROM ta
                     WHERE idta > %(rootofcrashedrun)s
                     AND statust = %(statust)s
                     AND status != %(status)s
-                    AND child != 0 ''',
+                    AND child != 0 """,
                 {'rootofcrashedrun': rootofcrashedrun.idta, 'status': PROCESS, 'statust': OK}):
             mergedidtatodelete.add(row[str('child')])
         for idta in mergedidtatodelete:
@@ -409,11 +405,11 @@ class crashrecovery(new):
             ta_object.delete()
         # delete ta's after ERROR and OK for other
         for row in botslib.query(
-                '''SELECT idta FROM ta
+                """SELECT idta FROM ta
                     WHERE idta > %(rootofcrashedrun)s
                     AND ( statust = %(statust1)s OR statust = %(statust2)s )
                     AND status != %(status)s
-                    AND child = 0 ''', {
+                    AND child = 0 """, {
                         'rootofcrashedrun': rootofcrashedrun.idta,
                         'status': PROCESS,
                         'statust1': OK,
@@ -425,33 +421,30 @@ class crashrecovery(new):
         return super(crashrecovery, self).run()
 
     def get_minta4query(self):
-        """get the first idta for queries etc in whole run.
-        """
+        """get the first idta for queries etc in whole run."""
         return self.minta4query_crash
 
     def get_minta4query_route(self):
         """find out where route was started.
-            if not started in crashed run, value for recovery run will be found.
+        If not started in crashed run, value for recovery run will be found.
         """
         for row in botslib.query(
-                '''SELECT MIN(idta) as route_idta
+                """SELECT MIN(idta) as route_idta
                     FROM ta
                     WHERE idta > %(rootidta_of_current_run)s
                     AND script = %(rootidta_of_current_run)s
-                    AND idroute = %(idroute)s ''',
+                    AND idroute = %(idroute)s """,
                 {'rootidta_of_current_run': self.get_minta4query(), 'idroute': botslib.getrouteid()}):
             return row[str('route_idta')]
 
     def get_minta4query_routepart(self):
-        """as seq is not logged, use start-point for whole route.
-        """
+        """as seq is not logged, use start-point for whole route."""
         return self.get_minta4query_route()
 
 
 class automaticretrycommunication(new):
     def run(self):
-        """reinjects files with failed communication.
-        """
+        """reinjects files with failed communication."""
         # bots keeps track of last time automaticretrycommunication was done; reason: performance
         idta_lastretry = botslib.unique(
             'bots__automaticretrycommunication', updatewith=self.minta4query
@@ -461,21 +454,21 @@ class automaticretrycommunication(new):
             # do not do anything this run, in order to avoid sending older files.
             return False  # no run
         for row in botslib.query(
-                '''SELECT MIN(idta) AS min_idta
+                """SELECT MIN(idta) AS min_idta
                     FROM filereport
                     WHERE idta > %(idta_lastretry)s
-                    AND statust = %(statust)s ''',
+                    AND statust = %(statust)s """,
                 {'statust': ERROR, 'idta_lastretry': idta_lastretry}):
             startidta = row[str('min_idta')]
         if not startidta:
             return False  # no run
         do_retransmit = False
         for row in botslib.query(
-                '''SELECT idta,parent,numberofresends
+                """SELECT idta,parent,numberofresends
                     FROM ta
                     WHERE idta > %(startidta)s
                     AND status = %(status)s
-                    AND statust = %(statust)s ''',
+                    AND statust = %(statust)s """,
                 {'statust': ERROR, 'status': EXTERNOUT, 'startidta': startidta}):
             do_retransmit = True
             ta_outgoing = botslib.OldTransaction(row[str('idta')])
@@ -502,16 +495,17 @@ class automaticretrycommunication(new):
 
 class resend(new):
     def run(self):
-        """prepare the files indicated by user to be resend. Return: indication if files should be resend.
-            Resend does not have a good performance. The start query can take some time as whole ta tabel is scanned.
-            AFAIK this can be improved by maintaining separate list of files to resend.
+        """
+        prepare the files indicated by user to be resend. Return: indication if files should be resend.
+        Resend does not have a good performance. The start query can take some time as whole ta tabel is scanned.
+        AFAIK this can be improved by maintaining separate list of files to resend.
         """
         do_retransmit = False
         for row in botslib.query(
-                '''SELECT idta,parent,numberofresends
+                """SELECT idta,parent,numberofresends
                     FROM ta
                     WHERE retransmit = %(retransmit)s
-                    AND status = %(status)s''',
+                    AND status = %(status)s""",
                 {'retransmit': True, 'status': EXTERNOUT}):
             do_retransmit = True
             ta_outgoing = botslib.OldTransaction(row[str('idta')])
@@ -544,21 +538,21 @@ class rereceive(new):
         """
         do_retransmit = False
         for row in botslib.query(
-                '''SELECT idta
+                """SELECT idta
                     FROM filereport
-                    WHERE retransmit = %(retransmit)s ''',
+                    WHERE retransmit = %(retransmit)s """,
                 {'retransmit': 1}):
             do_retransmit = True
             botslib.changeq(
-                '''UPDATE filereport
+                """UPDATE filereport
                     SET retransmit = %(retransmit)s
-                    WHERE idta = %(idta)s ''',
+                    WHERE idta = %(idta)s """,
                 {'idta': row[str('idta')], 'retransmit': 0},
             )
             for row2 in botslib.query(
-                    '''SELECT idta
+                    """SELECT idta
                         FROM ta
-                        WHERE parent = %(parent)s ''',
+                        WHERE parent = %(parent)s """,
                     {'parent': row[str('idta')]}):
                 ta_rereceive = botslib.OldTransaction(row2[str('idta')])
                 # inject; status is DONE so this ta is not used further
