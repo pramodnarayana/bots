@@ -1159,7 +1159,8 @@ if sys.version_info[0] > 2:
 
         def __init__(self, msg, *args, **kwargs):
             self.msg = safe_unicode(msg)
-            if args:  ##expect args[0] to be a dict
+            if args:
+                # expect args[0] to be a dict
                 if isinstance(args[0], dict):
                     xxx = args[0]
                 else:
@@ -1172,7 +1173,8 @@ if sys.version_info[0] > 2:
 
         def __str__(self):
             try:
-                return self.msg % (self.xxx)  # this is already unicode
+                # this is already unicode
+                return self.msg % (self.xxx)
             except:
                 print('XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX11')
                 # errors in self.msg; non supported format codes. Don't think this happen...
@@ -1208,7 +1210,8 @@ else:
 
         def __unicode__(self):
             try:
-                return self.msg % (self.xxx)  # this is already unicode
+                # this is already unicode
+                return self.msg % (self.xxx)
             except:
                 print('XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX12')
                 # errors in self.msg; non supported format codes. Don't think this happen...

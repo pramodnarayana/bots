@@ -65,7 +65,7 @@ def translate(startstatus, endstatus, routedict, rootidta):
                 WHERE idta>%(rootidta)s
                 AND status=%(status)s
                 AND statust=%(statust)s
-                AND idroute=%(idroute)s """,
+                AND idroute=%(idroute)s""",
             {
                 'status': startstatus,
                 'statust': OK,
@@ -347,7 +347,8 @@ def handle_out_message(out_translated, ta_translated):
             _('Start writing output file editype "%(editype)s" messagetype "%(messagetype)s".'),
             out_translated.ta_info,
         )
-        out_translated.writeall()  # write result of translation.
+        # write result of translation.
+        out_translated.writeall()
         # get filesize
         out_translated.ta_info['filesize'] = os.path.getsize(
             botslib.abspathdata(out_translated.ta_info['filename'])
@@ -611,7 +612,8 @@ def datemask(value, frommask, tomask):
     # convdict contains for example:  {'Y': ['2', '0', '1', '2'], 'M': ['1', '2'], 'D': ['3', '1'], '/': ['/', '/']}
     terug = ''
     try:
-        # alternative implementation: return ''.join(convdict.get(c,[c]).pop(0) for c in tomask)  # very short, but not faster....
+        # alternative implementation: return ''.join(convdict.get(c,[c]).pop(0) for c in tomask)
+        # very short, but not faster....
         for char in tomask:
             # for this character, lookup value in convdict (a list). pop(0) this list: get first
             # member of list, and drop it.
@@ -646,10 +648,11 @@ def partnerlookup(value, field, search_field=str('idpartner'), safe=False):
     when using 'field_where_value_is_searched' with other values as ='idpartner',
     partner tabel is only indexed on idpartner (so uniqueness is not guaranteerd).
     should work OK if not too many partners.
+
     parameter safe can be:
-    - True: if not found, return value
-    - False: if not found throw exception
-    - None: if not found, return None
+     - True: if not found, return value
+     - False: if not found throw exception
+     - None: if not found, return None
     """
     for row in botslib.query(
             """SELECT %(field)s
@@ -672,18 +675,19 @@ def partnerlookup(value, field, search_field=str('idpartner'), safe=False):
 
 def dropdiacritics(content, charset='ascii'):
     """
-    input: unicode; output: unicode
+    input: unicode
+    output: unicode
     1. try for each char if char 'fits' into <charset>
     2. if not: normalize converts to  char + seperate diacritic (or some other sequence...but that is not too interesting).
     2. encode first char of normalized sequence with ignore: non-ascii chars - including the separate diacritics - are dropped
     3. decode again to return as unicode
 
     Result is:
-    - one char in -> zero or one char out (that is what the [0] does); checked with all unicode
-    - only unicode is produced that 'fits' in indicated charset.
-    - for characters with diacritics the diacritics are dropped.
-    - side-effects: (1) some characters are just dropped;
-                    (2) effects like: trademark sign->T. Last one does not happen if 'NFKD' -> 'NFD'
+     - one char in -> zero or one char out (that is what the [0] does); checked with all unicode
+     - only unicode is produced that 'fits' in indicated charset.
+     - for characters with diacritics the diacritics are dropped.
+     - side-effects: (1) some characters are just dropped;
+                     (2) effects like: trademark sign->T. Last one does not happen if 'NFKD' -> 'NFD'
     """
     lijst = []
     for char in content:

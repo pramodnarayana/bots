@@ -548,7 +548,8 @@ class Message:
 
     def _logmessagecontent(self, node_instance):
         botsglobal.logger.debug('Record "%(BOTSID)s":', node_instance.record)
-        self._logfieldcontent(node_instance.record)  # handle fields of this record
+        # handle fields of this record
+        self._logfieldcontent(node_instance.record)
         for child in node_instance.children:
             self._logmessagecontent(child)
 

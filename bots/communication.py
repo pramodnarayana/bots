@@ -213,7 +213,8 @@ class _comsession:
                     )
                     if max_nr_retry:
                         domain = 'bots_communication_failure_' + self.channeldict['idchannel']
-                        botslib.unique(domain, updatewith=0)  # set nr_retry to zero
+                        # set nr_retry to zero
+                        botslib.unique(domain, updatewith=0)
                 self.incommunicate()
                 self.disconnect()
             self.postcommunicate()
@@ -971,22 +972,22 @@ class _comsession:
         Any ta value can be used
           eg. {botskey}, {alt}, {editype}, {messagetype}, {topartner}
         Next to the value in ta you can use:
-        -   * : an unique number (per outchannel) using an asterisk; since bots3.3: {unique}
-        -   {datetime}  use datetime with a valid strftime format:
-            eg. {datetime:%Y%m%d}, {datetime:%H%M%S}
-        -   {infile} use the original incoming filename; use name and extension, or either part separately:
-            eg. {infile}, {infile:name}, {infile:ext}
-        -   {overwrite}  if file wit hfielname exists: overwrite it (instead of appending)
+         - * : an unique number (per outchannel) using an asterisk; since bots3.3: {unique}
+         - {datetime}  use datetime with a valid strftime format:
+           eg. {datetime:%Y%m%d}, {datetime:%H%M%S}
+         - {infile} use the original incoming filename; use name and extension, or either part separately:
+           eg. {infile}, {infile:name}, {infile:ext}
+         - {overwrite}  if file wit hfielname exists: overwrite it (instead of appending)
 
         Exampels of usage:
-            {botskey}_{unique}.idoc        use incoming order number, add unique number, use extension '.idoc'
-            {unique}_{infile}              passthrough incoming filename & extension, prepend with unique number
-            {infile:name}_{unique}.txt     passthrough incoming filename, add unique number but change extension to .txt
-            {editype}-{messagetype}-{datetime:%Y%m%d}-{unique}.{infile:ext}
-                                    use editype, messagetype, date and unique number with extension from the incoming file
-            {topartner}/{messagetype}/{unique}.edi
-                                    Usage of subdirectories in the filename, they must already exist. In the example:
-                                    sort into folders by partner and messagetype.
+           {botskey}_{unique}.idoc        use incoming order number, add unique number, use extension '.idoc'
+           {unique}_{infile}              passthrough incoming filename & extension, prepend with unique number
+           {infile:name}_{unique}.txt     passthrough incoming filename, add unique number but change extension to .txt
+           {editype}-{messagetype}-{datetime:%Y%m%d}-{unique}.{infile:ext}
+                                   use editype, messagetype, date and unique number with extension from the incoming file
+           {topartner}/{messagetype}/{unique}.edi
+                                   Usage of subdirectories in the filename, they must already exist. In the example:
+                                   sort into folders by partner and messagetype.
 
         Note1: {botskey} can only be used if merge is False for that messagetype
         """
@@ -1029,7 +1030,8 @@ class _comsession:
             else:
                 ta.datetime = datetime.datetime.now()
         try:
-            tofilename = tofilename.format(**ta.__dict__)  # do the actual formatting
+            # do the actual formatting
+            tofilename = tofilename.format(**ta.__dict__)
         except:
             txt = botslib.txtexc()
             raise botslib.CommunicationOutError(

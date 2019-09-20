@@ -309,13 +309,15 @@ class Outmessage(message.Message):
                         )
             else:
                 # composite
-                if field_definition[MAXREPEAT] == 1:  # if non-repeating
+                if field_definition[MAXREPEAT] == 1:
+                    # if non-repeating
                     field_has_data = False
-                    type_of_field = (
-                        0
-                    )  # first subfield in composite is marked as a field (not a subfield).
-                    fieldbuffer = []  # buffer for this composite.
-                    for grammarsubfield in field_definition[SUBFIELDS]:  # loop subfields
+                    # first subfield in composite is marked as a field (not a subfield).
+                    type_of_field = 0
+                    # buffer for this composite.
+                    fieldbuffer = []
+                    for grammarsubfield in field_definition[SUBFIELDS]:
+                        # loop subfields
                         if grammarsubfield[ID] in noderecord and noderecord[grammarsubfield[ID]]:
                             # field exists in outgoing message and has data
                             field_has_data = True
@@ -767,26 +769,35 @@ class fixed(Outmessage):
                 # add spaces (left, because A-field is right aligned)
                 value = ''.ljust(field_definition[MINLENGTH])
         elif field_definition[BFORMAT] == 'D':
-            value = ''.ljust(field_definition[MINLENGTH])  # add spaces
+            # add spaces
+            value = ''.ljust(field_definition[MINLENGTH])
         elif field_definition[BFORMAT] == 'T':
-            value = ''.ljust(field_definition[MINLENGTH])  # add spaces
-        else:  # numerics
-            if field_definition[BFORMAT] == 'R':  # floating point: use all decimals received
-                if field_definition[FORMAT] == 'RL':  # if field format is numeric right aligned
+            # add spaces
+            value = ''.ljust(field_definition[MINLENGTH])
+        else:
+            # numerics
+            if field_definition[BFORMAT] == 'R':
+                # floating point: use all decimals received
+                if field_definition[FORMAT] == 'RL':
+                    # if field format is numeric right aligned
                     value = '0'.ljust(field_definition[MINLENGTH])
-                elif field_definition[FORMAT] == 'RR':  # if field format is numeric right aligned
+                elif field_definition[FORMAT] == 'RR':
+                    # if field format is numeric right aligned
                     value = '0'.rjust(field_definition[MINLENGTH])
                 else:
                     value = '0'.zfill(field_definition[MINLENGTH])
-            elif field_definition[BFORMAT] == 'N':  # fixed decimals; round
+            elif field_definition[BFORMAT] == 'N':
+                # fixed decimals; round
                 value = unicode(
                     decimal.Decimal('0').quantize(
                         decimal.Decimal(10) ** -field_definition[DECIMALS]
                     )
                 )
-                if field_definition[FORMAT] == 'NL':  # if field format is numeric right aligned
+                if field_definition[FORMAT] == 'NL':
+                    # if field format is numeric right aligned
                     value = value.ljust(field_definition[MINLENGTH])
-                elif field_definition[FORMAT] == 'NR':  # if field format is numeric right aligned
+                elif field_definition[FORMAT] == 'NR':
+                    # if field format is numeric right aligned
                     value = value.rjust(field_definition[MINLENGTH])
                 else:
                     value = value.zfill(field_definition[MINLENGTH])
@@ -1187,8 +1198,8 @@ class templatehtml(Outmessage):
     uses Genshi library for templating. Genshi is very similar to Kid, and is the fork/follow-up of Kid.
     Kid is not being developed further; in time Kid will not be in repositories etc.
     Templates for Genshi are like Kid templates. Changes:
-    - other namespace: xmlns:py="http://genshi.edgewall.org/" instead of xmlns:py="http://purl.org/kid/ns#"
-    - enveloping is different: <xi:include href="${message}" /> instead of <div py:replace="document(message)"/>
+     - other namespace: xmlns:py="http://genshi.edgewall.org/" instead of xmlns:py="http://purl.org/kid/ns#"
+     - enveloping is different: <xi:include href="${message}" /> instead of <div py:replace="document(message)"/>
     2 modes:
     1. use self.data, a class that can contain any python object (older way of working)
     2. use structure, recordedefs, write node tree. This is more like normal way of working; output is checked etc.
@@ -1206,9 +1217,8 @@ class templatehtml(Outmessage):
                 _('Dependency failure: editype "templatehtml" requires python library "genshi".')
             )
         super(templatehtml, self).__init__(ta_info)
-        self.data = (
-            templatehtml.TemplateData()
-        )  # self.data can be used by mappingscript as container for content
+        # self.data can be used by mappingscript as container for content
+        self.data = templatehtml.TemplateData()
 
     def _write(self, node_instance):
         templatefile = botslib.abspath(self.__class__.__name__, self.ta_info['template'])

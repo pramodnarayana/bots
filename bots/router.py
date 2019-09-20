@@ -43,7 +43,7 @@ def rundispatcher(command, routestorun):
     return 0
 
 
-class new(object):
+class new:
     """ """
     def __init__(self, command, routestorun):
         self.routestorun = routestorun
@@ -61,7 +61,8 @@ class new(object):
 
     @botslib.log_session
     def router(self, route):
-        """for each route (as in self.routestorun).
+        """
+        for each route (as in self.routestorun).
         a route can have multiple parts (seq)
         """
         # is there a user routescript?
@@ -97,10 +98,10 @@ class new(object):
                     AND active=%(active)s
                     ORDER BY seq""",
                 {'idroute': route, 'active': True}):
-            routedict = dict(
-                row
-            )  # convert to real dictionary (as self.command is added to routedict)
-            routedict['command'] = self.command  # this way command is passed to ohter functions.
+            # convert to real dictionary (as self.command is added to routedict)
+            routedict = dict(row)
+            # this way command is passed to ohter functions.
+            routedict['command'] = self.command
             foundroute = True
             botsglobal.logger.info(_('Running route %(idroute)s %(seq)s'), routedict)
             self.routepart(routedict)
@@ -116,11 +117,11 @@ class new(object):
     def routepart(self, routedict):
         """
         communication.run one route part. variants:
-        - a route can be a routescript
-        - a route can do only incoming
-        - a route can do only outgoing
-        - a route can do both incoming and outgoing
-        - at several points functions from a routescript are called - if function is in routescript
+         - a route can be a routescript
+         - a route can do only incoming
+         - a route can do only outgoing
+         - a route can do both incoming and outgoing
+         - at several points functions from a routescript are called - if function is in routescript
         """
         # the idta of routepart
         self.minta4query_routepart = botslib._Transaction.processlist[-1]
@@ -154,12 +155,13 @@ class new(object):
             botslib.tryrunscript(
                 self.userscript, self.scriptname, 'preincommunication', routedict=routedict
             )
+            # communication.run incommunication
             communication.run(
                 idchannel=routedict['fromchannel'],
                 command=routedict['command'],
                 idroute=routedict['idroute'],
                 rootidta=rootidta,
-            )  # communication.run incommunication
+            )
             # add attributes from route to the received files;
             where = {
                 'statust': OK,
@@ -452,7 +454,8 @@ class automaticretrycommunication(new):
         if idta_lastretry == 1:
             # this is the first time automaticretrycommunication is run.
             # do not do anything this run, in order to avoid sending older files.
-            return False  # no run
+            # no run
+            return False
         for row in botslib.query(
                 """SELECT MIN(idta) AS min_idta
                     FROM filereport
@@ -461,7 +464,8 @@ class automaticretrycommunication(new):
                 {'statust': ERROR, 'idta_lastretry': idta_lastretry}):
             startidta = row[str('min_idta')]
         if not startidta:
-            return False  # no run
+            # no run
+            return False
         do_retransmit = False
         for row in botslib.query(
                 """SELECT idta,parent,numberofresends
@@ -512,13 +516,9 @@ class resend(new):
             # set retransmit back to False
             ta_outgoing.update(retransmit=False, statust=RESEND)
             # parent ta with status RAWOUT; this is where the outgoing file is kept
-            ta_resend = botslib.OldTransaction(
-                row[str('parent')]
-            )
+            ta_resend = botslib.OldTransaction(row[str('parent')])
             # inject; status is DONE so this ta is not used further
-            ta_externin = ta_resend.copyta(
-                status=EXTERNIN, statust=DONE
-            )
+            ta_externin = ta_resend.copyta(status=EXTERNIN, statust=DONE)
             # reinjected file is ready as new input
             ta_externin.copyta(
                 status=FILEOUT, statust=OK, numberofresends=row[str('numberofresends')]
