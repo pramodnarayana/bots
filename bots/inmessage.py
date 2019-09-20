@@ -9,10 +9,10 @@ from django.utils.translation import ugettext as _
 # bots-modules
 from . import botslib
 from . import botsglobal
-from . import outmessage
+from . import grammar
 from . import message
 from . import node
-from . import grammar
+from . import outmessage
 from .botsconfig import (
     OK,
     TRANSLATED,

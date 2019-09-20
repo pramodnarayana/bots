@@ -7,9 +7,9 @@ from django.utils.translation import ugettext as _
 
 # bots-modules
 from . import botslib
-from . import node
 from . import botsglobal
 from . import grammar
+from . import node
 from .botsconfig import (
     BOTSIDNR,
     ID,

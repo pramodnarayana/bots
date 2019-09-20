@@ -11,8 +11,8 @@ from django.utils.translation import ugettext as _
 # bots-modules
 from . import botslib
 from . import botsglobal
-from . import message
 from . import grammar
+from . import message
 from . import node
 from .botsconfig import (
     DECIMALS,
@@ -779,10 +779,10 @@ class fixed(Outmessage):
             if field_definition[BFORMAT] == 'R':
                 # floating point: use all decimals received
                 if field_definition[FORMAT] == 'RL':
-                    # if field format is numeric right aligned
+                    # field format is numeric right aligned
                     value = '0'.ljust(field_definition[MINLENGTH])
                 elif field_definition[FORMAT] == 'RR':
-                    # if field format is numeric right aligned
+                    # field format is numeric right aligned
                     value = '0'.rjust(field_definition[MINLENGTH])
                 else:
                     value = '0'.zfill(field_definition[MINLENGTH])
@@ -794,10 +794,10 @@ class fixed(Outmessage):
                     )
                 )
                 if field_definition[FORMAT] == 'NL':
-                    # if field format is numeric right aligned
+                    # field format is numeric right aligned
                     value = value.ljust(field_definition[MINLENGTH])
                 elif field_definition[FORMAT] == 'NR':
-                    # if field format is numeric right aligned
+                    # field format is numeric right aligned
                     value = value.rjust(field_definition[MINLENGTH])
                 else:
                     value = value.zfill(field_definition[MINLENGTH])
@@ -910,10 +910,12 @@ class x12(var):
 
 class xml(Outmessage):
     """
-    Some problems with right xml prolog, standalone, DOCTYPE, processing instructons: Different ET versions give different results.
+    Some problems with right xml prolog, standalone, DOCTYPE, processing instructons:
+     - Different ET versions give different results.
     Things work OK for python 2.7
     celementtree in 2.7 is version 1.0.6, but different implementation in 2.6??
-    For python <2.7: do not generate standalone, DOCTYPE, processing instructions for encoding !=utf-8,ascii OR if elementtree package is installed (version 1.3.0 or bigger)
+    For python <2.7: do not generate standalone, DOCTYPE, processing instructions
+    for encoding !=utf-8,ascii OR if elementtree package is installed (version 1.3.0 or bigger)
     """
 
     def _write(self, node_instance):
@@ -1077,8 +1079,9 @@ class json(Outmessage):
             self._outstream.write('[')
 
     def _write(self, node_instance):
-        """convert node tree to appropriate python object.
-            python objects are written to json by simplejson.
+        """
+        convert node tree to appropriate python object.
+        python objects are written to json by simplejson.
         """
         if self.nrmessagewritten:
             self._outstream.write(',')
@@ -1157,7 +1160,7 @@ class json(Outmessage):
             if not value:
                 if field_definition[MANDATORY]:
                     self.add2errorlist(
-                        _(u'[F02]%(linpos)s: Record "%(mpath)s" field "%(field)s" is mandatory.\n')
+                        _('[F02]%(linpos)s: Record "%(mpath)s" field "%(field)s" is mandatory.\n')
                         % {
                             'linpos': node_instance.linpos(),
                             'mpath': self.mpathformat(record_definition[MPATH]),
@@ -1271,7 +1274,7 @@ class db(Outmessage):
     For database connector: writing to database.
     Mapping script delevers an object (class, dict) in out.root.
     Object is pickled and saved.
-    Communication script picks up the pickle, 
+    Communication script picks up the pickle
     """
 
     def __init__(self, ta_info):
