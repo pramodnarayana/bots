@@ -346,10 +346,10 @@ def unique(domein, updatewith=None):
     """
     generate unique number within range domain. Uses db to keep track of last generated number.
     3 use cases:
-    - in acceptance: use unique_runcounter
-    - if updatewith is not None: return current number, update database with updatewith
-    - if updatewith is None: return current number plus 1; update database with  current number plus 1
-        if domain not used before, initialize with 1.
+     - in acceptance: use unique_runcounter
+     - if updatewith is not None: return current number, update database with updatewith
+     - if updatewith is None: return current number plus 1; update database with  current number plus 1
+         if domain not used before, initialize with 1.
     """
     if botsglobal.ini.getboolean('acceptance', 'runacceptancetest', False):
         return unique_runcounter(domein)
@@ -582,9 +582,10 @@ def botsbaseimport(modulename):
 
 
 def botsimport(*args):
-    """import modules from usersys.
-        return: imported module, filename imported module;
-        if not found or error in module: raise
+    """
+    import modules from usersys.
+    return: imported module, filename imported module;
+    if not found or error in module: raise
     """
     # assemble import string
     modulepath = '.'.join((botsglobal.usersysimportpath,) + args)
@@ -636,9 +637,9 @@ def botsimport(*args):
 def join(*paths):
     """
     Does does more as join.....
-    - join the paths (compare os.path.join)
-    - if path is not absolute, interpretate this as relative from bots directory.
-    - normalize"""
+     - join the paths (compare os.path.join)
+     - if path is not absolute, interpretate this as relative from bots directory.
+     - normalize"""
     return os.path.normpath(os.path.join(botsglobal.ini.get('directories', 'botspath'), *paths))
 
 
@@ -656,7 +657,12 @@ def abspath(soort, filename):
 
 
 def abspathdata(filename):
-    """abspathdata if filename incl dir: return absolute path; else (only filename): return absolute path (datadir)"""
+    """
+    abspathdata if filename incl dir: return absolute path; else (only filename):
+
+    :return:
+        absolute path (datadir)
+    """
     if '/' in filename:
         # filename already contains path
         return join(filename)
@@ -779,9 +785,9 @@ def prepare_confirmrules():
     """
     as confirmrules are often used, read these into memory. Reason: performance.
     additional notes:
-    - there are only a few confirmrules (10 would be a lot I guess).
-    - indexing is not helpfull for confirmrules, this means that each time the whole confirmrule-tabel is scanned.
-    - as confirmrules are used for incoming and outgoing (x12, edifact, email) this will almost always lead to better performance.
+     - there are only a few confirmrules (10 would be a lot I guess).
+     - indexing is not helpfull for confirmrules, this means that each time the whole confirmrule-tabel is scanned.
+     - as confirmrules are used for incoming and outgoing (x12, edifact, email) this will almost always lead to better performance.
     """
     for confirmdict in query(
             """SELECT confirmtype,ruletype,idroute,idchannel_id as idchannel,frompartner_id as frompartner,topartner_id as topartner,messagetype,negativerule
@@ -1152,6 +1158,7 @@ if sys.version_info[0] > 2:
         input (msg,*args,**kwargs) can be anything: strings (any charset), unicode, objects.
         Note that these are errors, so input can be 'not valid'!
         to avoid the risk of 'errors during errors' catch-all solutions are used.
+
         2 ways to raise Exceptions:
         - BotsError('tekst %(var1)s %(var2)s',{'var1':'value1','var2':'value2'})  ###this one is preferred!!
         - BotsError('tekst %(var1)s %(var2)s',var1='value1',var2='value2')
@@ -1189,6 +1196,7 @@ else:
         input (msg,*args,**kwargs) can be anything: strings (any charset), unicode, objects.
         Note that these are errors, so input can be 'not valid'!
         to avoid the risk of 'errors during errors' catch-all solutions are used.
+
         2 ways to raise Exceptions:
         - BotsError('tekst %(var1)s %(var2)s',{'var1':'value1','var2':'value2'})  ###this one is preferred!!
         - BotsError('tekst %(var1)s %(var2)s',var1='value1',var2='value2')

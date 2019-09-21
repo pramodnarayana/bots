@@ -1,16 +1,18 @@
 #!/usr/bin/env python
 from __future__ import print_function
 from __future__ import unicode_literals
-import sys
+
 import os
+import sys
+
 from . import botsinit
 from . import botsglobal
 
 
 def start():
-    #NOTE: bots directory should always be on PYTHONPATH - otherwise it will not start.
-    #***command line arguments**************************
-    usage = '''
+    # NOTE: bots directory should always be on PYTHONPATH - otherwise it will not start.
+    # ***command line arguments**************************
+    usage = """
     This is "%(name)s" version %(version)s, part of Bots open source edi translator (http://bots.sourceforge.net).
     A utility to generate the index file of a plugin; this can be seen as a database dump of the configuration.
     This is eg useful for version control.
@@ -19,7 +21,10 @@ def start():
     Options:
         -c<directory>   directory for configuration files (default: config).
         
-    '''%{'name':os.path.basename(sys.argv[0]),'version':botsglobal.version}
+    """ % {
+        'name': os.path.basename(sys.argv[0]),
+        'version': botsglobal.version,
+    }
     configdir = None
     for arg in sys.argv[1:]:
         if arg.startswith('-c'):
@@ -30,7 +35,7 @@ def start():
         else:
             print(usage)
             sys.exit(0)
-    #***end handling command line arguments**************************
+    # ***end handling command line arguments**************************
 
     # find locating of bots, configfiles, init paths etc.
     botsinit.generalinit(configdir)
@@ -38,11 +43,15 @@ def start():
     # import here, import at start of file gives error; first initialize.
     from . import pluglib
 
-    usersys = botsglobal.ini.get('directories','usersysabs')
-    index_filename = os.path.join(usersys,'index.py')
-    dummy_for_cleaned_data = {'databaseconfiguration':True,'umlists':botsglobal.ini.getboolean('settings','codelists_in_plugin',True),'databasetransactions':False}
-    pluglib.make_index(dummy_for_cleaned_data,index_filename)
-    
+    usersys = botsglobal.ini.get('directories', 'usersysabs')
+    index_filename = os.path.join(usersys, 'index.py')
+    dummy_for_cleaned_data = {
+        'databaseconfiguration': True,
+        'umlists': botsglobal.ini.getboolean('settings', 'codelists_in_plugin', True),
+        'databasetransactions': False,
+    }
+    pluglib.make_index(dummy_for_cleaned_data, index_filename)
+
 
 if __name__ == '__main__':
     start()

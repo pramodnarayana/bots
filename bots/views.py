@@ -44,9 +44,10 @@ if sys.version_info[0] > 2:
 
 
 def server_error(request, template_name='500.html'):
-    """The 500 error handler.
-        Templates: `500.html`
-        Context: None
+    """
+    The 500 error handler.
+    Templates: `500.html`
+    Context: None
     """
     exc_info = traceback.format_exc(None)
     botsglobal.logger.error(_('Ran into server error: "%(error)s"'), {'error': exc_info})
@@ -57,9 +58,10 @@ def server_error(request, template_name='500.html'):
 
 
 def index(request, *kw, **kwargs):
-    """when using eg http://localhost:8080
-        index can be reached without being logged in.
-        most of the time user is redirected to '/home'
+    """
+    when using eg http://localhost:8080
+    index can be reached without being logged in.
+    most of the time user is redirected to '/home'
     """
     return django.shortcuts.render(request, 'admin/base.html')
 
@@ -414,13 +416,14 @@ def process(request, *kw, **kwargs):
 
 
 def detail(request, *kw, **kwargs):
-    """in: the idta, either as parameter in or out.
-        in: is idta of incoming file.
-        out: idta of outgoing file, need to trace back for incoming file.
-        return list of ta's for display in detail template.
-        This list is formatted and ordered for display.
-        first, get a tree (trace) starting with the incoming ta ;
-        than make up the details for the trace
+    """
+    in: the idta, either as parameter in or out.
+    in: is idta of incoming file.
+    out: idta of outgoing file, need to trace back for incoming file.
+    return list of ta's for display in detail template.
+    This list is formatted and ordered for display.
+    first, get a tree (trace) starting with the incoming ta ;
+    than make up the details for the trace
     """
     if request.method == 'GET':
         if 'inidta' in request.GET:
@@ -602,8 +605,7 @@ def srcfiler(request, *kw, **kwargs):
 
 
 def logfiler(request, *kw, **kwargs):
-    """handles bots log file viewer. display/download any file in logging directory.
-    """
+    """handles bots log file viewer. display/download any file in logging directory."""
     if request.method == 'GET':
         log = request.GET.get('log', 'engine.log')
         logpath = botslib.join(botsglobal.ini.get('directories', 'botssys'), 'logging')

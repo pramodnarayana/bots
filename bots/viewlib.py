@@ -79,17 +79,19 @@ def changepostparameters(post, soort):
 
 
 def django_trace_origin(idta, where):
-    """bots traces back all from the current step/ta_object.
-        where is a dict that is used to indicate a condition.
-        eg:  {'status':EXTERNIN}
-        If bots finds a ta_object for which this is true, the ta_object is added to a list.
-        The list is returned when all tracing is done, and contains all ta_object's for which 'where' is True
+    """
+    bots traces back all from the current step/ta_object.
+    where is a dict that is used to indicate a condition.
+    eg:  {'status':EXTERNIN}
+    If bots finds a ta_object for which this is true, the ta_object is added to a list.
+    The list is returned when all tracing is done, and contains all ta_object's for which 'where' is True
     """
 
     def trace_recurse(ta_object):
-        """recursive
-            walk over ta_object's backward (to origin).
-            if condition is met, add the ta_object to a list
+        """
+        recursive
+       walk over ta_object's backward (to origin).
+       if condition is met, add the ta_object to a list
         """
         for parent in get_parent(ta_object):
             donelijst.append(parent.idta)
@@ -103,7 +105,7 @@ def django_trace_origin(idta, where):
             trace_recurse(parent)
 
     def get_parent(ta_object):
-        """yields the parents of a ta_object """
+        """yields the parents of a ta_object"""
         if ta_object.parent:
             if ta_object.parent not in donelijst:  # search via parent
                 yield models.ta.objects.get(idta=ta_object.parent)
@@ -122,12 +124,13 @@ def django_trace_origin(idta, where):
 
 
 def trace_document(pquery):
-    """trace forward & backwardfrom the current step/ta_object (status SPLITUP).
-        gathers confirm information
+    """
+    trace forward & backwardfrom the current step/ta_object (status SPLITUP).
+    gathers confirm information
     """
 
     def trace_forward(ta_object):
-        """recursive. walk over ta_object's forward (to exit). """
+        """recursive. walk over ta_object's forward (to exit)."""
         if ta_object.child:
             child = models.ta.objects.get(idta=ta_object.child)
         else:
@@ -149,7 +152,7 @@ def trace_document(pquery):
         trace_forward(child)
 
     def trace_back(ta_object):
-        """recursive. walk over ta_object's backward (to origin).  """
+        """recursive. walk over ta_object's backward (to origin)."""
         if ta_object.parent:
             parent = models.ta.objects.get(idta=ta_object.parent)
         else:
@@ -195,15 +198,17 @@ def gettrace(ta_object):
 
 
 def delete_from_ta(ta_object):
-    """try to delete in ta table as much as possible.
-        until a MERGE, this is easy.
-        but a MERGE can contain messages from other infiles...
-        in that case, just leave the MERGE
+    """
+    try to delete in ta table as much as possible.
+    until a MERGE, this is easy.
+    but a MERGE can contain messages from other infiles...
+    in that case, just leave the MERGE
     """
 
     def gather_tas_before_merge(ta_object):
-        """loop over ta tree untill MERGE.
-            put all ta status MERGE in one list, others in deletelist
+        """
+        loop over ta tree untill MERGE.
+        put all ta status MERGE in one list, others in deletelist
         """
         if ta_object.status == MERGED:
             tas_merge.append(ta_object)
@@ -322,8 +327,9 @@ def getidtalastrun():
 
 
 def filterquery(query, org_cleaned_data, incoming=False, paginate=True):
-    """filter query using the data of the form (mostly in hidden fields).
-        parameter 'paginate' controls if pagination is used or not.
+    """
+    filter query using the data of the form (mostly in hidden fields).
+    parameter 'paginate' controls if pagination is used or not.
     """
     # copy because it it destroyed in setting up query
     cleaned_data = copy.copy(org_cleaned_data)
@@ -374,7 +380,8 @@ def filterquery(query, org_cleaned_data, incoming=False, paginate=True):
 
 
 def frompartnerquery(query, idpartner):
-    """return the appropriate query according to partner type
+    """
+    return the appropriate query according to partner type
     if group: select partners in the group
     else: select the partner
     """
@@ -428,10 +435,11 @@ EDIFACT_INDENT = re.compile(
 
 
 def indent_edifact(content):
-    """three options:
-        1 is already indented (each segment on separate line)
-        2 block mode: lines of fixed lengths eg 80 chars
-        3 one string, one line
+    """
+    three options:
+    1 is already indented (each segment on separate line)
+    2 block mode: lines of fixed lengths eg 80 chars
+    3 one string, one line
     """
     if content.count('\n') > 4:
         return content

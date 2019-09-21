@@ -1,10 +1,16 @@
 #!/usr/bin/env python
 # -*- coding: utf-8 -*-
-
 from __future__ import unicode_literals, print_function
 
 import os
 import sys
+import cherrypy
+from django.core import management
+from django.core.handlers.wsgi import WSGIHandler
+from django.utils.translation import ugettext as _
+
+from . import botsinit, botsglobal
+
 try:
     from cheroot.server import get_ssl_adapter_class
     from cheroot.wsgi import Server, PathInfoDispatcher
@@ -14,12 +20,6 @@ except ImportError:
         CherryPyWSGIServer as Server,
         WSGIPathInfoDispatcher as PathInfoDispatcher
     )
-import cherrypy
-from django.core import management
-from django.core.handlers.wsgi import WSGIHandler
-from django.utils.translation import ugettext as _
-
-from . import botsinit, botsglobal
 
 
 def start():

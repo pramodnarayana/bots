@@ -13,9 +13,9 @@ import django
 from django.core import serializers
 from django.utils.translation import ugettext as _
 
-from . import models
-from . import botslib
 from . import botsglobal
+from . import botslib
+from . import models
 
 if sys.version_info[0] > 2:
     basestring = unicode = str
@@ -94,7 +94,8 @@ def read_plugin(pathzipfile):
     # write files to the file system.
     botsglobal.logger.info(_('Start writing to files'))
     try:
-        warnrenamed = False  # to report in GUI files have been overwritten.
+        # to report in GUI files have been overwritten.
+        warnrenamed = False
         myzip = zipfile.ZipFile(pathzipfile, mode='r')
         orgtargetpath = botsglobal.ini.get('directories', 'botspath')
         if orgtargetpath[-1:] in (os.path.sep, os.path.altsep) \
@@ -136,10 +137,13 @@ def read_plugin(pathzipfile):
                         _('        Create directory "%(directory)s".'),
                         {'directory': os.path.dirname(targetpath)},
                     )
-                if zipfileobject.filename[-1] == '/':  # check if this is a dir; if so continue
+                # check if this is a dir; if so continue
+                if zipfileobject.filename[-1] == '/':
                     continue
-                if os.path.isfile(targetpath):  # check if file already exists
-                    try:  # this ***sometimes*** fails. (python25, for static/help/home.html...only there...)
+                # check if file already exists
+                if os.path.isfile(targetpath):
+                    try:
+                        # this ***sometimes*** fails. (python25, for static/help/home.html...only there...)
                         warnrenamed = True
                     except:
                         pass
@@ -253,17 +257,18 @@ def read_index2database(orgpluglist):
                     'botssys', botsglobal.ini.get('directories', 'botssys_org'), 1
                 )
         elif plug['plugintype'] == 'confirmrule':
-            plug.pop('id', None)  # id is an artificial key, delete,
-        elif plug['plugintype'] not in PLUGINCOMPARELIST:  # if not in PLUGINCOMPARELIST: do not use
+            # id is an artificial key, delete,
+            plug.pop('id', None)
+        elif plug['plugintype'] not in PLUGINCOMPARELIST:
+            # not in PLUGINCOMPARELIST: do not use
             continue
         pluglist.append(plug)
     # sort pluglist: this is needed for relationships
-    pluglist.sort(
-        key=lambda plug: plug.get('isgroup', False), reverse=True
-    )  # sort partners on being partnergroup or not
-    pluglist.sort(
-        key=lambda plug: PLUGINCOMPARELIST.index(plug['plugintype'])
-    )  # sort all plugs on plugintype; are partners/partenrgroups are already sorted, this will still be true in this new sort (python guarantees!)
+    # sort partners on being partnergroup or not
+    pluglist.sort(key=lambda plug: plug.get('isgroup', False), reverse=True)
+    # sort all plugs on plugintype; are partners/partenrgroups are already sorted,
+    # this will still be true in this new sort (python guarantees!)
+    pluglist.sort(key=lambda plug: PLUGINCOMPARELIST.index(plug['plugintype']))
 
     for plug in pluglist:
         botsglobal.logger.info('    Start write to database for: "%(plug)s".', {'plug': plug})
@@ -349,9 +354,11 @@ def read_index2database(orgpluglist):
                 topartner=plug.get('topartner_id'),
             )
         if listexistingentries:
-            dbobject = listexistingentries[0]  # exists, so use existing db-object
+            # exists, so use existing db-object
+            dbobject = listexistingentries[0]
         else:
-            dbobject = table(**sleutel)  # create db-object
+            # create db-object
+            dbobject = table(**sleutel)
             if plugintype == 'partner':
                 # for partners, first the partner needs to be saved before groups can be made
                 dbobject.save()
@@ -367,8 +374,9 @@ def read_index2database(orgpluglist):
 # * plugout / make a plugin (generate)*********
 # *********************************************
 def make_index(cleaned_data, filename):
-    """generate only the index file of the plugin.
-        used eg for configuration change management.
+    """
+    generate only the index file of the plugin.
+    used eg for configuration change management.
     """
     plugs = all_database2plug(cleaned_data)
     plugsasstring = make_plugs2string(plugs)
@@ -382,9 +390,8 @@ def make_plugin(cleaned_data, filename):
 
     plugs = all_database2plug(cleaned_data)
     plugsasstring = make_plugs2string(plugs)
-    pluginzipfilehandler.writestr(
-        'botsindex.py', plugsasstring.encode('utf-8')
-    )  # write index file to pluginfile
+    # write index file to pluginfile
+    pluginzipfilehandler.writestr('botsindex.py', plugsasstring.encode('utf-8'))
     botsglobal.logger.debug('    Write in index:\n %(index)s', {'index': plugsasstring})
 
     files4plugin = plugout_files(cleaned_data)
@@ -410,6 +417,7 @@ def all_database2plug(cleaned_data):
     if cleaned_data['umlists']:
         plugs += database2plug(models.ccodetrigger) + database2plug(models.ccode)
     if cleaned_data['databasetransactions']:
+        # list(models.persist.objects.all()) + \  # should persist object alos be included?
         plugs += (
             database2plug(models.uniek)
             + database2plug(models.mutex)
@@ -417,7 +425,6 @@ def all_database2plug(cleaned_data):
             + database2plug(models.filereport)
             + database2plug(models.report)
         )
-        # list(models.persist.objects.all()) + \  # should persist object alos be included?
     return plugs
 
 
@@ -449,8 +456,7 @@ def database2plug(db_table):
 
 
 def make_plugs2string(plugs):
-    """return plugs (serialized objects) as unicode strings.
-    """
+    """return plugs (serialized objects) as unicode strings."""
     lijst = [
         '# -*- coding: utf-8 -*-\nfrom __future__ import unicode_literals',
         'import datetime',
@@ -463,12 +469,14 @@ def make_plugs2string(plugs):
 
 
 def plug2string(plugdict):
-    """like repr() for a dict, but:
-        - starts with 'plugintype'
-        - other entries are sorted; this because of predictability
-        - produce unicode by using str().decode(unicode_escape): bytes->unicode; converts escaped unicode-chrs to correct unicode. repr produces these.
-        str().decode(): bytes->unicode
-        str().encode(): unicode->bytes
+    """
+    like repr() for a dict, but:
+     - starts with 'plugintype'
+     - other entries are sorted; this because of predictability
+     - produce unicode by using str().decode(unicode_escape): bytes->unicode
+       converts escaped unicode-chrs to correct unicode. repr produces these.
+    str().decode(): bytes->unicode
+    str().encode(): unicode->bytes
     """
     terug = '{' + repr('plugintype') + ': ' + repr(plugdict.pop('plugintype'))
     for key in sorted(plugdict.keys()):
@@ -478,12 +486,12 @@ def plug2string(plugdict):
 
 
 def plugout_files(cleaned_data):
-    """gather list of files for the plugin that is generated.
-    """
+    """gather list of files for the plugin that is generated."""
     files2return = []
     usersys = unicode(botsglobal.ini.get('directories', 'usersysabs'))
     botssys = unicode(botsglobal.ini.get('directories', 'botssys'))
-    if cleaned_data['fileconfiguration']:  # gather from usersys
+    if cleaned_data['fileconfiguration']:
+        # gather from usersys
         files2return.extend(plugout_files_bydir(usersys, 'usersys'))
         if not cleaned_data['charset']:
             # if edifact charsets are not needed: remove them (are included in default bots installation).
