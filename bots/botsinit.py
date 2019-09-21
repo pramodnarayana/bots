@@ -64,8 +64,10 @@ def generalinit(configdir=None):
                 os.path.join('bots', configdir, 'settings')
             ).replace(os.sep, '.')
             settings = botslib.botsbaseimport(importnameforsettings)
-        except ImportError:  # set pythonpath to config directory first
-            if not os.path.exists(configdir):  # check if configdir exists.
+        except ImportError:
+            # set pythonpath to config directory first
+            # check if configdir exists.
+            if not os.path.exists(configdir):
                 raise botslib.PanicError(
                     'In initilisation: path to configuration does not exists: "%(configdir)s".',
                     {'configdir': configdir},
@@ -104,7 +106,8 @@ def generalinit(configdir=None):
             # usersys is in bots directory: import bots.usersys
             importnameforusersys = os.path.join('bots', usersys).replace(os.sep, '.')
             importedusersys = botslib.botsbaseimport(importnameforusersys)
-        except ImportError:  # set pythonpath to usersys directory first
+        except ImportError:
+            # set pythonpath to usersys directory first
             if not os.path.exists(usersys):  # check if configdir exists.
                 raise botslib.PanicError(
                     'In initilisation: path to configuration does not exists: "%(usersys)s".',
@@ -133,8 +136,10 @@ def generalinit(configdir=None):
     # Botssys ##################################################################
     # 'directories','botssys': absolute path for config botssys
     botssys = botsglobal.ini.get('directories', 'botssys', 'botssys')
-    botsglobal.ini.set('directories', 'botssys_org', botssys)  # store original botssys setting
-    botsglobal.ini.set('directories', 'botssys', botslib.join(botssys))  # use absolute path
+    # store original botssys setting
+    botsglobal.ini.set('directories', 'botssys_org', botssys)
+    # use absolute path
+    botsglobal.ini.set('directories', 'botssys', botslib.join(botssys))
     botsglobal.ini.set('directories', 'data', botslib.join(botssys, 'data'))
     botsglobal.ini.set('directories', 'logging', botslib.join(botssys, 'logging'))
 
@@ -148,7 +153,8 @@ def generalinit(configdir=None):
 
     botslib.dirshouldbethere(botsglobal.ini.get('directories', 'data'))
     botslib.dirshouldbethere(botsglobal.ini.get('directories', 'logging'))
-    initbotscharsets()  # initialise bots charsets
+    # initialise bots charsets
+    initbotscharsets()
     node.Node.checklevel = botsglobal.ini.getint('settings', 'get_checklevel', 1)
     botslib.settimeout(botsglobal.ini.getint('settings', 'globaltimeout', 10))
 
@@ -161,7 +167,8 @@ def generalinit(configdir=None):
         django.setup()
     from django.conf import settings
 
-    botsglobal.settings = settings  # settings are accessed using botsglobal
+    # settings are accessed using botsglobal
+    botsglobal.settings = settings
 
 
 # **********************************************************************************
@@ -176,9 +183,7 @@ def initbotscharsets():
     # Default value in bots.ini is ' ' (space)
     botsglobal.botsreplacechar = unicode(botsglobal.ini.get('settings', 'botsreplacechar', ' '))
     # need to register the handler for botsreplacechar
-    codecs.register_error(
-        'botsreplace', botsreplacechar_handler
-    )
+    codecs.register_error('botsreplace', botsreplacechar_handler)
     # set aliases for the charsets in bots.ini
     for key, value in botsglobal.ini.items('charsets'):
         encodings.aliases.aliases[key] = value
@@ -283,7 +288,8 @@ def initenginelogging(logname):
             botslib.join(botsglobal.ini.get('directories', 'logging'), logname + '.log'),
             backupCount=botsglobal.ini.getint('settings', 'log_file_number', 10),
         )
-        handler.doRollover()  # each run a new log file is used; old one is rotated
+        # each run a new log file is used; old one is rotated
+        handler.doRollover()
     fileformat = logging.Formatter(
         '%(asctime)s %(levelname)-8s %(name)s : %(message)s', '%Y%m%d %H:%M:%S'
     )
@@ -302,8 +308,10 @@ def initenginelogging(logname):
         console = logging.StreamHandler()
         console.setLevel(logging.INFO)
         consuleformat = logging.Formatter('%(levelname)-8s %(message)s')
-        console.setFormatter(consuleformat)  # add formatter to console
-        logger.addHandler(console)  # add console to logger
+        # add formatter to console
+        console.setFormatter(consuleformat)
+        # add console to logger
+        logger.addHandler(console)
     return logger
 
 
@@ -329,7 +337,9 @@ def initserverlogging(logname):
         consoleformat = logging.Formatter(
             '%(asctime)s %(levelname)-9s: %(message)s', '%Y%m%d %H:%M:%S'
         )
-        console.setFormatter(consoleformat)  # add formatter to console
-        logger.addHandler(console)  # add console to logger
+        # add formatter to console
+        console.setFormatter(consoleformat)
+        # add console to logger
+        logger.addHandler(console)
 
     return logger
