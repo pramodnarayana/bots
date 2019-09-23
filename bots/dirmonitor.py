@@ -25,7 +25,8 @@ if os.name == 'nt':
         import win32con
     except Exception as msg:
         raise ImportError(
-            'Dependency failure: bots directory monitoring requires python library "Python Win32 Extensions" on windows.'
+            'Dependency failure: bots directory monitoring'
+            ' requires python library "Python Win32 Extensions" on windows.'
         )
 
     def windows_event_handler(logger, dir_watch, cond, tasks):
@@ -40,12 +41,15 @@ if os.name == 'nt':
         hDir = win32file.CreateFile(
             dir_watch['path'],  # path to directory
             FILE_LIST_DIRECTORY,  # access (read/write) mode
+            # share mode: FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE
             win32con.FILE_SHARE_READ
             | win32con.FILE_SHARE_WRITE
-            | win32con.FILE_SHARE_DELETE,  # share mode: FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE
-            None,  # security descriptor
+            | win32con.FILE_SHARE_DELETE,
+            # security descriptor
+            None,
             win32con.OPEN_EXISTING,  # how to create
-            win32con.FILE_FLAG_BACKUP_SEMANTICS,  # file attributes: FILE_FLAG_BACKUP_SEMANTICS | FILE_FLAG_OVERLAPPED
+            # file attributes: FILE_FLAG_BACKUP_SEMANTICS | FILE_FLAG_OVERLAPPED
+            win32con.FILE_FLAG_BACKUP_SEMANTICS,
             None,
         )
         # detecting right events is not easy in windows :-(
@@ -87,9 +91,9 @@ if os.name == 'nt':
                         # the route is triggered, do not need to trigger more often
                         break
 
-    # end of windows-specific ##################################################################################
+    # end of windows-specific #####################################################################
 else:
-    # linux specific ###########################################################################################
+    # linux specific ##############################################################################
     try:
         import pyinotify
     except Exception as msg:
@@ -123,7 +127,8 @@ else:
             for each incoming event: place route to run in a set.
             Main thread sends actual job.
             """
-            # ~ if event.mask == pyinotify.IN_CLOSE_WRITE and event.dir and self.watch_data[event.wd][2]:
+            # ~ if event.mask == pyinotify.IN_CLOSE_WRITE \
+            # ~         and event.dir and self.watch_data[event.wd][2]:
             # ~ logger.info('new directory!!"%s %s".',event.)
             for dir_watch in self.dir_watch_data:
                 if event.pathname.startswith(dir_watch['path']):
@@ -151,15 +156,17 @@ else:
         notifier = pyinotify.Notifier(watch_manager, handler)
         notifier.loop()
 
-    # end of linux-specific ##################################################################################
+    # end of linux-specific #######################################################################
 
 
 def start():
     # NOTE: bots directory should always be on PYTHONPATH - otherwise it will not start.
     # ***command line arguments**************************
     usage = """
-    This is "%(name)s" version %(version)s, part of Bots open source edi translator (http://bots.sourceforge.net).
-    A utility to generate the index file of a plugin; this can be seen as a database dump of the configuration.
+    This is "%(name)s" version %(version)s, part of Bots open source edi translator
+    (http://bots.sourceforge.net).
+    A utility to generate the index file of a plugin;
+    this can be seen as a database dump of the configuration.
     This is eg useful for version control.
     Usage:
         %(name)s  -c<directory>

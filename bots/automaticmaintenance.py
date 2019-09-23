@@ -90,8 +90,9 @@ def make_run_report(rootidtaofrun, resultsofrun, command, totalfilesize):
     botslib.changeq(
         """INSERT INTO report (idta,lastopen,lasterror,lastok,lastdone,send,processerrors,
                                ts,lastreceived,status,type,filesize,acceptance,rsrv1)
-           VALUES (%(rootidtaofrun)s,%(lastopen)s,%(lasterror)s,%(lastok)s,%(lastdone)s,%(send)s,%(processerrors)s,
-                   %(ts)s,%(lastreceived)s,%(status)s,%(type)s,%(totalfilesize)s,%(acceptance)s,%(rsrv1)s) """,
+           VALUES (%(rootidtaofrun)s,%(lastopen)s,%(lasterror)s,%(lastok)s,%(lastdone)s,%(send)s,
+                   %(processerrors)s,%(ts)s,%(lastreceived)s,%(status)s,%(type)s,
+                   %(totalfilesize)s,%(acceptance)s,%(rsrv1)s) """,
         {
             'rootidtaofrun': rootidtaofrun,
             'lastopen': resultsofrun[OPEN],
@@ -200,7 +201,8 @@ class Trace:
     each step in the processing is represented by a ta-object.
     the ta-objects form a tree; the incoming edi-file (status EXTERNIN) is root.
     (this also works for merging, strange but inherent).
-    this tree is evaluated to get one statust, by walking the tree and evaluating the statust of nodes.
+    this tree is evaluated to get one statust,
+    by walking the tree and evaluating the statust of nodes.
     """
 
     def __init__(self, row, rootidtaofrun):
@@ -442,13 +444,14 @@ class Trace:
             """INSERT INTO filereport (idta,statust,reportidta,retransmit,idroute,fromchannel,ts,
                                        infilename,tochannel,frompartner,topartner,frommail,
                                        tomail,ineditype,inmessagetype,outeditype,outmessagetype,
-                                       incontenttype,outcontenttype,nrmessages,outfilename,errortext,
-                                       divtext,outidta,rsrv1,filesize)
-               VALUES (%(idta)s,%(statust)s,%(reportidta)s,%(retransmit)s,%(idroute)s,%(fromchannel)s,%(ts)s,
-                      %(infilename)s,%(tochannel)s,%(frompartner)s,%(topartner)s,%(frommail)s,
-                      %(tomail)s,%(ineditype)s,%(inmessagetype)s,%(outeditype)s,%(outmessagetype)s,
-                      %(incontenttype)s,%(outcontenttype)s,%(nrmessages)s,%(outfilename)s,%(errortext)s,
-                      %(divtext)s,%(outidta)s,%(rsrv1)s,%(filesize)s )
+                                       incontenttype,outcontenttype,nrmessages,outfilename,
+                                       errortext,divtext,outidta,rsrv1,filesize)
+               VALUES (%(idta)s,%(statust)s,%(reportidta)s,%(retransmit)s,%(idroute)s,
+                      %(fromchannel)s,%(ts)s,%(infilename)s,%(tochannel)s,%(frompartner)s,
+                      %(topartner)s,%(frommail)s,%(tomail)s,%(ineditype)s,%(inmessagetype)s,
+                      %(outeditype)s,%(outmessagetype)s,%(incontenttype)s,%(outcontenttype)s,
+                      %(nrmessages)s,%(outfilename)s,%(errortext)s,%(divtext)s,%(outidta)s,
+                      %(rsrv1)s,%(filesize)s )
             """,
             tmp_dict,
         )

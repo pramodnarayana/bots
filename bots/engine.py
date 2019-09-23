@@ -34,8 +34,10 @@ def start():
     # NOTE: bots directory should always be on PYTHONPATH - otherwise it will not start.
     # ********command line arguments**************************
     usage = """
-    This is "%(name)s" version %(version)s, part of Bots open source edi translator (http://bots.sourceforge.net).
-    Does the actual translations and communications; it's the workhorse. It does not have a fancy interface.
+    This is "%(name)s" version %(version)s,
+    part of Bots open source edi translator (http://bots.sourceforge.net).
+    Does the actual translations and communications; it's the workhorse.
+    It does not have a fancy interface.
 
     Usage:
         %(name)s  [run-options] [config-option] [routes]
@@ -88,7 +90,7 @@ def start():
     #   when using relative paths it is clear that this point paths within bots installation.
     os.chdir(botsglobal.ini.get('directories', 'botspath'))
 
-    # **************check if another instance of bots-engine is running/if port is free******************************
+    # **************check if another instance of bots-engine is running/if port is free************
     try:
         engine_socket = botslib.check_if_other_engine_is_running()
     except socket.error:
@@ -111,7 +113,8 @@ def start():
     except Exception as msg:
         botsglobal.logger.exception(
             _(
-                'Could not connect to database. Database settings are in bots/config/settings.py. Error: "%(msg)s".'
+                'Could not connect to database. Database settings are in bots/config/settings.py.'
+                ' Error: "%(msg)s".'
             ),
             {'msg': msg},
         )
@@ -130,7 +133,8 @@ def start():
     if botsglobal.ini.getboolean('acceptance', 'runacceptancetest', False):
         botsglobal.logger.info(
             _(
-                'This run is an acceptance test - as indicated in option "runacceptancetest" in bots.ini.'
+                'This run is an acceptance test - as indicated in option "runacceptancetest"'
+                ' in bots.ini.'
             )
         )
         try:
@@ -140,7 +144,8 @@ def start():
         except botslib.BotsImportError:
             botsglobal.logger.info(
                 _(
-                    'In acceptance test there is no script file "bots_acceptancetest.py" to check the results of the acceptance test.'
+                    'In acceptance test there is no script file "bots_acceptancetest.py"'
+                    ' to check the results of the acceptance test.'
                 )
             )
 
@@ -166,7 +171,8 @@ def start():
         warn = _(
             '!Bots database is locked!\n'
             'Bots-engine has ended in an unexpected way during the last run.\n'
-            'Most likely causes: sudden power-down, system crash, problems with disk I/O, bots-engine terminated by user, etc.\n'
+            'Most likely causes: sudden power-down, system crash, problems with disk I/O,'
+            ' bots-engine terminated by user, etc.\n'
             'Bots will do an automatic crash recovery now.'
         )
         botsglobal.logger.critical(warn)
@@ -181,7 +187,7 @@ def start():
     # commandstorun determines the type(s) of run. eg: ['automaticretrycommunication','new']
     try:
         botslib.prepare_confirmrules()
-        # in acceptance tests: run a user script before running eg to clean output directories******************************
+        # in acceptance tests: run a user script before running eg to clean output directories*****
         botslib.tryrunscript(
             acceptance_userscript, acceptance_scriptname, 'pretest', routestorun=routestorun
         )

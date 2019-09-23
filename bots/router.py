@@ -239,7 +239,7 @@ class new:
             )
             botslib.tryrunscript(self.userscript, self.scriptname, 'postmerge', routedict=routedict)
         elif routedict['translateind'] == 2:
-            # pass-through: pickup the incoming files 
+            # pass-through: pickup the incoming files
             # and mark these as MERGED (==translation is finished)
             botslib.addinfo(
                 change={'status': MERGED, 'statust': OK},
@@ -250,7 +250,8 @@ class new:
                     'rootidta': self.get_minta4query_route(),
                 },
             )
-        # NOTE: routedict['translateind'] == 0 than nothing will happen with the files in this route.
+        # NOTE: routedict['translateind'] == 0
+        # than nothing will happen with the files in this route.
 
         # ommunication outgoing channel: MERGED->RAWOUT
         if routedict['tochannel']:
@@ -268,14 +269,16 @@ class new:
             towhere = dict((key, value) for key, value in towhere.items() if value)
             wherestring = ' AND '.join(key + '=%(' + key + ')s ' for key in towhere)
             if routedict['frompartner_tochannel_id']:
-                # use frompartner_tochannel in where-clause of query (partner/group dependent outchannel
+                # use frompartner_tochannel
+                # in where-clause of query (partner/group dependent outchannel)
                 towhere['frompartner_tochannel_id'] = routedict['frompartner_tochannel_id']
                 wherestring += """ AND (frompartner=%(frompartner_tochannel_id)s
                                    OR frompartner in (SELECT from_partner_id
                                    FROM partnergroup
                                    WHERE to_partner_id=%(frompartner_tochannel_id)s )) """
             if routedict['topartner_tochannel_id']:
-                # use topartner_tochannel in where-clause of query (partner/group dependent outchannel
+                # use topartner_tochannel
+                # in where-clause of query (partner/group dependent outchannel
                 towhere['topartner_tochannel_id'] = routedict['topartner_tochannel_id']
                 wherestring += """ AND (topartner=%(topartner_tochannel_id)s
                                    OR topartner in (SELECT from_partner_id
@@ -300,7 +303,8 @@ class new:
                     )
 
             # actual communication: run outgoing channel (if not deferred)
-            # for all files in run that are for this channel (including the deferred ones from other routes)
+            # for all files in run that are for this channel
+            # (including the deferred ones from other routes)
             if not routedict['defer']:
                 # determine range of idta to query:
                 # if channel was not deferred earlier in run:
@@ -321,10 +325,12 @@ class new:
                         rootidta=rootidta,
                     )
                     # in communication several things can go wrong.
-                    # all outgoing files should have same status; that way all recomnnunication can be handled the same:
+                    # all outgoing files should have same status;
+                    # that way all recomnnunication can be handled the same:
                     # - status EXTERNOUT statust DONE (if communication goes OK)
                     # - status EXTERNOUT status ERROR (if file is not communicatied)
-                    # to have the same status for all outgoing files some manipulation is needed, eg in case no connection could be made.
+                    # to have the same status for all outgoing files some manipulation is needed,
+                    # eg in case no connection could be made.
                     botslib.addinfo(
                         change={'status': EXTERNOUT, 'statust': ERROR},
                         where={
@@ -436,7 +442,10 @@ class crashrecovery(new):
                     WHERE idta > %(rootidta_of_current_run)s
                     AND script = %(rootidta_of_current_run)s
                     AND idroute = %(idroute)s """,
-                {'rootidta_of_current_run': self.get_minta4query(), 'idroute': botslib.getrouteid()}):
+                {
+                    'rootidta_of_current_run': self.get_minta4query(),
+                    'idroute': botslib.getrouteid()
+                }):
             return row[str('route_idta')]
 
     def get_minta4query_routepart(self):
@@ -500,9 +509,12 @@ class automaticretrycommunication(new):
 class resend(new):
     def run(self):
         """
-        prepare the files indicated by user to be resend. Return: indication if files should be resend.
-        Resend does not have a good performance. The start query can take some time as whole ta tabel is scanned.
+        prepare the files indicated by user to be resend.
+        Resend does not have a good performance.
+        The start query can take some time as whole ta tabel is scanned.
         AFAIK this can be improved by maintaining separate list of files to resend.
+
+        :return: indication if files should be resend.
         """
         do_retransmit = False
         for row in botslib.query(
@@ -534,7 +546,8 @@ class rereceive(new):
     def run(self):
         """
         prepare the files indicated by user to be rereceived.
-        Return: indication if files should be rereceived.
+
+        :return: indication if files should be rereceived.
         """
         do_retransmit = False
         for row in botslib.query(

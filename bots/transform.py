@@ -1,4 +1,4 @@
-"""module contains functions to be called from user scripts. """
+"""module contains functions to be called from user scripts."""
 from __future__ import unicode_literals
 
 import collections
@@ -22,9 +22,10 @@ from .botsconfig import (
     SPLITUP,
     DISCARD,
 )
-# *******************************************************************************************************************
-# ****** functions imported from other modules. reason: user scripting uses primary transform functions *************
-# *******************************************************************************************************************
+# ************************************************************************************************
+# ****** functions imported from other modules.
+# ****** reason: user scripting uses primary transform functions
+# *************************************************************************************************
 from .botslib import (
     addinfo,
     updateinfo,
@@ -90,7 +91,10 @@ def _translate_one_file(row, routedict, endstatus, userscript, scriptname):
         if row['filesize'] > botsglobal.ini.getint('settings', 'maxfilesizeincoming', 5000000):
             ta_parsed.update(filesize=row['filesize'])
             raise botslib.FileTooLargeError(
-                _('File size of %(filesize)s is too big; option "maxfilesizeincoming" in bots.ini is %(maxfilesizeincoming)s.'),
+                _(
+                    'File size of %(filesize)s is too big; option "maxfilesizeincoming"'
+                    ' in bots.ini is %(maxfilesizeincoming)s.'
+                ),
                 {
                     'filesize': row['filesize'],
                     'maxfilesizeincoming': botsglobal.ini.getint(
@@ -99,7 +103,10 @@ def _translate_one_file(row, routedict, endstatus, userscript, scriptname):
                 },
             )
         botsglobal.logger.debug(
-            _('Start translating file "%(filename)s" editype "%(editype)s" messagetype "%(messagetype)s".'),
+            _(
+                'Start translating file "%(filename)s" '
+                'editype "%(editype)s" messagetype "%(messagetype)s".'
+            ),
             row,
         )
         # read whole edi-file: read, parse and made into a inmessage-object.
@@ -128,11 +135,13 @@ def _translate_one_file(row, routedict, endstatus, userscript, scriptname):
             raise botslib.GotoException('dummy')
         # edifile.ta_info contains info: QUERIES, charset etc
         for inn_splitup in edifile.nextmessage():
-            # for each message in parsed edifile (one message might get translation multiple times via 'alt'
+            # for each message in parsed edifile
+            # (one message might get translation multiple times via 'alt')
             try:
                 # copy db-ta from PARSED
                 ta_splitup = ta_parsed.copyta(status=SPLITUP, **inn_splitup.ta_info)
-                # inn_splitup.ta_info contains parameters from inmessage.parse_edi_file(): syntax-information, parse-information
+                # inn_splitup.ta_info contains parameters from inmessage.parse_edi_file():
+                # syntax-information, parse-information
 
                 # for confirmations in userscript; the idta of incoming file
                 inn_splitup.ta_info['idta_fromfile'] = ta_fromfile.idta
@@ -153,7 +162,8 @@ def _translate_one_file(row, routedict, endstatus, userscript, scriptname):
                         alt=inn_splitup.ta_info['alt'],
                     )
                     if not tscript:
-                        # no translation found in translate table; check if can find translation via user script
+                        # no translation found in translate table;
+                        # check if can find translation via user script
                         if userscript and hasattr(userscript, 'gettranslation'):
                             tscript, toeditype, tomessagetype = botslib.runscript(
                                 userscript,
@@ -164,7 +174,11 @@ def _translate_one_file(row, routedict, endstatus, userscript, scriptname):
                             )
                         if not tscript:
                             raise botslib.TranslationNotFoundError(
-                                _('Translation not found for editype "%(editype)s", messagetype "%(messagetype)s", frompartner "%(frompartner)s", topartner "%(topartner)s", alt "%(alt)s".'),
+                                _(
+                                    'Translation not found for editype "%(editype)s",'
+                                    ' messagetype "%(messagetype)s", frompartner "%(frompartner)s",'
+                                    ' topartner "%(topartner)s", alt "%(alt)s".'
+                                ),
                                 inn_splitup.ta_info,
                             )
 
@@ -188,7 +202,10 @@ def _translate_one_file(row, routedict, endstatus, userscript, scriptname):
 
                     # run mapping script************************
                     botsglobal.logger.debug(
-                        _('Mappingscript "%(tscript)s" translates messagetype "%(messagetype)s" to messagetype "%(tomessagetype)s".'),
+                        _(
+                            'Mappingscript "%(tscript)s" translates messagetype "%(messagetype)s"'
+                            ' to messagetype "%(tomessagetype)s".'
+                        ),
                         {
                             'tscript': tscript,
                             'messagetype': inn_splitup.ta_info['messagetype'],
@@ -235,7 +252,10 @@ def _translate_one_file(row, routedict, endstatus, userscript, scriptname):
                         # for some type of chained translations
                         if 'type' not in doalttranslation or 'alt' not in doalttranslation:
                             raise botslib.BotsError(
-                                _('Mappingscript returned "%(alt)s". This dict should not have "type" and "alt".'),
+                                _(
+                                    'Mappingscript returned "%(alt)s".'
+                                    ' This dict should not have "type" and "alt".'
+                                ),
                                 {'alt': doalttranslation},
                             )
                         if alt_from_previous_run == doalttranslation['alt']:
@@ -243,7 +263,8 @@ def _translate_one_file(row, routedict, endstatus, userscript, scriptname):
                         else:
                             number_of_loops_with_same_alt = 0
                         if doalttranslation['type'] == 'out_as_inn':
-                            # do chained translation: use the out-object as inn-object, new out-object
+                            # do chained translation:
+                            # use the out-object as inn-object, new out-object
                             # use case: detected error in incoming file;
                             # use out-object to generate warning email
                             copy_out_message = copy.deepcopy(out_translated)
@@ -267,7 +288,10 @@ def _translate_one_file(row, routedict, endstatus, userscript, scriptname):
                         else:
                             # there is nothing else
                             raise botslib.BotsError(
-                                _('Mappingscript returned dict with an unknown "type": "%(doalttranslation)s".'),
+                                _(
+                                    'Mappingscript returned dict with an unknown "type":'
+                                    ' "%(doalttranslation)s".'
+                                ),
                                 {'doalttranslation': doalttranslation},
                             )
                     else:
@@ -282,10 +306,14 @@ def _translate_one_file(row, routedict, endstatus, userscript, scriptname):
                         inn_splitup.ta_info['alt'] = doalttranslation
                     if number_of_loops_with_same_alt > 10:
                         raise botslib.BotsError(
-                            _('Mappingscript returns same alt value over and over again (infinite loop?). Alt: "%(doalttranslation)s".'),
+                            _(
+                                'Mappingscript returns same alt value over and over again'
+                                ' (infinite loop?). Alt: "%(doalttranslation)s".'
+                            ),
                             {'doalttranslation': doalttranslation},
                         )
-                # end of while-loop **********************************************************************************
+                # end of while-loop ***************************************************************
+
             # exceptions file_out-level: exception in mappingscript or writing of out-file
             except:
                 # two ways to handle errors in mapping script or in writing outgoing message:
@@ -568,7 +596,8 @@ def inn2out(inn, out):
     """
     copies inn-message to outmessage
     option 1: out.root = inn.root
-               works, super fast, no extra memory used....but not always safe (changing/deleting in inn or out changes the other
+               works, super fast, no extra memory used ...
+               but not always safe (changing/deleting in inn or out changes the other
                for most cases this works as a superfast method (if performance is a thing)
     option 2: out.root = copy.deepcopy(inn.root)
                works, but quite slow and uses a lot of memory
@@ -609,7 +638,8 @@ def datemask(value, frommask, tomask):
     convdict = collections.defaultdict(list)
     for key, val in zip(frommask, value):
         convdict[key].append(val)
-    # convdict contains for example:  {'Y': ['2', '0', '1', '2'], 'M': ['1', '2'], 'D': ['3', '1'], '/': ['/', '/']}
+    # convdict contains for example:
+    # {'Y': ['2', '0', '1', '2'], 'M': ['1', '2'], 'D': ['3', '1'], '/': ['/', '/']}
     terug = ''
     try:
         # alternative implementation: return ''.join(convdict.get(c,[c]).pop(0) for c in tomask)
@@ -668,7 +698,10 @@ def partnerlookup(value, field, search_field=str('idpartner'), safe=False):
     if safe:
         return value
     raise botslib.CodeConversionError(
-        _('No result found for partner lookup; either partner "%(idpartner)s" does not exist or field "%(field)s" has no value.'),
+        _(
+            'No result found for partner lookup;'
+            ' either partner "%(idpartner)s" does not exist or field "%(field)s" has no value.'
+        ),
         {'idpartner': value, 'field': field},
     )
 
@@ -678,8 +711,10 @@ def dropdiacritics(content, charset='ascii'):
     input: unicode
     output: unicode
     1. try for each char if char 'fits' into <charset>
-    2. if not: normalize converts to  char + seperate diacritic (or some other sequence...but that is not too interesting).
-    2. encode first char of normalized sequence with ignore: non-ascii chars - including the separate diacritics - are dropped
+    2. if not: normalize converts to  char + seperate diacritic
+       (or some other sequence...but that is not too interesting).
+    2. encode first char of normalized sequence with ignore:
+       non-ascii chars - including the separate diacritics - are dropped
     3. decode again to return as unicode
 
     Result is:
@@ -687,7 +722,8 @@ def dropdiacritics(content, charset='ascii'):
      - only unicode is produced that 'fits' in indicated charset.
      - for characters with diacritics the diacritics are dropped.
      - side-effects: (1) some characters are just dropped;
-                     (2) effects like: trademark sign->T. Last one does not happen if 'NFKD' -> 'NFD'
+                     (2) effects like: trademark sign->T.
+                         Last one does not happen if 'NFKD' -> 'NFD'
     """
     lijst = []
     for char in content:
@@ -706,11 +742,16 @@ def chunk(sequence, size):
     return generator for chunks
     input: string, list, tuple.
     uses cases:
-    print list(chunk([1,2,3,4,5,6,7,8,9,10],3))     # [[1, 2, 3], [4, 5, 6], [7, 8, 9], [10]]
-    print list(chunk('a nice example string',5))    # ['a nic', 'e exa', 'mple ', 'strin', 'g']
-    print list(chunk(list(chunk('a nice example string',5)),2))  # [['a nic', 'e exa'], ['mple ', 'strin'], ['g']]
-    print list(chunk(list(chunk('',5)),2))          # []
-    print list(chunk(list(chunk(None,5)),2))        # []
+    >>> print list(chunk([1, 2, 3, 4, 5, 6, 7, 8, 9, 10], 3))
+    [[1, 2, 3], [4, 5, 6], [7, 8, 9], [10]]
+    >>> print list(chunk('a nice example string', 5))
+    >>> ['a nic', 'e exa', 'mple ', 'strin', 'g']
+    >>> print list(chunk(list(chunk('a nice example string', 5)), 2))
+    [['a nic', 'e exa'], ['mple ', 'strin'], ['g']]
+    >>> print list(chunk(list(chunk('', 5)), 2))
+    []
+    >>> print list(chunk(list(chunk(None, 5)), 2))
+    []
     """
     if sequence:
         for pos in range(0, len(sequence), size):

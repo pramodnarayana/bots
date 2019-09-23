@@ -79,7 +79,8 @@ def parse_edi_file(**ta_info):
             unicode(
                 botslib.InMessageError(
                     _(
-                        '[A59]: incoming file has not allowed characters at/after file-position %(pos)s: "%(content)s".'
+                        '[A59]: incoming file has not allowed characters at/after file-position'
+                        ' %(pos)s: "%(content)s".'
                     ),
                     {'pos': msg.start, 'content': content},
                 )
@@ -114,7 +115,8 @@ class Inmessage(message.Message):
         # open file. variants: read with charset, read as binary & handled in sniff,
         # only opened and read in _lex.
         self._readcontent_edifile()
-        # some hard-coded examination of edi file; ta_info can be overruled by syntax-parameters in edi-file
+        # some hard-coded examination of edi file;
+        # ta_info can be overruled by syntax-parameters in edi-file
         self._sniff()
         # start lexing
         self._lex()
@@ -133,7 +135,8 @@ class Inmessage(message.Message):
             # probably not reached with edifact/x12 because of mailbag processing.
             raise botslib.InMessageError(
                 _(
-                    '[A50] line %(line)s pos %(pos)s: Found non-valid data at end of edi file; probably a problem with separators or message structure.'
+                    '[A50] line %(line)s pos %(pos)s: Found non-valid data at end of edi file;'
+                    ' probably a problem with separators or message structure.'
                 ),
                 {'line': leftover[0][LIN], 'pos': leftover[0][POS]},
             )
@@ -166,7 +169,8 @@ class Inmessage(message.Message):
             if len(value) > field_definition[LENGTH]:
                 self.add2errorlist(
                     _(
-                        '[F05]%(linpos)s: Record "%(record)s" field "%(field)s" too big (max %(max)s): "%(content)s".\n'
+                        '[F05]%(linpos)s: Record "%(record)s" field "%(field)s"'
+                        ' too big (max %(max)s): "%(content)s".\n'
                     )
                     % {
                         'linpos': node_instance.linpos(),
@@ -179,7 +183,8 @@ class Inmessage(message.Message):
             if len(value) < field_definition[MINLENGTH]:
                 self.add2errorlist(
                     _(
-                        '[F06]%(linpos)s: Record "%(record)s" field "%(field)s" too small (min %(min)s): "%(content)s".\n'
+                        '[F06]%(linpos)s: Record "%(record)s" field "%(field)s"'
+                        ' too small (min %(min)s): "%(content)s".\n'
                     )
                     % {
                         'linpos': node_instance.linpos(),
@@ -202,7 +207,8 @@ class Inmessage(message.Message):
                 except ValueError:
                     self.add2errorlist(
                         _(
-                            '[F07]%(linpos)s: Record "%(record)s" date field "%(field)s" not a valid date: "%(content)s".\n'
+                            '[F07]%(linpos)s: Record "%(record)s" date field "%(field)s"'
+                            ' not a valid date: "%(content)s".\n'
                         )
                         % {
                             'linpos': node_instance.linpos(),
@@ -218,7 +224,7 @@ class Inmessage(message.Message):
                         time.strptime(value, '%H%M')
                     elif lenght == 6:
                         time.strptime(value, '%H%M%S')
-                    elif lenght == 7 or lenght == 8:
+                    elif lenght in [7, 8]:
                         time.strptime(value[0:6], '%H%M%S')
                         if not value[6:].isdigit():
                             raise ValueError('To be catched')
@@ -227,7 +233,8 @@ class Inmessage(message.Message):
                 except ValueError:
                     self.add2errorlist(
                         _(
-                            '[F08]%(linpos)s: Record "%(record)s" time field "%(field)s" not a valid time: "%(content)s".\n'
+                            '[F08]%(linpos)s: Record "%(record)s" time field "%(field)s"'
+                            ' not a valid time: "%(content)s".\n'
                         )
                         % {
                             'linpos': node_instance.linpos(),
@@ -236,7 +243,7 @@ class Inmessage(message.Message):
                             'content': value,
                         }
                     )
-        else:  # elif field_definition[BFORMAT] in 'RNI':   #numerics (R, N, I)
+        else:  # elif field_definition[BFORMAT] in 'RNI':  # numerics (R, N, I)
             if self.ta_info['lengthnumericbare']:
                 chars_not_counted = '-+' + self.ta_info['decimaal']
                 length = 0
@@ -248,7 +255,8 @@ class Inmessage(message.Message):
             if length > field_definition[LENGTH]:
                 self.add2errorlist(
                     _(
-                        '[F10]%(linpos)s: Record "%(record)s" field "%(field)s" too big (max %(max)s): "%(content)s".\n'
+                        '[F10]%(linpos)s: Record "%(record)s" field "%(field)s"'
+                        ' too big (max %(max)s): "%(content)s".\n'
                     )
                     % {
                         'linpos': node_instance.linpos(),
@@ -261,7 +269,8 @@ class Inmessage(message.Message):
             if length < field_definition[MINLENGTH]:
                 self.add2errorlist(
                     _(
-                        '[F11]%(linpos)s: Record "%(record)s" field "%(field)s" too small (min %(min)s): "%(content)s".\n'
+                        '[F11]%(linpos)s: Record "%(record)s" field "%(field)s"'
+                        ' too small (min %(min)s): "%(content)s".\n'
                     )
                     % {
                         'linpos': node_instance.linpos(),
@@ -283,7 +292,8 @@ class Inmessage(message.Message):
             if 'E' in value or 'e' in value:
                 self.add2errorlist(
                     _(
-                        '[F09]%(linpos)s: Record "%(record)s" field "%(field)s" has non-numerical content: "%(content)s".\n'
+                        '[F09]%(linpos)s: Record "%(record)s" field "%(field)s"'
+                        ' has non-numerical content: "%(content)s".\n'
                     )
                     % {
                         'linpos': node_instance.linpos(),
@@ -301,7 +311,8 @@ class Inmessage(message.Message):
                 except:
                     self.add2errorlist(
                         _(
-                            '[F16]%(linpos)s: Record "%(record)s" numeric field "%(field)s" has non-numerical content: "%(content)s".\n'
+                            '[F16]%(linpos)s: Record "%(record)s" numeric field "%(field)s"'
+                            ' has non-numerical content: "%(content)s".\n'
                         )
                         % {
                             'linpos': node_instance.linpos(),
@@ -315,7 +326,8 @@ class Inmessage(message.Message):
                 if lendecimal != field_definition[DECIMALS]:
                     self.add2errorlist(
                         _(
-                            '[F14]%(linpos)s: Record "%(record)s" numeric field "%(field)s" has invalid nr of decimals: "%(content)s".\n'
+                            '[F14]%(linpos)s: Record "%(record)s" numeric field "%(field)s"'
+                            ' has invalid nr of decimals: "%(content)s".\n'
                         )
                         % {
                             'linpos': node_instance.linpos(),
@@ -324,13 +336,15 @@ class Inmessage(message.Message):
                             'content': value,
                         }
                     )
-                try:  # convert to float in order to check validity
+                try:
+                    # convert to float in order to check validity
                     valuedecimal = float(value)
                     value = '%.*F' % (lendecimal, valuedecimal)
                 except:
                     self.add2errorlist(
                         _(
-                            '[F15]%(linpos)s: Record "%(record)s" numeric field "%(field)s" has non-numerical content: "%(content)s".\n'
+                            '[F15]%(linpos)s: Record "%(record)s" numeric field "%(field)s"'
+                            ' has non-numerical content: "%(content)s".\n'
                         )
                         % {
                             'linpos': node_instance.linpos(),
@@ -343,7 +357,8 @@ class Inmessage(message.Message):
                 if '.' in value:
                     self.add2errorlist(
                         _(
-                            '[F12]%(linpos)s: Record "%(record)s" field "%(field)s" has format "I" but contains decimal sign: "%(content)s".\n'
+                            '[F12]%(linpos)s: Record "%(record)s" field "%(field)s" has format "I"'
+                            ' but contains decimal sign: "%(content)s".\n'
                         )
                         % {
                             'linpos': node_instance.linpos(),
@@ -360,7 +375,8 @@ class Inmessage(message.Message):
                     except:
                         self.add2errorlist(
                             _(
-                                '[F13]%(linpos)s: Record "%(record)s" numeric field "%(field)s" has non-numerical content: "%(content)s".\n'
+                                '[F13]%(linpos)s: Record "%(record)s" numeric field "%(field)s"'
+                                ' has non-numerical content: "%(content)s".\n'
                             )
                             % {
                                 'linpos': node_instance.linpos(),
@@ -411,7 +427,11 @@ class Inmessage(message.Message):
                         raise botslib.InMessageError(
                             self.messagetypetxt
                             + _(
-                                '[S50]: Line:%(line)s pos:%(pos)s record:"%(record)s": message has an error in its structure; this record is not allowed here. Scanned in message definition until mandatory record: "%(looked)s".'
+                                '[S50]: Line:%(line)s pos:%(pos)s record:"%(record)s":'
+                                ' message has an error in its structure;'
+                                ' this record is not allowed here.'
+                                ' Scanned in message definition until mandatory'
+                                ' record: "%(looked)s".'
                             ),
                             {
                                 'record': current_lex_record[ID][VALUE],
@@ -436,7 +456,11 @@ class Inmessage(message.Message):
                         raise botslib.InMessageError(
                             self.messagetypetxt
                             + _(
-                                '[S50]: Line:%(line)s pos:%(pos)s record:"%(record)s": message has an error in its structure; this record is not allowed here. Scanned in message definition until mandatory record: "%(looked)s".'
+                                '[S50]: Line:%(line)s pos:%(pos)s record:"%(record)s":'
+                                ' message has an error in its structure;'
+                                ' this record is not allowed here.'
+                                ' Scanned in message definition until mandatory'
+                                ' record: "%(looked)s".'
                             ),
                             {
                                 'record': current_lex_record[ID][VALUE],
@@ -448,10 +472,12 @@ class Inmessage(message.Message):
                             },
                         )
                     # return either None (no more lex_records to parse)
-                    # or the last current_lex_record (the last current_lex_record is not found in this level)
+                    # or the last current_lex_record
+                    # (the last current_lex_record is not found in this level)
                     return current_lex_record
                 countnrofoccurences = 0
-                # continue while-loop: get_next_lex_record is false as no match with structure is made;
+                # continue while-loop:
+                # get_next_lex_record is false as no match with structure is made;
                 # go and look at next record of structure
                 continue
             # record is found in grammar
@@ -499,7 +525,8 @@ class Inmessage(message.Message):
                     if raisenovalidmapping_error:
                         raise botslib.TranslationNotFoundError(
                             _(
-                                'No (valid) grammar for editype "%(editype)s" messagetype "%(messagetype)s".'
+                                'No (valid) grammar for editype "%(editype)s"'
+                                ' messagetype "%(messagetype)s".'
                             ),
                             {'editype': self.__class__.__name__, 'messagetype': messagetype},
                         )
@@ -514,13 +541,16 @@ class Inmessage(message.Message):
                 # copy messagetype into 1st segment of subtranslation (eg UNH, ST)
                 newnode.queries = {'messagetype': messagetype}
                 newnode.queries.update(defmessage.syntax)
-                # ~ newnode.queries = defmessage.syntax.copy()  # if using this line instead of previous 2: gives errors eg in incoming edifact...do not understand why
+                # if using this line instead of previous 2: gives errors eg in incoming edifact...
+                # do not understand why
+                # ~ newnode.queries = defmessage.syntax.copy()
                 # check the results of the subtranslation
                 self.checkmessage(newnode, defmessage, subtranslation=True)
                 # ~ end SUBTRANSLATION
                 self.messagetypetxt = ''
                 # get_next_lex_record is still False;
-                # we are trying to match the last (not matched) record from the SUBTRANSLATION (named 'current_lex_record').
+                # we are trying to match the last (not matched)
+                # record from the SUBTRANSLATION (named 'current_lex_record').
             else:
                 if LEVEL in structure_level[structure_index]:
                     # if header, go parse segmentgroup (recursive)
@@ -528,7 +558,8 @@ class Inmessage(message.Message):
                         structure_level=structure_level[structure_index][LEVEL], inode=newnode
                     )
                     # get_next_lex_record is still False;
-                    # the current_lex_record that was not matched in lower segmentgroups is still being parsed.
+                    # the current_lex_record that was not matched in lower segmentgroups
+                    # is still being parsed.
                 else:
                     get_next_lex_record = True
                 # accomodate for UNS = UNS construction
@@ -643,16 +674,16 @@ class Inmessage(message.Message):
                 newroot.append(line)
                 # save line 20100905
                 oldline = line
-            else:
-                if count:
-                    # not if count is zero (that is, if there are no lines)
-                    ta_info = self.ta_info.copy()
-                    # update ta_info with information (from last line) 20100904
-                    ta_info.update(line.queries)
-                    ta_info['message_number'] = count
-                    yield self._initmessagefromnode(newroot, ta_info)
+            if count:
+                # not if count is zero (that is, if there are no lines)
+                ta_info = self.ta_info.copy()
+                # update ta_info with information (from last line) 20100904
+                ta_info.update(line.queries)
+                ta_info['message_number'] = count
+                yield self._initmessagefromnode(newroot, ta_info)
         else:
-            # no split up is indicated in grammar. Normally you really would...
+            # no split up is indicated in grammar.
+            # Normally you really would...
             if self.root.record or self.ta_info.get('pass_all', False):
                 # if contains root-record or explicitly indicated (csv): pass whole tree
                 ta_info = self.ta_info.copy()
@@ -662,7 +693,8 @@ class Inmessage(message.Message):
                 # give mappingscript access to envelop
                 ta_info['bots_accessenvelope'] = self.root
                 yield self._initmessagefromnode(self.root, ta_info)
-            else:  # pass nodes under root one by one
+            else:
+                # pass nodes under root one by one
                 # first: count number of messages
                 total_number_of_messages = len(self.root.children)
                 # yield the messages
@@ -714,7 +746,8 @@ class fixed(Inmessage):
     def _lex(self):
         """edi file->self.lex_records."""
         try:
-            # there is a problem with the way python reads line by line: file/line offset is not correctly reported.
+            # there is a problem with the way python reads line by line:
+            # file/line offset is not correctly reported.
             # so the error is catched here to give correct/reasonable result.
             if self.ta_info['noBOTSID']:
                 # if read records contain no BOTSID: add it
@@ -766,7 +799,8 @@ class fixed(Inmessage):
             if recordlength > lenfixed and self.ta_info['checkfixedrecordtooshort']:
                 raise botslib.InMessageError(
                     _(
-                        '[S52] line %(line)s: Record "%(record)s" too short; is %(pos)s pos, defined is %(defpos)s pos.'
+                        '[S52] line %(line)s: Record "%(record)s" too short; is %(pos)s pos,'
+                        ' defined is %(defpos)s pos.'
                     ),
                     line=lex_record[ID][LIN],
                     record=lex_record[ID][VALUE],
@@ -776,7 +810,8 @@ class fixed(Inmessage):
             if recordlength < lenfixed and self.ta_info['checkfixedrecordtoolong']:
                 raise botslib.InMessageError(
                     _(
-                        '[S53] line %(line)s: Record "%(record)s" too long; is %(pos)s pos, defined is %(defpos)s pos.'
+                        '[S53] line %(line)s: Record "%(record)s" too long;'
+                        ' is %(pos)s pos, defined is %(defpos)s pos.'
                     ),
                     line=lex_record[ID][LIN],
                     record=lex_record[ID][VALUE],
@@ -819,7 +854,8 @@ class fixed(Inmessage):
                 except ValueError:
                     self.add2errorlist(
                         _(
-                            '[F07]%(linpos)s: Record "%(record)s" date field "%(field)s" not a valid date: "%(content)s".\n'
+                            '[F07]%(linpos)s: Record "%(record)s" date field "%(field)s"'
+                            ' not a valid date: "%(content)s".\n'
                         )
                         % {
                             'linpos': node_instance.linpos(),
@@ -834,7 +870,7 @@ class fixed(Inmessage):
                         time.strptime(value, '%H%M')
                     elif lenght == 6:
                         time.strptime(value, '%H%M%S')
-                    elif lenght == 7 or lenght == 8:
+                    elif lenght in [7, 8]:
                         time.strptime(value[0:6], '%H%M%S')
                         if not value[6:].isdigit():
                             raise ValueError('To be catched')
@@ -843,7 +879,8 @@ class fixed(Inmessage):
                 except ValueError:
                     self.add2errorlist(
                         _(
-                            '[F08]%(linpos)s: Record "%(record)s" time field "%(field)s" not a valid time: "%(content)s".\n'
+                            '[F08]%(linpos)s: Record "%(record)s" time field "%(field)s"'
+                            ' not a valid time: "%(content)s".\n'
                         )
                         % {
                             'linpos': node_instance.linpos(),
@@ -863,7 +900,8 @@ class fixed(Inmessage):
             if 'E' in value or 'e' in value:
                 self.add2errorlist(
                     _(
-                        '[F09]%(linpos)s: Record "%(record)s" field "%(field)s" contains exponent: "%(content)s".\n'
+                        '[F09]%(linpos)s: Record "%(record)s" field "%(field)s"'
+                        ' contains exponent: "%(content)s".\n'
                     )
                     % {
                         'linpos': node_instance.linpos(),
@@ -881,7 +919,8 @@ class fixed(Inmessage):
                 except:
                     self.add2errorlist(
                         _(
-                            '[F16]%(linpos)s: Record "%(record)s" numeric field "%(field)s" has non-numerical content: "%(content)s".\n'
+                            '[F16]%(linpos)s: Record "%(record)s" numeric field "%(field)s"'
+                            ' has non-numerical content: "%(content)s".\n'
                         )
                         % {
                             'linpos': node_instance.linpos(),
@@ -895,7 +934,8 @@ class fixed(Inmessage):
                 if lendecimal != field_definition[DECIMALS]:
                     self.add2errorlist(
                         _(
-                            '[F14]%(linpos)s: Record "%(record)s" numeric field "%(field)s" has invalid nr of decimals: "%(content)s".\n'
+                            '[F14]%(linpos)s: Record "%(record)s" numeric field "%(field)s"'
+                            ' has invalid nr of decimals: "%(content)s".\n'
                         )
                         % {
                             'linpos': node_instance.linpos(),
@@ -911,7 +951,8 @@ class fixed(Inmessage):
                 except:
                     self.add2errorlist(
                         _(
-                            '[F15]%(linpos)s: Record "%(record)s" numeric field "%(field)s" has non-numerical content: "%(content)s".\n'
+                            '[F15]%(linpos)s: Record "%(record)s" numeric field "%(field)s"'
+                            ' has non-numerical content: "%(content)s".\n'
                         )
                         % {
                             'linpos': node_instance.linpos(),
@@ -924,7 +965,8 @@ class fixed(Inmessage):
                 if '.' in value:
                     self.add2errorlist(
                         _(
-                            '[F12]%(linpos)s: Record "%(record)s" field "%(field)s" has format "I" but contains decimal sign: "%(content)s".\n'
+                            '[F12]%(linpos)s: Record "%(record)s" field "%(field)s" has format "I"'
+                            ' but contains decimal sign: "%(content)s".\n'
                         )
                         % {
                             'linpos': node_instance.linpos(),
@@ -942,7 +984,8 @@ class fixed(Inmessage):
                     except:
                         self.add2errorlist(
                             _(
-                                '[F13]%(linpos)s: Record "%(record)s" numeric field "%(field)s" has non-numerical content: "%(content)s".\n'
+                                '[F13]%(linpos)s: Record "%(record)s" numeric field "%(field)s"'
+                                ' has non-numerical content: "%(content)s".\n'
                             )
                             % {
                                 'linpos': node_instance.linpos(),
@@ -985,13 +1028,15 @@ class var(Inmessage):
         # 0=not in quote, 1=in quote
         mode_quote = 0
         mode_2quote = 0
-        # status within mode_quote. 0=just another char within quote, 1=met 2nd quote char; might be end of quote OR escaping of another quote-char.
+        # status within mode_quote. 0=just another char within quote,
+        # 1=met 2nd quote char; might be end of quote OR escaping of another quote-char.
 
         # char after escape-char is not interpreted as separator
         escape = self.ta_info['escape']
         # 0=not escaping, 1=escaping
         mode_escape = 0
-        # chars to ignore/skip/discard. eg edifact: if wrapped to 80pos lines and <CR/LF> at end of segment
+        # chars to ignore/skip/discard.
+        # eg edifact: if wrapped to 80pos lines and <CR/LF> at end of segment
         skip_char = self.ta_info['skip_char']
 
         # gather the content of a record
@@ -1063,18 +1108,20 @@ class var(Inmessage):
                         # for strict checks: no spaces between records
                         raise botslib.InMessageError(
                             _(
-                                '[A67]: Found space characters between segments. Line %(countline)s, position %(pos)s, position %(countpos)s.'
+                                '[A67]: Found space characters between segments.'
+                                ' Line %(countline)s, position %(pos)s, position %(countpos)s.'
                             ),
                             {'countline': countline, 'countpos': countpos},
                         )
-                mode_inrecord = 1  # not whitespace - a new record has started
+                # not whitespace - a new record has started
+                mode_inrecord = 1
             if mode_escape:
                 # in escaped_mode: char after escape sign is appended to token
                 mode_escape = 0
                 value += char
                 continue
             if not value:
-                # if no char in token: this is a new token, get line and pos for (new) token
+                # no char in token: this is a new token, get line and pos for (new) token
                 valueline = countline
                 valuepos = countpos
             if char == quote_char and (not value or value.isspace()):
@@ -1137,7 +1184,9 @@ class var(Inmessage):
         # so force the closing of the last record of csv file:
         if mode_inrecord and self.ta_info.get('allow_lastrecordnotclosedproperly', False):
             # append element in record
-            lex_record.append({VALUE: value, SFIELD: sfield, LIN: valueline, POS: valuepos})
+            lex_record.append(
+                {VALUE: value, SFIELD: sfield, LIN: valueline, POS: valuepos}
+            )
             # write record to recordlist
             self.lex_records.append(lex_record)
         else:
@@ -1145,7 +1194,8 @@ class var(Inmessage):
             if leftover:
                 raise botslib.InMessageError(
                     _(
-                        '[A51]: Found non-valid data at end of edi file; probably a problem with separators or message structure: "%(leftover)s".'
+                        '[A51]: Found non-valid data at end of edi file;'
+                        ' probably a problem with separators or message structure: "%(leftover)s".'
                     ),
                     {'leftover': leftover},
                 )
@@ -1156,11 +1206,8 @@ class var(Inmessage):
         Build a record (dictionary; field-IDs are unique within record) and return this.
         """
         list_of_fields_in_record_definition = record_definition[FIELDS]
-        if record_definition[ID] == 'ISA' and isinstance(self, x12):
-            # isa is an exception: no strip()
-            is_x12_ISA = True
-        else:
-            is_x12_ISA = False
+        # isa is an exception: no strip()
+        is_x12_ISA = bool(record_definition[ID] == 'ISA' and isinstance(self, x12))
         # record that is build from lex_record using ID's from record_definition
         record2build = {}
         tindex = -1
@@ -1183,7 +1230,9 @@ class var(Inmessage):
                 except IndexError:
                     self.add2errorlist(
                         _(
-                            '[F19] line %(line)s pos %(pos)s: Record "%(record)s" too many fields in record; unknown field "%(content)s".\n'
+                            '[F19] line %(line)s pos %(pos)s: Record "%(record)s"'
+                            ' too many fields in record;'
+                            ' unknown field "%(content)s".\n'
                         )
                         % {
                             'content': lex_field[VALUE],
@@ -1204,9 +1253,7 @@ class var(Inmessage):
                         tsubindex = 0
                         list_of_subfields_in_record_definition = list_of_fields_in_record_definition[
                             tindex
-                        ][
-                            SUBFIELDS
-                        ]
+                        ][SUBFIELDS]
                         sub_field_in_record_definition = list_of_subfields_in_record_definition[
                             tsubindex
                         ]
@@ -1238,7 +1285,8 @@ class var(Inmessage):
                     # field has no SUBFIELDS, or unexpected subfield
                     self.add2errorlist(
                         _(
-                            '[F17] line %(line)s pos %(pos)s: Record "%(record)s" expect field but "%(content)s" is a subfield.\n'
+                            '[F17] line %(line)s pos %(pos)s: Record "%(record)s"'
+                            ' expect field but "%(content)s" is a subfield.\n'
                         )
                         % {
                             'content': lex_field[VALUE],
@@ -1252,7 +1300,9 @@ class var(Inmessage):
                     # tsubindex is not in the subfields
                     self.add2errorlist(
                         _(
-                            '[F18] line %(line)s pos %(pos)s: Record "%(record)s" too many subfields in composite; unknown subfield "%(content)s".\n'
+                            '[F18] line %(line)s pos %(pos)s: Record "%(record)s"'
+                            ' too many subfields in composite;'
+                            ' unknown subfield "%(content)s".\n'
                         )
                         % {
                             'content': lex_field[VALUE],
@@ -1275,14 +1325,16 @@ class var(Inmessage):
                 # preceded by repeat separator
                 # check if repeating!
                 if field_definition[MAXREPEAT] == 1:
-                    if 'ISA' == self.mpathformat(record_definition[MPATH]) \
+                    if self.mpathformat(record_definition[MPATH]) == 'ISA' \
                             and field_definition[ID] == 'ISA11':
                         # exception for ISA
                         pass
                     else:
                         self.add2errorlist(
                             _(
-                                '[F40] line %(line)s pos %(pos)s: Record "%(record)s" expect not-repeating elemen, but "%(content)s" is repeating.\n'
+                                '[F40] line %(line)s pos %(pos)s:'
+                                ' Record "%(record)s" expect not-repeating elemen,'
+                                ' but "%(content)s" is repeating.\n'
                             )
                             % {
                                 'content': lex_field[VALUE],
@@ -1492,8 +1544,10 @@ class edifact(var):
         examine the beginning of edifact file for syntax parameters and charset.
         if (beginning of) edifact file is not correct: error.
         edifact file is read as binary. edifact have several charsets (UNOA, UNOC, UNOY).
-        in processing is assumed: charset is ascii, uft-8 or some charset where 1char=1byte (eg iso-9959-1)
-        (if other charset: would be easy to change. charset is in grammar, read/decode for charset, do parsing)
+        in processing is assumed: charset is ascii,
+        uft-8 or some charset where 1char=1byte (eg iso-9959-1)
+        (if other charset: would be easy to change. charset is in grammar,
+        read/decode for charset, do parsing)
         Bots assumes: UNA-string contains NO extra CR/LF. (would be absurd; combination of:
         multiple UNA in file & using 'blocked' edifact.)
         """
@@ -1562,7 +1616,8 @@ class edifact(var):
                     or found_sfield_sep != self.ta_info['sfield_sep']:
                 raise botslib.InMessageError(
                     _(
-                        '[A56]: Separators used in edifact file differ from values indicated in UNA-segment.'
+                        '[A56]: Separators used in edifact file differ'
+                        ' from values indicated in UNA-segment.'
                     )
                 )
         else:
@@ -1585,7 +1640,8 @@ class edifact(var):
             else:
                 raise botslib.InMessageError(
                     _(
-                        '[A57]: Edifact file with non-standard separators. An UNA segment should be used.'
+                        '[A57]: Edifact file with non-standard separators.'
+                        ' An UNA segment should be used.'
                     )
                 )
 
@@ -1605,12 +1661,16 @@ class edifact(var):
             raise _exception
         # ~ except UnicodeDecodeError as msg:
         # ~     raise botslib.InMessageError(
-        # ~         _('[A59]: Edifact file has not allowed characters at/after file-position %(content)s.'),
+        # ~         _(
+        # ~             '[A59]: Edifact file has not allowed characters'
+        # ~             ' at/after file-position %(content)s.'
+        # ~         ),
         # ~         {'content':msg[2]}
         # ~ )
         if self.ta_info['version'] < '4' or self.ta_info['reserve'] == ' ':
             # repetition separator only for version >= 4.
-            # if version > 4 and repetition separator is space: assume this is a mistake; use repetition separator
+            # if version > 4 and repetition separator is space:
+            # assume this is a mistake; use repetition separator
             self.ta_info['reserve'] = ''
         self.separatorcheck(
             self.ta_info['sfield_sep']
@@ -1630,7 +1690,8 @@ class edifact(var):
             if unbreference and unzreference and unbreference != unzreference:
                 self.add2errorlist(
                     _(
-                        '[E01]: UNB-reference is "%(unbreference)s"; should be equal to UNZ-reference "%(unzreference)s".\n'
+                        '[E01]: UNB-reference is "%(unbreference)s";'
+                        ' should be equal to UNZ-reference "%(unzreference)s".\n'
                     )
                     % {'unbreference': unbreference, 'unzreference': unzreference}
                 )
@@ -1640,7 +1701,8 @@ class edifact(var):
                 if int(unzcount) != messagecount:
                     self.add2errorlist(
                         _(
-                            '[E02]: Count of messages in UNZ is %(unzcount)s; should be equal to number of messages %(messagecount)s.\n'
+                            '[E02]: Count of messages in UNZ is %(unzcount)s;'
+                            ' should be equal to number of messages %(messagecount)s.\n'
                         )
                         % {'unzcount': unzcount, 'messagecount': messagecount}
                     )
@@ -1655,7 +1717,8 @@ class edifact(var):
                 if unhreference and untreference and unhreference != untreference:
                     self.add2errorlist(
                         _(
-                            '[E04]: UNH-reference is "%(unhreference)s"; should be equal to UNT-reference "%(untreference)s".\n'
+                            '[E04]: UNH-reference is "%(unhreference)s";'
+                            ' should be equal to UNT-reference "%(untreference)s".\n'
                         )
                         % {'unhreference': unhreference, 'untreference': untreference}
                     )
@@ -1665,7 +1728,8 @@ class edifact(var):
                     if int(untcount) != segmentcount:
                         self.add2errorlist(
                             _(
-                                '[E05]: Segmentcount in UNT is %(untcount)s; should be equal to number of segments %(segmentcount)s.\n'
+                                '[E05]: Segmentcount in UNT is %(untcount)s;'
+                                ' should be equal to number of segments %(segmentcount)s.\n'
                             )
                             % {'untcount': untcount, 'segmentcount': segmentcount}
                         )
@@ -1680,7 +1744,8 @@ class edifact(var):
                 if ungreference and unereference and ungreference != unereference:
                     self.add2errorlist(
                         _(
-                            '[E07]: UNG-reference is "%(ungreference)s"; should be equal to UNE-reference "%(unereference)s".\n'
+                            '[E07]: UNG-reference is "%(ungreference)s";'
+                            ' should be equal to UNE-reference "%(unereference)s".\n'
                         )
                         % {'ungreference': ungreference, 'unereference': unereference}
                     )
@@ -1690,7 +1755,8 @@ class edifact(var):
                     if int(unecount) != groupcount:
                         self.add2errorlist(
                             _(
-                                '[E08]: Groupcount in UNE is %(unecount)s; should be equal to number of groups %(groupcount)s.\n'
+                                '[E08]: Groupcount in UNE is %(unecount)s;'
+                                ' should be equal to number of groups %(groupcount)s.\n'
                             )
                             % {'unecount': unecount, 'groupcount': groupcount}
                         )
@@ -1705,7 +1771,8 @@ class edifact(var):
                     if unhreference and untreference and unhreference != untreference:
                         self.add2errorlist(
                             _(
-                                '[E10]: UNH-reference is "%(unhreference)s"; should be equal to UNT-reference "%(untreference)s".\n'
+                                '[E10]: UNH-reference is "%(unhreference)s";'
+                                ' should be equal to UNT-reference "%(untreference)s".\n'
                             )
                             % {'unhreference': unhreference, 'untreference': untreference}
                         )
@@ -1715,7 +1782,8 @@ class edifact(var):
                         if int(untcount) != segmentcount:
                             self.add2errorlist(
                                 _(
-                                    '[E11]: Segmentcount in UNT is %(untcount)s; should be equal to number of segments %(segmentcount)s.\n'
+                                    '[E11]: Segmentcount in UNT is %(untcount)s;'
+                                    ' should be equal to number of segments %(segmentcount)s.\n'
                                 )
                                 % {'untcount': untcount, 'segmentcount': segmentcount}
                             )
@@ -1747,7 +1815,8 @@ class edifact(var):
             messages_not_confirm = []
             for nodeunh in nodeunb.getloop({'BOTSID': 'UNB'}, {'BOTSID': 'UNH'}):
                 messagetype = nodeunh.queries['messagetype']
-                # no CONTRL for CONTRL or APERAK message; check if CONTRL should be send via confirmrules
+                # no CONTRL for CONTRL or APERAK message;
+                # check if CONTRL should be send via confirmrules
                 if messagetype[:6] in ['CONTRL', 'APERAK'] or not botslib.checkconfirmrules(
                         confirmtype,
                         idroute=self.ta_info['idroute'],
@@ -1761,7 +1830,8 @@ class edifact(var):
                     nr_message_to_confirm += 1
             if not nr_message_to_confirm:
                 continue
-            # remove message not to be confirmed from tree (is destructive, but this is end of file processing anyway.
+            # remove message not to be confirmed from tree.
+            # (is destructive, but this is end of file processing anyway.)
             for message_not_confirm in messages_not_confirm:
                 nodeunb.children.remove(message_not_confirm)
             # check if there is a user mappingscript
@@ -1773,14 +1843,16 @@ class edifact(var):
                 alt='',
             )
             if not tscript:
-                tomessagetype = 'CONTRL22UNEAN002'  # default messagetype for CONTRL
+                # default messagetype for CONTRL
+                tomessagetype = 'CONTRL22UNEAN002'
                 translationscript = None
             else:
                 # import the mappingscript
                 translationscript, scriptfilename = botslib.botsimport(
                     'mappings', editype, tscript
                 )
-            # generate CONTRL-message. One received interchange->one CONTRL-message
+            # generate CONTRL-message.
+            # One received interchange->one CONTRL-message
             reference = unicode(botslib.unique('messagecounter'))
             ta_confirmation = ta_fromfile.copyta(status=TRANSLATED)
             filename = unicode(ta_confirmation.idta)
@@ -1792,8 +1864,10 @@ class edifact(var):
                 reference=reference,
                 statust=OK,
             )
-            out.ta_info['frompartner'] = receiver  # reverse!
-            out.ta_info['topartner'] = sender  # reverse!
+            # reverse!
+            out.ta_info['frompartner'] = receiver
+            # reverse!
+            out.ta_info['topartner'] = sender
             if translationscript and hasattr(translationscript, 'main'):
                 botslib.runscript(
                     translationscript,
@@ -1925,7 +1999,9 @@ class edifact(var):
             # write tomessage (result of translation)
             out.writeall()
             botsglobal.logger.debug(
-                'Send edifact confirmation (CONTRL) route "%(route)s" fromchannel "%(fromchannel)s" frompartner "%(frompartner)s" topartner "%(topartner)s".',
+                'Send edifact confirmation (CONTRL)'
+                ' route "%(route)s" fromchannel "%(fromchannel)s"'
+                ' frompartner "%(frompartner)s" topartner "%(topartner)s".',
                 {
                     'route': self.ta_info['idroute'],
                     'fromchannel': self.ta_info['fromchannel'],
@@ -2000,7 +2076,9 @@ class x12(var):
                 if char != self.ta_info['field_sep']:
                     raise botslib.InMessageError(
                         _(
-                            '[A63]: Non-valid ISA header; position %(pos)s of ISA is "%(foundchar)s", expect here element separator "%(field_sep)s".'
+                            '[A63]: Non-valid ISA header;'
+                            ' position %(pos)s of ISA is "%(foundchar)s",'
+                            ' expect here element separator "%(field_sep)s".'
                         ),
                         {
                             'pos': unicode(count),
@@ -2029,8 +2107,11 @@ class x12(var):
             else:
                 raise botslib.InMessageError(_('[A62]: Expect X12 file but envelope is not right.'))
         # Note: reserve=repeating separator.
-        # Since ISA version 00403 used as repeat sep. Some partners use ISA version above 00403 but do not use repeats. Than this char is eg 'U' (as in older ISA versions).
-        # This wrong usage is caugth by checking if the char is alfanumeric; if so assume wrong usage (and do not use repeat sep.)
+        # Since ISA version 00403 used as repeat sep.
+        # Some partners use ISA version above 00403 but do not use repeats.
+        # Than this char is eg 'U' (as in older ISA versions).
+        # This wrong usage is caugth by checking if the char is alfanumeric;
+        # if so assume wrong usage (and do not use repeat sep.)
         if version < '00403' or self.ta_info['reserve'].isalnum():
             self.ta_info['reserve'] = ''
         # if <CR> is segment terminator: cannot be in the skip_char-string!
@@ -2053,7 +2134,8 @@ class x12(var):
             if isareference and ieareference and isareference != ieareference:
                 self.add2errorlist(
                     _(
-                        '[E13]: ISA-reference is "%(isareference)s"; should be equal to IEA-reference "%(ieareference)s".\n'
+                        '[E13]: ISA-reference is "%(isareference)s";'
+                        ' should be equal to IEA-reference "%(ieareference)s".\n'
                     )
                     % {'isareference': isareference, 'ieareference': ieareference}
                 )
@@ -2063,7 +2145,8 @@ class x12(var):
                 if int(ieacount) != groupcount:
                     self.add2errorlist(
                         _(
-                            '[E14]: Count in IEA-IEA01 is %(ieacount)s; should be equal to number of groups %(groupcount)s.\n'
+                            '[E14]: Count in IEA-IEA01 is %(ieacount)s;'
+                            ' should be equal to number of groups %(groupcount)s.\n'
                         )
                         % {'ieacount': ieacount, 'groupcount': groupcount}
                     )
@@ -2078,7 +2161,8 @@ class x12(var):
                 if gsreference and gereference and gsreference != gereference:
                     self.add2errorlist(
                         _(
-                            '[E16]: GS-reference is "%(gsreference)s"; should be equal to GE-reference "%(gereference)s".\n'
+                            '[E16]: GS-reference is "%(gsreference)s";'
+                            ' should be equal to GE-reference "%(gereference)s".\n'
                         )
                         % {'gsreference': gsreference, 'gereference': gereference}
                     )
@@ -2088,7 +2172,8 @@ class x12(var):
                     if int(gecount) != messagecount:
                         self.add2errorlist(
                             _(
-                                '[E17]: Count in GE-GE01 is %(gecount)s; should be equal to number of transactions: %(messagecount)s.\n'
+                                '[E17]: Count in GE-GE01 is %(gecount)s;'
+                                ' should be equal to number of transactions: %(messagecount)s.\n'
                             )
                             % {'gecount': gecount, 'messagecount': messagecount}
                         )
@@ -2104,7 +2189,8 @@ class x12(var):
                     if streference and sereference and streference != sereference:
                         self.add2errorlist(
                             _(
-                                '[E19]: ST-reference is "%(streference)s"; should be equal to SE-reference "%(sereference)s".\n'
+                                '[E19]: ST-reference is "%(streference)s";'
+                                ' should be equal to SE-reference "%(sereference)s".\n'
                             )
                             % {'streference': streference, 'sereference': sereference}
                         )
@@ -2114,7 +2200,8 @@ class x12(var):
                         if int(secount) != segmentcount:
                             self.add2errorlist(
                                 _(
-                                    '[E20]: Count in SE-SE01 is %(secount)s; should be equal to number of segments %(segmentcount)s.\n'
+                                    '[E20]: Count in SE-SE01 is %(secount)s;'
+                                    ' should be equal to number of segments %(segmentcount)s.\n'
                                 )
                                 % {'secount': secount, 'segmentcount': segmentcount}
                             )
@@ -2160,7 +2247,8 @@ class x12(var):
         editype = 'x12'  # self.__class__.__name__
         AcknowledgeCode = 'A' if not error else 'R'
         for nodegs in self.getloop({'BOTSID': 'ISA'}, {'BOTSID': 'GS'}):
-            if nodegs.get({'BOTSID': 'GS', 'GS01': None}) == 'FA':  # do not generate 997 for 997
+            if nodegs.get({'BOTSID': 'GS', 'GS01': None}) == 'FA':
+                # do not generate 997 for 997
                 continue
             # get the partnerID's from received file
             sender = self.ta_info.get('frompartner', nodegs.get({'BOTSID': 'GS', 'GS02': None}))
@@ -2182,7 +2270,8 @@ class x12(var):
                     nr_message_to_confirm += 1
             if not nr_message_to_confirm:
                 continue
-            # remove message not to be confirmed from tree (is destructive, but this is end of file processing anyway.
+            # remove message not to be confirmed from tree.
+            # (is destructive, but this is end of file processing anyway.)
             for message_not_confirm in messages_not_confirm:
                 nodegs.children.remove(message_not_confirm)
             # check if there is a user mappingscript
@@ -2213,8 +2302,10 @@ class x12(var):
                 reference=reference,
                 statust=OK,
             )
-            out.ta_info['frompartner'] = receiver  # reverse!
-            out.ta_info['topartner'] = sender  # reverse!
+            # reverse!
+            out.ta_info['frompartner'] = receiver
+            # reverse!
+            out.ta_info['topartner'] = sender
             if translationscript and hasattr(translationscript, 'main'):
                 botslib.runscript(
                     translationscript,
@@ -2264,7 +2355,9 @@ class x12(var):
                     {'BOTSID': 'ST'},
                     {'BOTSID': 'SE', 'SE01': out.getcount() + 1, 'SE02': reference},
                 )
-                # try to run the user mapping script fuction 'change' (after the default mapping); 'chagne' fucntion recieves the tree as written by default mapping, function can change tree.
+                # try to run the user mapping script fuction 'change' (after the default mapping);
+                # 'change' function recieves the tree as written by default mapping,
+                # function can change tree.
                 if translationscript and hasattr(translationscript, 'change'):
                     botslib.runscript(
                         translationscript,
@@ -2278,7 +2371,9 @@ class x12(var):
             # write tomessage (result of translation)
             out.writeall()
             botsglobal.logger.debug(
-                'Send x12 confirmation (997) route "%(route)s" fromchannel "%(fromchannel)s" frompartner "%(frompartner)s" topartner "%(topartner)s".',
+                'Send x12 confirmation (997)'
+                ' route "%(route)s" fromchannel "%(fromchannel)s"'
+                ' frompartner "%(frompartner)s" topartner "%(topartner)s".',
                 {
                     'route': self.ta_info['idroute'],
                     'fromchannel': self.ta_info['fromchannel'],
@@ -2307,7 +2402,8 @@ class tradacoms(var):
                 if int(endcount) != messagecount:
                     self.add2errorlist(
                         _(
-                            '[E22]: Count in END is %(endcount)s; should be equal to number of messages %(messagecount)s.\n'
+                            '[E22]: Count in END is %(endcount)s;'
+                            ' should be equal to number of messages %(messagecount)s.\n'
                         )
                         % {'endcount': endcount, 'messagecount': messagecount}
                     )
@@ -2327,7 +2423,8 @@ class tradacoms(var):
                     if int(mtrcount) != segmentcount:
                         self.add2errorlist(
                             _(
-                                '[E24]: Count in MTR is %(mtrcount)s; should be equal to number of segments %(segmentcount)s.\n'
+                                '[E24]: Count in MTR is %(mtrcount)s;'
+                                ' should be equal to number of segments %(segmentcount)s.\n'
                             )
                             % {'mtrcount': mtrcount, 'segmentcount': segmentcount}
                         )
@@ -2348,10 +2445,13 @@ class xml(Inmessage):
 
         if self.ta_info['messagetype'] == 'mailbag':
             # the messagetype is not know.
-            # bots reads file usersys/grammars/xml/mailbag.py, and uses 'mailbagsearch' to determine the messagetype
-            # mailbagsearch is a list, containing python dicts. Dict consist of 'xpath', 'messagetype' and (optionally) 'content'.
+            # bots reads file usersys/grammars/xml/mailbag.py,
+            # and uses 'mailbagsearch' to determine the messagetype mailbagsearch is a list,
+            # containing python dicts.
+            # Dict consist of 'xpath', 'messagetype' and (optionally) 'content'.
             # 'xpath' is a xpath to use on xml-file (using elementtree xpath functionality)
-            # if found, and 'content' in the dict; if 'content' is equal to value found by xpath-search, then set messagetype.
+            # if found, and 'content' in the dict;
+            # if 'content' is equal to value found by xpath-search, then set messagetype.
             # if found, and no 'content' in the dict; set messagetype.
             try:
                 module, grammarname = botslib.botsimport('grammars', 'xml', 'mailbag')
@@ -2427,7 +2527,8 @@ class xml(Inmessage):
                     # if xml element has content, add as field
                     # add as a field
                     newnode.record[xmlchildnode.tag] = xmlchildnode.text
-                # convert the xml-attributes of this 'xml-filed' to fields in dict with attributemarker.
+                # convert the xml-attributes of this 'xml-filed'
+                # to fields in dict with attributemarker.
                 newnode.record.update(
                     (xmlchildnode.tag + self.ta_info['attributemarker'] + key, value)
                     for key, value in xmlchildnode.items()
@@ -2444,7 +2545,8 @@ class xml(Inmessage):
                 if self.ta_info['checkunknownentities']:
                     self.add2errorlist(
                         _(
-                            '[S02]%(linpos)s: Unknown xml-tag "%(recordunkown)s" (within "%(record)s") in message.\n'
+                            '[S02]%(linpos)s: Unknown xml-tag "%(recordunkown)s"'
+                            ' (within "%(record)s") in message.\n'
                         )
                         % {
                             'linpos': newnode.linpos(),

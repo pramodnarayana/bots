@@ -137,7 +137,8 @@ class Message:
         if node_instance.record['BOTSID'] != structure[0][ID]:
             raise botslib.MessageRootError(
                 _(
-                    '[G50]: Grammar "%(grammar)s" starts with record "%(grammarroot)s"; but in edi-file found start-record "%(root)s".'
+                    '[G50]: Grammar "%(grammar)s" starts with record "%(grammarroot)s";'
+                    ' but in edi-file found start-record "%(root)s".'
                 ),
                 {
                     'root': node_instance.record['BOTSID'],
@@ -165,7 +166,8 @@ class Message:
             if self.ta_info['checkunknownentities']:
                 self.add2errorlist(
                     _(
-                        '[S01]%(linpos)s: Record "%(record)s" in message has children, but these are not in grammar "%(grammar)s". Found record "%(xx)s".\n'
+                        '[S01]%(linpos)s: Record "%(record)s" in message has children,'
+                        ' but these are not in grammar "%(grammar)s". Found record "%(xx)s".\n'
                     )
                     % {
                         'linpos': node_instance.linpos(),
@@ -199,7 +201,8 @@ class Message:
             node_instance.children.remove(child)
 
     def _checkiffieldsingrammar(self, node_instance, record_definition):
-        """checks for every field in record if field exists in record_definition (from grammar).
+        """
+        checks for every field in record if field exists in record_definition (from grammar).
         for inmessage of type (var,fixed,??) this is not needed
         """
         # check every field in the record
@@ -275,7 +278,8 @@ class Message:
                 if record_definition[MIN] > count:
                     self.add2errorlist(
                         _(
-                            '[S03]%(linpos)s: Record "%(mpath)s" occurs %(count)d times, min is %(mincount)d.\n'
+                            '[S03]%(linpos)s: Record "%(mpath)s" occurs %(count)d times,'
+                            ' min is %(mincount)d.\n'
                         )
                         % {
                             'linpos': node_instance.linpos(),
@@ -287,7 +291,8 @@ class Message:
                 if record_definition[MAX] < count:
                     self.add2errorlist(
                         _(
-                            '[S04]%(linpos)s: Record "%(mpath)s" occurs %(count)d times, max is %(maxcount)d.\n'
+                            '[S04]%(linpos)s: Record "%(mpath)s" occurs %(count)d times,'
+                            ' max is %(maxcount)d.\n'
                         )
                         % {
                             'linpos': node_instance.linpos(),
@@ -299,9 +304,10 @@ class Message:
             node_instance.children = sortednodelist
 
     def _canonicalfields(self, node_instance, record_definition):
-        """For all fields: check M/C, format.
-            Fields are not sorted (a dict can not be sorted).
-            Fields are never added.
+        """
+        For all fields: check M/C, format.
+        Fields are not sorted (a dict can not be sorted).
+        Fields are never added.
         """
         noderecord = node_instance.record
         # loop over fields in grammar
@@ -315,7 +321,8 @@ class Message:
                         if field_definition[MANDATORY]:
                             self.add2errorlist(
                                 _(
-                                    '[F02]%(linpos)s: Record "%(mpath)s" field "%(field)s" is mandatory.\n'
+                                    '[F02]%(linpos)s: Record "%(mpath)s" field "%(field)s"'
+                                    ' is mandatory.\n'
                                 )
                                 % {
                                     'linpos': node_instance.linpos(),
@@ -337,7 +344,8 @@ class Message:
                         if field_definition[MANDATORY]:
                             self.add2errorlist(
                                 _(
-                                    '[F41]%(linpos)s: Record "%(mpath)s" repeating field "%(field)s" is mandatory.\n'
+                                    '[F41]%(linpos)s: Record "%(mpath)s" repeating field'
+                                    ' "%(field)s" is mandatory.\n'
                                 )
                                 % {
                                     'linpos': node_instance.linpos(),
@@ -354,7 +362,8 @@ class Message:
                     if len(valuelist) > field_definition[MAXREPEAT]:
                         self.add2errorlist(
                             _(
-                                '[F42]%(linpos)s: Record "%(mpath)s" repeating field "%(field)s" occurs %(occurs)s times, max is %(max)s.\n'
+                                '[F42]%(linpos)s: Record "%(mpath)s" repeating field "%(field)s"'
+                                ' occurs %(occurs)s times, max is %(max)s.\n'
                             )
                             % {
                                 'linpos': node_instance.linpos(),
@@ -382,7 +391,8 @@ class Message:
                         if field_definition[MANDATORY]:
                             self.add2errorlist(
                                 _(
-                                    '[F43]%(linpos)s: Record "%(mpath)s" repeating field "%(field)s" is mandatory.\n'
+                                    '[F43]%(linpos)s: Record "%(mpath)s" repeating field'
+                                    ' "%(field)s" is mandatory.\n'
                                 )
                                 % {
                                     'linpos': node_instance.linpos(),
@@ -407,7 +417,8 @@ class Message:
                         if field_definition[MANDATORY]:
                             self.add2errorlist(
                                 _(
-                                    '[F03]%(linpos)s: Record "%(mpath)s" composite "%(field)s" is mandatory.\n'
+                                    '[F03]%(linpos)s: Record "%(mpath)s" composite "%(field)s"'
+                                    ' is mandatory.\n'
                                 )
                                 % {
                                     'linpos': node_instance.linpos(),
@@ -425,7 +436,8 @@ class Message:
                             if grammarsubfield[MANDATORY]:
                                 self.add2errorlist(
                                     _(
-                                        '[F04]%(linpos)s: Record "%(mpath)s" subfield "%(field)s" is mandatory.\n'
+                                        '[F04]%(linpos)s: Record "%(mpath)s" subfield "%(field)s"'
+                                        ' is mandatory.\n'
                                     )
                                     % {
                                         'linpos': node_instance.linpos(),
@@ -445,7 +457,8 @@ class Message:
                         if field_definition[MANDATORY]:
                             self.add2errorlist(
                                 _(
-                                    '[F44]%(linpos)s: Record "%(mpath)s" repeating composite "%(field)s" is mandatory.\n'
+                                    '[F44]%(linpos)s: Record "%(mpath)s" repeating composite'
+                                    ' "%(field)s" is mandatory.\n'
                                 )
                                 % {
                                     'linpos': node_instance.linpos(),
@@ -462,7 +475,8 @@ class Message:
                     if len(valuelist) > field_definition[MAXREPEAT]:
                         self.add2errorlist(
                             _(
-                                '[F45]%(linpos)s: Record "%(mpath)s" repeating composite "%(field)s" occurs %(occurs)s times, max is %(max)s.\n'
+                                '[F45]%(linpos)s: Record "%(mpath)s" repeating composite'
+                                ' "%(field)s" occurs %(occurs)s times, max is %(max)s.\n'
                             )
                             % {
                                 'linpos': node_instance.linpos(),
@@ -485,7 +499,8 @@ class Message:
                         if not isinstance(comp, dict):
                             raise botslib.MappingFormatError(
                                 _(
-                                    'Repeating composite: each composite must be a dict: put(%(mpath)s)'
+                                    'Repeating composite: each composite must be a dict:'
+                                    ' put(%(mpath)s)'
                                 ),
                                 {'mpath': valuelist},
                             )
@@ -514,7 +529,9 @@ class Message:
                                     if grammarsubfield[MANDATORY]:
                                         self.add2errorlist(
                                             _(
-                                                '[F46]%(linpos)s: Record "%(mpath)s" subfield "%(field)s" in repeating composite is mandatory.\n'
+                                                '[F46]%(linpos)s: Record "%(mpath)s" subfield'
+                                                ' "%(field)s" in repeating composite'
+                                                ' is mandatory.\n'
                                             )
                                             % {
                                                 'linpos': node_instance.linpos(),
@@ -533,7 +550,8 @@ class Message:
                         if field_definition[MANDATORY]:
                             self.add2errorlist(
                                 _(
-                                    '[F47]%(linpos)s: Record "%(mpath)s" repeating composite "%(field)s" is mandatory.\n'
+                                    '[F47]%(linpos)s: Record "%(mpath)s" repeating composite'
+                                    ' "%(field)s" is mandatory.\n'
                                 )
                                 % {
                                     'linpos': node_instance.linpos(),
@@ -566,29 +584,41 @@ class Message:
         if self.root.record is None:
             raise botslib.MappingRootError(
                 _(
-                    'getrecord(%(mpath)s): "root" of incoming message is empty; either split messages or use inn.getloop'
+                    'getrecord(%(mpath)s): "root" of incoming message is empty;'
+                    ' either split messages or use inn.getloop'
                 ),
                 {'mpath': mpaths},
             )
         return self.root.getrecord(*mpaths)
 
     def change(self, where, change):
-        """query tree (self.root) with where; if found replace with change; return True if change, return False if not changed."""
+        """
+        query tree (self.root) with where;
+        if found replace with change;
+
+        :return: True if change, False if not changed.
+        """
         if self.root.record is None:
             raise botslib.MappingRootError(
                 _(
-                    'change(%(where)s,%(change)s): "root" of incoming message is empty; either split messages or use inn.getloop'
+                    'change(%(where)s,%(change)s): "root" of incoming message is empty;'
+                    ' either split messages or use inn.getloop'
                 ),
                 {'where': where, 'change': change},
             )
         return self.root.change(where, change)
 
     def delete(self, *mpaths):
-        """query tree (self.root) with mpath; delete if found. return True if deleted, return False if not deleted."""
+        """
+        query tree (self.root) with mpath;delete if found.
+
+        :return: True if deleted, False if not deleted.
+        """
         if self.root.record is None:
             raise botslib.MappingRootError(
                 _(
-                    'delete(%(mpath)s): "root" of incoming message is empty; either split messages or use inn.getloop'
+                    'delete(%(mpath)s): "root" of incoming message is empty;'
+                    ' either split messages or use inn.getloop'
                 ),
                 {'mpath': mpaths},
             )
@@ -599,7 +629,8 @@ class Message:
         if self.root.record is None:
             raise botslib.MappingRootError(
                 _(
-                    'get(%(mpath)s): "root" of incoming message is empty; either split messages or use inn.getloop'
+                    'get(%(mpath)s): "root" of incoming message is empty; either split messages'
+                    ' or use inn.getloop'
                 ),
                 {'mpath': mpaths},
             )
@@ -611,7 +642,8 @@ class Message:
         if self.root.record is None:
             raise botslib.MappingRootError(
                 _(
-                    'getnozero(%(mpath)s): "root" of incoming message is empty; either split messages or use inn.getloop'
+                    'getnozero(%(mpath)s): "root" of incoming message is empty;'
+                    ' either split messages or use inn.getloop'
                 ),
                 {'mpath': mpaths},
             )
@@ -623,7 +655,8 @@ class Message:
         if self.root.record is None:
             raise botslib.MappingRootError(
                 _(
-                    'getdecimal(%(mpath)s): "root" of incoming message is empty; either split messages or use inn.getloop'
+                    'getdecimal(%(mpath)s): "root" of incoming message is empty;'
+                    ' either split messages or use inn.getloop'
                 ),
                 {'mpath': mpaths},
             )
@@ -643,14 +676,16 @@ class Message:
         if self.root.record is None:
             raise botslib.MappingRootError(
                 _(
-                    'get(%(mpath)s): "root" of incoming message is empty; either split messages or use inn.getloop'
+                    'get(%(mpath)s): "root" of incoming message is empty;'
+                    ' either split messages or use inn.getloop'
                 ),
                 {'mpath': mpaths},
             )
         return self.root.getcountsum(*mpaths)
 
     def getloop(self, *mpaths):
-        """query tree with mpath; generates all the nodes.
+        """
+        query tree with mpath; generates all the nodes.
         Is typically used as: for record in inn.get(mpath):
         """
         if self.root.record:
@@ -666,7 +701,8 @@ class Message:
                     yield terug
 
     def getloop_including_mpath(self, *mpaths):
-        """as getloop, but returns a list: [mpath,mpath,etc,,node]
+        """
+        as getloop, but returns a list: [mpath,mpath,etc,,node]
         ->node is same as returned by getloop()
         """
         if self.root.record:
@@ -704,7 +740,8 @@ class Message:
         if self.root.record is None:
             raise botslib.MappingRootError(
                 _(
-                    'get(%(mpath)s): "root" of message is empty; either split messages or use inn.getloop'
+                    'get(%(mpath)s): "root" of message is empty; either split messages'
+                    ' or use inn.getloop'
                 ),
                 {'mpath': mpaths},
             )

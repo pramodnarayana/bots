@@ -146,11 +146,12 @@ class _Transaction:
     def copyta(self, status, **ta_info):
         """
         copy old transaction, return new transaction.
-        parameters for new transaction are in ta_info (new transaction is updated with these values).
+        parameters for new transaction are in ta_info
+        (new transaction is updated with these values).
         """
         script = _Transaction.processlist[-1]
         newidta = insertta(
-            """INSERT INTO ta (script,  status,parent,frompartner,topartner,fromchannel,tochannel,editype,messagetype,alt,merge,testindicator,reference,frommail,tomail,charset,contenttype,filename,idroute,nrmessages,botskey,envelope,rsrv3,cc)
+            """INSERT INTO ta (script,status,parent,frompartner,topartner,fromchannel,tochannel,editype,messagetype,alt,merge,testindicator,reference,frommail,tomail,charset,contenttype,filename,idroute,nrmessages,botskey,envelope,rsrv3,cc)
                SELECT %(script)s,%(newstatus)s,idta,frompartner,topartner,fromchannel,tochannel,editype,messagetype,alt,merge,testindicator,reference,frommail,tomail,charset,contenttype,filename,idroute,nrmessages,botskey,envelope,rsrv3,cc
                FROM ta
                WHERE idta=%(idta)s""",
@@ -252,7 +253,8 @@ def updateinfocore(change, where, wherestring=''):
     change (dict) sets values;
     """
     wherestring = ' WHERE idta > %(rootidta)s AND ' + wherestring
-    # change-dict: discard empty values. Change keys: this is needed because same keys can be in where-dict
+    # change-dict: discard empty values.
+    # Change keys: this is needed because same keys can be in where-dict
     change2 = [(key, value) for key, value in change.items() if value]
     if not change2:
         return False
@@ -533,9 +535,8 @@ else:
                 print('safe_unicode33')
                 # decode as if it is utf-8, ignore errors.
                 return value.decode('utf_8', 'ignore')
-            else:
-                # ~ print('safe_unicode11',type(value))
-                return unicode(value)
+            # ~ print('safe_unicode11',type(value))
+            return unicode(value)
         except Exception as msg:
             print('safe_unicode22', msg)
             try:
@@ -786,8 +787,10 @@ def prepare_confirmrules():
     as confirmrules are often used, read these into memory. Reason: performance.
     additional notes:
      - there are only a few confirmrules (10 would be a lot I guess).
-     - indexing is not helpfull for confirmrules, this means that each time the whole confirmrule-tabel is scanned.
-     - as confirmrules are used for incoming and outgoing (x12, edifact, email) this will almost always lead to better performance.
+     - indexing is not helpfull for confirmrules,
+       this means that each time the whole confirmrule-tabel is scanned.
+     - as confirmrules are used for incoming and outgoing (x12, edifact, email)
+       this will almost always lead to better performance.
     """
     for confirmdict in query(
             """SELECT confirmtype,ruletype,idroute,idchannel_id as idchannel,frompartner_id as frompartner,topartner_id as topartner,messagetype,negativerule
@@ -983,11 +986,11 @@ def lookup_translation(frommessagetype, fromeditype, alt, frompartner, topartner
                AND active=%(booll)s
                AND (alt='' OR alt=%(alt)s)
                AND (frompartner_id IS NULL OR frompartner_id=%(frompartner)s OR frompartner_id in (SELECT to_partner_id
-                                                                                                       FROM partnergroup
-                                                                                                       WHERE from_partner_id=%(frompartner)s ))
+                                                                                                   FROM partnergroup
+                                                                                                   WHERE from_partner_id=%(frompartner)s ))
                AND (topartner_id IS NULL OR topartner_id=%(topartner)s OR topartner_id in (SELECT to_partner_id
-                                                                                               FROM partnergroup
-                                                                                               WHERE from_partner_id=%(topartner)s ))
+                                                                                           FROM partnergroup
+                                                                                           WHERE from_partner_id=%(topartner)s ))
                ORDER BY alt DESC,
                         CASE WHEN frompartner_id IS NULL THEN 1 ELSE 0 END, frompartner_id ,
                         CASE WHEN topartner_id IS NULL THEN 1 ELSE 0 END, topartner_id """,
@@ -999,7 +1002,8 @@ def lookup_translation(frommessagetype, fromeditype, alt, frompartner, topartner
                 'topartner': topartner,
                 'booll': True,
             }):
-        # translation is found; only the first one is used - this is what the ORDER BY in the query takes care of
+        # translation is found; only the first one is used
+        # - this is what the ORDER BY in the query takes care of
         return row2[str('tscript')], row2[str('toeditype')], row2[str('tomessagetype')]
 
     # no translation found in translate table
@@ -1028,7 +1032,8 @@ def botsinfo():
 
 
 def datetime():
-    """for use in acceptance testing: returns pythons usual datetime
+    """
+    for use in acceptance testing: returns pythons usual datetime
     - but frozen value for acceptance testing.
     """
     if botsglobal.ini.getboolean('acceptance', 'runacceptancetest', False):
@@ -1160,7 +1165,9 @@ if sys.version_info[0] > 2:
         to avoid the risk of 'errors during errors' catch-all solutions are used.
 
         2 ways to raise Exceptions:
-        - BotsError('tekst %(var1)s %(var2)s',{'var1':'value1','var2':'value2'})  ###this one is preferred!!
+          # this one is preferred!!
+        - BotsError('tekst %(var1)s %(var2)s',{'var1':'value1','var2':'value2'})
+
         - BotsError('tekst %(var1)s %(var2)s',var1='value1',var2='value2')
         """
 
@@ -1198,7 +1205,9 @@ else:
         to avoid the risk of 'errors during errors' catch-all solutions are used.
 
         2 ways to raise Exceptions:
-        - BotsError('tekst %(var1)s %(var2)s',{'var1':'value1','var2':'value2'})  ###this one is preferred!!
+          # this one is preferred!!
+        - BotsError('tekst %(var1)s %(var2)s',{'var1':'value1','var2':'value2'})
+
         - BotsError('tekst %(var1)s %(var2)s',var1='value1',var2='value2')
         """
 

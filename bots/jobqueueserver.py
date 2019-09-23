@@ -33,7 +33,7 @@ class Jobqueue:
     """
 
     def __init__(self, logger):
-        """"""
+        """ """
         # list of jobs. in jobqueue are jobs are: (priority,jobnumber,task)
         self.jobqueue = []
         # to assign unique sequential job-number
@@ -41,8 +41,9 @@ class Jobqueue:
         self.logger = logger
 
     def addjob(self, task, priority):
-        """"""
-        # canonize task (to better find duplicates)??. Is dangerous, as non-bots-tasks might be started....
+        """ """
+        # canonize task (to better find duplicates)??.
+        # Is dangerous, as non-bots-tasks might be started....
         # first check if job already in queue
         for job in self.jobqueue:
             if job[TASK] == task:
@@ -81,7 +82,7 @@ class Jobqueue:
         return 0
 
     def _sort(self):
-        """"""
+        """ """
         self.jobqueue.sort(reverse=True)
         self.logger.debug(
             'Job queue changed. New queue: %(queue)s',
@@ -90,7 +91,7 @@ class Jobqueue:
 
 
 def maxruntimeerror(logger, maxruntime, jobnumber, task_to_run):
-    """"""
+    """ """
     logger.error('Job {} exceeded maxruntime of {} minutes'.format(jobnumber, maxruntime))
 
     botslib.sendbotserrorreport(
@@ -99,14 +100,14 @@ def maxruntimeerror(logger, maxruntime, jobnumber, task_to_run):
     )
 
 
-def launcher(logger, queue, lauchfrequency, maxruntime):
-    """"""
+def launcher(logger, quu, lauchfrequency, maxruntime):
+    """ """
     maxseconds = maxruntime * 60
     # allow jobqserver to start
     time.sleep(3)
     while True:
         time.sleep(lauchfrequency)
-        job = queue.get(block=True, timeout=None)
+        job = quu.get(block=True, timeout=None)
         if job:
             jobnumber = job[1]
             task_to_run = job[2]
@@ -140,7 +141,7 @@ def launcher(logger, queue, lauchfrequency, maxruntime):
                 )
 
             timer_thread.cancel()
-            queue.task_done()
+            quu.task_done()
 
 
 def start():
@@ -202,7 +203,7 @@ def start():
 
     lauchfrequency = botsglobal.ini.getint('jobqueue', 'lauchfrequency', 5)
     maxruntime = botsglobal.ini.getint('settings', 'maxruntime', 60)
-    for thread in range(nr_threads):
+    for __ in range(nr_threads):
         launcher_thread = threading.Thread(
             name='launcher', target=launcher, args=(logger, quu, lauchfrequency, maxruntime)
         )

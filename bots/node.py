@@ -22,7 +22,8 @@ class Node:
     """Node class for building trees in inmessage and outmessage"""
 
     # slots: python optimalisation to preserve memory. Disadv.: no dynamic attr in this class
-    # in tests: for normal translations less memory and faster; no effect fo one-on-one translations.
+    # in tests: for normal translations less memory and faster;
+    # no effect fo one-on-one translations.
     __slots__ = ('record', 'children', '_queries', 'linpos_info', 'structure')
 
     def __init__(self, record=None, linpos_info=None):
@@ -102,7 +103,9 @@ class Node:
         """
         to get QUERIES, SUBTRANSLATION or nextmessageblock.
         mpaths could be:
-         - dict:     do one get(mpaths); can not be a mpath quering one level deeper->in that case use a tuple: ({'BOTSID':'ISA'},{'BOTSID':'GS','GS02':None})
+         - dict:     do one get(mpaths);
+                     can not be a mpath quering one level deeper->in that case use a tuple:
+                         ({'BOTSID':'ISA'},{'BOTSID':'GS','GS02':None})
          - tuple:    do one get(mpaths); can be multiple dicts in mpaths
          - list:     for each list member do a get(); append the results
          - function: user exit that returns a value (or None, if not found)
@@ -122,7 +125,8 @@ class Node:
             return mpaths
         raise botslib.MappingFormatError(
             _(
-                'Errors in mpath for QUERIES, SUBTRANSLATION or nextmessageblock; you used %(mpath)s.'
+                'Errors in mpath for QUERIES, SUBTRANSLATION or nextmessageblock;'
+                ' you used %(mpath)s.'
             ),
             {'mpath': mpaths},
         )
@@ -202,7 +206,8 @@ class Node:
             if not isinstance(key, basestring):
                 raise botslib.MappingFormatError(
                     _(
-                        'Keys in "change" must be strings: change(where=%(where)s,change=%(change)s)'
+                        'Keys in "change" must be strings:'
+                        ' change(where=%(where)s,change=%(change)s)'
                     ),
                     {'where': where, 'change': change},
                 )
@@ -297,7 +302,8 @@ class Node:
         """
         if Node.checklevel:
             self._mpath_sanity_check(mpaths[:-1])
-            # sanity check of last part of mpaths: None only allowed in last section of Mpath; check last part
+            # sanity check of last part of mpaths:
+            # None only allowed in last section of Mpath; check last part
             if not isinstance(mpaths[-1], dict):
                 raise botslib.MappingFormatError(
                     _('Must be dicts in tuple: get(%(mpath)s)'), {'mpath': mpaths}
@@ -460,7 +466,10 @@ class Node:
                     yield [self.record] + terug if terug is not None else None
 
     # ~ def get_for_sort(self,*mpaths):
-    # ~ """like get, but either returns a value or '' (empty string). If get() delivers None, return as ''.
+    # ~ """
+    # ~ like get, but either returns a value or '' (empty string).
+    # ~ If get() delivers None, return as ''.
+    # ~ """
     # ~ used by sort()
     # ~ """
     # ~ terug = self.get(*mpaths)
@@ -786,8 +795,9 @@ class Node:
             )
 
     def display(self, level=0):
-        """for debugging
-            usage eg in mappingscript:     inn.root.display()
+        """
+        for debugging
+        usage eg in mappingscript:     inn.root.display()
         """
         if level == 0:
             print('displaying all nodes in node tree:')
@@ -796,9 +806,11 @@ class Node:
             childnode.display(level + 1)
 
     def stripnode(self):
-        """removes spaces from all fields in tree.
-            used in alt translations where a dict is returned by mappingscript indicating the out-tree should be used as inn.
-            the out-tree has been formatted already, this is not OK for fixed formats (idoc!)
+        """
+        removes spaces from all fields in tree.
+        used in alt translations where a dict is returned by mappingscript
+        indicating the out-tree should be used as inn.
+        the out-tree has been formatted already, this is not OK for fixed formats (idoc!)
         """
         if self.record is not None:
             for key, value in self.record.items():

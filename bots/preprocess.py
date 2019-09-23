@@ -156,8 +156,9 @@ HEADER = re.compile(
 def mailbag(ta_from, endstatus, frommessagetype):
     """
     2 main functions:
-     -   recognizes and distuinguishes several edi types: x12 edifact tradacoms ('mailbag' in, correct editype out)
-     -   split up interchanges (edifact, x12, tradacoms)
+     - recognizes and distuinguishes several edi types: x12 edifact tradacoms
+       ('mailbag' in, correct editype out)
+     - split up interchanges (edifact, x12, tradacoms)
     details:
      - edifact, x12 and tradacoms can be can be mixed
      - handle multiple UNA in one file, including different charsets.
@@ -178,35 +179,34 @@ def mailbag(ta_from, endstatus, frommessagetype):
                         _('[M50]: Found data not in a valid interchange at position %(pos)s.'),
                         {'pos': startpos},
                     )
-                else:
-                    # no interchanges found, content is not a valid edifact/x12/tradacoms interchange
-                    if frommessagetype == 'mailbag':
-                        # if indicated 'mailbag': guess if this is an xml file.....
-                        sniffxml = edifile[:25]
-                        # to find first ' real' data; some char are because of BOM, UTF-16 etc
-                        sniffxml = sniffxml.lstrip(' \t\n\r\f\v\xFF\xFE\xEF\xBB\xBF\x00')
-                        if sniffxml and sniffxml[0] == '<':
-                            # is a xml file; inmessage.py can determine the right xml messagetype via xpath.
-                            filesize = len(edifile)
-                            ta_to = ta_from.copyta(
-                                status=endstatus,
-                                statust=OK,
-                                filename=ta_from.filename,
-                                editype='xml',
-                                messagetype='mailbag',
-                                filesize=filesize,
-                            )
-                            return
-                    raise botslib.InMessageError(
-                        _('[M51]: Edi file does not start with a valid interchange.')
-                    )
-            else:
-                # no parseble content
-                if nr_interchanges:
-                    # OK: there are interchanges, but no new interchange is found.
-                    return
-                # no edifact/x12/tradacoms envelope at all
-                raise botslib.InMessageError(_('[M52]: Edi file contains only whitespace.'))
+                # no interchanges found, content is not a valid edifact/x12/tradacoms interchange
+                if frommessagetype == 'mailbag':
+                    # if indicated 'mailbag': guess if this is an xml file.....
+                    sniffxml = edifile[:25]
+                    # to find first ' real' data; some char are because of BOM, UTF-16 etc
+                    sniffxml = sniffxml.lstrip(' \t\n\r\f\v\xFF\xFE\xEF\xBB\xBF\x00')
+                    if sniffxml and sniffxml[0] == '<':
+                        # is a xml file;
+                        # inmessage.py can determine the right xml messagetype via xpath.
+                        filesize = len(edifile)
+                        ta_to = ta_from.copyta(
+                            status=endstatus,
+                            statust=OK,
+                            filename=ta_from.filename,
+                            editype='xml',
+                            messagetype='mailbag',
+                            filesize=filesize,
+                        )
+                        return
+                raise botslib.InMessageError(
+                    _('[M51]: Edi file does not start with a valid interchange.')
+                )
+            # no parseble content
+            if nr_interchanges:
+                # OK: there are interchanges, but no new interchange is found.
+                return
+            # no edifact/x12/tradacoms envelope at all
+            raise botslib.InMessageError(_('[M52]: Edi file contains only whitespace.'))
         elif found.group('x12'):
             editype = 'x12'
             headpos = startpos + found.start('x12')
@@ -223,7 +223,9 @@ def mailbag(ta_from, endstatus, frommessagetype):
                     if char != field_sep:
                         raise botslib.InMessageError(
                             _(
-                                '[M53]: Non-valid ISA header at position %(pos)s; position %(pos_element)s of ISA is "%(foundchar)s", expect here element separator "%(field_sep)s".'
+                                '[M53]: Non-valid ISA header at position %(pos)s;'
+                                ' position %(pos_element)s of ISA is "%(foundchar)s",'
+                                ' expect here element separator "%(field_sep)s".'
                             ),
                             {
                                 'pos': headpos,
@@ -259,14 +261,16 @@ def mailbag(ta_from, endstatus, frommessagetype):
                 if foundtrailer2:
                     raise botslib.InMessageError(
                         _(
-                            '[M60]: Found no segment terminator for IEA trailer at position %(pos)s.'
+                            '[M60]: Found no segment terminator for IEA trailer'
+                            ' at position %(pos)s.'
                         ),
                         {'pos': foundtrailer2.start()},
                     )
                 else:
                     raise botslib.InMessageError(
                         _(
-                            '[M54]: Found no valid IEA trailer for the ISA header at position %(pos)s.'
+                            '[M54]: Found no valid IEA trailer for the ISA header'
+                            ' at position %(pos)s.'
                         ),
                         {'pos': headpos},
                     )
@@ -289,14 +293,16 @@ def mailbag(ta_from, endstatus, frommessagetype):
                 if count != 6 and len(found.group('UNAstring').rstrip()) != 6:
                     raise botslib.InMessageError(
                         _(
-                            '[M55]: Non-valid UNA-segment at position %(pos)s. UNA-segment should be 6 positions.'
+                            '[M55]: Non-valid UNA-segment at position %(pos)s.'
+                            ' UNA-segment should be 6 positions.'
                         ),
                         {'pos': headpos},
                     )
                 if found.group('field_sep') != field_sep:
                     raise botslib.InMessageError(
                         _(
-                            '[M56]: Data element separator used in edifact file differs from value indicated in UNA-segment.'
+                            '[M56]: Data element separator used in edifact file'
+                            ' differs from value indicated in UNA-segment.'
                         )
                     )
             else:  # no UNA, interpret UNB
@@ -304,26 +310,28 @@ def mailbag(ta_from, endstatus, frommessagetype):
                     record_sep = "'"
                     escape = '?'
                 elif found.group('field_sep') == '\x1D':
-                    # according to std this was preffered way...probably quite theoretic...but does no harm
+                    # according to std this was preffered way...
+                    # probably quite theoretic...but does no harm
                     record_sep = '\x1C'
                     escape = ''
                 else:
                     raise botslib.InMessageError(
                         _(
-                            '[M57]: Edifact file with non-standard separators. UNA segment should be used.'
+                            '[M57]: Edifact file with non-standard separators.'
+                            ' UNA segment should be used.'
                         )
                     )
             # search trailer
             foundtrailer = re.search(
-                """[^%(escape)s\n\r]       #char that is not escape or cr/lf
-                   [\n\r]*?                #maybe some cr/lf's
-                   %(record_sep)s          #segment separator
-                   \s*                     #whitespace between segments
-                   U[\n\r]*N[\n\r]*Z       #UNZ
-                   .+?                     #any chars
-                   [^%(escape)s\n\r]       #char that is not escape or cr/lf
-                   [\n\r]*?                #maybe some cr/lf's
-                   %(record_sep)s          #segment separator
+                """[^%(escape)s\n\r]     # char that is not escape or cr/lf
+                   [\n\r]*?              # maybe some cr/lf's
+                   %(record_sep)s        # segment separator
+                   \s*                   # whitespace between segments
+                   U[\n\r]*N[\n\r]*Z     # UNZ
+                   .+?                   # any chars
+                   [^%(escape)s\n\r]     # char that is not escape or cr/lf
+                   [\n\r]*?              # maybe some cr/lf's
+                   %(record_sep)s        # segment separator
                 """
                 % {'escape': escape, 'record_sep': re.escape(record_sep)},
                 edifile[headpos:],
@@ -336,20 +344,20 @@ def mailbag(ta_from, endstatus, frommessagetype):
                 )
         elif found.group('tradacoms'):
             editype = 'tradacoms'
-            # ~ field_sep = '='     #the tradacoms 'after-segment-tag-separator'
+            # ~ field_sep = '='  # the tradacoms 'after-segment-tag-separator'
             record_sep = "'"
             escape = '?'
             headpos = startpos + found.start('STX')
             foundtrailer = re.search(
-                """[^%(escape)s\n\r]       #char that is not escape or cr/lf
-                   [\n\r]*?                #maybe some cr/lf's
-                   %(record_sep)s          #segment separator
-                   \s*                     #whitespace between segments
+                """[^%(escape)s\n\r]     # char that is not escape or cr/lf
+                   [\n\r]*?              # maybe some cr/lf's
+                   %(record_sep)s        # segment separator
+                   \s*                   # whitespace between segments
                    E[\n\r]*N[\n\r]*D
                    .+?
-                   [^%(escape)s\n\r]       #char that is not escape or cr/lf
-                   [\n\r]*?                #maybe some cr/lf's
-                   %(record_sep)s          #segment separator
+                   [^%(escape)s\n\r]     # char that is not escape or cr/lf
+                   [\n\r]*?              # maybe some cr/lf's
+                   %(record_sep)s        # segment separator
                 """
                 % {'escape': escape, 'record_sep': re.escape(record_sep)},
                 edifile[headpos:],
@@ -371,7 +379,8 @@ def mailbag(ta_from, endstatus, frommessagetype):
         tofile.close()
         # editype is now either edifact, x12 or tradacoms
         # frommessagetype is the original frommessagetype (from route).
-        # frommessagetype would normally be edifact, x12, tradacoms or mailbag, but could also be eg ORDERSD96AUNEAN007.
+        # frommessagetype would normally be edifact, x12, tradacoms or mailbag,
+        # but could also be eg ORDERSD96AUNEAN007.
         # If so, we want to preserve that.
         if frommessagetype not in ['mailbag', editype]:
             messagetype = frommessagetype
@@ -451,10 +460,12 @@ def extractpdf(ta_from, endstatus, **kwargs):
     Try to extract text content of a PDF file to a csv.
     You know this is not a great idea, right? But we'll do the best we can anyway!
     Page and line numbers are added to each row.
-    Columns and rows are based on the x and y coordinates of each text element within tolerance allowed.
+    Columns and rows are based on the x and y coordinates
+    of each text element within tolerance allowed.
     Multiple text elements may combine to make one field, some PDFs have every character separated!
     You may need to experiment with x_group and y_group values, but defaults seem ok for most files.
-    Output csv is UTF-8 encoded - The csv module doesn't directly support reading and writing Unicode
+    Output csv is UTF-8 encoded 
+        - The csv module doesn't directly support reading and writing Unicode
     If the PDF is just an image, all bets are off. Maybe try OCR, good luck with that!
     Mike Griffin 14/12/2011
     """

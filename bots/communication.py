@@ -89,7 +89,8 @@ def run(idchannel, command, idroute, rootidta=None):
                     # channeldict['type'] in ['ftp','ftps','ftpis','sftp','xmlrpc','ftp','ftp','communicationscript','db',]
                     channeldict['type'] = 'file'
             botsglobal.logger.debug(
-                'Channel "%(idchannel)s" adapted for acceptance test: type "%(type)s", testpath "%(testpath)s".',
+                'Channel "%(idchannel)s" adapted for acceptance test:'
+                ' type "%(type)s", testpath "%(testpath)s".',
                 channeldict,
             )
 
@@ -126,7 +127,8 @@ def run(idchannel, command, idroute, rootidta=None):
         botsglobal.logger.debug(
             'Finished communication channel "%(idchannel)s" type %(type)s %(inorout)s.', channeldict
         )
-        # there can only be one channel; this break takes care that if found, the 'else'-clause is skipped
+        # there can only be one channel;
+        # this break takes care that if found, the 'else'-clause is skipped
         break
     else:
         raise botslib.CommunicationError(
@@ -138,7 +140,8 @@ class _comsession:
     """
     Abstract class for communication-session. Use only subclasses.
     Subclasses are called by dispatcher function 'run'
-    Often 'idroute' is passed as a parameter. This is ONLY because of the @botslib.log_session-wrapper!
+    Often 'idroute' is passed as a parameter.
+    This is ONLY because of the @botslib.log_session-wrapper!
     use self.idroute!!
     """
 
@@ -186,7 +189,8 @@ class _comsession:
                     self.connect()
                 except:
                     # in-connection failed. note that no files are received yet.
-                    # useful if scheduled quite often, and you do nto want error-report eg when server is down.
+                    # useful if scheduled quite often,
+                    # and you do nto want error-report eg when server is down.
                     # max_nr_retry : get this from channel. should be integer,
                     # but only textfields where left. so might be ''/None->use 0
                     max_nr_retry = (
@@ -382,7 +386,8 @@ class _comsession:
                     # outgoing MDN: message is already assembled
                     outfilename = row[str('filename')]
                 else:
-                    # assemble message: headers and payload. Bots uses simple MIME-envelope; by default payload is an attachment
+                    # assemble message: headers and payload.
+                    # Bots uses simple MIME-envelope; by default payload is an attachment
                     message = email.message.Message()
                     # set frompartner/sender/'from' header
                     frommail = row[str('frommail')]
@@ -473,11 +478,15 @@ class _comsession:
                     attachmentfilename = self.filename_formatter(filename_mask, ta_to)
                     # is message send as body or attachment?
                     if attachmentfilename and self.channeldict['sendmdn'] != 'body':
-                        # there is an field in channel for this: 'sendmdn' (in interface this is called: 'as body or as attachment')
+                        # there is an field in channel for this:
+                        #    'sendmdn' (in interface this is called: 'as body or as attachment')
                         # another option is to use user scripting (set attachmentfilename - or not)
-                        # user scripting can also be used to set - within one channel - one message as  body other as attachment.
-                        # send as attachment: if 'As body or attachment' is not 'body' AND there is an attachmentfilename
-                        # send as body: if 'As body or attachment' is 'body' or if there is not attachmentfilename
+                        # user scripting can also be used to set
+                        # - within one channel - one message as  body other as attachment.
+                        # send as attachment:
+                        #    if 'As body or attachment' is not 'body' AND there is an attachmentfilename
+                        # send as body:
+                        #     if 'As body or attachment' is 'body' or if there is not attachmentfilename
                         # attachmentfilename can be set to None or '' via user exit 'filename'
                         message.add_header(
                             'Content-Disposition', 'attachment', filename=attachmentfilename
@@ -513,7 +522,8 @@ class _comsession:
                         # do nothing: ascii is default encoding
                         pass
                     else:
-                        # if Mime encoding is 'always' or  (Mime encoding == 'ascii' and charset!='us-ascii'): use base64
+                        # if Mime encoding is 'always' or  (Mime encoding == 'ascii'
+                        # and charset!='us-ascii'): use base64
                         email.encoders.encode_base64(message)
 
                     # *******write email to file***************************
@@ -776,7 +786,7 @@ class _comsession:
                 else:
                     msg = email.message_from_file(infile)
                 infile.close()
-                # ******get information from email (sender, receiver etc)***********************************************************
+                # ******get information from email (sender, receiver etc)*************************
                 reference = self.checkheaderforcharset(msg['message-id']) or ''
                 subject = self.checkheaderforcharset(msg['subject']) or ''
                 contenttype = self.checkheaderforcharset(msg.get_content_type())
@@ -791,7 +801,8 @@ class _comsession:
                     if frompartner is None:
                         raise botslib.CommunicationInError(
                             _(
-                                '"From" emailaddress(es) %(email)s not authorised/unknown for channel "%(idchannel)s".'
+                                '"From" emailaddress(es) %(email)s not authorised/unknown'
+                                ' for channel "%(idchannel)s".'
                             ),
                             {'email': frommail, 'idchannel': self.channeldict['idchannel']},
                         )
@@ -811,9 +822,11 @@ class _comsession:
                 # in cc feild geos complete list of addresses.
                 cc_content = ','.join(address for address in list_to_address + list_cc_address)
                 if not self.channeldict['apop']:
-                    # authorise topartner or skip authorisation. 'apop' in channeldict is: 'no check on "to:" email adress'
+                    # authorise topartner or skip authorisation. 'apop' in channeldict is:
+                    #   'no check on "to:" email adress'
                     for address in list_to_address:
-                        # all tos-addresses are checked; only one needs to be authorised.
+                        # all tos-addresses are checked;
+                        # only one needs to be authorised.
                         topartner = self.mailaddress2idpartner(address)
                         tomail = address
                         if topartner is not None:
@@ -823,7 +836,8 @@ class _comsession:
                         # no valid topartner: generate error
                         raise botslib.CommunicationInError(
                             _(
-                                '"To" emailaddress(es) %(email)s not authorised/unknown for channel "%(idchannel)s".'
+                                '"To" emailaddress(es) %(email)s not authorised/unknown'
+                                ' for channel "%(idchannel)s".'
                             ),
                             {'email': list_to_address, 'idchannel': self.channeldict['idchannel']},
                         )
@@ -832,7 +846,8 @@ class _comsession:
                     tomail = list_to_address[0] if list_to_address else ''
 
                 # update transaction of mail with information found in mail
-                # why save now not later: when saving the attachments need the amil-header-info to be in ta (copyta)
+                # why save now not later:
+                #   when saving the attachments need the amil-header-info to be in ta (copyta)
                 ta_from.update(
                     frommail=frommail,
                     tomail=tomail,
@@ -882,7 +897,8 @@ class _comsession:
             if encoding is not None:
                 # decode (to unicode)
                 return header.decode(encoding)
-            # test if valid; use case: spam... need to test because database-storage will give errors otherwise.
+            # test if valid; use case: spam...
+            # need to test because database-storage will give errors otherwise.
             header.encode('utf8')
             return header
         except:
@@ -968,26 +984,31 @@ class _comsession:
         """
         Output filename generation from template filename configured in the channel
         Basically python's string.Formatter is used; see http://docs.python.org/library/string.html
-        As in string.Formatter, substitution values are surrounded by braces; format specifiers can be used.
+        As in string.Formatter, substitution values are surrounded by braces;
+        format specifiers can be used.
         Any ta value can be used
           eg. {botskey}, {alt}, {editype}, {messagetype}, {topartner}
         Next to the value in ta you can use:
          - * : an unique number (per outchannel) using an asterisk; since bots3.3: {unique}
          - {datetime}  use datetime with a valid strftime format:
            eg. {datetime:%Y%m%d}, {datetime:%H%M%S}
-         - {infile} use the original incoming filename; use name and extension, or either part separately:
+         - {infile} use the original incoming filename; use name and extension,
+           or either part separately:
            eg. {infile}, {infile:name}, {infile:ext}
          - {overwrite}  if file wit hfielname exists: overwrite it (instead of appending)
 
         Exampels of usage:
-           {botskey}_{unique}.idoc        use incoming order number, add unique number, use extension '.idoc'
-           {unique}_{infile}              passthrough incoming filename & extension, prepend with unique number
-           {infile:name}_{unique}.txt     passthrough incoming filename, add unique number but change extension to .txt
+         - use incoming order number, add unique number, use extension '.idoc'
+           {botskey}_{unique}.idoc
+         - passthrough incoming filename & extension, prepend with unique number
+           {unique}_{infile}
+         - passthrough incoming filename, add unique number but change extension to .txt
+           {infile:name}_{unique}.txt
+         - use editype, messagetype, date and unique number with extension from the incoming file
            {editype}-{messagetype}-{datetime:%Y%m%d}-{unique}.{infile:ext}
-                                   use editype, messagetype, date and unique number with extension from the incoming file
+         - Usage of subdirectories in the filename, they must already exist. In the example:
            {topartner}/{messagetype}/{unique}.edi
-                                   Usage of subdirectories in the filename, they must already exist. In the example:
-                                   sort into folders by partner and messagetype.
+         - sort into folders by partner and messagetype.
 
         Note1: {botskey} can only be used if merge is False for that messagetype
         """
@@ -1011,7 +1032,8 @@ class _comsession:
                 )
 
         # handling of the 'unique' part in the filename
-        # this was astriks ('*') in bots<-3.2, is now {unique}. Reason for change: more options in format via python formatstrings
+        # this was astriks ('*') in bots<-3.2, is now {unique}.
+        # Reason for change: more options in format via python formatstrings
         # old way (asteriks) will keep working
         # create unique part for attachment-filename; stoe in ta-obejct so is assesible for {unique}
         ta.unique = unicode(botslib.unique(self.channeldict['idchannel']))
@@ -1053,7 +1075,8 @@ class _comsession:
 class file(_comsession):
     def connect(self):
         if self.channeldict['lockname']:
-            # directory locking: create lock-file. If the lockfile is already present an exception is raised.
+            # directory locking: create lock-file.
+            # If the lockfile is already present an exception is raised.
             self.lockname = botslib.join(self.channeldict['path'], self.channeldict['lockname'])
             lock = os.open(self.lockname, os.O_WRONLY | os.O_CREAT | os.O_EXCL)
             os.close(lock)
@@ -1118,8 +1141,9 @@ class file(_comsession):
         """
         does output of files to filesystem. To be used via send-dispatcher.
         Output is either:
-        1.  1 outputfile, messages are appended; filename is a fixed name
-        2.  to directory; new file for each db-ta; if file exits: overwrite. File has to have a unique name.
+        1.  outputfile, messages are appended; filename is a fixed name
+        2.  to directory; new file for each db-ta; if file exits: overwrite.
+            File has to have a unique name.
         """
         # check if output dir exists, else create it.
         outputdir = botslib.join(self.channeldict['path'])
@@ -1169,8 +1193,10 @@ class file(_comsession):
                 fromfile.close()
                 tofile.close()
                 # Rename filename after writing file.
-                # Function: safe file writing: do not want another process to read the file while it is being written.
-                # This is safe because file rename is atomic within same file system (?what about network shares?)
+                # Function: safe file writing: do not want another process
+                # to read the file while it is being written.
+                # This is safe because file rename is atomic within same file system
+                # (?what about network shares?)
                 if self.channeldict['mdnchannel']:
                     tofilename_old = tofilename
                     tofilename = botslib.rreplace(tofilename_old, self.channeldict['mdnchannel'])
@@ -1211,8 +1237,10 @@ class pop3(_comsession):
     def incommunicate(self):
         """
         Fetch messages from Pop3-mailbox.
-        A bad connection is tricky, because mails are actually only deleted on the server when QUIT is successful.
-        A solution would be to connect, fetch, delete and quit for each mail, but this might introduce other problems.
+        A bad connection is tricky, because mails are actually only deleted
+        on the server when QUIT is successful.
+        A solution would be to connect, fetch, delete and quit for each mail,
+        but this might introduce other problems.
         So: keep a list of idta received OK.
         If QUIT is not successful than delete these ta's
         """
@@ -1389,7 +1417,8 @@ class imap4(_comsession):
                 filesize = len(msg_data[0][1])
                 filehandler.write(msg_data[0][1])
                 filehandler.close()
-                # Flag message for deletion AND expunge. Direct expunge has advantages for bad (internet)connections.
+                # Flag message for deletion AND expunge.
+                # Direct expunge has advantages for bad (internet)connections.
             except:
                 txt = botslib.txtexc()
                 botslib.ErrorProcess(
@@ -1473,7 +1502,8 @@ class smtp(_comsession):
     def outcommunicate(self):
         """
         does smtp-session.
-        SMTP does not allow rollback. So if the sending of a mail fails, other mails may have been send.
+        SMTP does not allow rollback.
+        So if the sending of a mail fails, other mails may have been send.
         """
         # send messages
         for row in botslib.query(
@@ -1727,7 +1757,8 @@ class ftp(_comsession):
                     self.session.storlines(mode + tofilename, fromfile)
                 fromfile.close()
                 # Rename filename after writing file.
-                # Function: safe file writing: do not want another process to read the file while it is being written.
+                # Function: safe file writing:
+                #   do not want another process to read the file while it is being written.
                 if self.channeldict['mdnchannel']:
                     tofilename_old = tofilename
                     tofilename = botslib.rreplace(tofilename_old, self.channeldict['mdnchannel'])
@@ -1822,7 +1853,8 @@ if hasattr(ftplib, 'FTP_TLS'):
             return self.welcome
 
         def prot_p(self):
-            # Inovis FTPIS gives errors on 'PBSZ 0' and 'PROT P', vsftp does not work without these commands.
+            # Inovis FTPIS gives errors on 'PBSZ 0' and 'PROT P',
+            # vsftp does not work without these commands.
             # These errors are just catched, nothing is done with them.
             try:
                 self.voidcmd('PBSZ 0')
@@ -1881,7 +1913,8 @@ class ftpis(ftp):
 
 class sftp(_comsession):
     """
-    SFTP: SSH File Transfer Protocol (SFTP is not FTP run over SSH, SFTP is not Simple File Transfer Protocol)
+    SFTP: SSH File Transfer Protocol (SFTP is not FTP run over SSH,
+    SFTP is not Simple File Transfer Protocol)
     standard port to connect to is port 22.
     requires paramiko and pycrypto to be installed
     based on class ftp and ftps above with code from demo_sftp.py which is included with paramiko
@@ -1899,13 +1932,19 @@ class sftp(_comsession):
             import paramiko
         except:
             raise ImportError(
-                _('Dependency failure: communicationtype "sftp" requires python library "paramiko".')
+                _(
+                    'Dependency failure: communicationtype "sftp"'
+                    ' requires python library "paramiko".'
+                )
             )
         try:
             from Crypto import Cipher
         except:
             raise ImportError(
-                _('Dependency failure: communicationtype "sftp" requires python library "pycrypto".')
+                _(
+                    'Dependency failure: communicationtype "sftp"'
+                    ' requires python library "pycrypto".'
+                )
             )
         # setup logging if required
         ftpdebug = botsglobal.ini.getint('settings', 'ftpdebug', 0)
@@ -2067,7 +2106,8 @@ class sftp(_comsession):
                 tofile.close()
                 fromfile.close()
                 # Rename filename after writing file.
-                # Function: safe file writing: do not want another process to read the file while it is being written.
+                # Function: safe file writing: do not want another process
+                # to read the file while it is being written.
                 if self.channeldict['mdnchannel']:
                     tofilename_old = tofilename
                     tofilename = botslib.rreplace(tofilename_old, self.channeldict['mdnchannel'])
@@ -2094,7 +2134,8 @@ class xmlrpc(_comsession):
     """
     General xmlrpc implementation. Xmlrpc is often quite specific.
     Probably you will have to script your own xmlrpc class, but this is a good starting point.
-    From channel is used: usernaem, secret, host, port, path. Path is the function to be used/called.
+    From channel is used: usernaem, secret, host, port, path.
+    Path is the function to be used/called.
     """
 
     def connect(self):
@@ -2200,7 +2241,8 @@ class xmlrpc(_comsession):
 class db(_comsession):
     """
     communicate with a database; directly read or write from a database.
-    the user HAS to provide a userscript file in usersys/communicationscripts that does the actual import/export using **some** python database library.
+    the user HAS to provide a userscript file in usersys/communicationscripts
+    that does the actual import/export using **some** python database library.
     the userscript file should contain:
      - connect
      - (for incoming) incommunicate
@@ -2219,22 +2261,33 @@ class db(_comsession):
         # check functions bots assumes to be present in userscript:
         if not hasattr(self.userscript, 'connect'):
             raise botslib.ScriptImportError(
-                _('No function "connect" in imported communicationscript "%(communicationscript)s".'),
+                _(
+                    'No function "connect" in imported communicationscript'
+                    ' "%(communicationscript)s".'
+                ),
                 {'communicationscript': self.scriptname},
             )
         if self.channeldict['inorout'] == 'in' and not hasattr(self.userscript, 'incommunicate'):
             raise botslib.ScriptImportError(
-                _('No function "incommunicate" in imported communicationscript "%(communicationscript)s".'),
+                _(
+                    'No function "incommunicate" in imported communicationscript'
+                    ' "%(communicationscript)s".'
+                ),
                 {'communicationscript': self.scriptname},
             )
         if self.channeldict['inorout'] == 'out' and not hasattr(self.userscript, 'outcommunicate'):
             raise botslib.ScriptImportError(
-                _('No function "outcommunicate" in imported communicationscript "%(communicationscript)s".'),
+                _(
+                    'No function "outcommunicate" in imported communicationscript'
+                    ' "%(communicationscript)s".'),
                 {'communicationscript': self.scriptname},
             )
         if not hasattr(self.userscript, 'disconnect'):
             raise botslib.ScriptImportError(
-                _('No function "disconnect" in imported communicationscript "%(communicationscript)s".'),
+                _(
+                    'No function "disconnect" in imported communicationscript'
+                    ' "%(communicationscript)s".'
+                ),
                 {'communicationscript': self.scriptname},
             )
 
@@ -2248,10 +2301,13 @@ class db(_comsession):
         read data from database.
         communication user script return 'db_objects'.
         This can be one edi-message or several edi-messages.
-        if db_objects is a list or tuple is passed: each element of list/tuple is treated as seperate edi-message; each message is pickled and saved.
+        if db_objects is a list or tuple is passed:
+            each element of list/tuple is treated as seperate edi-message;
+            each message is pickled and saved.
         if db_objects is None, nothing is done
         else: one message; the object is pickled and saved.
-        So if you want all information from userscript to be passed as one edi message: pass as dict, eg {'data': <list of queries>}
+        So if you want all information from userscript to be passed as one edi message:
+            pass as dict, eg {'data': <list of queries>}
         """
         db_objects = botslib.runscript(
             self.userscript,
@@ -2361,7 +2417,8 @@ class communicationscript(_comsession):
      - call external program that extract messages from ERP-database
      - call external program that imports messages in ERP system
      - communication method not available in Bots ***or use sub-classing for this***
-     - specialised I/O wishes; eg specific naming of output files. (eg including partner name) ***beter: use sub-classing or have more user exits***
+     - specialised I/O wishes; eg specific naming of output files.
+       (eg including partner name) ***beter: use sub-classing or have more user exits***
     place of communicationscript: bots/usersys/communicationscripts
     name of communicationscript: same name as channel (the channelID)
     in this communicationscript some functions will be called:
@@ -2390,7 +2447,10 @@ class communicationscript(_comsession):
         if self.userscript is None or not botslib.tryrunscript(
                 self.userscript, self.scriptname, 'connect', channeldict=self.channeldict):
             raise botslib.BotsImportError(
-                _('Channel "%(idchannel)s" is type "communicationscript", but no communicationscript exists.'),
+                _(
+                    'Channel "%(idchannel)s" is type "communicationscript",'
+                    ' but no communicationscript exists.'
+                ),
                 {'idchannel': self.channeldict},
             )
 
@@ -2441,7 +2501,8 @@ class communicationscript(_comsession):
                         os.remove(fromfilename)
                 finally:
                     remove_ta = False
-                    if (datetime.datetime.now() - startdatetime).seconds >= self.maxsecondsperchannel:
+                    if (datetime.datetime.now() - startdatetime).seconds \
+                            >= self.maxsecondsperchannel:
                         break
         else:
             # all files have been set ready by external communicationscript using 'connect'.
@@ -2488,7 +2549,8 @@ class communicationscript(_comsession):
                         os.remove(fromfilename)
                 finally:
                     remove_ta = False
-                    if (datetime.datetime.now() - startdatetime).seconds >= self.maxsecondsperchannel:
+                    if (datetime.datetime.now() - startdatetime).seconds \
+                            >= self.maxsecondsperchannel:
                         break
 
     @botslib.log_session
@@ -2627,7 +2689,10 @@ class http(_comsession):
             self.requests = botslib.botsbaseimport('requests')
         except ImportError:
             raise ImportError(
-                _('Dependency failure: communicationtype "http(s)" requires python library "requests".')
+                _(
+                    'Dependency failure: communicationtype "http(s)"'
+                    ' requires python library "requests".'
+                )
             )
         if self.channeldict['username'] and self.channeldict['secret']:
             self.auth = (self.channeldict['username'], self.channeldict['secret'])
@@ -2768,9 +2833,10 @@ class http(_comsession):
 class https(http):
     """
     testing results:
-    - http server has self-signed certificate; caCert=None, verify='/pathtocert/ca.pem': OK, certificate is verified.
-    - http server has self-signed certificate; caCert points to same certificate, verify = None: OK, certificate is verified.
-    - http server has self-signed certificate; verify = True: OK, but certificate is not verified.
+    - http server with self-signed certificate:
+        - caCert=None, verify='/pathtocert/ca.pem': OK, certificate is verified.
+        - caCert points to same certificate, verify = None: OK, certificate is verified.
+        - verify = True: OK, but certificate is not verified.
     """
 
     # scheme used for building url

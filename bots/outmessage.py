@@ -71,7 +71,8 @@ class Outmessage(message.Message):
     """
     abstract class; represents a outgoing edi message.
     subclassing is necessary for the editype (csv, edi, x12, etc)
-    A tree of nodes is build form the mpaths received from put()or putloop(). tree starts at self.root.
+    A tree of nodes is build form the mpaths received from put()or putloop().
+    tree starts at self.root.
     Put() recieves mpaths from mappingscript
     The next algorithm is used to 'map' a mpath into the tree:
         For each part of a mpath: search node in 'current' level of tree
@@ -171,8 +172,10 @@ class Outmessage(message.Message):
     def _write(self, node_instance):
         """
         the write method for most classes.
-        tree is serialised to lex_records; lex_records are written to file.
-        Classses that write using other libraries (xml, json, template, db) use specific write methods.
+        tree is serialised to lex_records;
+        lex_records are written to file.
+        Classses that write using other libraries (xml, json, template, db)
+        use specific write methods.
         """
         self.tree2records(node_instance)
         value = self.record2string(self.lex_records)
@@ -227,7 +230,8 @@ class Outmessage(message.Message):
     def _tree2recordfields(self, noderecord, structure_record):
         """
         from noderecord->lex_record; use structure_record as guide.
-        complex because is is used for: editypes that have compression rules (edifact), var editypes without compression, fixed protocols
+        complex because is is used for: editypes that have compression rules (edifact),
+        var editypes without compression, fixed protocols
         """
         # the record build; list (=record) of dicts (=fields).
         lex_record = []
@@ -416,7 +420,8 @@ class Outmessage(message.Message):
             if len(value) > field_definition[LENGTH]:
                 self.add2errorlist(
                     _(
-                        '[F20]: Record "%(record)s" field "%(field)s" too big (max %(max)s): "%(content)s".\n'
+                        '[F20]: Record "%(record)s" field "%(field)s"'
+                        ' too big (max %(max)s): "%(content)s".\n'
                     )
                     % {
                         'record': self.mpathformat(structure_record[MPATH]),
@@ -428,7 +433,8 @@ class Outmessage(message.Message):
             if len(value) < field_definition[MINLENGTH]:
                 self.add2errorlist(
                     _(
-                        '[F21]: Record "%(record)s" field "%(field)s" too small (min %(min)s): "%(content)s".\n'
+                        '[F21]: Record "%(record)s" field "%(field)s"'
+                        ' too small (min %(min)s): "%(content)s".\n'
                     )
                     % {
                         'record': self.mpathformat(structure_record[MPATH]),
@@ -450,7 +456,8 @@ class Outmessage(message.Message):
                 except ValueError:
                     self.add2errorlist(
                         _(
-                            '[F22]: Record "%(record)s" date field "%(field)s" not a valid date: "%(content)s".\n'
+                            '[F22]: Record "%(record)s" date field "%(field)s"'
+                            ' not a valid date: "%(content)s".\n'
                         )
                         % {
                             'record': self.mpathformat(structure_record[MPATH]),
@@ -461,7 +468,8 @@ class Outmessage(message.Message):
                 if lenght > field_definition[LENGTH]:
                     self.add2errorlist(
                         _(
-                            '[F31]: Record "%(record)s" date field "%(field)s" too big (max %(max)s): "%(content)s".\n'
+                            '[F31]: Record "%(record)s" date field "%(field)s"'
+                            ' too big (max %(max)s): "%(content)s".\n'
                         )
                         % {
                             'record': self.mpathformat(structure_record[MPATH]),
@@ -473,7 +481,8 @@ class Outmessage(message.Message):
                 if lenght < field_definition[MINLENGTH]:
                     self.add2errorlist(
                         _(
-                            '[F32]: Record "%(record)s" date field "%(field)s" too small (min %(min)s): "%(content)s".\n'
+                            '[F32]: Record "%(record)s" date field "%(field)s"'
+                            ' too small (min %(min)s): "%(content)s".\n'
                         )
                         % {
                             'record': self.mpathformat(structure_record[MPATH]),
@@ -493,7 +502,8 @@ class Outmessage(message.Message):
                 except ValueError:
                     self.add2errorlist(
                         _(
-                            '[F23]: Record "%(record)s" time field "%(field)s" not a valid time: "%(content)s".\n'
+                            '[F23]: Record "%(record)s" time field "%(field)s"'
+                            ' not a valid time: "%(content)s".\n'
                         )
                         % {
                             'record': self.mpathformat(structure_record[MPATH]),
@@ -504,7 +514,8 @@ class Outmessage(message.Message):
                 if lenght > field_definition[LENGTH]:
                     self.add2errorlist(
                         _(
-                            '[F33]: Record "%(record)s" time field "%(field)s" too big (max %(max)s): "%(content)s".\n'
+                            '[F33]: Record "%(record)s" time field "%(field)s"'
+                            ' too big (max %(max)s): "%(content)s".\n'
                         )
                         % {
                             'record': self.mpathformat(structure_record[MPATH]),
@@ -516,7 +527,8 @@ class Outmessage(message.Message):
                 if lenght < field_definition[MINLENGTH]:
                     self.add2errorlist(
                         _(
-                            '[F34]: Record "%(record)s" time field "%(field)s" too small (min %(min)s): "%(content)s".\n'
+                            '[F34]: Record "%(record)s" time field "%(field)s"'
+                            ' too small (min %(min)s): "%(content)s".\n'
                         )
                         % {
                             'record': self.mpathformat(structure_record[MPATH]),
@@ -537,8 +549,16 @@ class Outmessage(message.Message):
             # ~ if not digits:
             # ~ digits = '0'
             # ~ if not decimals:# and decimalsign:
-            # ~ self.add2errorlist(_('[F24]: Record "%(record)s" field "%(field)s" numerical format not valid: "%(content)s".\n')%
-            # ~ {'field':field_definition[ID],'content':value,'record':self.mpathformat(structure_record[MPATH])})
+            # ~ self.add2errorlist(
+            # ~     _(
+            # ~         '[F24]: Record "%(record)s" field "%(field)s"'
+            # ~         ' numerical format not valid: "%(content)s".\n'
+            # ~     ) %
+            # ~     {
+            # ~         'field': field_definition[ID], 'content': value,
+            # ~         'record': self.mpathformat(structure_record[MPATH])
+            # ~     }
+            # ~ )
 
             # for some formats (if self.ta_info['lengthnumericbare']=True; eg edifact)
             # length is calculated without decimal sing and/or minus sign.
@@ -555,7 +575,8 @@ class Outmessage(message.Message):
                 except:
                     self.add2errorlist(
                         _(
-                            '[F25]: Record "%(record)s" field "%(field)s" numerical format not valid: "%(content)s".\n'
+                            '[F25]: Record "%(record)s" field "%(field)s"'
+                            ' numerical format not valid: "%(content)s".\n'
                         )
                         % {
                             'field': field_definition[ID],
@@ -588,7 +609,8 @@ class Outmessage(message.Message):
                 except:
                     self.add2errorlist(
                         _(
-                            '[F26]: Record "%(record)s" field "%(field)s" numerical format not valid: "%(content)s".\n'
+                            '[F26]: Record "%(record)s" field "%(field)s"'
+                            ' numerical format not valid: "%(content)s".\n'
                         )
                         % {
                             'field': field_definition[ID],
@@ -616,7 +638,8 @@ class Outmessage(message.Message):
                 except:
                     self.add2errorlist(
                         _(
-                            '[F27]: Record "%(record)s" field "%(field)s" numerical format not valid: "%(content)s".\n'
+                            '[F27]: Record "%(record)s" field "%(field)s"'
+                            ' numerical format not valid: "%(content)s".\n'
                         )
                         % {
                             'field': field_definition[ID],
@@ -699,7 +722,8 @@ class Outmessage(message.Message):
                 if not field[SFIELD]:
                     # is a field:
                     if fieldcount == 0:
-                        # do nothing because first field in lex_record is not preceded by a separator
+                        # do nothing because first field in lex_record
+                        # is not preceded by a separator
                         fieldcount = 1
                     elif fieldcount == 1:
                         value += record_tag_sep
@@ -734,15 +758,16 @@ class Outmessage(message.Message):
                 for char in field[VALUE]:
                     if char in escapechars:
                         if isinstance(self, x12):
-                            if self.ta_info['replacechar']:
-                                char = self.ta_info['replacechar']
-                            else:
+                            if not self.ta_info['replacechar']:
                                 raise botslib.OutMessageError(
                                     _(
-                                        '[F51]: Character "%(char)s" is used as separator in this x12 file, so it can not be used in content. Field: "%(content)s".'
+                                        '[F51]: Character "%(char)s" is used as separator'
+                                        ' in this x12 file, so it can not be used in content.'
+                                        ' Field: "%(content)s".'
                                     ),
                                     {'char': char, 'content': field[VALUE]},
                                 )
+                            char = self.ta_info['replacechar']
                         else:
                             value += escape
                     elif mode_quote and char == quote_char:
@@ -936,16 +961,14 @@ class xml(Outmessage):
         self._closewrite()
 
     def _xmlcorewrite(self, xmltree, root):
-        if sys.version_info[0] == 2 and sys.version_info[1] == 6:
-            python26 = True
-        else:
-            python26 = False
+        python26 = bool(sys.version_info[0] == 2 and sys.version_info[1] == 6)
         if not python26 and self.ta_info['namespace_prefixes']:
             # Register any namespace prefixes specified in syntax
             for eachns in self.ta_info['namespace_prefixes']:
                 ET.register_namespace(eachns[0], eachns[1])
         # xml prolog: always use.*********************************
-        # standalone, DOCTYPE, processing instructions: only possible in python >= 2.7 or if encoding is utf-8/ascii
+        # standalone, DOCTYPE, processing instructions:
+        # only possible in python >= 2.7 or if encoding is utf-8/ascii
         if not python26 \
                 or self.ta_info['charset'] in ['us-ascii', 'utf-8'] \
                 or ET.VERSION >= '1.3.0':
@@ -962,7 +985,8 @@ class xml(Outmessage):
                 'version="%s" encoding="%s" %s'
                 % (self.ta_info['version'], self.ta_info['charset'], standalonestring),
             )
-            # do not use encoding here. gives double xml prolog; possibly because ET.ElementTree.write i used again by write()
+            # do not use encoding here. gives double xml prolog;
+            # possibly because ET.ElementTree.write i used again by write()
             self._outstream.write(ET.tostring(processing_instruction) + indentstring)
 
             # doctype /DTD **************************************
@@ -975,7 +999,8 @@ class xml(Outmessage):
             if self.ta_info['processing_instructions']:
                 for eachpi in self.ta_info['processing_instructions']:
                     processing_instruction = ET.ProcessingInstruction(eachpi[0], eachpi[1])
-                    # do not use encoding here. gives double xml prolog; possibly because ET.ElementTree.write i used again by write()
+                    # do not use encoding here. gives double xml prolog;
+                    # possibly because ET.ElementTree.write i used again by write()
                     self._outstream.write(ET.tostring(processing_instruction) + indentstring)
 
         # indent the xml elements
@@ -1198,15 +1223,19 @@ class jsonnocheck(json):
 
 class templatehtml(Outmessage):
     """
-    uses Genshi library for templating. Genshi is very similar to Kid, and is the fork/follow-up of Kid.
+    uses Genshi library for templating.
+    Genshi is very similar to Kid, and is the fork/follow-up of Kid.
     Kid is not being developed further; in time Kid will not be in repositories etc.
     Templates for Genshi are like Kid templates. Changes:
-     - other namespace: xmlns:py="http://genshi.edgewall.org/" instead of xmlns:py="http://purl.org/kid/ns#"
-     - enveloping is different: <xi:include href="${message}" /> instead of <div py:replace="document(message)"/>
+     - other namespace: xmlns:py="http://genshi.edgewall.org/"
+       instead of xmlns:py="http://purl.org/kid/ns#"
+     - enveloping is different: <xi:include href="${message}" />
+       instead of <div py:replace="document(message)"/>
     2 modes:
     1. use self.data, a class that can contain any python object (older way of working)
-    2. use structure, recordedefs, write node tree. This is more like normal way of working; output is checked etc.
-        the procided template can handle msot things, change only css of envelope.
+    2. use structure, recordedefs, write node tree.
+       This is more like normal way of working; output is checked etc.
+       the procided template can handle msot things, change only css of envelope.
     """
 
     class TemplateData:

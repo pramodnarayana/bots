@@ -19,9 +19,10 @@ def mergemessages(startstatus, endstatus, idroute, rootidta=None):
     """
     Merges and/or envelopes one or more messages to one file (status TRANSLATED---->MERGED).
     Attribute 'merge' indicates message should be merged with similar messages (or not).
-    If merge is False: 1 message per envelope - no merging
-    'merge' comes from db-ta; added in translation via from syntax of outgoing message (envelope, message, partner).
-    Merge/not merge is implemented as separate loops: one for merge&envelope, another for enveloping only
+    If merge is False: 1 message per envelope - no merging 'merge' comes from db-ta;
+    added in translation via from syntax of outgoing message (envelope, message, partner).
+    Merge/not merge is implemented as separate loops:
+        one for merge&envelope, another for enveloping only
     """
     if rootidta is None:
         rootidta = botsglobal.currentrun.get_minta4query()
@@ -139,7 +140,8 @@ def mergemessages(startstatus, endstatus, idroute, rootidta=None):
                 )  # add child because of n->1 relation
                 filename_list.append(row2[str('filename')])
             botsglobal.logger.debug(
-                'Merge and envelope: editype: %(editype)s, messagetype: %(messagetype)s, %(nrmessages)s messages',
+                'Merge and envelope: editype: %(editype)s, messagetype:'
+                ' %(messagetype)s, %(nrmessages)s messages',
                 ta_info,
             )
             envelope(ta_info, filename_list)
@@ -160,14 +162,17 @@ def envelope(ta_info, ta_list):
     1.  no enveloping: ta_info['envelope'] is '' (or None)
         -   file(s) is/are just copied.
         -   no user scripting for envelope.
-    2.  user scripted: there is a file in bots/envelopescripts/ta_info['editype']/ta_info['envelope'].py (and has to have a class ta_info['envelope'])
+    2.  user scripted: there is a file in bots/envelopescripts/ta_info['editype']/ta_info['envelope'].py
+            (and has to have a class ta_info['envelope'])
         -   user exits extends/replaces default enveloping.
-            syntax: grammar.editype.envelope (alt could be envelopescripts.editype.envelope; but this is inline with incoming)
-                    grammar.editype.messagetype
+            syntax:
+                - grammar.editype.envelope (alt could be envelopescripts.editype.envelope;
+                  but this is inline with incoming)
+                - grammar.editype.messagetype
     3.  default envelope: if ta_info['editype'] is a class in this module, use it.
-            script: envelope.editype
-            syntax: grammar.editype.envelope
-                    grammar.editype.messagetype
+            script: - envelope.editype
+            syntax: - grammar.editype.envelope
+                    - grammar.editype.messagetype
     """
     userscript = scriptname = None
     if not ta_info['envelope']:
@@ -251,14 +256,16 @@ class Envelope:
             if len(frompartner) != 3:
                 raise botslib.OutMessageError(
                     _(
-                        'In enveloping "frompartner" is expected to have format "%(IDmode)s", but is "%(frompartner)s".'
+                        'In enveloping "frompartner" is expected to have format "%(IDmode)s",'
+                        ' but is "%(frompartner)s".'
                     ),
                     self.ta_info,
                 )
             if len(topartner) != 3:
                 raise botslib.OutMessageError(
                     _(
-                        'In enveloping "topartner" is expected to have format "%(IDmode)s", but is "%(topartner)s".'
+                        'In enveloping "topartner" is expected to have format "%(IDmode)s",'
+                        ' but is "%(topartner)s".'
                     ),
                     self.ta_info,
                 )
@@ -272,14 +279,16 @@ class Envelope:
             if len(frompartner) != 2:
                 raise botslib.OutMessageError(
                     _(
-                        'In enveloping "frompartner" is expected to have format "%(IDmode)s", but is "%(frompartner)s".'
+                        'In enveloping "frompartner" is expected to have format "%(IDmode)s",'
+                        ' but is "%(frompartner)s".'
                     ),
                     self.ta_info,
                 )
             if len(topartner) != 2:
                 raise botslib.OutMessageError(
                     _(
-                        'In enveloping "topartner" is expected to have format "%(IDmode)s", but is "%(topartner)s".'
+                        'In enveloping "topartner" is expected to have format "%(IDmode)s",'
+                        ' but is "%(topartner)s".'
                     ),
                     self.ta_info,
                 )
@@ -382,7 +391,8 @@ class edifact(Envelope):
             }
         )
         # the following fields are conditional;
-        # do not write these when empty string (separator compression does take empty strings into account)
+        # do not write these when empty string
+        # (separator compression does take empty strings into account)
         for field in (
                 'S001.0080',
                 'S001.0133',
@@ -518,7 +528,8 @@ class templatehtml(Envelope):
         if not self.ta_info['envelope-template']:
             raise botslib.OutMessageError(
                 _(
-                    'While enveloping in "%(editype)s.%(messagetype)s": syntax option "envelope-template" not filled; is required.'
+                    'While enveloping in "%(editype)s.%(messagetype)s":'
+                    ' syntax option "envelope-template" not filled; is required.'
                 ),
                 self.ta_info,
             )
