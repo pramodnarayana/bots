@@ -60,7 +60,7 @@ def start():
     commandstorun = []
     # list with routes to run
     routestorun = []
-    do_cleanup_parameter = False
+    do_cleanup = False
     for arg in sys.argv[1:]:
         if arg.startswith('-c'):
             configdir = arg[2:]
@@ -70,14 +70,14 @@ def start():
         elif arg in commandspossible:
             commandstorun.append(arg)
         elif arg == '--cleanup':
-            do_cleanup_parameter = True
+            do_cleanup = True
         elif arg in ['?', '/?', '-h', '--help'] or arg.startswith('-'):
             print(usage)
             sys.exit(0)
         else:
             # pick up names of routes to run
             routestorun.append(arg)
-    if not commandstorun and not do_cleanup_parameter:
+    if not commandstorun and not do_cleanup:
         # no command on command line, use new (default)
         commandstorun = ['--new']
     # sort commands
@@ -187,14 +187,15 @@ def start():
     # commandstorun determines the type(s) of run. eg: ['automaticretrycommunication','new']
     try:
         botslib.prepare_confirmrules()
-        # in acceptance tests: run a user script before running eg to clean output directories*****
+        # in acceptance tests: run a user script before running eg to clean output directories
         botslib.tryrunscript(
             acceptance_userscript, acceptance_scriptname, 'pretest', routestorun=routestorun
         )
         botslib.tryrunscript(
             userscript, scriptname, 'pre', commandstorun=commandstorun, routestorun=routestorun
         )
-        # detect if there has been some error. Only used for correct exit() code
+        # detect if there has been some error.
+        # Only used for correct exit() code
         errorinrun = 0
         first_command_2_run = True
         for command in commandstorun:
@@ -263,12 +264,12 @@ def start():
                 acceptance_userscript,
                 acceptance_scriptname,
                 'posttest',
-                routestorun=use_routestorun,
+                routestorun=routestorun,
             )
         except Exception as msg:
             print(unicode(msg))
 
-        cleanup.cleanup(do_cleanup_parameter, userscript, scriptname)
+        cleanup.cleanup(do_cleanup, userscript, scriptname)
     except Exception as msg:
         # of course this 'should' not happen.
         botsglobal.logger.exception(
