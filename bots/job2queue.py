@@ -6,6 +6,8 @@ import os
 import socket
 import sys
 
+from django.utils.translation import ugettext as _
+
 # Bots-modules
 from . import botsinit
 from . import botsglobal
@@ -38,8 +40,8 @@ def send_job_to_jobqueue(task_args, priority=5):
             'http://localhost:' + unicode(botsglobal.ini.getint('jobqueue', 'port', 28082))
         )
         return remote_server.addjob(task_args, priority)
-    except socket.error as msg:
-        print('socket.error', msg)
+    except socket.error as exc:
+        print('socket.error', exc)
         # jobqueueserver server not active
         return 1
 
@@ -49,19 +51,25 @@ def start():
     # ***command line arguments**************************
     # if config (-c option) is before job argument, will be used as config-dir of job2queue it self and not for job
     # if config (-c option) is after job argument, use both as config-dir of job2queue and as -c option of job.
-    # if config (-c option) is before and after job argument, use only the after...could change that but seems not to be useful.
+    # if config (-c option) is before and after job argument, use only the after...
+    #                       could change that but seems not to be useful.
     usage = """
-    This is "%(name)s" version %(version)s, part of Bots open source edi translator (http://bots.sourceforge.net).
-    Places a job in the bots jobqueue. Bots jobqueue takes care of correct processing of jobs.    
+    This is "%(name)s" version %(version)s,
+    part of Bots open source edi translator (http://bots.sourceforge.net).
+    Places a job in the bots jobqueue.
+    Bots jobqueue takes care of correct processing of jobs.    
+
     Usage:
         %(name)s  [-c<directory>] [-p<priority>] job [job-parameters]
+
     Options:
         -c<directory>   directory for configuration files (default: config).
         -p<priority>    priority of job, 1-9 (default: 5, highest priority is 1).
+
     Example of usage:
         %(name)s bots-engine
-        %(name)s python2.7 /usr/local/bin/bots-engine
-        %(name)s -p1 python2.7 /usr/local/bin/bots-engine -cconfig2 myroute
+        %(name)s /usr/local/bin/bots-engine
+        %(name)s -p1 bots-engine -cconfig2 myroute
         
     """ % {
         'name': os.path.basename(sys.argv[0]),
@@ -75,7 +83,7 @@ def start():
         if arg.startswith('-c'):
             configdir = arg[2:]
             if not configdir:
-                print('Error: configuration directory indicated, but no directory name.')
+                print(_('Error: configuration directory indicated, but no directory name.'))
                 sys.exit(1)
             if task_args:
                 task_args.append(arg)
@@ -83,7 +91,7 @@ def start():
             try:
                 priority = int(arg[2:])
             except:
-                print('Error: priority should be numeric (1=highest, 9=lowest).')
+                print(_('Error: priority should be numeric (1=highest, 9=lowest).'))
                 sys.exit(1)
         elif arg in ['?', '/?', '-h', '--help']:
             print(usage)
@@ -91,11 +99,14 @@ def start():
         else:
             task_args.append(arg)
     # ***end handling command line arguments**************************
-    botsinit.generalinit(configdir)  # needed to read config
+
+    botsinit.generalinit(configdir)
     if not botsglobal.ini.getboolean('jobqueue', 'enabled', False):
         print(
-            'Error: bots jobqueue cannot start; not enabled in %s/bots.ini'
-            % (botsglobal.configdir)
+            _(
+                'Error: bots jobqueue is not enabled in %(configdir)s/bots.ini'
+                % {'configdir': botsglobal.ini.get('directories', 'config')}
+            )
         )
         sys.exit(1)
 
