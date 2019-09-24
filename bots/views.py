@@ -57,7 +57,7 @@ def server_error(request, template_name='500.html'):
     return django.http.HttpResponseServerError(temp.render({'exc_info': exc_info}))
 
 
-def index(request, *kw, **kwargs):
+def index(request):
     """
     when using eg http://localhost:8080
     index can be reached without being logged in.
@@ -66,11 +66,11 @@ def index(request, *kw, **kwargs):
     return django.shortcuts.render(request, 'admin/base.html')
 
 
-def home(request, *kw, **kwargs):
+def home(request):
     return django.shortcuts.render(request, 'bots/about.html', {'botsinfo': botslib.botsinfo()})
 
 
-def reports(request, *kw, **kwargs):
+def reports(request):
     if request.method == 'GET':
         if 'select' in request.GET:
             # from menu:select->reports
@@ -147,7 +147,7 @@ def reports(request, *kw, **kwargs):
     return django.shortcuts.render(request, form.template, {'form': form, 'queryset': pquery})
 
 
-def incoming(request, *kw, **kwargs):
+def incoming(request):
     if request.method == 'GET':
         if 'select' in request.GET:
             # from menu:select->incoming
@@ -242,7 +242,7 @@ def incoming(request, *kw, **kwargs):
     return django.shortcuts.render(request, form.template, {'form': form, 'queryset': pquery})
 
 
-def outgoing(request, *kw, **kwargs):
+def outgoing(request):
     if request.method == 'GET':
         if 'select' in request.GET:
             # from menu:select->outgoing
@@ -321,7 +321,7 @@ def outgoing(request, *kw, **kwargs):
     return django.shortcuts.render(request, form.template, {'form': form, 'queryset': pquery})
 
 
-def document(request, *kw, **kwargs):
+def document(request):
     if request.method == 'GET':
         if 'select' in request.GET:
             # from menu:select->document
@@ -368,7 +368,7 @@ def document(request, *kw, **kwargs):
     return django.shortcuts.render(request, form.template, {'form': form, 'queryset': pquery})
 
 
-def process(request, *kw, **kwargs):
+def process(request):
     if request.method == 'GET':
         if 'select' in request.GET:
             # from menu:select->process
@@ -415,7 +415,7 @@ def process(request, *kw, **kwargs):
     return django.shortcuts.render(request, form.template, {'form': form, 'queryset': pquery})
 
 
-def detail(request, *kw, **kwargs):
+def detail(request):
     """
     in: the idta, either as parameter in or out.
     in: is idta of incoming file.
@@ -441,7 +441,7 @@ def detail(request, *kw, **kwargs):
         )
 
 
-def confirm(request, *kw, **kwargs):
+def confirm(request):
     if request.method == 'GET':
         if 'select' in request.GET:
             # from menu:select->confirm
@@ -496,7 +496,7 @@ def confirm(request, *kw, **kwargs):
     return django.shortcuts.render(request, form.template, {'form': form, 'queryset': pquery})
 
 
-def filer(request, *kw, **kwargs):
+def filer(request):
     """handles bots file viewer. Only files in data dir of Bots are displayed."""
     if request.method == 'GET':
         try:
@@ -579,7 +579,7 @@ def filer(request, *kw, **kwargs):
             )
 
 
-def srcfiler(request, *kw, **kwargs):
+def srcfiler(request):
     """handles bots source file viewer. display grammar, mapping, userscript etc."""
     if request.method == 'GET':
         try:
@@ -604,7 +604,7 @@ def srcfiler(request, *kw, **kwargs):
             )
 
 
-def logfiler(request, *kw, **kwargs):
+def logfiler(request):
     """handles bots log file viewer. display/download any file in logging directory."""
     if request.method == 'GET':
         log = request.GET.get('log', 'engine.log')
@@ -630,7 +630,7 @@ def logfiler(request, *kw, **kwargs):
         )
 
 
-def plugin(request, *kw, **kwargs):
+def plugin(request):
     if request.method == 'GET':
         form = forms.UploadFileForm()
         return django.shortcuts.render(request, 'bots/plugin.html', {'form': form})
@@ -640,7 +640,7 @@ def plugin(request, *kw, **kwargs):
         form = forms.UploadFileForm(request.POST, request.FILES)
         if form.is_valid():
             # write backup plugin first
-            plugout_backup_core(request, *kw, **kwargs)
+            plugout_backup_core(request)
             # read the plugin
             try:
                 if pluglib.read_plugin(request.FILES['file'].temporary_file_path()):
@@ -661,7 +661,7 @@ def plugin(request, *kw, **kwargs):
     return django.shortcuts.redirect('/home')
 
 
-def plugin_index(request, *kw, **kwargs):
+def plugin_index(request):
     """ """
     if request.method == 'GET':
         return django.shortcuts.render(request, 'bots/plugin_index.html')
@@ -669,7 +669,7 @@ def plugin_index(request, *kw, **kwargs):
     if 'submit' in request.POST:
         # coming from ViewIncoming, go to outgoing form using same criteria
         # write backup plugin first
-        plugout_backup_core(request, *kw, **kwargs)
+        plugout_backup_core(request)
         # read the plugin
         try:
             pluglib.read_index('index')
@@ -684,7 +684,7 @@ def plugin_index(request, *kw, **kwargs):
     return django.shortcuts.redirect('/home')
 
 
-def plugout_index(request, *kw, **kwargs):
+def plugout_index(request):
     if request.method == 'GET':
         filename = botslib.join(botsglobal.ini.get('directories', 'usersysabs'), 'index.py')
         botsglobal.logger.info(
@@ -708,13 +708,13 @@ def plugout_index(request, *kw, **kwargs):
         return django.shortcuts.redirect('/home')
 
 
-def plugout_backup(request, *kw, **kwargs):
+def plugout_backup(request):
     if request.method == 'GET':
-        plugout_backup_core(request, *kw, **kwargs)
+        plugout_backup_core(request)
     return django.shortcuts.redirect('/home')
 
 
-def plugout_backup_core(request, *kw, **kwargs):
+def plugout_backup_core(request):
     filename = botslib.join(
         botsglobal.ini.get('directories', 'botssys'),
         'backup_plugin_%s.zip' % time.strftime('%Y%m%d%H%M%S'),
@@ -744,7 +744,7 @@ def plugout_backup_core(request, *kw, **kwargs):
         messages.add_message(request, messages.INFO, notification)
 
 
-def plugout(request, *kw, **kwargs):
+def plugout(request):
     if request.method == 'GET':
         form = forms.PlugoutForm()
         return django.shortcuts.render(request, 'bots/plugout.html', {'form': form})
@@ -776,7 +776,7 @@ def plugout(request, *kw, **kwargs):
     return django.shortcuts.redirect('/home')
 
 
-def delete(request, *kw, **kwargs):
+def delete(request):
     """ """
     if request.method == 'GET':
         form = forms.DeleteForm()
@@ -789,10 +789,11 @@ def delete(request, *kw, **kwargs):
                     or form.cleaned_data['delcodelists'] \
                     or form.cleaned_data['deluserscripts']:
                 # write backup plugin first
-                plugout_backup_core(request, *kw, **kwargs)
+                plugout_backup_core(request)
             botsglobal.logger.info(_('Start deleting in configuration.'))
             if form.cleaned_data['deltransactions']:
-                # while testing with very big loads, deleting gave error. Using raw SQL solved this.
+                # while testing with very big loads,
+                # deleting gave error. Using raw SQL solved this.
                 with transaction.atomic():
                     cursor = connection.cursor()
                     cursor.execute('''DELETE FROM ta''')
@@ -912,7 +913,7 @@ def delete(request, *kw, **kwargs):
     return django.shortcuts.redirect('/home')
 
 
-def runengine(request, *kw, **kwargs):
+def runengine(request):
     """Start bots-engine from request parameters"""
     if request.method == 'GET':
         # cmd arguments:
@@ -944,7 +945,9 @@ def runengine(request, *kw, **kwargs):
                 engine_socket = botslib.check_if_other_engine_is_running()
             except socket.error:
                 notification = _(
-                    'Trying to run "bots-engine", but another instance of "bots-engine" is running. Please try again later.'
+                    'Trying to run "bots-engine",'
+                    ' but another instance of "bots-engine" is running.'
+                    ' Please try again later.'
                 )
                 messages.add_message(request, messages.ERROR, notification)
                 botsglobal.logger.info(notification)
@@ -966,7 +969,7 @@ def runengine(request, *kw, **kwargs):
     return django.shortcuts.redirect('/home')
 
 
-def sendtestmailmanagers(request, *kw, **kwargs):
+def sendtestmailmanagers(request):
     try:
         sendornot = botsglobal.ini.getboolean('settings', 'sendreportiferror', False)
     except botslib.BotsError:

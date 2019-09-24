@@ -83,8 +83,10 @@ def django_trace_origin(idta, where):
     bots traces back all from the current step/ta_object.
     where is a dict that is used to indicate a condition.
     eg:  {'status':EXTERNIN}
-    If bots finds a ta_object for which this is true, the ta_object is added to a list.
-    The list is returned when all tracing is done, and contains all ta_object's for which 'where' is True
+    If bots finds a ta_object for which this is true,
+    the ta_object is added to a list.
+    The list is returned when all tracing is done,
+    and contains all ta_object's for which 'where' is True
     """
 
     def trace_recurse(ta_object):
@@ -186,8 +188,9 @@ def trace_document(pquery):
 
 
 def gettrace(ta_object):
-    """recursive. Builds a tree of ta's (a trace) for parameter ta_object.
-        children are a list in ta.
+    """
+    recursive. Builds a tree of ta's (a trace) for parameter ta_object.
+    children are a list in ta.
     """
     if ta_object.child:  # has a explicit child
         ta_object.talijst = [models.ta.objects.get(idta=ta_object.child)]
@@ -311,7 +314,8 @@ def handlepagination(requestpost, cleaned_data):
     elif 'last' in requestpost:
         cleaned_data['page'] = sys.maxsize
     elif 'order' in requestpost:  # change the sorting order
-        if requestpost['order'] == cleaned_data['sortedby']:  # sort same row, but desc->asc etc
+        if requestpost['order'] == cleaned_data['sortedby']:
+            # sort same row, but desc->asc etc
             cleaned_data['sortedasc'] = not cleaned_data['sortedasc']
         else:
             cleaned_data['sortedby'] = requestpost['order'].lower()
@@ -346,8 +350,10 @@ def filterquery(query, org_cleaned_data, incoming=False, paginate=True):
     if 'lastrun' in cleaned_data:
         if cleaned_data.pop('lastrun'):
             idtalastrun = getidtalastrun()
-            if idtalastrun:  # if no result (=None): there are no filereports.
-                if incoming:  # detect if incoming; do other selection
+            if idtalastrun:
+                # no result (=None): there are no filereports.
+                if incoming:
+                    # incoming detected: do other selection
                     query = query.filter(reportidta=idtalastrun)
                 else:
                     query = query.filter(idta__gt=idtalastrun)
@@ -371,9 +377,11 @@ def filterquery(query, org_cleaned_data, incoming=False, paginate=True):
         paginator = Paginator(query, botsglobal.ini.getint('settings', 'limit', 30))
         try:
             return paginator.page(page)
-        except (EmptyPage, InvalidPage):  # page does not exist: use last page
+        except (EmptyPage, InvalidPage):
+            # page does not exist: use last page
             lastpage = paginator.num_pages
-            org_cleaned_data['page'] = lastpage  # change value in form as well
+            # change value in form as well
+            org_cleaned_data['page'] = lastpage
             return paginator.page(lastpage)
     else:  # do not use paginator; return everything
         return query
