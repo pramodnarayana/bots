@@ -185,8 +185,8 @@ class Outmessage(message.Message):
                 for i in range(0, len(value), wrap_length):
                     # split in fixed lengths
                     self._outstream.write(value[i : i + wrap_length] + '\r\n')
-            except UnicodeError as msg:
-                content = botslib.get_relevant_text_for_UnicodeError(msg)
+            except UnicodeError as exc:
+                content = botslib.get_relevant_text_for_UnicodeError(exc)
                 raise botslib.OutMessageError(
                     _('[F50]: Characters not in character-set "%(char)s": %(content)s'),
                     {'char': self.ta_info['charset'], 'content': content},
@@ -194,8 +194,8 @@ class Outmessage(message.Message):
         else:
             try:
                 self._outstream.write(value)
-            except UnicodeError as msg:
-                content = botslib.get_relevant_text_for_UnicodeError(msg)
+            except UnicodeError as exc:
+                content = botslib.get_relevant_text_for_UnicodeError(exc)
                 raise botslib.OutMessageError(
                     _('[F50]: Characters not in character-set "%(char)s": %(content)s'),
                     {'char': self.ta_info['charset'], 'content': content},

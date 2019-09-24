@@ -1652,8 +1652,8 @@ class ftp(_comsession):
             # some ftp servers give errors when directory is empty;
             # catch these errors here
             files = self.session.nlst()
-        except (ftplib.error_perm, ftplib.error_temp) as msg:
-            if unicode(msg)[:3] not in ['550', '450']:
+        except (ftplib.error_perm, ftplib.error_temp) as exc:
+            if unicode(exc)[:3] not in ['550', '450']:
                 raise
 
         lijst = fnmatch.filter(files, self.channeldict['filename'])
@@ -1678,12 +1678,11 @@ class ftp(_comsession):
                         # python3 gives back a 'string'.
                         tofile = botslib.opendata(tofilename, 'wb', charset='latin-1')
                         self.session.retrlines('RETR ' + fromfilename, writeline_callback)
-                except ftplib.error_perm as msg:
-                    if unicode(msg)[:3] in ['550']:
+                except ftplib.error_perm as exc:
+                    if unicode(exc)[:3] in ['550']:
                         # we are trying to download a directory...
                         raise botslib.BotsError('To be catched')
-                    else:
-                        raise
+                    raise
                 tofile.close()
                 filesize = os.path.getsize(botslib.abspathdata(tofilename))
                 if not filesize:

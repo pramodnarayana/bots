@@ -420,8 +420,8 @@ def sendbotserrorreport(subject, reporttext):
 
         try:
             mail_managers(subject, reporttext)
-        except Exception as msg:
-            botsglobal.logger.warning('Error in sending error report: %(msg)s', {'msg': msg})
+        except Exception as exc:
+            botsglobal.logger.warning('Error in sending error report: %(exc)s', {'exc': exc})
 
 
 def sendbotsemail(partner, subject, reporttext):
@@ -439,8 +439,8 @@ def sendbotsemail(partner, subject, reporttext):
             recipient_list = row[str('mail')].split(',') + row[str('cc')].split(',')
             try:
                 send_mail(subject, reporttext, botsglobal.settings.SERVER_EMAIL, recipient_list)
-            except Exception as msg:
-                botsglobal.logger.warning('Error sending email: %(msg)s', {'msg': msg})
+            except Exception as exc:
+                botsglobal.logger.warning('Error sending email: %(exc)s', {'exc': exc})
 
 
 def log_session(func):
@@ -503,16 +503,14 @@ if sys.version_info[0] > 2:
                 print('safe_unicode3')
                 # decode as if it is utf-8, ignore errors.
                 return value.decode('utf_8', 'ignore')
-            else:
-                # ~ print('safe_unicode1',type(value))
-                return str(value)
-        except Exception as msg:
-            print('safe_unicode2', msg)
+            # ~ print('safe_unicode1',type(value))
+            return str(value)
+        except Exception as exc:
+            print('safe_unicode2', exc)
             try:
                 return str(repr(value))
             except:
                 return 'Error while displaying error'
-
 
 else:
 
@@ -537,8 +535,8 @@ else:
                 return value.decode('utf_8', 'ignore')
             # ~ print('safe_unicode11',type(value))
             return unicode(value)
-        except Exception as msg:
-            print('safe_unicode22', msg)
+        except Exception as exc:
+            print('safe_unicode22', exc)
             try:
                 return unicode(repr(value))
             except:
@@ -604,26 +602,26 @@ def botsimport(*args):
         )
     try:
         module = botsbaseimport(modulepath)
-    except ImportError as msg:
+    except ImportError as exc:
         botsglobal.not_import.add(modulepath)
         botsglobal.logger.debug(
             _('No import of module "%(modulefile)s": %(txt)s.'),
-            {'modulefile': modulefile, 'txt': msg},
+            {'modulefile': modulefile, 'txt': exc},
         )
         _exception = BotsImportError(
             _('No import of module "%(modulefile)s": %(txt)s'),
-            {'modulefile': modulefile, 'txt': msg},
+            {'modulefile': modulefile, 'txt': exc},
         )
         _exception.__cause__ = None
         raise _exception
-    except Exception as msg:
+    except Exception as exc:
         botsglobal.logger.debug(
             _('Error in import of module "%(modulefile)s": %(txt)s.'),
-            {'modulefile': modulefile, 'txt': msg},
+            {'modulefile': modulefile, 'txt': exc},
         )
         _exception = ScriptImportError(
             _('Error in import of module "%(modulefile)s":\n%(txt)s'),
-            {'modulefile': modulefile, 'txt': msg},
+            {'modulefile': modulefile, 'txt': exc},
         )
         _exception.__cause__ = None
         raise _exception
@@ -1077,10 +1075,10 @@ def rreplace(org, old, new='', count=1):
     return new.join(lijst)
 
 
-def get_relevant_text_for_UnicodeError(msg):
+def get_relevant_text_for_UnicodeError(exc):
     """see python doc for details of UnicodeError"""
-    start = msg.start - 10 if msg.start >= 10 else 0
-    return msg.object[start : msg.end + 35]
+    start = exc.start - 10 if exc.start >= 10 else 0
+    return exc.object[start : exc.end + 35]
 
 
 def indent_xml(node, level=0, indentstring='    '):
@@ -1160,7 +1158,7 @@ if sys.version_info[0] > 2:
     class BotsError(Exception):
         """
         formats the error messages. Under all circumstances: give (reasonable) output, no errors.
-        input (msg,*args,**kwargs) can be anything: strings (any charset), unicode, objects.
+        input (exc,*args,**kwargs) can be anything: strings (any charset), unicode, objects.
         Note that these are errors, so input can be 'not valid'!
         to avoid the risk of 'errors during errors' catch-all solutions are used.
 
@@ -1171,8 +1169,8 @@ if sys.version_info[0] > 2:
         - BotsError('tekst %(var1)s %(var2)s',var1='value1',var2='value2')
         """
 
-        def __init__(self, msg, *args, **kwargs):
-            self.msg = safe_unicode(msg)
+        def __init__(self, exc, *args, **kwargs):
+            self.exc = safe_unicode(exc)
             if args:
                 # expect args[0] to be a dict
                 if isinstance(args[0], dict):
@@ -1188,11 +1186,11 @@ if sys.version_info[0] > 2:
         def __str__(self):
             try:
                 # this is already unicode
-                return self.msg % (self.xxx)
+                return self.exc % (self.xxx)
             except:
                 print('XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX11')
-                # errors in self.msg; non supported format codes. Don't think this happen...
-                return self.msg
+                # errors in self.exc; non supported format codes. Don't think this happen...
+                return self.exc
 
 
 else:
@@ -1200,7 +1198,7 @@ else:
     class BotsError(Exception):
         """
         formats the error messages. Under all circumstances: give (reasonable) output, no errors.
-        input (msg,*args,**kwargs) can be anything: strings (any charset), unicode, objects.
+        input (exc,*args,**kwargs) can be anything: strings (any charset), unicode, objects.
         Note that these are errors, so input can be 'not valid'!
         to avoid the risk of 'errors during errors' catch-all solutions are used.
 
@@ -1211,8 +1209,8 @@ else:
         - BotsError('tekst %(var1)s %(var2)s',var1='value1',var2='value2')
         """
 
-        def __init__(self, msg, *args, **kwargs):
-            self.msg = safe_unicode(msg)
+        def __init__(self, exc, *args, **kwargs):
+            self.exc = safe_unicode(exc)
             if args:
                 # expect args[0] to be a dict
                 if isinstance(args[0], dict):
@@ -1228,19 +1226,19 @@ else:
         def __unicode__(self):
             try:
                 # this is already unicode
-                return self.msg % (self.xxx)
+                return self.exc % (self.xxx)
             except:
                 print('XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX12')
-                # errors in self.msg; non supported format codes. Don't think this happen...
-                return self.msg
+                # errors in self.exc; non supported format codes. Don't think this happen...
+                return self.exc
 
         def __str__(self):
             try:
-                return self.msg % (self.xxx)
+                return self.exc % (self.xxx)
             except:
                 print('XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX13')
-                # errors in self.msg; non supported format codes. Don't think this happen...
-                return self.msg.encode('utf-8', 'ignore')
+                # errors in self.exc; non supported format codes. Don't think this happen...
+                return self.exc.encode('utf-8', 'ignore')
 
 
 class CodeConversionError(BotsError):

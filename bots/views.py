@@ -645,8 +645,8 @@ def plugin(request, *kw, **kwargs):
             try:
                 if pluglib.read_plugin(request.FILES['file'].temporary_file_path()):
                     messages.add_message(request, messages.INFO, _('Overwritten existing files.'))
-            except Exception as msg:
-                notification = _('Error reading plugin: "%s".') % unicode(msg)
+            except Exception as exc:
+                notification = _('Error reading plugin: "%s".') % unicode(exc)
                 botsglobal.logger.error(notification)
                 messages.add_message(request, messages.ERROR, notification)
             else:
@@ -673,8 +673,8 @@ def plugin_index(request, *kw, **kwargs):
         # read the plugin
         try:
             pluglib.read_index('index')
-        except Exception as msg:
-            notification = _('Error reading configuration index file: "%s".') % unicode(msg)
+        except Exception as exc:
+            notification = _('Error reading configuration index file: "%s".') % unicode(exc)
             botsglobal.logger.error(notification)
             messages.add_message(request, messages.ERROR, notification)
         else:
@@ -697,8 +697,8 @@ def plugout_index(request, *kw, **kwargs):
                 'databasetransactions': False,
             }
             pluglib.make_index(dummy_for_cleaned_data, filename)
-        except Exception as msg:
-            notification = _('Error writing configuration index file: "%s".') % unicode(msg)
+        except Exception as exc:
+            notification = _('Error writing configuration index file: "%s".') % unicode(exc)
             botsglobal.logger.error(notification)
             messages.add_message(request, messages.ERROR, notification)
         else:
@@ -734,8 +734,8 @@ def plugout_backup_core(request, *kw, **kwargs):
             'database': False,
         }
         pluglib.make_plugin(dummy_for_cleaned_data, filename)
-    except Exception as msg:
-        notification = 'Error writing backup plugin: "%s".' % unicode(msg)
+    except Exception as exc:
+        notification = 'Error writing backup plugin: "%s".' % unicode(exc)
         botsglobal.logger.error(notification)
         messages.add_message(request, messages.ERROR, notification)
     else:
@@ -758,9 +758,9 @@ def plugout(request, *kw, **kwargs):
             botsglobal.logger.info(_('Start writing plugin "%(file)s".'), {'file': filename})
             try:
                 pluglib.make_plugin(form.cleaned_data, filename)
-            except botslib.PluginError as msg:
-                botsglobal.logger.error(unicode(msg))
-                messages.add_message(request, messages.ERROR, unicode(msg))
+            except botslib.PluginError as exc:
+                botsglobal.logger.error(unicode(exc))
+                messages.add_message(request, messages.ERROR, unicode(exc))
             else:
                 botsglobal.logger.info(
                     _('Plugin "%(file)s" created successful.'), {'file': filename}
@@ -956,8 +956,8 @@ def runengine(request, *kw, **kwargs):
             # run engine
             try:
                 terug = subprocess.Popen(lijst).pid
-            except Exception as msg:
-                notification = _('Errors while trying to run bots-engine: "%s".') % msg
+            except Exception as exc:
+                notification = _('Errors while trying to run bots-engine: "%s".') % exc
                 messages.add_message(request, messages.ERROR, notification)
                 botsglobal.logger.info(notification)
             else:

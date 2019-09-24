@@ -338,12 +338,12 @@ def _translate_one_file(row, routedict, endstatus, userscript, scriptname):
         ta_parsed.copyta(status=MERGED, statust=OK)
         edifile.handleconfirm(ta_fromfile, routedict, error=False)
         botsglobal.logger.debug(_('Parse & passthrough for input file "%(filename)s".'), row)
-    except botslib.FileTooLargeError as msg:
-        ta_parsed.update(statust=ERROR, errortext=unicode(msg))
+    except botslib.FileTooLargeError as exc:
+        ta_parsed.update(statust=ERROR, errortext=unicode(exc))
         ta_parsed.deletechildren()
         botsglobal.logger.debug(
-            'Error in translating input file "%(filename)s":\n%(msg)s',
-            {'filename': row['filename'], 'msg': msg},
+            'Error in translating input file "%(filename)s":\n%(exc)s',
+            {'filename': row['filename'], 'exc': exc},
         )
     except:
         txt = botslib.txtexc()
@@ -351,8 +351,8 @@ def _translate_one_file(row, routedict, endstatus, userscript, scriptname):
         ta_parsed.deletechildren()
         edifile.handleconfirm(ta_fromfile, routedict, error=True)
         botsglobal.logger.debug(
-            'Error in translating input file "%(filename)s":\n%(msg)s',
-            {'filename': row['filename'], 'msg': txt},
+            'Error in translating input file "%(filename)s":\n%(exc)s',
+            {'filename': row['filename'], 'exc': txt},
         )
     else:
         edifile.handleconfirm(ta_fromfile, routedict, error=False)

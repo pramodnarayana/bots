@@ -22,6 +22,8 @@ from . import router
 if sys.version_info[0] > 2:
     basestring = unicode = str
 
+PROCESS_NAME = 'engine'
+
 
 def start():
     """
@@ -99,8 +101,7 @@ def start():
         atexit.register(engine_socket.close)
 
     # **************initialise logging******************************
-    process_name = 'engine'
-    botsglobal.logger = botsinit.initenginelogging(process_name)
+    botsglobal.logger = botsinit.initenginelogging(PROCESS_NAME)
     atexit.register(logging.shutdown)
     if botsglobal.ini.get('settings', 'log_file_number', '') != 'daily':
         for key, value in botslib.botsinfo():
@@ -110,13 +111,13 @@ def start():
     # **************connect to database**********************************
     try:
         botsinit.connect()
-    except Exception as msg:
+    except Exception as exc:
         botsglobal.logger.exception(
             _(
                 'Could not connect to database. Database settings are in bots/config/settings.py.'
-                ' Error: "%(msg)s".'
+                ' Error: "%(exc)s".'
             ),
-            {'msg': msg},
+            {'exc': exc},
         )
         sys.exit(1)
     else:
@@ -266,14 +267,14 @@ def start():
                 'posttest',
                 routestorun=routestorun,
             )
-        except Exception as msg:
-            print(unicode(msg))
+        except Exception as exc:
+            print(unicode(exc))
 
         cleanup.cleanup(do_cleanup, userscript, scriptname)
-    except Exception as msg:
+    except Exception as exc:
         # of course this 'should' not happen.
         botsglobal.logger.exception(
-            _('Severe error in bots system:\n%(msg)s'), {'msg': unicode(msg)}
+            _('Severe error in bots system:\n%(exc)s'), {'exc': unicode(exc)}
         )
         sys.exit(1)
     else:

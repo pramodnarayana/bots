@@ -25,7 +25,10 @@ if sys.version_info[0] > 2:
     basestring = unicode = str
 
 # ta-fields used in evaluation
-TAVARS = 'idta,statust,divtext,child,ts,filename,status,idroute,fromchannel,tochannel,frompartner,topartner,frommail,tomail,contenttype,nrmessages,editype,messagetype,errortext,script,rsrv1,filesize,numberofresends'
+TAVARS = """\
+idta,statust,divtext,child,ts,filename,status,idroute,fromchannel,tochannel,\
+frompartner,topartner,frommail,tomail,contenttype,nrmessages,editype,messagetype,\
+errortext,script,rsrv1,filesize,numberofresends"""
 
 
 def evaluate(command, rootidtaofrun):
@@ -211,9 +214,9 @@ class Trace:
         self._buildtreeoftransactions(self.rootofinfile)
         try:
             self.statust = self._getstatusfortreeoftransactions(self.rootofinfile)
-        except Exception as msg:
+        except Exception as exc:
             botsglobal.logger.exception(
-                _('Error in automatic maintenance: "%(msg)s".'), {'msg': msg}
+                _('Error in automatic maintenance: "%(exc)s".'), {'exc': exc}
             )
             self.statust = OPEN
         self._collectdataforfilereport()

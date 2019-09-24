@@ -66,8 +66,10 @@ def start():
     # NOTE: bots directory should always be on PYTHONPATH - otherwise it will not start.
     # ********command line arguments**************************
     usage = """
-    This is "%(name)s" version %(version)s, part of Bots open source edi translator (http://bots.sourceforge.net).
-    Does the actual translations and communications; it's the workhorse. It does not have a fancy interface.
+    This is "%(name)s" version %(version)s,
+    part of Bots open source edi translator (http://bots.sourceforge.net).
+    Does the actual translations and communications;
+    it's the workhorse. It does not have a fancy interface.
 
     Usage:
         %(name)s  [config-option]
@@ -92,7 +94,8 @@ def start():
 
     # find locating of bots, configfiles, init paths etc.
     botsinit.generalinit(configdir)
-    # set working directory to bots installation. advantage: when using relative paths it is clear that this point paths within bots installation.
+    # set working directory to bots installation.
+    # advantage: when using relative paths it is clear that this point paths within bots installation.
     os.chdir(botsglobal.ini.get('directories', 'botspath'))
 
     # **************initialise logging******************************
@@ -107,12 +110,13 @@ def start():
     # **************connect to database**********************************
     try:
         botsinit.connect()
-    except Exception as msg:
+    except Exception as exc:
         botsglobal.logger.exception(
             _(
-                'Could not connect to database. Database settings are in bots/config/settings.py. Error: "%(msg)s".'
+                'Could not connect to database.'
+                ' Database settings are in bots/config/settings.py. Error: "%(exc)s".'
             ),
-            {'msg': msg},
+            {'exc': exc},
         )
         sys.exit(1)
     else:
@@ -151,10 +155,10 @@ def start():
         botslib.tryrunscript(acceptance_userscript, acceptance_scriptname, 'pretest')
         botslib.tryrunscript(userscript, scriptname, 'pre')
         errorinrun = engine2_run()
-    except Exception as msg:
+    except Exception as exc:
         # of course this 'should' not happen.
         botsglobal.logger.exception(
-            _('Severe error in bots system:\n%(msg)s'), {'msg': unicode(msg)}
+            _('Severe error in bots system:\n%(exc)s'), {'exc': unicode(exc)}
         )
         sys.exit(1)
     else:
@@ -424,7 +428,7 @@ def translate(run):
             txt = botslib.txtexc()
             messagedict['error'] += txt.strip()
             # ~ edifile.handleconfirm(ta_fromfile,error=True)
-            # ~ botsglobal.logger.debug('Error in translating input file "%(filename)s":\n%(msg)s',{'filename':row['filename'],'msg':txt})
+            # ~ botsglobal.logger.debug('Error in translating input file "%(filename)s":\n%(exc)s',{'filename':row['filename'],'exc':txt})
         else:
             pass
 

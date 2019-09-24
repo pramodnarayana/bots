@@ -71,10 +71,10 @@ def parse_edi_file(**ta_info):
     # get information from error/exception; format this into ediobject.errorfatal
     try:
         ediobject.initfromfile()
-    except UnicodeError as msg:
+    except UnicodeError as exc:
         # ~ raise botslib.MessageError('')      #UNITTEST_CORRECTION
-        content = botslib.get_relevant_text_for_UnicodeError(msg)
-        # msg.encoding should contain encoding, but does not (think this is not OK for UNOA, etc)
+        content = botslib.get_relevant_text_for_UnicodeError(exc)
+        # exc.encoding should contain encoding, but does not (think this is not OK for UNOA, etc)
         ediobject.errorlist.append(
             unicode(
                 botslib.InMessageError(
@@ -82,7 +82,7 @@ def parse_edi_file(**ta_info):
                         '[A59]: incoming file has not allowed characters at/after file-position'
                         ' %(pos)s: "%(content)s".'
                     ),
-                    {'pos': msg.start, 'content': content},
+                    {'pos': exc.start, 'content': content},
                 )
             )
         )
@@ -777,9 +777,9 @@ class fixed(Inmessage):
                                 }
                             ]
                         )
-        except UnicodeError as msg:
+        except UnicodeError as exc:
             rep_linenr = locals().get('linenr', 0) + 1
-            content = botslib.get_relevant_text_for_UnicodeError(msg)
+            content = botslib.get_relevant_text_for_UnicodeError(exc)
             _exception = botslib.InMessageError(
                 _('Characterset problem in file. At/after line %(line)s: "%(content)s"'),
                 {'line': rep_linenr, 'content': content},
@@ -1659,13 +1659,13 @@ class edifact(var):
             )
             _exception.__cause__ = None
             raise _exception
-        # ~ except UnicodeDecodeError as msg:
+        # ~ except UnicodeDecodeError as exc:
         # ~     raise botslib.InMessageError(
         # ~         _(
         # ~             '[A59]: Edifact file has not allowed characters'
         # ~             ' at/after file-position %(content)s.'
         # ~         ),
-        # ~         {'content':msg[2]}
+        # ~         {'content': exc[2]}
         # ~ )
         if self.ta_info['version'] < '4' or self.ta_info['reserve'] == ' ':
             # repetition separator only for version >= 4.

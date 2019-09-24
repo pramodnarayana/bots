@@ -334,12 +334,12 @@ def start():
     # **************connect to database**********************************
     try:
         botsinit.connect()
-    except Exception as msg:
+    except Exception as exc:
         botsglobal.logger.exception(
             _(
-                'Could not connect to database. Database settings are in bots/config/settings.py. Error: "%(msg)s".'
+                'Could not connect to database. Database settings are in bots/config/settings.py. Error: "%(exc)s".'
             ),
-            {'msg':msg}
+            {'exc': exc}
         )
         sys.exit(3)
     else:
