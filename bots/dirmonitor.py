@@ -8,28 +8,66 @@ this module contains separate implementations for linux and windows
 from __future__ import print_function
 from __future__ import unicode_literals
 
+import atexit
 import fnmatch
+import glob
+import logging
 import os
 import sys
 import threading
 import time
+
+from django.utils.translation import ugettext as _
 
 # bots-modules
 from . import botsinit
 from . import botsglobal
 from . import job2queue
 
+# get path to bots-engine
+BOTSENGINEPATH = os.path.join(os.path.dirname(os.path.abspath(sys.argv[0])), 'bots-engine')
+
+PROCESS_NAME = 'dirmonitor'
+logger = logging.getLogger(PROCESS_NAME)
+
+
+def add_job(task):
+    """Add job to jobqueue"""
+    logger.info(
+        _('Send job to queue: "%(path)s %(config)s %(task)s".'),
+        {
+            'path': BOTSENGINEPATH,
+            'config': '-c' + botsglobal.configdir,
+            'task': task,
+        },
+    )
+    job2queue.send_job_to_jobqueue(
+        [BOTSENGINEPATH, '-c' + botsglobal.configdir, task]
+    )
+
+
+def process_existing_files(dir_watch_data):
+    """Launch route of watching directories if files are found in it."""
+    logger.info(_('Looking for files in watched directories ...'))
+    for dir_watch in dir_watch_data:
+        if glob.glob(os.path.join(dir_watch['path'], dir_watch['filemask'])):
+            logger.debug('File(s) found in directory: %s' % dir_watch['path'])
+            add_job(dir_watch['route'])
+
+
 if os.name == 'nt':
     try:
         import win32file
         import win32con
-    except Exception as msg:
+    except ImportError:
         raise ImportError(
-            'Dependency failure: bots directory monitoring'
-            ' requires python library "Python Win32 Extensions" on windows.'
+            _(
+                'Dependency failure: bots directory monitoring'
+                ' requires python library "Python Win32 Extensions" on windows.'
+            )
         )
 
-    def windows_event_handler(logger, dir_watch, cond, tasks):
+    def windows_event_handler(dir_watch, cond, tasks):
         ACTIONS = {
             1: 'Created  ',  # tekst for printing results
             2: 'Deleted  ',
@@ -96,9 +134,12 @@ else:
     # linux specific ##############################################################################
     try:
         import pyinotify
-    except Exception as msg:
+    except ImportError:
         raise ImportError(
-            'Dependency failure: bots directory monitoring requires python library "pyinotify" on linux.'
+            _(
+                'Dependency failure: bots directory monitoring'
+                ' requires python library "pyinotify" on linux.'
+            )
         )
 
     class LinuxEventHandler(pyinotify.ProcessEvent):
@@ -113,14 +154,13 @@ else:
             wd=<int>     #the watch
         """
 
-        def my_init(self, logger, dir_watch_data, cond, tasks):
+        def my_init(self, dir_watch_data, cond, tasks):
             self.dir_watch_data = dir_watch_data
             self.cond = cond
             self.tasks = tasks
-            self.logger = logger
 
         def process_IN_CREATE(self, event):
-            """these events are not needed, but otherwise auto_add does not work...."""
+            """these events are not needed, but otherwise auto_add does not work ..."""
 
         def process_default(self, event):
             """
@@ -138,7 +178,7 @@ else:
                         self.cond.notify()
                         self.cond.release()
 
-    def linux_event_handler(logger, dir_watch_data, cond, tasks):
+    def linux_event_handler(dir_watch_data, cond, tasks):
         watch_manager = pyinotify.WatchManager()
         mask = (
             pyinotify.IN_CLOSE_WRITE
@@ -148,10 +188,16 @@ else:
         )
         for dir_watch in dir_watch_data:
             watch_manager.add_watch(
-                path=dir_watch['path'], mask=mask, rec=dir_watch['rec'], auto_add=True, do_glob=True
+                path=dir_watch['path'],
+                mask=mask,
+                rec=dir_watch['rec'],
+                auto_add=True,
+                do_glob=True
             )
         handler = LinuxEventHandler(
-            logger=logger, dir_watch_data=dir_watch_data, cond=cond, tasks=tasks
+            dir_watch_data=dir_watch_data,
+            cond=cond,
+            tasks=tasks
         )
         notifier = pyinotify.Notifier(watch_manager, handler)
         notifier.loop()
@@ -163,8 +209,8 @@ def start():
     # NOTE: bots directory should always be on PYTHONPATH - otherwise it will not start.
     # ***command line arguments**************************
     usage = """
-    This is "%(name)s" version %(version)s, part of Bots open source edi translator
-    (http://bots.sourceforge.net).
+    This is "%(name)s" version %(version)s,
+    part of Bots open source edi translator (http://bots.sourceforge.net).
     A utility to generate the index file of a plugin;
     this can be seen as a database dump of the configuration.
     This is eg useful for version control.
@@ -182,7 +228,7 @@ def start():
         if arg.startswith('-c'):
             configdir = arg[2:]
             if not configdir:
-                print('Error: configuration directory indicated, but no directory name.')
+                print(_('Error: configuration directory indicated, but no directory name.'))
                 sys.exit(1)
         else:
             print(usage)
@@ -192,97 +238,101 @@ def start():
     botsinit.generalinit(configdir)
     if not botsglobal.ini.getboolean('jobqueue', 'enabled', False):
         print(
-            'Error: bots jobqueue cannot start; not enabled in %s/bots.ini'
-            % botsglobal.configdir
+            _(
+                'Error: bots jobqueue is not enabled in %(configdir)s/bots.ini'
+                % {'configdir': botsglobal.ini.get('directories', 'config')}
+            )
         )
         sys.exit(1)
-    process_name = 'dirmonitor'
-    logger = botsinit.initserverlogging(process_name)
-    logger.log(25, 'Bots %(process_name)s started.', {'process_name': process_name})
+    botsinit.initserverlogging(PROCESS_NAME)
+    atexit.register(logging.shutdown)
+    logger.log(25, _('Bots %(PROCESS_NAME)s started.'), {'PROCESS_NAME': PROCESS_NAME})
     logger.log(
         25,
-        'Bots %(process_name)s configdir: "%(configdir)s".',
-        {'process_name': process_name, 'configdir': botsglobal.ini.get('directories', 'config')},
+        _('Bots %(PROCESS_NAME)s configdir: "%(configdir)s".'),
+        {'PROCESS_NAME': PROCESS_NAME, 'configdir': botsglobal.ini.get('directories', 'config')},
     )
 
-    # get path to bots-engine
-    botsenginepath = os.path.join(os.path.dirname(os.path.abspath(sys.argv[0])), 'bots-engine')
     cond = threading.Condition()
     tasks = set()
     dir_watch_data = []
     for section in botsglobal.ini.sections():
-        if section.startswith('dirmonitor') and section[len('dirmonitor') :]:
+        if section.startswith('dirmonitor') and section[len('dirmonitor'):]:
             dir_watch_data.append({})
             dir_watch_data[-1]['path'] = botsglobal.ini.get(section, 'path')
             dir_watch_data[-1]['rec'] = botsglobal.ini.getboolean(section, 'recursive', False)
             dir_watch_data[-1]['filemask'] = botsglobal.ini.get(section, 'filemask', '*')
             dir_watch_data[-1]['route'] = botsglobal.ini.get(section, 'route', '')
     if not dir_watch_data:
-        logger.error('Nothing to watch!')
+        logger.error(_('Nothing to watch!'))
         sys.exit(0)
+
+    # process existings files before watcher
+    if botsglobal.ini.getboolean(PROCESS_NAME, 'process_existing', True):
+        process_existing_files(dir_watch_data)
 
     if os.name == 'nt':
         # for windows: start a thread per directory watcher
         for dir_watch in dir_watch_data:
             dir_watch_thread = threading.Thread(
-                target=windows_event_handler, args=(logger, dir_watch, cond, tasks)
+                target=windows_event_handler,
+                args=(dir_watch, cond, tasks),
             )
-            # do not wait for thread when exiting
-            dir_watch_thread.daemon = True
-            dir_watch_thread.start()
     else:
         # for linux: one watch-thread, but multiple watches.
         dir_watch_thread = threading.Thread(
-            target=linux_event_handler, args=(logger, dir_watch_data, cond, tasks)
+            target=linux_event_handler,
+            args=(dir_watch_data, cond, tasks),
         )
-        # do not wait for thread when exiting
-        dir_watch_thread.daemon = True
-        dir_watch_thread.start()
+    # do not wait for thread when exiting
+    dir_watch_thread.daemon = True
+    dir_watch_thread.start()
 
     # this main thread get the results from the watch-thread(s).
-    logger.info('Bots %(process_name)s started.', {'process_name': process_name})
+    logger.info(_('Bots %(PROCESS_NAME)s started.'), {'PROCESS_NAME': PROCESS_NAME})
     active_receiving = False
     timeout = 2.0
     cond.acquire()
-    while True:
-        # this functions as a buffer: all events go into set tasks.
-        # the tasks are fired to jobqueue after TIMOUT sec.
-        # this is to avoid firing to many tasks to jobqueue; events typically come in bursts.
-        # is value of timeout is larger, reaction times are slower...but less tasks are fired to jobqueue.
-        # in itself this is not a problem, as jobqueue will alos discard duplicate jobs.
-        # 2 sec seems to e a good value: reasonable quick, not to nervous.
-        cond.wait(timeout=timeout)  # get back when results, or after timeout sec
-        if tasks:
-            if not active_receiving:
-                # first request (after tasks have been  fired, or startup of dirmonitor)
-                active_receiving = True
-                last_time = time.time()
-            else:
-                # active receiving events
-                current_time = time.time()
-                if current_time - last_time >= timeout:
-                    # cond.wait returned probably because of a timeout
-                    try:
-                        for task in tasks:
-                            logger.info(
-                                'Send to queue "%(path)s %(config)s %(task)s".',
-                                {
-                                    'path': botsenginepath,
-                                    'config': '-c' + botsglobal.configdir,
-                                    'task': task,
-                                },
-                            )
-                            job2queue.send_job_to_jobqueue(
-                                [sys.executable, botsenginepath, '-c' + botsglobal.configdir, task]
-                            )
-                    except Exception as msg:
-                        logger.info('Error in running task: "%(msg)s".', {'msg': msg})
-                    tasks.clear()
-                    active_receiving = False
+    try:
+        while True:
+            # this functions as a buffer: all events go into set tasks.
+            # the tasks are fired to jobqueue after TIMOUT sec.
+            # this is to avoid firing to many tasks to jobqueue;
+            # events typically come in bursts.
+            # is value of timeout is larger, reaction times are slower...i
+            # but less tasks are fired to jobqueue.
+            # in itself this is not a problem, as jobqueue will alos discard duplicate jobs.
+            # 2 sec seems to e a good value: reasonable quick, not to nervous.
+
+            # get back when results, or after timeout sec
+            cond.wait(timeout=timeout)
+            if tasks:
+                if not active_receiving:
+                    # first request (after tasks have been  fired, or startup of dirmonitor)
+                    active_receiving = True
+                    last_time = time.time()
                 else:
-                    # cond.wait returned probably because of a timeout
-                    logger.debug('time difference to small.')
-                    last_time = current_time
+                    # active receiving events
+                    current_time = time.time()
+                    if current_time - last_time >= timeout:
+                        # cond.wait returned probably because of a timeout
+                        try:
+                            for task in tasks:
+                                add_job(task)
+                        except Exception as exc:
+                            logger.error(
+                                _('Error in running task: "%(exc)s".'),
+                                {'exc': exc}
+                            )
+                        tasks.clear()
+                        active_receiving = False
+                    else:
+                        # cond.wait returned probably because of a timeout
+                        logger.debug(_('time difference to small.'))
+                        last_time = current_time
+    except (KeyboardInterrupt, SystemExit):
+        sys.stderr.write(os.linesep)
+        logger.info(_('Exiting %s ...'), PROCESS_NAME)
     cond.release()
     sys.exit(0)
 
