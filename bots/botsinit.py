@@ -195,15 +195,16 @@ def codec_search_function(encoding):
     except botslib.BotsImportError:
         # charsetscript not there; other errors like syntax errors are not catched
         return None
-    else:
-        if hasattr(module, 'getregentry'):
-            return module.getregentry()
-        return None
+    if hasattr(module, 'getregentry'):
+        return module.getregentry()
+    return None
 
 
 def botsreplacechar_handler(info):
-    """replaces an char outside a charset by a user defined char.
-    Useful eg for fixed records: recordlength does not change."""
+    """
+    replaces an char outside a charset by a user defined char.
+    Useful eg for fixed records: recordlength does not change.
+    """
     return (botsglobal.botsreplacechar, info.start + 1)
 
 
@@ -263,7 +264,7 @@ def connect():
 # *** init logging **************************************************
 # *******************************************************************
 logging.addLevelName(25, 'STARTINFO')
-convertini2logger = {
+LOG_LEVELS = {
     'DEBUG': logging.DEBUG,
     'INFO': logging.INFO,
     'WARNING': logging.WARNING,
@@ -276,7 +277,7 @@ convertini2logger = {
 def initenginelogging(logname):
     """initialise file logging: create main logger 'bots'"""
     logger = logging.getLogger(logname)
-    logger.setLevel(convertini2logger[botsglobal.ini.get('settings', 'log_file_level', 'INFO')])
+    loglevel = LOG_LEVELS[botsglobal.ini.get('settings', 'log_file_level', 'INFO')]
     if botsglobal.ini.get('settings', 'log_file_number', None) == 'daily':
         handler = logging.handlers.TimedRotatingFileHandler(
             os.path.join(botsglobal.ini.get('directories', 'logging'), logname + '.log'),
@@ -291,10 +292,12 @@ def initenginelogging(logname):
         # each run a new log file is used; old one is rotated
         handler.doRollover()
     fileformat = logging.Formatter(
-        '%(asctime)s %(levelname)-8s %(name)s : %(message)s', '%Y%m%d %H:%M:%S'
+        '[bots-%(name)s] %(asctime)s %(levelname)-8s: %(message)s', '%Y%m%d %H:%M:%S'
     )
     handler.setFormatter(fileformat)
+    handler.setLevel(loglevel)
     logger.addHandler(handler)
+
     # initialise file logging: logger for trace of mapping;
     # tried to use filters but got this not to work ...
     botsglobal.logmap = logging.getLogger('engine.map')
@@ -306,40 +309,48 @@ def initenginelogging(logname):
     # initialise console/screen logging
     if botsglobal.ini.getboolean('settings', 'log_console', True):
         console = logging.StreamHandler()
-        console.setLevel(logging.INFO)
-        consuleformat = logging.Formatter('%(levelname)-8s %(message)s')
+        consolelevel = LOG_LEVELS[botsglobal.ini.get('settings', 'log_console_level', 'INFO')]
+        console.setLevel(consolelevel)
+        consoleformat = logging.Formatter('[bots-%(name)s] %(levelname)-9s: %(message)s')
         # add formatter to console
-        console.setFormatter(consuleformat)
+        console.setFormatter(consoleformat)
         # add console to logger
         logger.addHandler(console)
+        if consolelevel < loglevel:
+            loglevel = consolelevel
+    logger.setLevel(loglevel)
     return logger
 
 
 def initserverlogging(logname):
     """initialise file logging"""
     logger = logging.getLogger(logname)
-    logger.setLevel(convertini2logger[botsglobal.ini.get(logname, 'log_file_level', 'INFO')])
+    loglevel = LOG_LEVELS[botsglobal.ini.get(logname, 'log_file_level', 'STARTINFO')]
     handler = logging.handlers.TimedRotatingFileHandler(
         os.path.join(botsglobal.ini.get('directories', 'logging'), logname + '.log'),
         when='midnight',
         backupCount=10,
     )
-    fileformat = logging.Formatter('%(asctime)s %(levelname)-9s: %(message)s', '%Y%m%d %H:%M:%S')
+    handler.setLevel(loglevel)
+    fileformat = logging.Formatter(
+        '[bots-%(name)s] %(asctime)s %(levelname)-9s: %(message)s', '%Y%m%d %H:%M:%S'
+    )
     handler.setFormatter(fileformat)
     logger.addHandler(handler)
 
     # initialise console/screen logging
     if botsglobal.ini.getboolean(logname, 'log_console', True):
         console = logging.StreamHandler()
-        console.setLevel(
-            convertini2logger[botsglobal.ini.get(logname, 'log_console_level', 'STARTINFO')]
-        )
+        consolelevel = LOG_LEVELS[botsglobal.ini.get(logname, 'log_console_level', 'STARTINFO')]
+        console.setLevel(consolelevel)
         consoleformat = logging.Formatter(
-            '%(asctime)s %(levelname)-9s: %(message)s', '%Y%m%d %H:%M:%S'
+            '[bots-%(name)s] %(asctime)s %(levelname)-9s: %(message)s', '%Y%m%d %H:%M:%S'
         )
         # add formatter to console
         console.setFormatter(consoleformat)
         # add console to logger
         logger.addHandler(console)
-
+        if consolelevel < loglevel:
+            loglevel = consolelevel
+    logger.setLevel(loglevel)
     return logger
