@@ -16,6 +16,8 @@ from . import grammar
 if sys.version_info[0] > 2:
     basestring = unicode = str
 
+PROCESS_NAME = 'grammarcheck'
+
 
 def startmulti(grammardir, editype):
     """
@@ -26,8 +28,7 @@ def startmulti(grammardir, editype):
     configdir = None
     # find locating of bots, configfiles, init paths etc.
     botsinit.generalinit(configdir)
-    process_name = 'grammarcheck'
-    botsglobal.logger = botsinit.initenginelogging(process_name)
+    botsglobal.logger = botsinit.initenginelogging(PROCESS_NAME)
     atexit.register(logging.shutdown)
 
     for filename in glob.iglob(grammardir):
@@ -103,8 +104,7 @@ def start():
 
     # find locating of bots, configfiles, init paths etc.
     botsinit.generalinit(configdir)
-    process_name = 'grammarcheck'
-    botsglobal.logger = botsinit.initenginelogging(process_name)
+    botsglobal.logger = botsinit.initenginelogging(PROCESS_NAME)
     atexit.register(logging.shutdown)
 
     try:

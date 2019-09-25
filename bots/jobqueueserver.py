@@ -220,17 +220,17 @@ def start():
 
     botsinit.initserverlogging(PROCESS_NAME)
     atexit.register(logging.shutdown)
-    logger.log(25, 'Bots %(process_name)s started.', {'process_name': PROCESS_NAME})
+    logger.log(25, 'Bots %s started.', PROCESS_NAME)
     logger.log(
         25,
-        _('Bots %(process_name)s configdir: "%(configdir)s".'),
-        {'process_name': PROCESS_NAME, 'configdir': botsglobal.ini.get('directories', 'config')},
+        _('Bots %(PROCESS_NAME)s configdir: "%(configdir)s".'),
+        {'PROCESS_NAME': PROCESS_NAME, 'configdir': botsglobal.ini.get('directories', 'config')},
     )
     port = botsglobal.ini.getint('jobqueue', 'port', 28082)
     logger.log(
         25,
-        _('Bots %(process_name)s listens for xmlrpc at port: "%(port)s".'),
-        {'process_name': PROCESS_NAME, 'port': port},
+        _('Bots %(PROCESS_NAME)s listens for xmlrpc at port: "%(port)s".'),
+        {'PROCESS_NAME': PROCESS_NAME, 'port': port},
     )
 
     # Init job queue

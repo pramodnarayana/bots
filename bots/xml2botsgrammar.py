@@ -26,6 +26,7 @@ from . import outmessage
 from . import node
 from .botsconfig import *
 
+PROCESS_NAME = 'xml2botsgrammar'
 #**************************************************************************************
 #***classes used in inmessage for xml2botsgrammar.
 #***These classes are dynamically added to inmessage
@@ -237,8 +238,7 @@ def start():
         sys.exit(0)
     #***end handling command line arguments**************************
     botsinit.generalinit(configdir)     #find locating of bots, configfiles, init paths etc.
-    process_name = 'xml2botsgrammar'
-    botsglobal.logger = botsinit.initenginelogging(process_name)
+    botsglobal.logger = botsinit.initenginelogging(PROCESS_NAME)
     atexit.register(logging.shutdown)
 
     targetNamespace = ''
