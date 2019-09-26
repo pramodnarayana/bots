@@ -1,11 +1,17 @@
 #!/usr/bin/env python
 # -*- coding: utf-8 -*-
+"""
+Bots jobqueue: manage bots jobs by priority
+There is the xml/rpc listner part, to add jobs in the queue
+And some threads to run jobs in the queue.
+"""
 from __future__ import absolute_import, division, print_function, unicode_literals
 
 import atexit
 import datetime
 import logging
 import os
+import signal
 import subprocess
 import sys
 import threading
@@ -131,9 +137,8 @@ def launcher(jobqueue, maxruntime):
     while True:
         # logger.debug('queue: %s', repr(jobqueue.queue))
         job = jobqueue.get(block=True, timeout=None)
-        logger.debug('job: %s', repr(job))
-
         if job:
+            logger.debug('job: %s', repr(job))
             jobnumber = job[1]
             task_to_run = job[2]
             # Start a timer thread for maxruntime error
@@ -219,7 +224,7 @@ def start():
         sys.exit(1)
 
     botsinit.initserverlogging(PROCESS_NAME)
-    atexit.register(logging.shutdown)
+    # atexit.register(logging.shutdown)
     logger.log(25, 'Bots %s started.', PROCESS_NAME)
     logger.log(
         25,
@@ -235,20 +240,19 @@ def start():
 
     # Init job queue
     jobqueue = queue.Queue()
-    # atexit.register(jobqueue.queue.clear)
+    atexit.register(jobqueue.join)
 
+    # start launcher thread(s)
     maxruntime = botsglobal.ini.getint('settings', 'maxruntime', 60)
     nr_threads = botsglobal.ini.getint('jobqueue', 'nr_threads', 1)
-    # start launcher thread(s)
     for __ in range(nr_threads):
         launcher_thread = threading.Thread(
             name='launcher',
             target=launcher,
             args=(jobqueue, maxruntime),
         )
-        launcher_thread.daemon = True
         launcher_thread.start()
-        # atexit.register(launcher_thread._stop)
+        atexit.register(launcher_thread.join)
 
     # the main thread is the xmlrpc server:
     # all adding, getting etc for jobqueue is done via xmlrpc.
@@ -262,6 +266,7 @@ def start():
     except (KeyboardInterrupt, SystemExit):
         sys.stderr.write(os.linesep)
         logger.info(_('Exiting %s ...'), PROCESS_NAME)
+        os.kill(os.getpid(), signal.SIGTERM)
 
     sys.exit(0)
 
