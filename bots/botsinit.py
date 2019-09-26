@@ -292,7 +292,7 @@ def initenginelogging(logname):
         # each run a new log file is used; old one is rotated
         handler.doRollover()
     fileformat = logging.Formatter(
-        '[bots-%(name)s] %(asctime)s %(levelname)-8s: %(message)s', '%Y%m%d %H:%M:%S'
+        '%(asctime)s %(levelname)-8s [bots.%(name)s]: %(message)s', '%Y%m%d %H:%M:%S'
     )
     handler.setFormatter(fileformat)
     handler.setLevel(loglevel)
@@ -333,7 +333,7 @@ def initserverlogging(logname):
     )
     handler.setLevel(loglevel)
     fileformat = logging.Formatter(
-        '[bots-%(name)s] %(asctime)s %(levelname)-9s: %(message)s', '%Y%m%d %H:%M:%S'
+        '%(asctime)s %(levelname)-9s [bots.%(name)s]: %(message)s', '%Y%m%d %H:%M:%S'
     )
     handler.setFormatter(fileformat)
     logger.addHandler(handler)
