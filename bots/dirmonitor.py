@@ -50,8 +50,12 @@ def process_existing_files(dir_watch_data):
     """Launch route of watching directories if files are found in it."""
     logger.info(_('Looking for files in watched directories ...'))
     for dir_watch in dir_watch_data:
-        if glob.glob(os.path.join(dir_watch['path'], dir_watch['filemask'])):
-            logger.debug('File(s) found in directory: %s' % dir_watch['path'])
+        if dir_watch['rec']:
+            filemask = os.path.join(dir_watch['path'], "**", dir_watch['filemask'], recursive=True)
+        else:
+            filemask = os.path.join(dir_watch['path'], dir_watch['filemask'])
+        if glob.glob(filemask):
+            logger.debug('File(s) found in directory: %s', dir_watch['path'])
             add_job(dir_watch['route'])
 
 
