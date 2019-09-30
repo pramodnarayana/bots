@@ -1,4 +1,7 @@
 #!/usr/bin/env python
+"""
+Bots job2queue: Send job to bots jobqueue
+"""
 from __future__ import print_function
 from __future__ import unicode_literals
 
@@ -49,15 +52,19 @@ def send_job_to_jobqueue(task_args, priority=5):
 def start():
     # NOTE: bots directory should always be on PYTHONPATH - otherwise it will not start.
     # ***command line arguments**************************
-    # if config (-c option) is before job argument, will be used as config-dir of job2queue it self and not for job
-    # if config (-c option) is after job argument, use both as config-dir of job2queue and as -c option of job.
-    # if config (-c option) is before and after job argument, use only the after...
-    #                       could change that but seems not to be useful.
+    # if config (-c option):
+    #       - is before job argument:
+    #               - will be used as config-dir of job2queue it self and not for job
+    #       - is after job argument:
+    #               - use both as config-dir of job2queue and as -c option of job.
+    #       - is before and after job argument:
+    #               - use only the after...
+    #                 could change that but seems not to be useful.
     usage = """
     This is "%(name)s" version %(version)s,
     part of Bots open source edi translator (http://bots.sourceforge.net).
     Places a job in the bots jobqueue.
-    Bots jobqueue takes care of correct processing of jobs.    
+    Bots jobqueue takes care of correct processing of jobs.
 
     Usage:
         %(name)s  [-c<directory>] [-p<priority>] job [job-parameters]
