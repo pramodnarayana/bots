@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Bots Open Source EDI Translator 3.2\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2019-09-25 12:48+0200\n"
+"POT-Creation-Date: 2019-10-01 14:20+0200\n"
 "PO-Revision-Date: 2013-12-28 17:40+0100\n"
 "Last-Translator: Ludovic WATTEAUX <l.watteaux@free.fr>\n"
 "Language-Team: French <LL@li.org>\n"
@@ -464,51 +464,51 @@ msgstr ""
 msgid "Looking for files in watched directories ..."
 msgstr ""
 
-#: dirmonitor.py:65
+#: dirmonitor.py:69
 msgid ""
 "Dependency failure: bots directory monitoring requires python library "
 "\"Python Win32 Extensions\" on windows."
 msgstr ""
 
-#: dirmonitor.py:140
+#: dirmonitor.py:144
 msgid ""
 "Dependency failure: bots directory monitoring requires python library "
 "\"pyinotify\" on linux."
 msgstr ""
 
-#: dirmonitor.py:231 job2queue.py:86 jobqueueserver.py:203
+#: dirmonitor.py:235 job2queue.py:93 jobqueueserver.py:208
 msgid "Error: configuration directory indicated, but no directory name."
 msgstr "Erreur: Configuration de répertoire spécifié sans nom"
 
-#: dirmonitor.py:242 job2queue.py:107 jobqueueserver.py:215
+#: dirmonitor.py:246 job2queue.py:114 jobqueueserver.py:220
 #, python-format
 msgid "Error: bots jobqueue is not enabled in %(configdir)s/bots.ini"
 msgstr "Erreur: bots jobqueue n'est pas activé dans %(configdir)s/bots.ini"
 
-#: dirmonitor.py:249 dirmonitor.py:292
+#: dirmonitor.py:253 dirmonitor.py:296
 #, python-format
 msgid "Bots %(PROCESS_NAME)s started."
 msgstr "Bots %(PROCESS_NAME)s démarré."
 
-#: dirmonitor.py:252 jobqueueserver.py:226 webserver.py:104
+#: dirmonitor.py:256 jobqueueserver.py:231 webserver.py:104
 #, python-format
 msgid "Bots %(PROCESS_NAME)s configdir: \"%(configdir)s\"."
 msgstr "Bots %(PROCESS_NAME)s répertoire de configuration: \"%(configdir)s\"."
 
-#: dirmonitor.py:267
+#: dirmonitor.py:271
 msgid "Nothing to watch!"
 msgstr ""
 
-#: dirmonitor.py:324
+#: dirmonitor.py:328
 #, python-format
 msgid "Error in running task: \"%(exc)s\"."
 msgstr "Erreur pendant le traitement: \"%(exc)s\"."
 
-#: dirmonitor.py:331
+#: dirmonitor.py:335
 msgid "time difference to small."
 msgstr ""
 
-#: dirmonitor.py:335 jobqueueserver.py:264
+#: dirmonitor.py:339 jobqueueserver.py:268
 #, python-format
 msgid "Exiting %s ..."
 msgstr ""
@@ -657,179 +657,227 @@ msgstr ""
 "Création de l'enveloppe \"%(editype)s.%(messagetype)s\", erreur:\n"
 "%(txt)s"
 
-#: forms.py:60 forms.py:142
-msgid "Filename"
-msgstr "Fichier"
+#: forms.py:14
+msgid "Date from"
+msgstr "Date de début"
 
-#: forms.py:62 forms.py:144 models.py:33 templates/bots/detail.html:27
-#: templates/bots/incoming.html:38 templates/bots/process.html:25
-#: templates/bots/reports.html:23
+#: forms.py:17
+msgid "Date until"
+msgstr "Date de fin"
+
+#: forms.py:40 forms.py:57 forms.py:72 forms.py:145 forms.py:158 models.py:33
+#: templates/bots/detail.html:27 templates/bots/incoming.html:38
+#: templates/bots/process.html:25 templates/bots/reports.html:23
 msgid "Error"
 msgstr "Erreur"
 
-#: forms.py:105 templates/bots/confirm.html:32 templates/bots/detail.html:25
+#: forms.py:40 forms.py:57 forms.py:145 models.py:35
+msgid "Done"
+msgstr "Ok"
+
+#: forms.py:43 forms.py:60 forms.py:110 forms.py:148
+#: templates/bots/detail.html:9 templates/bots/detail.html:17
+#: templates/bots/filer.html:23 templates/bots/incoming.html:22
+#: templates/bots/outgoing.html:22
+msgid "Status"
+msgstr "Statut"
+
+#: forms.py:62 forms.py:112 forms.py:150 forms.py:187 forms.py:213
+#: models.py:108 templates/bots/confirm.html:27 templates/bots/detail.html:10
+#: templates/bots/document.html:27 templates/bots/filer.html:28
+#: templates/bots/incoming.html:25 templates/bots/outgoing.html:30
+#: templates/bots/process.html:20
+msgid "Route"
+msgstr ""
+
+#: forms.py:63 forms.py:218
+msgid "From channel"
+msgstr "Du canal"
+
+#: forms.py:64 forms.py:113 forms.py:152 forms.py:216
+msgid "From partner"
+msgstr "Du partenaire"
+
+#: forms.py:65 forms.py:114 forms.py:153 forms.py:217
+msgid "To partner"
+msgstr "Vers partenaire"
+
+#: forms.py:70 forms.py:156
+msgid "Filename"
+msgstr "Fichier"
+
+#: forms.py:118 templates/bots/confirm.html:32 templates/bots/detail.html:25
 #: templates/bots/document.html:20 templates/bots/filer.html:25
 msgid "Reference"
 msgstr "Référence"
 
-#: forms.py:233
+#: forms.py:145 models.py:36 templates/bots/outgoing.html:23
+#: templates/bots/outgoing.html:46
+msgid "Resend"
+msgstr "Réenvoie"
+
+#: forms.py:151 forms.py:219
+msgid "To channel"
+msgstr "Vers canal"
+
+#: forms.py:247
 msgid "Plugin to read"
 msgstr "Plugin à importer"
 
-#: forms.py:243
+#: forms.py:257
 msgid "Database configuration"
 msgstr "Configuration de la base de données"
 
-#: forms.py:244
+#: forms.py:258
 msgid "Routes, channels, translations, partners, etc. from the database."
 msgstr "Routes, canaux, traductions, partenaires, etc."
 
-#: forms.py:249
+#: forms.py:263
 msgid "User code lists"
 msgstr "Codes list utilisateur"
 
-#: forms.py:250
+#: forms.py:264
 msgid "Your user code data from the database."
 msgstr "Données des codes list utilisateur."
 
-#: forms.py:255
+#: forms.py:269
 msgid "Script files"
 msgstr "Scripts"
 
-#: forms.py:256
+#: forms.py:270
 msgid "[bots/usersys] Grammars, mapping scrips, routes scripts, etc."
 msgstr ""
 
-#: forms.py:261
+#: forms.py:275
 msgid "Input files"
 msgstr "Fichiers entrants"
 
-#: forms.py:262
+#: forms.py:276
 msgid "[bots/botssys/infile] Example/test edi files."
 msgstr ""
 
-#: forms.py:267
+#: forms.py:281
 msgid "Edifact character sets"
 msgstr ""
 
-#: forms.py:268
+#: forms.py:282
 msgid "[bots/usersys/charsets] Seldom needed, only if changed."
 msgstr ""
 
-#: forms.py:273
+#: forms.py:287
 msgid "Database transactions"
 msgstr "Transaction base de données"
 
-#: forms.py:275
+#: forms.py:289
 msgid ""
 "Transaction details of all bots runs from the database. Only for support "
 "purposes, on request. May generate a very large plugin!"
 msgstr ""
 
-#: forms.py:281
+#: forms.py:297
 msgid "All transaction files"
 msgstr "Tous les fichiers de la transaction"
 
-#: forms.py:283
+#: forms.py:299
 msgid ""
 "[bots/botssys/data] Copies of all incoming, intermediate and outgoing files. "
 "Only for support purposes, on request. May generate a very large plugin!"
 msgstr ""
 
-#: forms.py:289
+#: forms.py:307
 msgid "Log files"
 msgstr "Fichiers de log"
 
-#: forms.py:291
+#: forms.py:309
 msgid ""
 "[bots/botssys/logging] Log files from engine, webserver etc. Only for "
 "support purposes, on request."
 msgstr ""
 
-#: forms.py:297
+#: forms.py:316
 msgid "Configuration files"
 msgstr "Fichiers de configuration"
 
-#: forms.py:299
+#: forms.py:318
 msgid ""
 "[bots/config] Your customised configuration files. Only for support "
 "purposes, on request."
 msgstr ""
 
-#: forms.py:305
+#: forms.py:325
 msgid "SQLite database"
 msgstr ""
 
-#: forms.py:307
+#: forms.py:327
 msgid ""
 "[bots/botssys/sqlitedb] Entire database file. Only for support purposes, on "
 "request."
 msgstr ""
 
-#: forms.py:315
+#: forms.py:336
 msgid "Delete transactions in acceptance testing"
 msgstr "Effacer les transactions des tests d'acceptances"
 
-#: forms.py:318
+#: forms.py:339
 msgid ""
 "Delete runs, reports, incoming, outgoing, data files from acceptance testing."
 msgstr ""
 
-#: forms.py:323
+#: forms.py:344
 msgid "Delete transactions"
 msgstr "Effacer les transactions"
 
-#: forms.py:325
+#: forms.py:346
 msgid "Delete runs, reports, incoming, outgoing, data files."
 msgstr "Effacer rapports, entrants, sortants, fichiers de données"
 
-#: forms.py:329
+#: forms.py:350
 msgid "Delete botssys/outfiles"
 msgstr "Effacer botssys/outfiles"
 
-#: forms.py:331
+#: forms.py:352
 msgid "Delete files in botssys/outfile."
 msgstr "Effacer les fichiers dans botssys/outfile."
 
-#: forms.py:335
+#: forms.py:356
 msgid "Delete user code lists"
 msgstr "Effacer les code lists utilisateur"
 
-#: forms.py:337
+#: forms.py:358
 msgid "Delete user code lists."
 msgstr "Effacer les code lists utilisateur."
 
-#: forms.py:341
+#: forms.py:362
 msgid "Delete all user scripts"
 msgstr "Effacer tous les scripts utilisateurs"
 
-#: forms.py:343
+#: forms.py:364
 msgid "Delete all scripts in usersys (grammars, mappings etc) except charsets."
 msgstr ""
 "Effacer tous les scripts dans usersys (grammars, mappings etc) excepté les "
 "charsets."
 
-#: forms.py:347
+#: forms.py:368
 msgid "Delete botssys/infiles"
 msgstr "Effacer botssys/infiles"
 
-#: forms.py:349
+#: forms.py:370
 msgid "Delete files in botssys/infile."
 msgstr "Effacer les fichiers dans botssys/infile."
 
-#: forms.py:353
+#: forms.py:374
 msgid "Delete configuration"
 msgstr "Effacer la configuration"
 
-#: forms.py:355
+#: forms.py:376
 msgid "Delete routes, channels, translations, partners etc."
 msgstr "Effacer routes, canaux, traductions, partenaires, etc."
 
-#: forms.py:359
+#: forms.py:380
 msgid "Delete persist"
 msgstr "Effacer persist"
 
-#: forms.py:361
+#: forms.py:382
 msgid "Delete the persist information."
 msgstr "Effacer l'information de persist."
 
@@ -1765,69 +1813,69 @@ msgid ""
 "[J55]: Key \"%(key)s\" value \"%(value)s\": is not string, list or dict."
 msgstr ""
 
-#: job2queue.py:94
+#: job2queue.py:101
 msgid "Error: priority should be numeric (1=highest, 9=lowest)."
-msgstr ""
-
-#: jobqueueserver.py:61
-#, python-format
-msgid "Duplicate job, changed priority to %(priority)s: %(task)s"
 msgstr ""
 
 #: jobqueueserver.py:67
 #, python-format
+msgid "Duplicate job, changed priority to %(priority)s: %(task)s"
+msgstr ""
+
+#: jobqueueserver.py:73
+#, python-format
 msgid "Duplicate job not added: %(task)s"
 msgstr ""
 
-#: jobqueueserver.py:74
+#: jobqueueserver.py:80
 #, python-format
 msgid "Added job %(job)s, priority %(priority)s: %(task)s"
 msgstr ""
 
-#: jobqueueserver.py:89
+#: jobqueueserver.py:95
 msgid "Job queue cleared."
 msgstr ""
 
-#: jobqueueserver.py:111
+#: jobqueueserver.py:117
 #, python-format
 msgid "Job %(jobnumber)s exceeded maxruntime of %(maxruntime)s minutes"
 msgstr ""
 
-#: jobqueueserver.py:114
+#: jobqueueserver.py:120
 msgid "[Bots Job Queue] - Job exceeded maximum runtime"
 msgstr ""
 
-#: jobqueueserver.py:116
+#: jobqueueserver.py:122
 #, python-format
 msgid ""
 "Job %(jobnumber)s exceeded maxruntime of %(maxruntime)s minutes:\n"
 " %(task_to_run)s"
 msgstr ""
 
-#: jobqueueserver.py:130
+#: jobqueueserver.py:136
 msgid "Job launcher running"
 msgstr ""
 
-#: jobqueueserver.py:148
+#: jobqueueserver.py:153
 #, python-format
 msgid "Starting job %(jobnumber)s"
 msgstr ""
 
-#: jobqueueserver.py:160
+#: jobqueueserver.py:165
 #, python-format
 msgid ""
 "Finished job %(jobnumber)s, elapsed time: %(time_taken)ss, result %(result)s"
 msgstr ""
 
-#: jobqueueserver.py:166
+#: jobqueueserver.py:171
 msgid "Error starting job %(jobnumber)s: %(exc)"
 msgstr ""
 
-#: jobqueueserver.py:169
+#: jobqueueserver.py:174
 msgid "[Bots Job Queue] - Error starting job"
 msgstr ""
 
-#: jobqueueserver.py:170
+#: jobqueueserver.py:175
 #, python-format
 msgid ""
 "Error starting job %(jobnumber)s:\n"
@@ -1836,12 +1884,12 @@ msgid ""
 " %(exc)s"
 msgstr ""
 
-#: jobqueueserver.py:232
+#: jobqueueserver.py:237
 #, python-format
 msgid "Bots %(PROCESS_NAME)s listens for xmlrpc at port: \"%(port)s\"."
 msgstr "Bots %(PROCESS_NAME)s écoute xmlrpc sur le port: \"%(port)s\"."
 
-#: jobqueueserver.py:255
+#: jobqueueserver.py:259
 msgid "Jobqueue server started."
 msgstr ""
 
@@ -2050,17 +2098,9 @@ msgstr "Ouvert"
 msgid "Stuck"
 msgstr "Bloqué"
 
-#: models.py:35
-msgid "Done"
-msgstr "Ok"
-
-#: models.py:36 templates/bots/outgoing.html:23 templates/bots/outgoing.html:46
-msgid "Resend"
-msgstr "Réenvoie"
-
 #: models.py:37
 msgid "No retry"
-msgstr ""
+msgstr "Pas de réessai"
 
 #: models.py:40 templates/bots/process.html:24
 msgid "Process"
@@ -2072,7 +2112,7 @@ msgstr "Ecarté"
 
 #: models.py:42
 msgid "Received"
-msgstr "Reçu"
+msgstr "Réception"
 
 #: models.py:43
 msgid "Infile"
@@ -2080,7 +2120,7 @@ msgstr "Fichier Entrant"
 
 #: models.py:44
 msgid "Parsed"
-msgstr "Annalysé"
+msgstr "Annalyse"
 
 #: models.py:45 templates/bots/menu.html:14 templates/bots/menu.html:23
 msgid "Document-in"
@@ -2281,13 +2321,6 @@ msgstr "Envoyé une confirmation (CONTRL) à la réception"
 #: models.py:107
 msgid "Confirm all"
 msgstr "Confirmations"
-
-#: models.py:108 templates/bots/confirm.html:27 templates/bots/detail.html:10
-#: templates/bots/document.html:27 templates/bots/filer.html:28
-#: templates/bots/incoming.html:25 templates/bots/outgoing.html:30
-#: templates/bots/process.html:20
-msgid "Route"
-msgstr ""
 
 #: models.py:109 templates/bots/detail.html:22 templates/bots/document.html:28
 msgid "Channel"
@@ -3498,12 +3531,6 @@ msgstr ""
 #: templates/bots/delete.html:17 templates/bots/menu.html:62
 msgid "Bulk delete"
 msgstr "Suppressions"
-
-#: templates/bots/detail.html:9 templates/bots/detail.html:17
-#: templates/bots/filer.html:23 templates/bots/incoming.html:22
-#: templates/bots/outgoing.html:22
-msgid "Status"
-msgstr "Statut"
 
 #: templates/bots/detail.html:16 templates/bots/document.html:18
 msgid "Phase"

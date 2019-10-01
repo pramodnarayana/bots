@@ -10,8 +10,12 @@ HIDDENINPUT = django.forms.widgets.HiddenInput
 
 
 class Select(django.forms.Form):
-    datefrom = django.forms.DateTimeField(initial=viewlib.datetimefrom)
-    dateuntil = django.forms.DateTimeField(initial=viewlib.datetimeuntil)
+    datefrom = django.forms.DateTimeField(
+        initial=viewlib.datetimefrom, label=_('Date from')
+    )
+    dateuntil = django.forms.DateTimeField(
+        initial=viewlib.datetimeuntil, label=_('Date until')
+    )
     page = django.forms.IntegerField(required=False, initial=1, widget=HIDDENINPUT())
     sortedby = django.forms.CharField(initial='ts', widget=HIDDENINPUT())
     sortedasc = django.forms.BooleanField(initial=False, required=False, widget=HIDDENINPUT())
@@ -33,7 +37,10 @@ class SelectReports(Select):
     template = 'bots/selectform.html'
     action = '/reports/'
     status = django.forms.ChoiceField(
-        choices=[models.DEFAULT_ENTRY, ('1', 'Error'), ('0', 'Done')], required=False, initial=''
+        choices=[models.DEFAULT_ENTRY, ('1', _('Error')), ('0', _('Done'))],
+        required=False,
+        initial='',
+        label=_('Status'),
     )
 
 
@@ -47,12 +54,15 @@ class SelectIncoming(Select):
     template = 'bots/selectform.html'
     action = '/incoming/'
     statust = django.forms.ChoiceField(
-        choices=[models.DEFAULT_ENTRY, ('1', 'Error'), ('3', 'Done')], required=False, initial=''
+        choices=[models.DEFAULT_ENTRY, ('1', _('Error')), ('3', _('Done'))],
+        required=False,
+        initial='',
+        label=_('Status'),
     )
-    idroute = django.forms.ChoiceField(choices=[], required=False, initial='')
-    fromchannel = django.forms.ChoiceField(choices=[], required=False)
-    frompartner = django.forms.ChoiceField(choices=[], required=False)
-    topartner = django.forms.ChoiceField(choices=[], required=False)
+    idroute = django.forms.ChoiceField(choices=[], required=False, initial='', label=_('Route'))
+    fromchannel = django.forms.ChoiceField(choices=[], required=False, label=_('From channel'))
+    frompartner = django.forms.ChoiceField(choices=[], required=False, label=_('From partner'))
+    topartner = django.forms.ChoiceField(choices=[], required=False, label=_('To partner'))
     ineditype = django.forms.ChoiceField(choices=models.EDITYPESLIST, required=False)
     inmessagetype = django.forms.ChoiceField(choices=[], required=False)
     outeditype = django.forms.ChoiceField(choices=models.EDITYPESLIST, required=False)
@@ -94,11 +104,14 @@ class SelectDocument(Select):
 
     status = django.forms.TypedChoiceField(
         choices=[(0, '---------')] + models.STATUS,
-        required=False, initial=0, coerce=int
+        required=False,
+        initial=0,
+        coerce=int,
+        label=_('Status'),
     )
-    idroute = django.forms.ChoiceField(choices=[], required=False, initial='')
-    frompartner = django.forms.ChoiceField(choices=[], required=False)
-    topartner = django.forms.ChoiceField(choices=[], required=False)
+    idroute = django.forms.ChoiceField(choices=[], required=False, initial='', label=_('Route'))
+    frompartner = django.forms.ChoiceField(choices=[], required=False, label=_('From partner'))
+    topartner = django.forms.ChoiceField(choices=[], required=False, label=_('To partner'))
     editype = django.forms.ChoiceField(choices=models.EDITYPESLIST, required=False)
     messagetype = django.forms.ChoiceField(required=False)
     lastrun = django.forms.BooleanField(required=False, initial=False)
@@ -129,14 +142,15 @@ class SelectOutgoing(Select):
     template = 'bots/selectform.html'
     action = '/outgoing/'
     statust = django.forms.ChoiceField(
-        choices=[models.DEFAULT_ENTRY, ('1', 'Error'), ('3', 'Done'), ('4', 'Resend')],
+        choices=[models.DEFAULT_ENTRY, ('1', _('Error')), ('3', _('Done')), ('4', _('Resend'))],
         required=False,
         initial='',
+        label=_('Status'),
     )
-    idroute = django.forms.ChoiceField(choices=[], required=False, initial='')
-    tochannel = django.forms.ChoiceField(choices=[], required=False)
-    frompartner = django.forms.ChoiceField(choices=[], required=False)
-    topartner = django.forms.ChoiceField(choices=[], required=False)
+    idroute = django.forms.ChoiceField(choices=[], required=False, initial='', label=_('Route'))
+    tochannel = django.forms.ChoiceField(choices=[], required=False, label=_('To channel'))
+    frompartner = django.forms.ChoiceField(choices=[], required=False, label=_('From partner'))
+    topartner = django.forms.ChoiceField(choices=[], required=False, label=_('To partner'))
     editype = django.forms.ChoiceField(choices=models.EDITYPESLIST, required=False)
     messagetype = django.forms.ChoiceField(required=False)
     filename = django.forms.CharField(required=False, label=_('Filename'), max_length=256)
@@ -170,7 +184,7 @@ class ViewOutgoing(View):
 class SelectProcess(Select):
     template = 'bots/selectform.html'
     action = '/process/'
-    idroute = django.forms.ChoiceField(choices=[], required=False, initial='')
+    idroute = django.forms.ChoiceField(choices=[], required=False, initial='', label=_('Route'))
     lastrun = django.forms.BooleanField(required=False, initial=False)
 
     def __init__(self, *args, **kwargs):
@@ -196,13 +210,13 @@ class SelectConfirm(Select):
         required=False,
         initial='0',
     )
-    idroute = django.forms.ChoiceField(choices=[], required=False, initial='')
+    idroute = django.forms.ChoiceField(choices=[], required=False, initial='', label=_('Route'))
     editype = django.forms.ChoiceField(choices=models.EDITYPESLIST, required=False)
     messagetype = django.forms.ChoiceField(choices=[], required=False)
-    frompartner = django.forms.ChoiceField(choices=[], required=False)
-    topartner = django.forms.ChoiceField(choices=[], required=False)
-    fromchannel = django.forms.ChoiceField(choices=[], required=False)
-    tochannel = django.forms.ChoiceField(choices=[], required=False)
+    frompartner = django.forms.ChoiceField(choices=[], required=False, label=_('From partner'))
+    topartner = django.forms.ChoiceField(choices=[], required=False, label=_('To partner'))
+    fromchannel = django.forms.ChoiceField(choices=[], required=False, label=_('From channel'))
+    tochannel = django.forms.ChoiceField(choices=[], required=False, label=_('To channel'))
 
     def __init__(self, *args, **kwargs):
         super(SelectConfirm, self).__init__(*args, **kwargs)
@@ -272,7 +286,9 @@ class PlugoutForm(django.forms.Form):
         initial=False,
         label=_('Database transactions'),
         help_text=_(
-            'Transaction details of all bots runs from the database. Only for support purposes, on request. May generate a very large plugin!'
+            'Transaction details of all bots runs from the database.'
+            ' Only for support purposes, on request.'
+            ' May generate a very large plugin!'
         ),
     )
     data = django.forms.BooleanField(
@@ -280,7 +296,9 @@ class PlugoutForm(django.forms.Form):
         initial=False,
         label=_('All transaction files'),
         help_text=_(
-            '[bots/botssys/data] Copies of all incoming, intermediate and outgoing files. Only for support purposes, on request. May generate a very large plugin!'
+            '[bots/botssys/data] Copies of all incoming, intermediate and outgoing files.'
+            ' Only for support purposes, on request.'
+            ' May generate a very large plugin!'
         ),
     )
     logfiles = django.forms.BooleanField(
@@ -288,7 +306,8 @@ class PlugoutForm(django.forms.Form):
         initial=False,
         label=_('Log files'),
         help_text=_(
-            '[bots/botssys/logging] Log files from engine, webserver etc. Only for support purposes, on request.'
+            '[bots/botssys/logging] Log files from engine, webserver etc.'
+            ' Only for support purposes, on request.'
         ),
     )
     config = django.forms.BooleanField(
@@ -296,7 +315,8 @@ class PlugoutForm(django.forms.Form):
         initial=False,
         label=_('Configuration files'),
         help_text=_(
-            '[bots/config] Your customised configuration files. Only for support purposes, on request.'
+            '[bots/config] Your customised configuration files.'
+            ' Only for support purposes, on request.'
         ),
     )
     database = django.forms.BooleanField(
@@ -304,7 +324,8 @@ class PlugoutForm(django.forms.Form):
         initial=False,
         label=_('SQLite database'),
         help_text=_(
-            '[bots/botssys/sqlitedb] Entire database file. Only for support purposes, on request.'
+            '[bots/botssys/sqlitedb] Entire database file.'
+            ' Only for support purposes, on request.'
         ),
     )
 
