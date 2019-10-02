@@ -16,8 +16,8 @@
             formatDate: 'Y-m-d',
             formatTime: 'H:i',
             step: 15,
-            yearStart: '{{ bots_mindate|date:"%Y" }}',
-            yearEnd: '{{ bots_maxdate|date:"%Y" }}',
+            yearStart: '{{ bots_mindate|date:"Y" }}',
+            yearEnd: '{{ bots_maxdate|date:"Y" }}',
             minDate: '{{ bots_mindate|date:"Y-m-d" }}',
             maxDate: '{{ bots_maxdate|date:"Y-m-d" }}',
             //dayOfWeekStart: 1,
@@ -35,8 +35,8 @@
             formatDate: 'Y-m-d',
             formatTime: 'H:i',
             step: 15,
-            yearStart: '{{ bots_mindate|date:"%Y" }}',
-            yearEnd: '{{ bots_maxdate|date:"%Y" }}',
+            yearStart: '{{ bots_mindate|date:"Y" }}',
+            yearEnd: '{{ bots_maxdate|date:"Y" }}',
             minDate: '{{ bots_mindate|date:"Y-m-d" }}',
             maxDate: '{{ bots_maxdate|date:"Y-m-d" }}',
             //dayOfWeekStart: 1,
@@ -62,9 +62,10 @@
         <h1>{% trans 'Select' %} {% trans selecttype %}</h1>{% endwith %}
     {% endif %}
 {% endif %}
-<p>&nbsp;{% trans 'Make your required selections below' %}:</p>
-<br/>
 <form action="{{ form.action }}" method="post">{% csrf_token %}
+    <input type="submit" name="fromselect" value="{% trans 'Show selection' %}" />
+    <br/>
+    <p>&nbsp;{% trans 'Make your required selections below' %}:</p>
     <table>
         {{ form.as_table }}
     </table>
