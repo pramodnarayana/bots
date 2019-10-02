@@ -1,6 +1,7 @@
 Django>=1.10
 Django<2; python_version < '3.4'
 Django<2.1; python_version == '3.4'
+Django<3
 cheroot
 Cherrypy
 Cherrypy==16.0.3; python_version <= '3.4'

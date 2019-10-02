@@ -28,7 +28,7 @@ if len(sys.argv) > 1 and 'pytest' in sys.argv[1:]:
     setup_requires.append('pytest-runner')
 
 install_requires = [
-    'Django>=1.10',
+    'Django>=1.10, <3',
     'cheroot',
     'Cherrypy',
 ]

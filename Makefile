@@ -13,7 +13,7 @@ include mkdist/dist.mk
 bdist_rpm_args += --source-only
 
 # windows
-bdist_wininst_args += --title="Bots open source edi translator $(VERSION)"
+bdist_wininst_args += --title="Bots open source edi translator $(VERSION)" --install-script=postinstall-bots-win.py
 # bdist_msi_args +=
 
 RELEASE_EXT := bots_ediint*$(VERSION)*.whl
