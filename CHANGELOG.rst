@@ -1,8 +1,24 @@
 Changelog
 =========
 
+3.3.2 (2019-10-02)
+------------------
 
-3.3.1 (unreleased)
+- jobqueue fully fixed and now work as expected.
+
+- dirmonitor now check files at starting.
+
+- xml indent could be parametized with string like 'indented': '\t',
+
+- Remove ``persistfilters.py``. already in Django > 1.6.
+
+- Add local/fr for French translations.
+
+- Big cleaning and littles fixes on all pythons files
+
+
+
+3.3.1 (2019-07-18)
 ------------------
 
 - Full Python 3 support
