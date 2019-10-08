@@ -239,11 +239,11 @@ def mailbag(ta_from, endstatus, frommessagetype):
                     break
             foundtrailer = re.search(
                 """%(record_sep)s
-                                        \s*
-                                        I[\n\r]*E[\n\r]*A
-                                        .+?
-                                        %(record_sep)s
-                                        """
+                   \s*
+                   I[\n\r]*E[\n\r]*A
+                   .+?
+                   %(record_sep)s
+                """
                 % {'record_sep': re.escape(record_sep)},
                 edifile[headpos:],
                 re.DOTALL | re.VERBOSE,
@@ -251,9 +251,9 @@ def mailbag(ta_from, endstatus, frommessagetype):
             if not foundtrailer:
                 foundtrailer2 = re.search(
                     """%(record_sep)s
-                                            \s*
-                                            I[\n\r]*E[\n\r]*A
-                                            """
+                       \s*
+                       I[\n\r]*E[\n\r]*A
+                    """
                     % {'record_sep': re.escape(record_sep)},
                     edifile[headpos:],
                     re.DOTALL | re.VERBOSE,
@@ -464,7 +464,7 @@ def extractpdf(ta_from, endstatus, **kwargs):
     of each text element within tolerance allowed.
     Multiple text elements may combine to make one field, some PDFs have every character separated!
     You may need to experiment with x_group and y_group values, but defaults seem ok for most files.
-    Output csv is UTF-8 encoded 
+    Output csv is UTF-8 encoded
         - The csv module doesn't directly support reading and writing Unicode
     If the PDF is just an image, all bets are off. Maybe try OCR, good luck with that!
     Mike Griffin 14/12/2011
