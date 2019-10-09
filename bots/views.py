@@ -616,7 +616,7 @@ def logfiler(request):
         except:
             logdata = _('No such file %s' % logf)
 
-        if 'action' in request.GET and request.GET['action'] == 'download':
+        if request.GET.get('action') == 'download':
             response = django.http.HttpResponse(content_type='text/log')
             response['Content-Disposition'] = 'attachment; filename=' + log
             response.write(logdata)
@@ -735,7 +735,7 @@ def plugout_backup_core(request):
         }
         pluglib.make_plugin(dummy_for_cleaned_data, filename)
     except Exception as exc:
-        notification = 'Error writing backup plugin: "%s".' % unicode(exc)
+        notification = _('Error writing backup plugin: "%s".') % unicode(exc)
         botsglobal.logger.error(notification)
         messages.add_message(request, messages.ERROR, notification)
     else:
@@ -785,20 +785,20 @@ def delete(request):
     if 'submit' in request.POST:
         form = forms.DeleteForm(request.POST)
         if form.is_valid():
-            if form.cleaned_data['delconfiguration'] \
-                    or form.cleaned_data['delcodelists'] \
-                    or form.cleaned_data['deluserscripts']:
+            if form.cleaned_data.get('delconfiguration') \
+                    or form.cleaned_data.get('delcodelists') \
+                    or form.cleaned_data.get('deluserscripts'):
                 # write backup plugin first
                 plugout_backup_core(request)
             botsglobal.logger.info(_('Start deleting in configuration.'))
-            if form.cleaned_data['deltransactions']:
+            if form.cleaned_data.get('deltransactions'):
                 # while testing with very big loads,
                 # deleting gave error. Using raw SQL solved this.
                 with transaction.atomic():
                     cursor = connection.cursor()
-                    cursor.execute('''DELETE FROM ta''')
-                    cursor.execute('''DELETE FROM filereport''')
-                    cursor.execute('''DELETE FROM report''')
+                    cursor.execute("""DELETE FROM ta""")
+                    cursor.execute("""DELETE FROM filereport""")
+                    cursor.execute("""DELETE FROM report""")
                 messages.add_message(request, messages.INFO, _('Transactions are deleted.'))
                 botsglobal.logger.info(_('Transactions are deleted.'))
                 # clean data files
@@ -808,7 +808,7 @@ def delete(request):
                 notification = _('Data files are deleted.')
                 messages.add_message(request, messages.INFO, notification)
                 botsglobal.logger.info(notification)
-            elif form.cleaned_data['delacceptance']:
+            elif form.cleaned_data.get('delacceptance'):
                 # list of files for deletion in data-directory
                 list_file = []
                 report_idta_lowest = 0
@@ -853,7 +853,7 @@ def delete(request):
                 notification = _('Transactions from acceptance-testing deleted.')
                 messages.add_message(request, messages.INFO, notification)
                 botsglobal.logger.info(notification)
-            if form.cleaned_data['delconfiguration']:
+            if form.cleaned_data.get('delconfiguration'):
                 models.confirmrule.objects.all().delete()
                 models.routes.objects.all().delete()
                 models.channel.objects.all().delete()
@@ -863,24 +863,24 @@ def delete(request):
                 notification = _('Database configuration is deleted.')
                 messages.add_message(request, messages.INFO, notification)
                 botsglobal.logger.info(notification)
-            if form.cleaned_data['delcodelists']:
+            if form.cleaned_data.get('delcodelists'):
                 # while testing with very big loads, deleting gave error.
                 # Using raw SQL solved this.
                 with transaction.atomic():
                     cursor = connection.cursor()
-                    cursor.execute('''DELETE FROM ccode''')
-                    cursor.execute('''DELETE FROM ccodetrigger''')
+                    cursor.execute("""DELETE FROM ccode""")
+                    cursor.execute("""DELETE FROM ccodetrigger""")
                 notification = _('User code lists are deleted.')
                 messages.add_message(request, messages.INFO, notification)
                 botsglobal.logger.info(notification)
-            if form.cleaned_data['delpersist']:
+            if form.cleaned_data.get('delpersist'):
                 with transaction.atomic():
                     cursor = connection.cursor()
-                    cursor.execute('''DELETE FROM persist''')
+                    cursor.execute("""DELETE FROM persist""")
                 notification = _('Persist data is deleted.')
                 messages.add_message(request, messages.INFO, notification)
                 botsglobal.logger.info(notification)
-            if form.cleaned_data['delinfile']:
+            if form.cleaned_data.get('delinfile'):
                 deletefrompath = botslib.join(
                     botsglobal.ini.get('directories', 'botssys', 'botssys'), 'infile'
                 )
@@ -888,7 +888,7 @@ def delete(request):
                 notification = _('Files in botssys/infile are deleted.')
                 messages.add_message(request, messages.INFO, notification)
                 botsglobal.logger.info(notification)
-            if form.cleaned_data['deloutfile']:
+            if form.cleaned_data.get('deloutfile'):
                 deletefrompath = botslib.join(
                     botsglobal.ini.get('directories', 'botssys', 'botssys'), 'outfile'
                 )
@@ -896,7 +896,7 @@ def delete(request):
                 notification = _('Files in botssys/outfile are deleted.')
                 messages.add_message(request, messages.INFO, notification)
                 botsglobal.logger.info(notification)
-            if form.cleaned_data['deluserscripts']:
+            if form.cleaned_data.get('deluserscripts'):
                 deletefrompath = botsglobal.ini.get('directories', 'usersysabs')
                 for root, dirs, files in os.walk(deletefrompath):
                     head, tail = os.path.split(root)
@@ -914,16 +914,19 @@ def delete(request):
 
 
 def runengine(request):
-    """Start bots-engine from request parameters"""
+    """
+    Start bots-engine from request parameters
+
+    cmd arguments:
+        1. bots-engine
+        2. environment (config).
+        3. commandstorun (eg --new) and routes.
+    """
     if request.method == 'GET':
-        # cmd arguments:
-        # 1. bots-engine
-        # 2. environment (config).
-        # 3. commandstorun (eg --new) and routes.
         environment = '-c' + botsglobal.ini.get('directories', 'config_org')
         lijst = ['bots-engine', environment]
         # get 3. commandstorun (eg --new) and routes via request
-        if 'clparameter' in request.GET:
+        if request.GET.get('clparameter'):
             lijst.append(request.GET['clparameter'])
 
         # either bots-engine is run directly or via jobqueue-server
@@ -934,7 +937,8 @@ def runengine(request):
             botsglobal.logger.info(job2queue.JOBQUEUEMESSAGE2TXT[terug])
         else:
             # run bots-engine direct.
-            # reports back if bots-engine is started succesful. **not reported: problems with running.
+            # reports back if bots-engine is started succesful.
+            # **not reported: problems with running.
             botsglobal.logger.info(
                 _('Run bots-engine with parameters: "%(parameters)s"'),
                 {'parameters': unicode(lijst)},

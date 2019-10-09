@@ -142,7 +142,8 @@ def trace_document(pquery):
                 # no result
                 return
         if child.confirmasked:
-            ta_object.confirmtext += '%(confirmtype)s\n' % {
+            ta_object.confirmtext += '%(confirmtype)s\n'
+            ta_object.confirmtext %= {
                 'confirmasked': child.confirmasked,
                 'confirmed': child.confirmed,
                 'confirmtype': child.confirmtype,
@@ -167,7 +168,8 @@ def trace_document(pquery):
                 # no result
                 return
         if parent.confirmasked:
-            ta_object.confirmtext += '%(confirmtype)s\n' % {
+            ta_object.confirmtext += '%(confirmtype)s\n'
+            ta_object.confirmtext %= {
                 'confirmasked': parent.confirmasked,
                 'confirmed': parent.confirmed,
                 'confirmtype': parent.confirmtype,
@@ -192,9 +194,11 @@ def gettrace(ta_object):
     recursive. Builds a tree of ta's (a trace) for parameter ta_object.
     children are a list in ta.
     """
-    if ta_object.child:  # has a explicit child
+    if ta_object.child:
+        # has a explicit child
         ta_object.talijst = [models.ta.objects.get(idta=ta_object.child)]
-    else:  # search in ta_object-table who is reffering to ta_object
+    else:
+        # search in ta_object-table who is reffering to ta_object
         ta_object.talijst = list(models.ta.objects.filter(parent=ta_object.idta))
     for child in ta_object.talijst:
         gettrace(child)
@@ -433,11 +437,11 @@ def indent_x12(content):
 
 
 EDIFACT_INDENT = re.compile(
-    '''
-    (?<!\?)     #if no preceding escape (?)
-    '           #apostrophe
-    (?![\n\r])  #if no following CR of LF
-    ''',
+    """
+    (?<!\?)     # if no preceding escape (?)
+    '           # apostrophe
+    (?![\n\r])  # if no following CR of LF
+    """,
     re.VERBOSE,
 )
 
