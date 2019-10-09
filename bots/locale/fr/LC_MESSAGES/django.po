@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Bots Open Source EDI Translator 3.2\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2019-10-01 14:20+0200\n"
+"POT-Creation-Date: 2019-10-10 00:15+0200\n"
 "PO-Revision-Date: 2013-12-28 17:40+0100\n"
 "Last-Translator: Ludovic WATTEAUX <l.watteaux@free.fr>\n"
 "Language-Team: French <LL@li.org>\n"
@@ -45,61 +45,61 @@ msgstr "Pour plus d'info voir"
 msgid "Other"
 msgstr "Autre"
 
-#: admin.py:194
+#: admin.py:195
 msgid "For ruletype \"route\" it is required to indicate a route."
 msgstr ""
 
-#: admin.py:199
+#: admin.py:200
 msgid "For ruletype \"channel\" it is required to indicate a channel."
 msgstr ""
 
-#: admin.py:204
+#: admin.py:205
 msgid "For ruletype \"frompartner\" it is required to indicate a frompartner."
 msgstr ""
 
-#: admin.py:209
+#: admin.py:210
 msgid "For ruletype \"topartner\" it is required to indicate a topartner."
 msgstr ""
 
-#: admin.py:214
+#: admin.py:215
 msgid "For ruletype \"messagetype\" it is required to indicate a messagetype."
 msgstr ""
 
-#: admin.py:335
+#: admin.py:336
 msgid "Address"
 msgstr "Adresse"
 
-#: admin.py:349
+#: admin.py:350
 msgid "Is in groups"
 msgstr "Est dans le groupe"
 
-#: admin.py:353
+#: admin.py:354
 msgid "User defined"
 msgstr "Définie par l'utilisateur"
 
-#: admin.py:402
+#: admin.py:403
 msgid ""
 "When using an inchannel and not pass-through, both \"fromeditype\" and "
 "\"frommessagetype\" are required."
 msgstr ""
 
-#: admin.py:463
+#: admin.py:464
 msgid "Filtering for outchannel"
 msgstr "Filtré par canal sortant"
 
-#: admin.py:473
+#: admin.py:474
 msgid "Advanced"
 msgstr "Avancée"
 
-#: admin.py:508
+#: admin.py:509
 msgid ""
-"Combination of fromeditype,frommessagetype,alt,frompartner,topartner already "
-"exists."
+"Combination of fromeditype, frommessagetype, alt, frompartner, topartner "
+"already exists."
 msgstr ""
-"La combinaison de (fromeditype,frommessagetype,alt,frompartner,topartner) "
-"existe."
+"Combinaison (fromeditype, frommessagetype, alt, frompartner, topartner) déjà "
+"existante."
 
-#: admin.py:553
+#: admin.py:554
 msgid "Multiple translations per editype/messagetype"
 msgstr "Traduction multiple pour editype/messagetype"
 
@@ -3963,13 +3963,13 @@ msgstr "Rechercher les process en erreurs"
 msgid "Select confirmations"
 msgstr "Rechercher les confirmation"
 
-#: templates/bots/selectform.html:65
-msgid "Make your required selections below"
-msgstr "Paramètres de recherche"
-
-#: templates/bots/selectform.html:73
+#: templates/bots/selectform.html:66 templates/bots/selectform.html:74
 msgid "Show selection"
 msgstr "Afficher la selection"
+
+#: templates/bots/selectform.html:68
+msgid "Make your required selections below"
+msgstr "Paramètres de recherche"
 
 #: transform.py:95
 #, python-format
@@ -4156,6 +4156,11 @@ msgstr "Backup-plugin \"%s\" écrit."
 msgid "Start writing backup plugin \"%(file)s\"."
 msgstr "Début d'écriture du plugin de sauvegarde \"%(file)s\"."
 
+#: views.py:738
+#, python-format
+msgid "Error writing backup plugin: \"%s\"."
+msgstr "Erreur lors de l'écrire du plugin de sauvegarde: \"%s\"."
+
 #: views.py:742
 #, python-format
 msgid "Backup plugin \"%s\" is written successful."
@@ -4215,12 +4220,12 @@ msgstr "Scripts utilisateurs effacés."
 msgid "Finished deleting in configuration."
 msgstr "Effacement de la configuration terminé."
 
-#: views.py:939
+#: views.py:943
 #, python-format
 msgid "Run bots-engine with parameters: \"%(parameters)s\""
 msgstr "Bots-engine démarrré avec les paramètres: \"%(parameters)s\""
 
-#: views.py:948
+#: views.py:952
 msgid ""
 "Trying to run \"bots-engine\", but another instance of \"bots-engine\" is "
 "running. Please try again later."
@@ -4228,16 +4233,16 @@ msgstr ""
 "Essai de démmarage de \"bots-engine\", mais une autre instance de \"bots-"
 "engine\" est en cours ... Veuillez essayer plus tard."
 
-#: views.py:963
+#: views.py:967
 #, python-format
 msgid "Errors while trying to run bots-engine: \"%s\"."
 msgstr "Erreurs pendant le démarrage de bots-engine: \"%s\"."
 
-#: views.py:967
+#: views.py:971
 msgid "Bots-engine is started."
 msgstr "Bots-engine démarré."
 
-#: views.py:979
+#: views.py:983
 msgid ""
 "Trying to send test mail, but in bots.ini, section [settings], "
 "\"sendreportiferror\" is not \"True\"."
@@ -4245,19 +4250,19 @@ msgstr ""
 "Essaie d'envoie d'un email de test, mais la configuration [settings], "
 "\"sendreportiferror\" n'est pas \"True\"."
 
-#: views.py:986
+#: views.py:990
 msgid "testsubject"
 msgstr "sujet du test"
 
-#: views.py:986
+#: views.py:990
 msgid "test content of report"
 msgstr "test rapport"
 
-#: views.py:989
+#: views.py:993
 msgid "Sending test mail failed."
 msgstr "Echec de l'émission email de test."
 
-#: views.py:990
+#: views.py:994
 #, python-format
 msgid ""
 "Sending test mail failed, error:\n"
@@ -4266,7 +4271,7 @@ msgstr ""
 "Envoie de l'email de test a échoué:\n"
 "%(txt)s"
 
-#: views.py:993
+#: views.py:997
 msgid "Sending test mail succeeded."
 msgstr "Envoie de l'email de test réussi."
 
