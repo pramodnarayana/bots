@@ -33,7 +33,7 @@ class BotsAdmin(admin.ModelAdmin):
     activate.short_description = _('activate/de-activate')
 
 
-# *****************************************************************************************************
+# *************************************************************************************************
 @admin.register(models.ccodetrigger)
 class CcodetriggerAdmin(BotsAdmin):
     list_display = ('ccodeid', 'ccodeid_desc')
@@ -188,28 +188,29 @@ class MyConfirmruleAdminForm(forms.ModelForm):
 
     def clean(self):
         super(MyConfirmruleAdminForm, self).clean()
-        if self.cleaned_data['ruletype'] == 'route':
-            if not self.cleaned_data['idroute']:
+        ruletype = self.cleaned_data.get('ruletype')
+        if ruletype == 'route':
+            if not self.cleaned_data.get('idroute'):
                 raise django_forms_util.ValidationError(
                     _('For ruletype "route" it is required to indicate a route.')
                 )
-        elif self.cleaned_data['ruletype'] == 'channel':
-            if not self.cleaned_data['idchannel']:
+        elif ruletype == 'channel':
+            if not self.cleaned_data.get('idchannel'):
                 raise django_forms_util.ValidationError(
                     _('For ruletype "channel" it is required to indicate a channel.')
                 )
-        elif self.cleaned_data['ruletype'] == 'frompartner':
-            if not self.cleaned_data['frompartner']:
+        elif ruletype == 'frompartner':
+            if not self.cleaned_data.get('frompartner'):
                 raise django_forms_util.ValidationError(
                     _('For ruletype "frompartner" it is required to indicate a frompartner.')
                 )
-        elif self.cleaned_data['ruletype'] == 'topartner':
-            if not self.cleaned_data['topartner']:
+        elif ruletype == 'topartner':
+            if not self.cleaned_data.get('topartner'):
                 raise django_forms_util.ValidationError(
                     _('For ruletype "topartner" it is required to indicate a topartner.')
                 )
-        elif self.cleaned_data['ruletype'] == 'messagetype':
-            if not self.cleaned_data['messagetype']:
+        elif ruletype == 'messagetype':
+            if not self.cleaned_data.get('messagetype'):
                 raise django_forms_util.ValidationError(
                     _('For ruletype "messagetype" it is required to indicate a messagetype.')
                 )
@@ -396,8 +397,8 @@ class MyRouteAdminForm(forms.ModelForm):
 
     def clean(self):
         super(MyRouteAdminForm, self).clean()
-        if self.cleaned_data['fromchannel'] and self.cleaned_data['translateind'] != 2 \
-            and (not self.cleaned_data['fromeditype'] or not self.cleaned_data['frommessagetype']):
+        if self.cleaned_data.get('fromchannel') and self.cleaned_data.get('translateind') != 2 \
+            and (not self.cleaned_data.get('fromeditype') or not self.cleaned_data.get('frommessagetype')):
             raise django_forms_util.ValidationError(
                 _('When using an inchannel and not pass-through, both "fromeditype" and "frommessagetype" are required.')
             )
@@ -497,15 +498,15 @@ class MyTranslateAdminForm(forms.ModelForm):
     def clean(self):
         super(MyTranslateAdminForm, self).clean()
         blub = models.translate.objects.filter(
-            fromeditype=self.cleaned_data['fromeditype'],
-            frommessagetype=self.cleaned_data['frommessagetype'],
-            alt=self.cleaned_data['alt'],
-            frompartner=self.cleaned_data['frompartner'],
-            topartner=self.cleaned_data['topartner'],
+            fromeditype=self.cleaned_data.get('fromeditype'),
+            frommessagetype=self.cleaned_data.get('frommessagetype'),
+            alt=self.cleaned_data.get('alt'),
+            frompartner=self.cleaned_data.get('frompartner'),
+            topartner=self.cleaned_data.get('topartner'),
         )
         if blub and (self.instance.pk is None or self.instance.pk != blub[0].id):
             raise django_forms_util.ValidationError(
-                _('Combination of fromeditype,frommessagetype,alt,frompartner,topartner already exists.')
+                _('Combination of fromeditype, frommessagetype, alt, frompartner, topartner already exists.')
             )
         return self.cleaned_data
 
@@ -559,11 +560,14 @@ class TranslateAdmin(BotsAdmin):
 
 
 @admin.register(models.uniek)
-class UniekAdmin(BotsAdmin):  # AKA counters
-    def has_add_permission(self, request):  # no adding of counters
+class UniekAdmin(BotsAdmin):
+    """Bots counters"""
+    def has_add_permission(self, request):
+        """no adding counters permission"""
         return False
 
-    def has_delete_permission(self, request, obj=None):  # no deleting of counters
+    def has_delete_permission(self, request, obj=None):
+        """no deleting counters permission"""
         return False
 
     actions = None
