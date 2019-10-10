@@ -451,10 +451,14 @@ def detail(request):
             )[0]
         viewlib.gettrace(rootta)
         detaillist = viewlib.trace2detail(rootta)
-        return django.shortcuts.render(
-            request, 'bots/detail.html',
-            {'detaillist': detaillist, 'rootta': rootta, 'title': _('Details')}
-        )
+        context = {
+            'detaillist': detaillist,
+            'rootta': rootta,
+            'title': _('Details') + ' %s' % rootta.idta,
+        }
+        if request.GET.get('_popup'):
+            context['is_popup'] = True
+        return django.shortcuts.render(request, 'bots/detail.html', context)
 
 
 def confirm(request):

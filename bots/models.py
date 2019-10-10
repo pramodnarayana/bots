@@ -36,6 +36,14 @@ STATUST = [
     (4, _('Resend')),
     (5, _('No retry')),
 ]
+STATUST_ICONS = (
+    (0, 'admin/img/icon-viewlink.svg'),
+    (1, 'admin/img/icon-no.svg'),
+    (2, 'admin/img/icon-alert.svg'),
+    (3, 'admin/img/icon-yes.svg'),
+    (4, 'images/icon-pass.gif'),
+    (5, 'images/icon-pass_parse.gif'),
+)
 STATUS = [
     (1, _('Process')),
     (3, _('Discarded')),
@@ -927,6 +935,18 @@ class filereport(models.Model):
     class Meta:
         db_table = 'filereport'
 
+    def statust_icon(self):
+        return mark_safe(
+            '<img alt="%(title)s" src="%(static)s%(icon)s" title="%(title)s" style="width: 1.5em;"/>'
+            % {
+                'title': self.get_statust_display(),
+                'static': STATIC_URL,
+                'icon': STATUST_ICONS[self.statust][1],
+            }
+        )
+
+    statust_icon.allow_tags = True
+
 
 class mutex(models.Model):
     # specific SQL is used (database defaults are used)
@@ -1033,6 +1053,15 @@ class ta(models.Model):
         db_table = 'ta'
         managed = False
 
+    def statust_icon(self):
+        return mark_safe(
+            '<img alt="%(title)s" src="%(static)s%(icon)s" class="center" title="%(title)s" style="width: 1.25em;"/>'
+            % {
+                'title': self.get_statust_display(),
+                'static': STATIC_URL,
+                'icon': STATUST_ICONS[self.statust][1],
+            }
+        )
 
 class uniek(models.Model):
     # specific SQL is used (database defaults are used)

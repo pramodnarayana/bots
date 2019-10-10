@@ -27,7 +27,7 @@
         </thead>
         <tbody>
         {% for row in queryset.object_list %}
-            <tr  class="{% cycle 'row1' 'row2' %}">
+            <tr class="{% cycle 'row1' 'row2' %}{% if row.status %} botstrstatus1{% endif %}">
                 <td>
                     <div class="dropdown"><img class="action" src="{% static "images/star.png" %}"/>
                         <ul>
@@ -42,12 +42,12 @@
                 <td>
                 {% if row.status %}
                     {% if row.lasterror or row.lastok or row.lastopen %}
-                        <img src="{% static "admin/img/icon-no.svg" %}" style="width: 1em;"/>
+                        <img src="{% static "admin/img/icon-no.svg" %}" style="width: 1.25em;"/>
                     {% else %}
-                        <img src="{% static "admin/img/icon-alert.svg" %}" style="width: 1em;"/>
+                        <img src="{% static "admin/img/icon-alert.svg" %}" style="width: 1.25em;"/>
                     {% endif %}
                 {% else %}
-                    <img src="{% static "admin/img/icon-yes.svg" %}" style="width: 1em;"/>
+                    <img src="{% static "admin/img/icon-yes.svg" %}" style="width: 1.25em;"/>
                 {% endif %}
                 </td>
                 <td>{{row.type}}</td>

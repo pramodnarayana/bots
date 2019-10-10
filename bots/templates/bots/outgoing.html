@@ -18,9 +18,9 @@
         {% endfor %}
         <thead>
             <tr>
-                <th></th>
-                <th><button class="botsheader" type="submit" name="order" value="statust" >{% trans 'Status' %}</button></th>
-                <th><button class="botsheader" type="submit" name="order" value="retransmit" title="Resend" >{% trans 'Resend' %}</button></th>
+                <th align="center"><button class="botsheader" type="submit" name="order" value="idta">{% trans 'Index' %}</button></th>
+                <th align="center"><button class="botsheader" type="submit" name="order" value="statust" >{% trans 'Status' %}</button></th>
+                <th align="center"><button class="botsheader" type="submit" name="order" value="retransmit" title="Resend" >{% trans 'Resend' %}</button></th>
                 <th><button class="botsheader" type="submit" name="order" value="numberofresends" >{% trans '#send' %}</button></th>
                 <th><button class="botsheader" type="submit" name="order" value="ts" >{% trans 'Date/time' %}</button></th>
                 <th><button class="botsheader" type="submit" name="order" value="filename" >{% trans 'File' %}</button></th>
@@ -38,9 +38,12 @@
         </thead>
         <tbody>
         {% for row in queryset.object_list %}
-            <tr class="{% cycle 'row1' 'row2' %}">
-                <td>
-                    <div class="dropdown"><img class="action" src="{% static "images/star.png" %}"/>
+            <tr class="{% cycle 'row1' 'row2' %} botstrstatus{{ row.statust }}">
+                <td align="center">
+                    <div class="dropdown">
+                        <input type="button" value="{{ row.idta }}" title="{% trans 'View detail' %} {{ row.idta }}"
+                            onclick="window.open('/detail/?outidta={{ row.idta }}&_popup=1', '{% trans 'Details' %} {{ row.idta }}', 'width=1200, height=600'); return false;"
+                        />
                         <ul>
                             <li><button class="botsheader" onclick="document.location.href='/detail/?outidta={{row.idta}}'; return false;" >{% trans 'View detail' %}</button></li>
                             <li><button class="botsheader" type="submit" name="retransmit" value="{{row.idta}}" >{% trans 'Resend' %}</button></li>
@@ -50,8 +53,8 @@
                         </ul>
                     </div>
                 </td>
-                <td>{{ row.get_statust_display}}</td>
-                <td><input disabled="True" type="checkbox" {% if row.retransmit %}checked{% endif %}/></td>
+                <td align="center" class="botsstatus{{ row.statust }}">{{ row.get_statust_display}}</td>
+                <td align="center"><input disabled="True" type="checkbox" {% if row.retransmit %}checked{% endif %}/></td>
                 <td class="nowrap">{{row.numberofresends}}</td>
                 <td class="nowrap">{{row.ts|date:"Y-m-d H:i:s"}}</td>
                 <td><a href="/filer/?action=this&amp;idta={{row.idta}}" target="_blank" class="botslink" title="{{row.filename}}" >{{row.filename|shortpath}}</a></td>

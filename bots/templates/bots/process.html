@@ -27,13 +27,13 @@
         </thead>
         <tbody>
         {% for row in queryset.object_list %}
-            <tr class="{% cycle 'row1' 'row2' %}">
+            <tr class="{% cycle 'row1' 'row2' %} botstrstatus{{ row.statust }}">
                 <td>
                     <div class="dropdown">
                         <img class="action" src="{% static "images/star.png" %}">
                     </div>
                 </td>
-                <td>{{row.get_statust_display}}</td>
+                <td class="botsstatus{{ row.statust }}">{{row.get_statust_display}}</td>
                 <td>{{row.idroute}}</td>
                 <td class="nowrap">{{row.ts|date:"Y-m-d H:i:s"}}</td>
                 <td>{{row.fromchannel}}</td>

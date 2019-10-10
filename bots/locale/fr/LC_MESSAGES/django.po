@@ -700,7 +700,7 @@ msgstr ""
 
 #: forms.py:65 forms.py:223
 msgid "From channel"
-msgstr "Du canal"
+msgstr "Canal entrant"
 
 #: forms.py:66 forms.py:115 forms.py:155 forms.py:221
 msgid "From partner"
@@ -734,7 +734,7 @@ msgstr "Réenvoie"
 
 #: forms.py:154 forms.py:224
 msgid "To channel"
-msgstr "Vers canal"
+msgstr "Canal sortant"
 
 #: forms.py:190
 msgid "Select process errors"
@@ -3584,7 +3584,7 @@ msgstr "Afficher le fichier entrant"
 #: templates/bots/document.html:42 templates/bots/incoming.html:23
 #: templates/bots/incoming.html:49
 msgid "Rereceive"
-msgstr "ReRéceptionner"
+msgstr "Rejouer"
 
 #: templates/bots/document.html:44
 msgid "View outgoing file"
@@ -3632,7 +3632,7 @@ msgstr "Confirmations"
 
 #: templates/bots/incoming.html:12
 msgid "Rereceive All"
-msgstr "Tout ReRecevoir"
+msgstr "Tout Rejouer"
 
 #: templates/bots/incoming.html:27
 msgid "InFile"
