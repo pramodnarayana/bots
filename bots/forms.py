@@ -36,6 +36,7 @@ class View(django.forms.Form):
 class SelectReports(Select):
     template = 'bots/selectform.html'
     action = '/reports/'
+    title = _('Select reports')
     status = django.forms.ChoiceField(
         choices=[models.DEFAULT_ENTRY, ('1', _('Error')), ('0', _('Done'))],
         required=False,
@@ -53,6 +54,7 @@ class ViewReports(View):
 class SelectIncoming(Select):
     template = 'bots/selectform.html'
     action = '/incoming/'
+    title = _('Select incoming')
     statust = django.forms.ChoiceField(
         choices=[models.DEFAULT_ENTRY, ('1', _('Error')), ('3', _('Done'))],
         required=False,
@@ -101,7 +103,7 @@ class ViewIncoming(View):
 class SelectDocument(Select):
     template = 'bots/selectform.html'
     action = '/document/'
-
+    title = _('Select document')
     status = django.forms.TypedChoiceField(
         choices=[(0, '---------')] + models.STATUS,
         required=False,
@@ -141,6 +143,7 @@ class ViewDocument(View):
 class SelectOutgoing(Select):
     template = 'bots/selectform.html'
     action = '/outgoing/'
+    title = _('Select outgoing')
     statust = django.forms.ChoiceField(
         choices=[models.DEFAULT_ENTRY, ('1', _('Error')), ('3', _('Done')), ('4', _('Resend'))],
         required=False,
@@ -184,6 +187,7 @@ class ViewOutgoing(View):
 class SelectProcess(Select):
     template = 'bots/selectform.html'
     action = '/process/'
+    title = _('Select process errors')
     idroute = django.forms.ChoiceField(choices=[], required=False, initial='', label=_('Route'))
     lastrun = django.forms.BooleanField(required=False, initial=False)
 
@@ -202,6 +206,7 @@ class ViewProcess(View):
 class SelectConfirm(Select):
     template = 'bots/selectform.html'
     action = '/confirm/'
+    title = _('Select confirmations')
     confirmtype = django.forms.ChoiceField(
         choices=models.CONFIRMTYPELIST, required=False, initial='0'
     )

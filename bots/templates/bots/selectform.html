@@ -1,9 +1,9 @@
 {% extends "admin/base.html" %}
 {% load i18n static %}
 
-<!-- 2019.05.03 LWA - Replace datetimepicker widget with this nice one:
-	https://github.com/xdan/datetimepicker
--->
+{# 2019.05.03 LWA - Replace datetimepicker widget with this nice one:
+                    https://github.com/xdan/datetimepicker
+#}
 {% block extrahead %}
 {{ block.super }}
 <link rel="stylesheet" type="text/css" href="{% static "css/jquery.datetimepicker.min.css" %}">
@@ -20,7 +20,7 @@
             yearEnd: '{{ bots_maxdate|date:"Y" }}',
             minDate: '{{ bots_mindate|date:"Y-m-d" }}',
             maxDate: '{{ bots_maxdate|date:"Y-m-d" }}',
-            //dayOfWeekStart: 1,
+            dayOfWeekStart: 1,
             //roundTime: 'round',
             //roundTime: 'floor',
             closeOnDateSelect: true,
@@ -39,7 +39,7 @@
             yearEnd: '{{ bots_maxdate|date:"Y" }}',
             minDate: '{{ bots_mindate|date:"Y-m-d" }}',
             maxDate: '{{ bots_maxdate|date:"Y-m-d" }}',
-            //dayOfWeekStart: 1,
+            dayOfWeekStart: 1,
             closeOnDateSelect: true,
             onShow: function(ct) {
                this.setOptions({
@@ -52,16 +52,7 @@
 {% endblock %}
 
 {% block content %}
-<br/>
-{% if request.META.PATH_INFO == "/processes/" %}
-    <h1>{% trans 'Select process errors' %}</h1>
-{% else %}
-    {% if request.META.PATH_INFO == "/confirm/" %}
-        <h1>{% trans 'Select confirmations' %}</h1>
-    {% else %}{% with request.META.PATH_INFO|cut:'/' as selecttype %}
-        <h1>{% trans 'Select' %} {% trans selecttype %}</h1>{% endwith %}
-    {% endif %}
-{% endif %}
+<h1>{{ form.title }}</h1>
 <form action="{{ form.action }}" method="post">{% csrf_token %}
     <input type="submit" name="fromselect" value="{% trans 'Show selection' %}" />
     <br/>

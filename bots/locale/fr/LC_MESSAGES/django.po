@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Bots Open Source EDI Translator 3.2\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2019-10-10 00:15+0200\n"
+"POT-Creation-Date: 2019-10-10 18:10+0200\n"
 "PO-Revision-Date: 2013-12-28 17:40+0100\n"
 "Last-Translator: Ludovic WATTEAUX <l.watteaux@free.fr>\n"
 "Language-Team: French <LL@li.org>\n"
@@ -665,24 +665,32 @@ msgstr "Date de début"
 msgid "Date until"
 msgstr "Date de fin"
 
-#: forms.py:40 forms.py:57 forms.py:72 forms.py:145 forms.py:158 models.py:33
-#: templates/bots/detail.html:27 templates/bots/incoming.html:38
-#: templates/bots/process.html:25 templates/bots/reports.html:23
+#: forms.py:39
+msgid "Select reports"
+msgstr "Recherche de rapport"
+
+#: forms.py:41 forms.py:59 forms.py:74 forms.py:148 forms.py:161 models.py:33
+#: templates/bots/incoming.html:38 templates/bots/process.html:25
+#: templates/bots/reports.html:23
 msgid "Error"
 msgstr "Erreur"
 
-#: forms.py:40 forms.py:57 forms.py:145 models.py:35
+#: forms.py:41 forms.py:59 forms.py:148 models.py:35
 msgid "Done"
 msgstr "Ok"
 
-#: forms.py:43 forms.py:60 forms.py:110 forms.py:148
+#: forms.py:44 forms.py:62 forms.py:112 forms.py:151
 #: templates/bots/detail.html:9 templates/bots/detail.html:17
 #: templates/bots/filer.html:23 templates/bots/incoming.html:22
 #: templates/bots/outgoing.html:22
 msgid "Status"
 msgstr "Statut"
 
-#: forms.py:62 forms.py:112 forms.py:150 forms.py:187 forms.py:213
+#: forms.py:57
+msgid "Select incoming"
+msgstr "Recherche sur les entrées"
+
+#: forms.py:64 forms.py:114 forms.py:153 forms.py:191 forms.py:218
 #: models.py:108 templates/bots/confirm.html:27 templates/bots/detail.html:10
 #: templates/bots/document.html:27 templates/bots/filer.html:28
 #: templates/bots/incoming.html:25 templates/bots/outgoing.html:30
@@ -690,194 +698,210 @@ msgstr "Statut"
 msgid "Route"
 msgstr ""
 
-#: forms.py:63 forms.py:218
+#: forms.py:65 forms.py:223
 msgid "From channel"
 msgstr "Du canal"
 
-#: forms.py:64 forms.py:113 forms.py:152 forms.py:216
+#: forms.py:66 forms.py:115 forms.py:155 forms.py:221
 msgid "From partner"
 msgstr "Du partenaire"
 
-#: forms.py:65 forms.py:114 forms.py:153 forms.py:217
+#: forms.py:67 forms.py:116 forms.py:156 forms.py:222
 msgid "To partner"
 msgstr "Vers partenaire"
 
-#: forms.py:70 forms.py:156
+#: forms.py:72 forms.py:159
 msgid "Filename"
 msgstr "Fichier"
 
-#: forms.py:118 templates/bots/confirm.html:32 templates/bots/detail.html:25
+#: forms.py:106
+msgid "Select document"
+msgstr "Recherche de document"
+
+#: forms.py:120 templates/bots/confirm.html:32 templates/bots/detail.html:25
 #: templates/bots/document.html:20 templates/bots/filer.html:25
 msgid "Reference"
 msgstr "Référence"
 
-#: forms.py:145 models.py:36 templates/bots/outgoing.html:23
+#: forms.py:146
+msgid "Select outgoing"
+msgstr "Recherche sur les sorties"
+
+#: forms.py:148 models.py:36 templates/bots/outgoing.html:23
 #: templates/bots/outgoing.html:46
 msgid "Resend"
 msgstr "Réenvoie"
 
-#: forms.py:151 forms.py:219
+#: forms.py:154 forms.py:224
 msgid "To channel"
 msgstr "Vers canal"
 
-#: forms.py:247
+#: forms.py:190
+msgid "Select process errors"
+msgstr "Rechercher les process en erreurs"
+
+#: forms.py:209
+msgid "Select confirmations"
+msgstr "Rechercher les confirmations"
+
+#: forms.py:252
 msgid "Plugin to read"
 msgstr "Plugin à importer"
 
-#: forms.py:257
+#: forms.py:262
 msgid "Database configuration"
 msgstr "Configuration de la base de données"
 
-#: forms.py:258
+#: forms.py:263
 msgid "Routes, channels, translations, partners, etc. from the database."
 msgstr "Routes, canaux, traductions, partenaires, etc."
 
-#: forms.py:263
+#: forms.py:268
 msgid "User code lists"
 msgstr "Codes list utilisateur"
 
-#: forms.py:264
+#: forms.py:269
 msgid "Your user code data from the database."
 msgstr "Données des codes list utilisateur."
 
-#: forms.py:269
+#: forms.py:274
 msgid "Script files"
 msgstr "Scripts"
 
-#: forms.py:270
+#: forms.py:275
 msgid "[bots/usersys] Grammars, mapping scrips, routes scripts, etc."
 msgstr ""
 
-#: forms.py:275
+#: forms.py:280
 msgid "Input files"
 msgstr "Fichiers entrants"
 
-#: forms.py:276
+#: forms.py:281
 msgid "[bots/botssys/infile] Example/test edi files."
 msgstr ""
 
-#: forms.py:281
+#: forms.py:286
 msgid "Edifact character sets"
 msgstr ""
 
-#: forms.py:282
+#: forms.py:287
 msgid "[bots/usersys/charsets] Seldom needed, only if changed."
 msgstr ""
 
-#: forms.py:287
+#: forms.py:292
 msgid "Database transactions"
 msgstr "Transaction base de données"
 
-#: forms.py:289
+#: forms.py:294
 msgid ""
 "Transaction details of all bots runs from the database. Only for support "
 "purposes, on request. May generate a very large plugin!"
 msgstr ""
 
-#: forms.py:297
+#: forms.py:302
 msgid "All transaction files"
 msgstr "Tous les fichiers de la transaction"
 
-#: forms.py:299
+#: forms.py:304
 msgid ""
 "[bots/botssys/data] Copies of all incoming, intermediate and outgoing files. "
 "Only for support purposes, on request. May generate a very large plugin!"
 msgstr ""
 
-#: forms.py:307
+#: forms.py:312
 msgid "Log files"
 msgstr "Fichiers de log"
 
-#: forms.py:309
+#: forms.py:314
 msgid ""
 "[bots/botssys/logging] Log files from engine, webserver etc. Only for "
 "support purposes, on request."
 msgstr ""
 
-#: forms.py:316
+#: forms.py:321
 msgid "Configuration files"
 msgstr "Fichiers de configuration"
 
-#: forms.py:318
+#: forms.py:323
 msgid ""
 "[bots/config] Your customised configuration files. Only for support "
 "purposes, on request."
 msgstr ""
 
-#: forms.py:325
+#: forms.py:330
 msgid "SQLite database"
 msgstr ""
 
-#: forms.py:327
+#: forms.py:332
 msgid ""
 "[bots/botssys/sqlitedb] Entire database file. Only for support purposes, on "
 "request."
 msgstr ""
 
-#: forms.py:336
+#: forms.py:341
 msgid "Delete transactions in acceptance testing"
 msgstr "Effacer les transactions des tests d'acceptances"
 
-#: forms.py:339
+#: forms.py:344
 msgid ""
 "Delete runs, reports, incoming, outgoing, data files from acceptance testing."
 msgstr ""
 
-#: forms.py:344
+#: forms.py:349
 msgid "Delete transactions"
 msgstr "Effacer les transactions"
 
-#: forms.py:346
+#: forms.py:351
 msgid "Delete runs, reports, incoming, outgoing, data files."
 msgstr "Effacer rapports, entrants, sortants, fichiers de données"
 
-#: forms.py:350
+#: forms.py:355
 msgid "Delete botssys/outfiles"
 msgstr "Effacer botssys/outfiles"
 
-#: forms.py:352
+#: forms.py:357
 msgid "Delete files in botssys/outfile."
 msgstr "Effacer les fichiers dans botssys/outfile."
 
-#: forms.py:356
+#: forms.py:361
 msgid "Delete user code lists"
 msgstr "Effacer les code lists utilisateur"
 
-#: forms.py:358
+#: forms.py:363
 msgid "Delete user code lists."
 msgstr "Effacer les code lists utilisateur."
 
-#: forms.py:362
+#: forms.py:367
 msgid "Delete all user scripts"
 msgstr "Effacer tous les scripts utilisateurs"
 
-#: forms.py:364
+#: forms.py:369
 msgid "Delete all scripts in usersys (grammars, mappings etc) except charsets."
 msgstr ""
 "Effacer tous les scripts dans usersys (grammars, mappings etc) excepté les "
 "charsets."
 
-#: forms.py:368
+#: forms.py:373
 msgid "Delete botssys/infiles"
 msgstr "Effacer botssys/infiles"
 
-#: forms.py:370
+#: forms.py:375
 msgid "Delete files in botssys/infile."
 msgstr "Effacer les fichiers dans botssys/infile."
 
-#: forms.py:374
+#: forms.py:379
 msgid "Delete configuration"
 msgstr "Effacer la configuration"
 
-#: forms.py:376
+#: forms.py:381
 msgid "Delete routes, channels, translations, partners etc."
 msgstr "Effacer routes, canaux, traductions, partenaires, etc."
 
-#: forms.py:380
+#: forms.py:385
 msgid "Delete persist"
 msgstr "Effacer persist"
 
-#: forms.py:382
+#: forms.py:387
 msgid "Delete the persist information."
 msgstr "Effacer l'information de persist."
 
@@ -2102,7 +2126,7 @@ msgstr "Bloqué"
 msgid "No retry"
 msgstr "Pas de réessai"
 
-#: models.py:40 templates/bots/process.html:24
+#: models.py:40 templates/bots/process.html:24 views.py:429
 msgid "Process"
 msgstr "Traitements"
 
@@ -2112,7 +2136,7 @@ msgstr "Ecarté"
 
 #: models.py:42
 msgid "Received"
-msgstr "Réception"
+msgstr "Réceptions"
 
 #: models.py:43
 msgid "Infile"
@@ -3385,30 +3409,10 @@ msgid "Bots admin"
 msgstr ""
 
 # ########### Django ############
-#: templates/admin/submit_line.html:4 templates/bots/delete.html:16
+#: templates/admin/submit_line.html:6 templates/bots/delete.html:16
 #: templates/bots/plugin.html:14 templates/bots/plugin_index.html:11
 msgid "Cancel"
 msgstr "Annuler"
-
-#: templates/admin/submit_line.html:5
-msgid "Delete"
-msgstr "Effacer"
-
-#: templates/admin/submit_line.html:6
-msgid "Save"
-msgstr ""
-
-#: templates/admin/submit_line.html:7
-msgid "Save as new"
-msgstr ""
-
-#: templates/admin/submit_line.html:8
-msgid "Save and add another"
-msgstr ""
-
-#: templates/admin/submit_line.html:9
-msgid "Save and continue editing"
-msgstr ""
 
 #: templates/bots/about.html:8
 msgid "Bots Open Source EDI Translator"
@@ -3546,25 +3550,25 @@ msgstr "#mes"
 msgid "Size"
 msgstr "Taille"
 
-#: templates/bots/detail.html:28 templates/bots/filer.html:35
+#: templates/bots/detail.html:27 templates/bots/filer.html:35
 #: templates/bots/outgoing.html:34
 msgid "Charset"
 msgstr ""
 
-#: templates/bots/detail.html:29 templates/bots/filer.html:37
+#: templates/bots/detail.html:28 templates/bots/filer.html:37
 #: templates/bots/outgoing.html:35
 msgid "Contenttype"
 msgstr ""
 
-#: templates/bots/detail.html:30 templates/bots/filer.html:39
+#: templates/bots/detail.html:29 templates/bots/filer.html:39
 msgid "Alt"
 msgstr ""
 
-#: templates/bots/detail.html:31
+#: templates/bots/detail.html:30
 msgid "Mapping"
 msgstr "Traducteur"
 
-#: templates/bots/detail.html:32 templates/bots/filer.html:36
+#: templates/bots/detail.html:31 templates/bots/filer.html:36
 #: templates/bots/outgoing.html:36
 msgid "Test"
 msgstr ""
@@ -3679,14 +3683,14 @@ msgid "Last run"
 msgstr "Dernières"
 
 #: templates/bots/menu.html:13 templates/bots/menu.html:22
-#: templates/bots/menu.html:32
+#: templates/bots/menu.html:32 views.py:247
 msgid "Incoming"
-msgstr "Réception"
+msgstr "Réceptions"
 
 #: templates/bots/menu.html:16 templates/bots/menu.html:25
-#: templates/bots/menu.html:34
+#: templates/bots/menu.html:34 views.py:329
 msgid "Outgoing"
-msgstr "Emission"
+msgstr "Émissions"
 
 #: templates/bots/menu.html:17 templates/bots/menu.html:27
 #: templates/bots/menu.html:35
@@ -3701,11 +3705,11 @@ msgstr "Traitements"
 msgid "Report (per run)"
 msgstr "Rapport (par démarrage)"
 
-#: templates/bots/menu.html:26 templates/bots/menu.html:36
+#: templates/bots/menu.html:26 templates/bots/menu.html:36 views.py:514
 msgid "Confirmations"
 msgstr ""
 
-#: templates/bots/menu.html:30 templates/bots/selectform.html:62
+#: templates/bots/menu.html:30
 msgid "Select"
 msgstr "Recherche"
 
@@ -3715,7 +3719,7 @@ msgstr "Rapports"
 
 #: templates/bots/menu.html:33
 msgid "Document"
-msgstr "Document"
+msgstr ""
 
 #: templates/bots/menu.html:40
 msgid "Config"
@@ -3955,19 +3959,11 @@ msgstr "erreurs système"
 msgid "errors in processes"
 msgstr "erreurs dans les processus"
 
-#: templates/bots/selectform.html:57
-msgid "Select process errors"
-msgstr "Rechercher les process en erreurs"
-
-#: templates/bots/selectform.html:60
-msgid "Select confirmations"
-msgstr "Rechercher les confirmation"
-
-#: templates/bots/selectform.html:66 templates/bots/selectform.html:74
+#: templates/bots/selectform.html:57 templates/bots/selectform.html:65
 msgid "Show selection"
 msgstr "Afficher la selection"
 
-#: templates/bots/selectform.html:68
+#: templates/bots/selectform.html:59
 msgid "Make your required selections below"
 msgstr "Paramètres de recherche"
 
@@ -4079,153 +4075,165 @@ msgstr ""
 msgid "Ran into server error: \"%(error)s\""
 msgstr "Erreur Serveur: \"%(error)s\""
 
-#: views.py:211
+#: views.py:149
+msgid "Reports"
+msgstr ""
+
+#: views.py:214
 msgid "No rights for this operation."
 msgstr "Opération non authorisée"
 
-#: views.py:474
+#: views.py:379
+msgid "Documents"
+msgstr ""
+
+#: views.py:456
+msgid "Details"
+msgstr ""
+
+#: views.py:490
 msgid "Manual confirmed."
 msgstr "Confirmation manuel."
 
-#: views.py:476
+#: views.py:492
 msgid "Manual confirm not possible."
 msgstr "Confirmation manuel impossible."
 
-#: views.py:564
+#: views.py:583
 msgid "No file available for display."
 msgstr "Pas de fichier à afficher."
 
-#: views.py:578 views.py:603
+#: views.py:597 views.py:622
 msgid "No such file."
 msgstr "Pas de fichier."
 
-#: views.py:599
+#: views.py:618
 #, python-format
 msgid "File %s not allowed."
 msgstr "Fichier %s non authorisé"
 
-#: views.py:617
+#: views.py:636
 #, python-format
 msgid "No such file %s"
 msgstr "Pas de fichier %s"
 
-#: views.py:647
+#: views.py:666
 msgid "Overwritten existing files."
 msgstr "Ecrasement des fichiers existants."
 
-#: views.py:649
+#: views.py:668
 #, python-format
 msgid "Error reading plugin: \"%s\"."
 msgstr "Erreur à la lecture du plugin: \"%s\"."
 
-#: views.py:653
+#: views.py:672
 #, python-format
 msgid "Plugin \"%s\" is read successful."
 msgstr "Plugin \"%s\" lue."
 
-#: views.py:660
+#: views.py:679
 msgid "No plugin read."
 msgstr "Aucun plugin lu."
 
-#: views.py:677
+#: views.py:696
 #, python-format
 msgid "Error reading configuration index file: \"%s\"."
 msgstr "Erreur à la lecture du fichier index de configuration: \"%s\"."
 
-#: views.py:681
+#: views.py:700
 msgid "Configuration index file is read successful."
 msgstr "Configuration index correctement importé."
 
-#: views.py:691
+#: views.py:710
 #, python-format
 msgid "Start writing configuration index file \"%(file)s\"."
 msgstr "Début de création du fichier de configuration  \"%(file)s\"."
 
-#: views.py:701
+#: views.py:720
 #, python-format
 msgid "Error writing configuration index file: \"%s\"."
 msgstr "Fin d'écriture du fichier \"%s\"."
 
-#: views.py:705
+#: views.py:724
 #, python-format
 msgid "Configuration index file \"%s\" is written successful."
 msgstr "Backup-plugin \"%s\" écrit."
 
-#: views.py:722
+#: views.py:741
 #, python-format
 msgid "Start writing backup plugin \"%(file)s\"."
 msgstr "Début d'écriture du plugin de sauvegarde \"%(file)s\"."
 
-#: views.py:738
+#: views.py:757
 #, python-format
 msgid "Error writing backup plugin: \"%s\"."
 msgstr "Erreur lors de l'écrire du plugin de sauvegarde: \"%s\"."
 
-#: views.py:742
+#: views.py:761
 #, python-format
 msgid "Backup plugin \"%s\" is written successful."
 msgstr "Backup-plugin \"%s\" écrit."
 
-#: views.py:758
+#: views.py:777
 #, python-format
 msgid "Start writing plugin \"%(file)s\"."
 msgstr "Début d'écriture du plugin \"%(file)s\"."
 
-#: views.py:766
+#: views.py:785
 #, python-format
 msgid "Plugin \"%(file)s\" created successful."
 msgstr "Plugin \"%(file)s\" créeer."
 
-#: views.py:793
+#: views.py:812
 msgid "Start deleting in configuration."
 msgstr "Début de l'éffacement de configuration"
 
-#: views.py:802 views.py:803
+#: views.py:821 views.py:822
 msgid "Transactions are deleted."
 msgstr "Transactions effacées."
 
-#: views.py:808
+#: views.py:827
 msgid "Data files are deleted."
 msgstr "Fichiers effacés."
 
-#: views.py:853
+#: views.py:872
 msgid "Transactions from acceptance-testing deleted."
 msgstr "Transactions des tests d'acceptances effacées."
 
-#: views.py:863
+#: views.py:882
 msgid "Database configuration is deleted."
 msgstr "Configuration de la base de données est effacée."
 
-#: views.py:873
+#: views.py:892
 msgid "User code lists are deleted."
 msgstr "Code lists utilisateur effacés."
 
-#: views.py:880
+#: views.py:899
 msgid "Persist data is deleted."
 msgstr "Donné Persist effacée."
 
-#: views.py:888
+#: views.py:907
 msgid "Files in botssys/infile are deleted."
 msgstr "Fichiers dans botssys/infile effacés."
 
-#: views.py:896
+#: views.py:915
 msgid "Files in botssys/outfile are deleted."
 msgstr "Fichiers dans botssys/outfile effacés."
 
-#: views.py:909
+#: views.py:928
 msgid "User scripts are deleted (in usersys)."
 msgstr "Scripts utilisateurs effacés."
 
-#: views.py:912
+#: views.py:931
 msgid "Finished deleting in configuration."
 msgstr "Effacement de la configuration terminé."
 
-#: views.py:943
+#: views.py:962
 #, python-format
 msgid "Run bots-engine with parameters: \"%(parameters)s\""
 msgstr "Bots-engine démarrré avec les paramètres: \"%(parameters)s\""
 
-#: views.py:952
+#: views.py:971
 msgid ""
 "Trying to run \"bots-engine\", but another instance of \"bots-engine\" is "
 "running. Please try again later."
@@ -4233,16 +4241,16 @@ msgstr ""
 "Essai de démmarage de \"bots-engine\", mais une autre instance de \"bots-"
 "engine\" est en cours ... Veuillez essayer plus tard."
 
-#: views.py:967
+#: views.py:986
 #, python-format
 msgid "Errors while trying to run bots-engine: \"%s\"."
 msgstr "Erreurs pendant le démarrage de bots-engine: \"%s\"."
 
-#: views.py:971
+#: views.py:990
 msgid "Bots-engine is started."
 msgstr "Bots-engine démarré."
 
-#: views.py:983
+#: views.py:1002
 msgid ""
 "Trying to send test mail, but in bots.ini, section [settings], "
 "\"sendreportiferror\" is not \"True\"."
@@ -4250,19 +4258,19 @@ msgstr ""
 "Essaie d'envoie d'un email de test, mais la configuration [settings], "
 "\"sendreportiferror\" n'est pas \"True\"."
 
-#: views.py:990
+#: views.py:1009
 msgid "testsubject"
 msgstr "sujet du test"
 
-#: views.py:990
+#: views.py:1009
 msgid "test content of report"
 msgstr "test rapport"
 
-#: views.py:993
+#: views.py:1012
 msgid "Sending test mail failed."
 msgstr "Echec de l'émission email de test."
 
-#: views.py:994
+#: views.py:1013
 #, python-format
 msgid ""
 "Sending test mail failed, error:\n"
@@ -4271,7 +4279,7 @@ msgstr ""
 "Envoie de l'email de test a échoué:\n"
 "%(txt)s"
 
-#: views.py:997
+#: views.py:1016
 msgid "Sending test mail succeeded."
 msgstr "Envoie de l'email de test réussi."
 
@@ -4299,3 +4307,6 @@ msgstr "Bots %(PROCESS_NAME)s utilise ssl (https)."
 #, python-format
 msgid "Bots %(PROCESS_NAME)s uses plain http (no ssl)."
 msgstr "Bots %(PROCESS_NAME)s utilise http (pas https)."
+
+#~ msgid "Delete"
+#~ msgstr "Effacer"
