@@ -55,6 +55,9 @@ div.breadcrumbs {
 }
 div#content h1 {
 	margin: 0 0 10px !important;
+	font-weight: 200;
+	font-size: 22px;
+	color: #333;
 }
 /***********************************************************************/
 /**MENU*****************************************************************/
@@ -86,7 +89,7 @@ div#menu ul li {
 	display:    none;
 	font-size:  100%;
 }
-div#menu ul:hover li, 
+div#menu ul:hover li,
 div#menu ul:hover li a {
 	display:	block;
 	width: 		17em;
@@ -97,11 +100,11 @@ div#menu ul:hover li a {
 	padding:	0;
 	margin:		0;
 }
-div#menu ul:hover li a:hover, 
+div#menu ul:hover li a:hover,
 div#menu ul:hover a {
     color: #028;
 }
-div#menu ul:hover li a:hover, 
+div#menu ul:hover li a:hover,
 div#menu ul:hover li a:hover {
     cursor: pointer;
 }
@@ -159,11 +162,11 @@ div.info:hover table {
     margin-right: 0;
     width: auto;
 }
-div#changelist-filter h3, 
+div#changelist-filter h3,
 div#changelist-filter ul {
     display: none;
     }
-div#changelist-filter:hover h3, 
+div#changelist-filter:hover h3,
 div#changelist-filter:hover ul {
     display: block;
 }
@@ -194,7 +197,7 @@ a.botslink {
 	color:			#5b80b2;
 }
 a.botslink:hover {
-    	color:			#036;
+	color:			#036;
 }
 .nowrap	{
 	white-space:		nowrap;
