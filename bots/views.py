@@ -144,7 +144,10 @@ def reports(request):
     query = models.report.objects.all()
     pquery = viewlib.filterquery(query, cleaned_data)
     form = forms.ViewReports(initial=cleaned_data)
-    return django.shortcuts.render(request, form.template, {'form': form, 'queryset': pquery})
+    return django.shortcuts.render(
+        request, form.template,
+        {'form': form, 'queryset': pquery, 'title': _('Reports')}
+    )
 
 
 def incoming(request):
@@ -239,7 +242,10 @@ def incoming(request):
     query = models.filereport.objects.all()
     pquery = viewlib.filterquery(query, cleaned_data, incoming=True)
     form = forms.ViewIncoming(initial=cleaned_data)
-    return django.shortcuts.render(request, form.template, {'form': form, 'queryset': pquery})
+    return django.shortcuts.render(
+        request, form.template,
+        {'form': form, 'queryset': pquery, 'title': _('Incoming')}
+    )
 
 
 def outgoing(request):
@@ -318,7 +324,10 @@ def outgoing(request):
     query = models.ta.objects.filter(status=EXTERNOUT)
     pquery = viewlib.filterquery(query, cleaned_data)
     form = forms.ViewOutgoing(initial=cleaned_data)
-    return django.shortcuts.render(request, form.template, {'form': form, 'queryset': pquery})
+    return django.shortcuts.render(
+        request, form.template,
+        {'form': form, 'queryset': pquery, 'title': _('Outgoing')}
+    )
 
 
 def document(request):
@@ -365,7 +374,10 @@ def document(request):
     pquery = viewlib.filterquery(query, cleaned_data)
     viewlib.trace_document(pquery)
     form = forms.ViewDocument(initial=cleaned_data)
-    return django.shortcuts.render(request, form.template, {'form': form, 'queryset': pquery})
+    return django.shortcuts.render(
+        request, form.template,
+        {'form': form, 'queryset': pquery, 'title': _('Documents')}
+    )
 
 
 def process(request):
@@ -412,7 +424,10 @@ def process(request):
     query = models.ta.objects.filter(status=PROCESS, statust=ERROR)
     pquery = viewlib.filterquery(query, cleaned_data)
     form = forms.ViewProcess(initial=cleaned_data)
-    return django.shortcuts.render(request, form.template, {'form': form, 'queryset': pquery})
+    return django.shortcuts.render(
+        request, form.template,
+        {'form': form, 'queryset': pquery, 'title': _('Process')}
+    )
 
 
 def detail(request):
@@ -437,7 +452,8 @@ def detail(request):
         viewlib.gettrace(rootta)
         detaillist = viewlib.trace2detail(rootta)
         return django.shortcuts.render(
-            request, 'bots/detail.html', {'detaillist': detaillist, 'rootta': rootta}
+            request, 'bots/detail.html',
+            {'detaillist': detaillist, 'rootta': rootta, 'title': _('Details')}
         )
 
 
@@ -493,7 +509,10 @@ def confirm(request):
     query = models.ta.objects.filter(confirmasked=True)
     pquery = viewlib.filterquery(query, cleaned_data)
     form = forms.ViewConfirm(initial=cleaned_data)
-    return django.shortcuts.render(request, form.template, {'form': form, 'queryset': pquery})
+    return django.shortcuts.render(
+        request, form.template,
+        {'form': form, 'queryset': pquery, 'title': _('Confirmations')}
+    )
 
 
 def filer(request):
