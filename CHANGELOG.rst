@@ -1,6 +1,18 @@
 Changelog
 =========
 
+3.3.3 (2019-10-14)
+------------------
+
+- Better display in views with colorized status
+
+- New logging system available for engine, log could be keeped and viewed for each report
+
+- Log files now have it's own process directory (logging/engine/.., logging/webserver/..)
+
+- Some fixes
+
+
 3.3.2 (2019-10-02)
 ------------------
 
