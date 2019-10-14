@@ -153,7 +153,7 @@ HEADER = re.compile(
 )
 
 
-def mailbag(ta_from, endstatus, frommessagetype):
+def mailbag(ta_from, endstatus, frommessagetype, **kwargs):
     """
     2 main functions:
      - recognizes and distuinguishes several edi types: x12 edifact tradacoms
@@ -401,7 +401,7 @@ def mailbag(ta_from, endstatus, frommessagetype):
         )
 
 
-def botsunzip(ta_from, endstatus, password=None, pass_non_zip=False):
+def botsunzip(ta_from, endstatus, password=None, pass_non_zip=False, **kwargs):
     """
     unzip file;
     editype & messagetype are unchanged.
@@ -439,7 +439,7 @@ def botsunzip(ta_from, endstatus, password=None, pass_non_zip=False):
     myzipfile.close()
 
 
-def botszip(ta_from, endstatus):
+def botszip(ta_from, endstatus, **kwargs):
     """
     zip file
     editype & messagetype are unchanged.
