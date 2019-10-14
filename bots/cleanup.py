@@ -154,7 +154,7 @@ def _cleantransactions():
     if maxidta is None:
         # if there is no maxidta to delete, do nothing
         return
-    botslib.changeq("""DELETE FROM report WHERE idta < %(maxidta)s""", {'maxidta': maxidta})
+    _deletereport("""WHERE idta < %(maxidta)s""", {'maxidta': maxidta})
     botslib.changeq("""DELETE FROM filereport WHERE idta < %(maxidta)s""", {'maxidta': maxidta})
     botslib.changeq("""DELETE FROM ta WHERE idta < %(maxidta)s""", {'maxidta': maxidta})
     # the most recent run that is older than maxdays is kept (using < instead of <=).
@@ -173,12 +173,44 @@ def _cleanrunsnothingreceived():
         hours=botsglobal.ini.getint('settings', 'hoursrunwithoutresultiskept', 1)
     )
     onlycheckrunsofoneday = datetime.datetime.today() - datetime.timedelta(hours=25)
-    botslib.changeq(
-        """DELETE FROM report
-           WHERE ts < %(vanaf)s
+    _deletereport(
+        """WHERE ts < %(vanaf)s
            AND ts >= %(onlycheckrunsofoneday)s
            AND type = 'new'
            AND lastreceived=0
            AND processerrors=0 """,
         {'vanaf': vanaf, 'onlycheckrunsofoneday': onlycheckrunsofoneday},
     )
+
+
+def _deletereport(sql, data):
+    """
+    Delete report found in query and linked engine logs.
+
+    Only accept a sql query begin with "WHERE " as first arg
+    eg:
+      _deletereport("WHERE lastreceived=0")
+
+    """
+    rows = botslib.query("""SELECT idta FROM report %s""" % sql, data)
+    reports = [str(row['idta']) for row in rows]
+    if not reports:
+        return
+    reportids = '(%s)' % ', '.join(reports)
+    botsglobal.logger.debug('reports to clean: %s', reportids)
+    botslib.changeq(
+        """DELETE FROM report
+           WHERE idta IN %s
+        """ % reportids
+    )
+    if not botsglobal.ini.get('settings', 'log_file_number', None):
+        # Clean relative logging/engine/idta
+        logdir = botslib.join(botsglobal.ini.get('directories', 'logging'), 'engine')
+        logfiles = [os.path.join(logdir, i) for i in reports]
+        for logfile in logfiles:
+            if os.path.isfile(logfile):
+                try:
+                    os.remove(logfile)
+                except Exception as exc:
+                    botsglobal.logger.erreur(_('Could not remove file: %s', logfile))
+                    botsglobal.logger.exception(exc)

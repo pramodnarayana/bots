@@ -278,19 +278,23 @@ def initenginelogging(logname):
     """initialise file logging: create main logger 'bots'"""
     logger = logging.getLogger(logname)
     loglevel = LOG_LEVELS[botsglobal.ini.get('settings', 'log_file_level', 'INFO')]
-    if botsglobal.ini.get('settings', 'log_file_number', None) == 'daily':
+    logdir = os.path.join(botsglobal.ini.get('directories', 'logging'), logname)
+    botslib.dirshouldbethere(logdir)
+    log_file_number = botsglobal.ini.get('settings', 'log_file_number', None)
+    if log_file_number == 'daily':
         handler = logging.handlers.TimedRotatingFileHandler(
-            os.path.join(botsglobal.ini.get('directories', 'logging'), logname + '.log'),
+            os.path.join(logdir, logname + '.log'),
             when='midnight',
             backupCount=10,
         )
     else:
         handler = logging.handlers.RotatingFileHandler(
-            botslib.join(botsglobal.ini.get('directories', 'logging'), logname + '.log'),
+            os.path.join(logdir, logname + '.log'),
             backupCount=botsglobal.ini.getint('settings', 'log_file_number', 10),
         )
-        # each run a new log file is used; old one is rotated
-        handler.doRollover()
+        if log_file_number:
+            # each run a new log file is used; old one is rotated for old behaviour
+            handler.doRollover()
     fileformat = logging.Formatter(
         '%(asctime)s %(levelname)-8s [bots.%(name)s]: %(message)s', '%Y%m%d %H:%M:%S'
     )
@@ -326,8 +330,10 @@ def initserverlogging(logname):
     """initialise file logging"""
     logger = logging.getLogger(logname)
     loglevel = LOG_LEVELS[botsglobal.ini.get(logname, 'log_file_level', 'STARTINFO')]
+    logdir = os.path.join(botsglobal.ini.get('directories', 'logging'), logname)
+    botslib.dirshouldbethere(logdir)
     handler = logging.handlers.TimedRotatingFileHandler(
-        os.path.join(botsglobal.ini.get('directories', 'logging'), logname + '.log'),
+        os.path.join(logdir, logname + '.log'),
         when='midnight',
         backupCount=10,
     )

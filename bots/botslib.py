@@ -203,7 +203,7 @@ class NewProcess(NewTransaction):
         self.processlist.append(self.idta)
 
     def update(self, **ta_info):
-        """update process, delete from process-stack. """
+        """update process, delete from process-stack."""
         super(NewProcess, self).update(**ta_info)
         self.processlist.pop()
 

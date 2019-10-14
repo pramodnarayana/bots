@@ -1,5 +1,6 @@
 from __future__ import unicode_literals, print_function
 
+import glob
 import os
 import shutil
 import socket
@@ -630,27 +631,46 @@ def srcfiler(request):
 def logfiler(request):
     """handles bots log file viewer. display/download any file in logging directory."""
     if request.method == 'GET':
-        log = request.GET.get('log', 'engine.log')
-        logpath = botslib.join(botsglobal.ini.get('directories', 'botssys'), 'logging')
-        logf = botslib.join(logpath, log)
-        try:
-            with open(logf) as f:
-                logdata = f.read()
-        except:
-            logdata = _('No such file %s' % logf)
+        logname = ''
+        if 'engine' in request.GET:
+            logname = 'engine'
+        elif 'jobqueue' in request.GET:
+            logname = 'jobqueue'
+        elif 'dirmonitor' in request.GET:
+            logname = 'dirmonitor'
+        elif 'webserver' in request.GET:
+            logname = 'webserver'
+        context = ({'logname': logname})
+        logdir = botsglobal.ini.get('directories', 'logging')
+        if not logname:
+            context['logfiles'] = sorted(os.listdir(logdir), key=lambda s: s.lower())
+        else:
+            logdir = botslib.join(logdir, logname)
+            logfiles = glob.glob(os.path.join(logdir, '*'))
+            logfiles.sort(key=os.path.getmtime, reverse=True)
+            context['logfiles'] = [os.path.basename(l) for l in logfiles]
+            log = request.GET.get(logname, '').split(os.sep)[-1]
+            if not log and context['logfiles']:
+                log = context['logfiles'][0]
+            if log:
+                context['log'] = log
+                logf = botslib.join(logdir, log)
+                logdata = _('No such file %s' % logf)
+                if os.path.isfile(logf):
+                    try:
+                        with open(logf) as f:
+                            logdata = f.read()
+                    except:
+                        logdata = _('Error reading file %s' % logf)
+                context['logdata'] = logdata
 
-        if request.GET.get('action') == 'download':
-            response = django.http.HttpResponse(content_type='text/log')
-            response['Content-Disposition'] = 'attachment; filename=' + log
-            response.write(logdata)
-            return response
+            if request.GET.get('action') == 'download':
+                response = django.http.HttpResponse(content_type='text/log')
+                response['Content-Disposition'] = 'attachment; filename=' + log
+                response.write(logdata)
+                return response
 
-        logfiles = sorted(os.listdir(logpath), key=lambda s: s.lower())
-        return django.shortcuts.render(
-            request,
-            'bots/logfiler.html',
-            {'log': log, 'logdata': logdata, 'logfiles': logfiles},
-        )
+        return django.shortcuts.render(request, 'bots/logfiler.html', context)
 
 
 def plugin(request):
@@ -824,6 +844,11 @@ def delete(request):
                     cursor.execute("""DELETE FROM report""")
                 messages.add_message(request, messages.INFO, _('Transactions are deleted.'))
                 botsglobal.logger.info(_('Transactions are deleted.'))
+                # clean engine logs
+                if not botsglobal.ini.get('settings', 'log_file_number', None):
+                    logdir = botslib.join(botsglobal.ini.get('directories', 'logging'), 'engine')
+                    if os.access(logdir, os.W_OK):
+                        shutil.rmtree(logdir, ignore_errors=True)
                 # clean data files
                 deletefrompath = botsglobal.ini.get('directories', 'data', 'botssys/data')
                 shutil.rmtree(deletefrompath, ignore_errors=True)

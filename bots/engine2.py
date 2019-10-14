@@ -10,7 +10,6 @@ from __future__ import unicode_literals
 import atexit
 import datetime
 import glob
-import logging
 import os
 import shutil
 import sys
@@ -18,15 +17,16 @@ import warnings
 from django.utils.translation import ugettext as _
 
 # bots-modules
-from botsconfig import OK
-from transform import handle_out_message
+from .botsconfig import OK
 from . import botsinit
 from . import botsglobal
 from . import botslib
 from . import envelope
+from .engine import logging_exit
 from . import inmessage
 from . import outmessage
 from . import transform
+from .transform import handle_out_message
 
 try:
     from xml.etree import cElementTree as ET
@@ -100,8 +100,8 @@ def start():
 
     # **************initialise logging******************************
     botsglobal.logger = botsinit.initenginelogging(PROCESS_NAME)
-    atexit.register(logging.shutdown)
-    if botsglobal.ini.get('settings', 'log_file_number', '') != 'daily':
+    atexit.register(logging_exit)
+    if botsglobal.ini.get('settings', 'log_file_number', None) != 'daily':
         for key, value in botslib.botsinfo():
             # log info about environement, versions, etc
             botsglobal.logger.info('%(key)s: "%(value)s".', {'key': key, 'value': value})
@@ -358,7 +358,7 @@ def translate(run):
                             if doalttranslation['type'] == 'out_as_inn':
                                 # do chained translation: use the out-object as inn-object, new out-object
                                 # use case: detected error in incoming file; use out-object to generate warning email
-                                # TODO: fix broken var ta_translated
+                                # TODO: fix broken var, ta_translated var ??
                                 handle_out_message(out_translated, ta_translated)
                                 # out-object is now inn-object
                                 inn_splitup = out_translated

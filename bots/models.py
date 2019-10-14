@@ -1,6 +1,7 @@
-"""Bots tables databases models for django
-    Django is not always perfect in generating db - but improving ;-)).
-    The generated database can be manipulated SQL. see bots/sql/*.
+"""
+Bots tables databases models for django
+Django is not always perfect in generating db - but improving ;-)).
+The generated database can be manipulated SQL. see bots/sql/*.
 """
 from __future__ import unicode_literals
 
@@ -80,7 +81,9 @@ INOROUT = (
     ('in', _('in')),
     ('out', _('out'))
 )
-CHANNELTYPE = (  # Note: in communication.py these channeltypes are converted to channeltype to use in acceptance tests.
+CHANNELTYPE = (
+    # Note: in communication.py these channeltypes are converted to channeltype
+    # to use in acceptance tests.
     ('file', _('file')),
     ('smtp', _('smtp')),
     ('smtps', _('smtps')),
@@ -181,9 +184,9 @@ class StripCharField(models.CharField):
 
 def multiple_email_validator(value):
     """Problems with validating email adresses:
-        django's email validating is to strict. (eg if quoted user part, space is not allowed).
-        use case: x400 via IPmail (x400 addresses are used in email-addresses).
-        Use re-expressions to get this better/conform email standards.
+    django's email validating is to strict. (eg if quoted user part, space is not allowed).
+    use case: x400 via IPmail (x400 addresses are used in email-addresses).
+    Use re-expressions to get this better/conform email standards.
     """
     if botsglobal.ini.getboolean('webserver', 'use_email_address_validation', True):  # tric to disable email validation via bots.ini
         emails = re.split(',(?=(?:[^\"]*\"[^\"]*\")*[^\"]*$)', value)  # split emails
@@ -195,8 +198,9 @@ def multiple_email_validator(value):
 
 
 def script_link1(script, linktext):
-    """if script exists return a plain text name as link; else return "no" icon, plain text name
-        used in translate (all scripts should exist, missing script is an error).
+    """
+    if script exists return a plain text name as link; else return "no" icon, plain text name
+    used in translate (all scripts should exist, missing script is an error).
     """
     if os.path.exists(script):
         return mark_safe(
@@ -207,8 +211,9 @@ def script_link1(script, linktext):
 
 
 def script_link2(script):
-    """if script exists return "yes" icon + view link; else return "no" icon
-        used in routes, channels (scripts are optional)
+    """
+    if script exists return "yes" icon + view link; else return "no" icon
+    used in routes, channels (scripts are optional)
     """
     if os.path.exists(script):
         return mark_safe(
@@ -994,6 +999,19 @@ class report(models.Model):
 
     class Meta:
         db_table = 'report'
+
+    def delete(self, *args, **kwargs):
+        """Delete linked files (engine logs)"""
+        if not botsglobal.ini.get('settings', 'log_file_number', None):
+            logfile = os.path.join(
+                botsglobal.ini.get('directories', 'logging'), 'engine', str(self.idta),
+            )
+            if os.path.isfile(logfile):
+                if os.access(logfile, os.W_OK):
+                    os.remove(logfile)
+                else:
+                    botsglobal.logger.error(_('Could not remove file: %s'), logfile)
+        super(report, self).delete(*args, **kwargs)
 
 
 # trigger for sqlite to use local time (instead of utc).

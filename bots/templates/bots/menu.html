@@ -66,7 +66,12 @@
 		<li><hr/></li>
 		<li><a href="/admin/bots/uniek/" >{% trans 'View/edit counters' %}</a></li>
 		<li><a href="/sendtestmail/">{% trans 'Send test report' %}</a></li>
-		<li><a href="/logfiler/" target="_blank">{% trans 'View logfiles' %}</a></li>
+		<li><hr/></li>
+		<li><a href="/logfiler/" target="_blank">{% trans 'View logfiles' %}</a>
+		<li><a href="/logfiler/?engine" target="_blank">{% trans 'View engine logs' %}</a></li>
+		{% if 'Cheroot' in request.META.SERVER_SOFTWARE %}
+		<li><a href="/logfiler/?webserver" target="_blank">{% trans 'View webserver logs' %}</a></li>
+		{% endif %}
 	</ul>
 	{% endif %}
 	{% if perms.bots.change_mutex %} <!-- change mutex permission is required to run bots-engine! -->

@@ -25,6 +25,23 @@ if sys.version_info[0] > 2:
 PROCESS_NAME = 'engine'
 
 
+def logging_exit():
+    """Shutown logging and move log file if requested"""
+    logging.shutdown()
+    if not botsglobal.ini.get('settings', 'log_file_number', None) \
+            and getattr(botsglobal.currentrun, 'minta4query', None):
+        # Not for classic logging, dailly or rotating
+        # Rename engine.log with "botsglobal.currentrun.minta4query
+        os.rename(
+            botsglobal.logger.handlers[0].baseFilename,
+            os.path.join(
+                botsglobal.ini.get('directories', 'logging'),
+                botsglobal.logger.name,
+                str(botsglobal.currentrun.minta4query)
+            )
+        )
+
+
 def start():
     """
     sysexit codes:
@@ -102,8 +119,8 @@ def start():
 
     # **************initialise logging******************************
     botsglobal.logger = botsinit.initenginelogging(PROCESS_NAME)
-    atexit.register(logging.shutdown)
-    if botsglobal.ini.get('settings', 'log_file_number', '') != 'daily':
+    atexit.register(logging_exit)
+    if botsglobal.ini.get('settings', 'log_file_number', None) != 'daily':
         for key, value in botslib.botsinfo():
             # log info about environement, versions, etc
             botsglobal.logger.info('%(key)s: "%(value)s".', {'key': key, 'value': value})

@@ -15,10 +15,10 @@
             <tr>
                 <th></th>
                 <th><button class="botsheader" type="submit" name="order" value="status" >{% trans 'State' %}</button></th>
+                <th><button class="botsheader" type="submit" name="order" value="ts" >{% trans 'Date/time' %}</button></th>
                 <th><button class="botsheader" type="submit" name="order" value="type" >{% trans 'Type' %}</button></th>
                 <th><button class="botsheader" type="submit" name="order" value="lastreceived" >{% trans '#in' %}</button></th>
                 <th><button class="botsheader" type="submit" name="order" value="send" >{% trans '#out' %}</button></th>
-                <th><button class="botsheader" type="submit" name="order" value="ts" >{% trans 'Date/time' %}</button></th>
                 <th><button class="botsheader" >{% trans 'Size' %}</button></th>
                 <th><button class="botsheader" >{% trans 'Error' %}</button></th>
                 <th><button class="botsheader" >{% trans 'Commandline' %}</button></th>
@@ -29,13 +29,18 @@
         {% for row in queryset.object_list %}
             <tr class="{% cycle 'row1' 'row2' %}{% if row.status %} botstrstatus1{% endif %}">
                 <td>
-                    <div class="dropdown"><img class="action" src="{% static "images/star.png" %}"/>
+                    <div class="dropdown">
+                      {% if user.is_superuser %}
+                        <a href="/logfiler/?engine={{ row.idta }}" title="{% trans 'View log' %} {{ row.idta }}" target="_blank">
+                          <img src="{% static "admin/img/icon-viewlink.svg" %}" style="width: 1.25em;"/>
+                        </a>
+                      {% else %}
+                          <img src="{% static "admin/img/icon-viewlink.svg" %}" style="width: 1.25em;"/>
+                      {% endif %}
                         <ul>
-                            <li><button class="botsheader" type="submit" name="report2incoming" value="{{row.idta}}" >{% trans 'View incoming' %}</button></li>
-                            <li><button class="botsheader" type="submit" name="report2outgoing" value="{{row.idta}}" >{% trans 'View outgoing' %}</button></li>
-                            <li><button class="botsheader" type="submit" name="report2process" value="{{row.idta}}" >{% trans 'View process errors' %}</button></li>
-                            <li><button class="botsheader" type="submit" name="report2errors" value="{{row.idta}}" >{% trans 'View file errors' %}</button></li>
+                            {% if row.status and not row.lasterror and not row.lastok and not row.lastopen %}
                             <li><button class="botsheader" type="submit" name="report2commerrors" value="{{row.idta}}" >{% trans 'View out-communication errors' %}</button></li>
+			    {% endif %}
                         </ul>
                     </div>
                 </td>
@@ -50,26 +55,46 @@
                     <img src="{% static "admin/img/icon-yes.svg" %}" style="width: 1.25em;"/>
                 {% endif %}
                 </td>
-                <td>{{row.type}}</td>
-                <td>{{row.lastreceived}}</td>
-                <td>{{row.send}}</td>
                 <td class="nowrap">{{row.ts|date:"Y-m-d H:i:s"}}</td>
+                <td>{{row.type}}</td>
+                <td>
+                {% if row.lastreceived %}
+		    <button type="submit" name="report2incoming" value="{{ row.idta }}" class="button" title="{% trans 'View incoming' %}">{{ row.lastreceived }}</button>
+                {% else %}
+		    {{row.lastreceived}}
+                {% endif %}
+                </td>
+                <td>
+                {% if row.send %}
+		    <button type="submit" name="report2outgoing" value="{{ row.idta }}" class="button" title="{% trans 'View outgoing' %}">{{ row.send }}</button>
+                {% else %}
+                    {{row.send}}
+                {% endif %}
+                </td>
                 <td class="nowrap">{% if row.filesize %}{{row.filesize|filesizeformat}}{% endif %}</td>
                 <td>
                     {% if row.lasterror %}
-                        {{row.lasterror}} {% trans 'files with errors' %}; 
+                      <button type="submit" name="report2errors" value="{{ row.idta }}" class="button" title="{% trans 'View file errors' %}">
+                        {{ row.lasterror }} {% trans 'files with errors' %}
+                      </button>
                     {% endif %}
                     {% if row.lastok %}
-                        {{row.lastok}} {% trans 'files got stuck' %}; 
+                      <button type="submit" name="report2incoming" value="{{ row.idta }}" class="button" title="{% trans 'View incoming' %}">
+                        {{ row.lastok }} {% trans 'files got stuck' %}
+                      </button>
                     {% endif %}
                     {% if row.lastopen %}
-                        {{row.lastopen}} {% trans 'system errors' %}; 
+                      <button type="submit" name="report2incoming" value="{{ row.idta }}" class="button" title="{% trans 'View incoming' %}">
+                        {{ row.lastopen }} {% trans 'system errors' %}
+                      </button>
                     {% endif %}
                     {% if row.processerrors %}
-                        {{row.processerrors}} {% trans 'errors in processes' %}; 
+                      <button type="submit" name="report2process" value="{{ row.idta }}" class="button" title="{% trans 'View process errors' %}">
+                        {{ row.processerrors }} {% trans 'errors in processes' %}
+                      </button>
                     {% endif %}
                 </td>
-                <td>{{row.rsrv1}}</td>
+                <td>{{ row.rsrv1 }}</td>
                 <td>{% if row.acceptance %}
                         True
                     {% else %}

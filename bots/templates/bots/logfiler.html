@@ -11,13 +11,17 @@
     {% else %}
         <table id="log" border="1" cellpadding=5>
             <tr>
-                <td><b>logfiles</b></td>
-                <td><b>{{ log }}</b>&nbsp;&nbsp;&nbsp;&nbsp;<a href="/logfiler/?log={{ log }}&amp;action=download">{% trans 'Download' %}</a></td>
+		<td><b>Bots{% if logname %}-{{ logname }}{% endif %} <a href="/logfiler/">logfiles</a></b></td>
+		<td>{% if log %}<b>{{ log }}</b>&nbsp;&nbsp;&nbsp;&nbsp;<a href="/logfiler/?{{ logname }}={{ log }}&amp;action=download">{% trans 'Download' %}</a>{% endif %}</td>
             </tr>
             <tr>
                 <td valign="top">
                     {% for file in logfiles %}
-                        <a href="/logfiler/?log={{ file }}">{{ file }}</a><br>
+                      {% if logname %}
+                        <a href="/logfiler/?{{ logname }}={{ file }}">{{ file }}</a><br>
+                      {% else %}
+                        <a href="/logfiler/?{{ file }}">{{ file }}</a><br>
+                      {% endif %}
                     {% endfor %}
                 </td>
                 <td valign="top" colspan="2">
@@ -28,4 +32,3 @@
     {% endif %}
 </body>
 </html>
- 
