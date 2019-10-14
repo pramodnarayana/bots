@@ -25,13 +25,14 @@ def safe_int(value):
 
 def preparereport2view(post, runidta):
     terugpost = post.copy()
-    thisrun = models.report.objects.get(idta=runidta)
-    terugpost['datefrom'] = thisrun.ts
-    try:
-        nextrun = thisrun.get_next_by_ts()
-        terugpost['dateuntil'] = nextrun.ts
-    except:
-        terugpost['dateuntil'] = datetimeuntil()
+    thisrun = models.report.objects.filter(idta=runidta).first()
+    if thisrun:
+        terugpost['datefrom'] = thisrun.ts
+        try:
+            nextrun = thisrun.get_next_by_ts()
+            terugpost['dateuntil'] = nextrun.ts
+        except:
+            terugpost['dateuntil'] = datetimeuntil()
     return terugpost
 
 
