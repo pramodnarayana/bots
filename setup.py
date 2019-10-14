@@ -118,7 +118,7 @@ setuptools.setup(
         'console_scripts': [
             'bots-dirmonitor = bots.dirmonitor:start',
             'bots-engine = bots.engine:start',
-            'bots-engine2 = bots.engine:start',
+            'bots-engine2 = bots.engine2:start',
             'bots-grammarcheck = bots.grammarcheck:start',
             'bots-job2queue = bots.job2queue:start',
             'bots-jobqueueserver = bots.jobqueueserver:start',
