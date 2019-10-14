@@ -29,4 +29,4 @@ all: distinfos bdist_wheel
 
 .PHONY: test pytest
 test pytest:
-	@($(PYTHON) $(SETUP_FILE) $@)
+	$(PYTHON) $(SETUP_PY) $@
