@@ -118,7 +118,7 @@ class Node:
         if isinstance(mpaths, list):
             # go recursive
             lijst = [self.enhancedget(mpath) for mpath in mpaths]
-            return ''.join(part.strip() for part in lijst if part is not None)
+            return ''.join(str(part).strip() for part in lijst if part is not None)
         if callable(mpaths):
             return mpaths(thisnode=self)
         if isinstance(mpaths, basestring):
