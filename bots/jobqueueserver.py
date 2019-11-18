@@ -172,7 +172,7 @@ def launcher(jobqueue, maxruntime):
 
                 botslib.sendbotserrorreport(
                     _('[Bots Job Queue] - Error starting job'),
-                    _('Error starting job %(jobnumber)s:\n %(task_to_run)s\n\n %(exc)s' % locals())
+                    _('Error starting job %(jobnumber)s:\n %(task_to_run)s\n\n %(exc)s') % locals())
                 )
 
             timer_thread.cancel()

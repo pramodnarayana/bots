@@ -68,7 +68,7 @@ def start():
     # /static
     static_root = settings.STATIC_ROOT.rstrip(os.path.sep)
     if not os.path.isdir(static_root) and not os.access(os.path.dirname(static_root), os.W_OK):
-        botsglobal.logger.warning(_('Invalid STATIC_ROOT: %s' % settings.STATIC_ROOT))
+        botsglobal.logger.warning(_('Invalid STATIC_ROOT: %s'), settings.STATIC_ROOT)
     else:
         management.call_command('collectstatic', '--noinput')
 
