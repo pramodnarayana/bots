@@ -571,6 +571,7 @@ class partner(models.Model):
         super(partner, self).save(*args, **kwargs)
 
 
+@python_2_unicode_compatible
 class partnergroep(partner):
     class Meta:
         proxy = True
