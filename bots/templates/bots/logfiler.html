@@ -1,7 +1,7 @@
 <!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
 <html xmlns="http://www.w3.org/1999/xhtml">
 <head>
-    <title>Bots Log File Viewer</title>
+    <title>Bots {% if logname == 'engine' %}{{ logname }} {% endif %}log {{ log }}</title>
     <META Http-Equiv="Pragma" Content="no-cache" />
 </head>
 {% load i18n %}
