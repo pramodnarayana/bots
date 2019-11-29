@@ -21,6 +21,7 @@ class BotsAdmin(admin.ModelAdmin):
             'settings', 'adminlimit', botsglobal.ini.getint('settings', 'limit', 30)
         )
     save_as = True
+    save_on_top = True
 
     def activate(self, request, queryset):
         """handles the admin 'activate' action."""
