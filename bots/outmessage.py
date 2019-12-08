@@ -1242,12 +1242,18 @@ class templatehtml(Outmessage):
         pass
 
     def __init__(self, ta_info):
-        try:
-            self.template = botslib.botsbaseimport('genshi.template')
-        except ImportError:
-            raise ImportError(
-                _('Dependency failure: editype "templatehtml" requires python library "genshi".')
-            )
+        self.template_engine = ta_info.get('template_engine', 'genshi')
+        if self.template_engine == 'django':
+            self.template = botslib.botsbaseimport('django.template')
+        elif self.template_engine == 'genshi':
+            try:
+                self.template = botslib.botsbaseimport('genshi.template')
+            except ImportError:
+                raise ImportError(
+                    _('Dependency failure: editype "templatehtml" requires python library "genshi".')
+                )
+        else:
+            raise Exception('template_engine unknown or unset: %s' % self.template_engine)
         super(templatehtml, self).__init__(ta_info)
         # self.data can be used by mappingscript as container for content
         self.data = templatehtml.TemplateData()
@@ -1256,8 +1262,11 @@ class templatehtml(Outmessage):
         templatefile = botslib.abspath(self.__class__.__name__, self.ta_info['template'])
         try:
             botsglobal.logger.debug('Start writing to file "%(filename)s".', self.ta_info)
-            loader = self.template.TemplateLoader(auto_reload=False)
-            tmpl = loader.load(templatefile)
+            if self.template_engine == 'django':
+                tmpl = self.template.loader.get_template(templatefile)
+            elif self.template_engine == 'genshi':
+                loader = self.template.TemplateLoader(auto_reload=False)
+                tmpl = loader.load(templatefile)
         except:
             txt = botslib.txtexc()
             raise botslib.OutMessageError(
@@ -1269,14 +1278,22 @@ class templatehtml(Outmessage):
                 },
             )
         try:
-            filehandler = botslib.opendata_bin(self.ta_info['filename'], 'wb')
+            context = {'ta_info': self.ta_info}
             if self.ta_info['has_structure']:  # new way of working
                 if self.ta_info['print_as_row']:
                     node_instance.collectlines(self.ta_info['print_as_row'])
-                stream = tmpl.generate(node=node_instance)
+                context['node'] = node_instance
             else:
-                stream = tmpl.generate(data=self.data)
-            stream.render(method='xhtml', encoding=self.ta_info['charset'], out=filehandler)
+                context['data'] = self.data
+            # Django template render
+            if self.template_engine == 'django':
+                with botslib.opendata(self.ta_info['filename'], 'w', self.ta_info['charset']) as filehandler:
+                    filehandler.write(tmpl.render(context))
+            # genshi template render
+            elif self.template_engine == 'genshi':
+                stream = tmpl.generate(**context)
+                with botslib.opendata_bin(self.ta_info['filename'], 'wb') as filehandler:
+                    stream.render(method='xhtml', encoding=self.ta_info['charset'], out=filehandler)
         except:
             txt = botslib.txtexc()
             raise botslib.OutMessageError(
@@ -1288,7 +1305,6 @@ class templatehtml(Outmessage):
                 },
             )
         finally:
-            filehandler.close()
             botsglobal.logger.debug(_('End writing to file "%(filename)s".'), self.ta_info)
 
     def writeall(self):

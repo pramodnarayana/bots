@@ -514,12 +514,18 @@ class templatehtml(Envelope):
     """
 
     def run(self):
-        try:
-            from genshi.template import TemplateLoader
-        except:
-            raise ImportError(
-                'Dependency failure: editype "templatehtml" requires python library "genshi".'
-            )
+        template_engine = self.ta_info.get('template_engine', 'genshi')
+        if template_engine == 'django':
+            from django.template.loader import get_template
+        elif self.template_engine == 'genshi':
+            try:
+                from genshi.template import TemplateLoader
+            except:
+                raise ImportError(
+                    'Dependency failure: editype "templatehtml" requires python library "genshi".'
+                )
+        else:
+            raise Exception('template_engine unknown or unset: %s' % self.template_engine)
         self._openoutenvelope()
         self.ta_info.update(self.out.ta_info)
         botslib.tryrunscript(
@@ -537,8 +543,11 @@ class templatehtml(Envelope):
         ta_list = self.filelist2absolutepaths()
         try:
             botsglobal.logger.debug('Start writing envelope to file "%(filename)s".', self.ta_info)
-            loader = TemplateLoader(auto_reload=False)
-            tmpl = loader.load(templatefile)
+            if template_engine == 'django':
+                tmpl = get_template(templatefile)
+            elif self.template_engine == 'genshi':
+                loader = TemplateLoader(auto_reload=False)
+                tmpl = loader.load(templatefile)
         except:
             txt = botslib.txtexc()
             raise botslib.OutMessageError(
@@ -550,9 +559,14 @@ class templatehtml(Envelope):
                 },
             )
         try:
-            filehandler = botslib.opendata_bin(self.ta_info['filename'], 'wb')
-            stream = tmpl.generate(data=ta_list)
-            stream.render(method='xhtml', encoding=self.ta_info['charset'], out=filehandler)
+            context = {'data': ta_list, 'ta_info': self.ta_info}
+            if template_engine == 'django':
+                with botslib.opendata(self.ta_info['filename'], 'w', self.ta_info['charset']) as filehandler:
+                    filehandler.write(tmpl.render(context))
+            elif template_engine == 'genshi':
+                stream = tmpl.generate(**context)
+                with botslib.opendata_bin(self.ta_info['filename'], 'wb') as filehandler:
+                    stream.render(method='xhtml', encoding=self.ta_info['charset'], out=filehandler)
         except:
             txt = botslib.txtexc()
             raise botslib.OutMessageError(
@@ -564,7 +578,7 @@ class templatehtml(Envelope):
                 },
             )
         finally:
-            filehandler.close()
+            botsglobal.logger.debug(_('End html enveloping file "%(filename)s".'), self.ta_info)
 
 
 class x12(Envelope):
