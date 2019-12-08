@@ -517,7 +517,7 @@ class templatehtml(Envelope):
         template_engine = self.ta_info.get('template_engine', 'genshi')
         if template_engine == 'django':
             from django.template.loader import get_template
-        elif self.template_engine == 'genshi':
+        elif template_engine == 'genshi':
             try:
                 from genshi.template import TemplateLoader
             except:
@@ -545,7 +545,7 @@ class templatehtml(Envelope):
             botsglobal.logger.debug('Start writing envelope to file "%(filename)s".', self.ta_info)
             if template_engine == 'django':
                 tmpl = get_template(templatefile)
-            elif self.template_engine == 'genshi':
+            elif template_engine == 'genshi':
                 loader = TemplateLoader(auto_reload=False)
                 tmpl = loader.load(templatefile)
         except:
