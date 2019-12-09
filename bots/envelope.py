@@ -33,7 +33,7 @@ def mergemessages(startstatus, endstatus, idroute, rootidta=None):
     # idta: ID of the db-ta
     # filename: file to envelope
     for row in botslib.query(
-            """SELECT editype,messagetype,envelope,frompartner,topartner,testindicator,charset,nrmessages,idta,filename
+            """SELECT editype,messagetype,envelope,frompartner,topartner,testindicator,charset,nrmessages,idta,filename,reference
                 FROM ta
                 WHERE idta>%(rootidta)s
                 AND status=%(status)s
