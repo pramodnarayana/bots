@@ -1,5 +1,6 @@
 from __future__ import unicode_literals, print_function
 
+from base64 import b64encode
 import glob
 import os
 import shutil
@@ -525,26 +526,46 @@ def filer(request):
     if request.method == 'GET':
         try:
             idta = request.GET['idta']
-            if idta == 0:  # for the 'starred' file names (eg multiple output)
+            if idta == 0:
+                # for the 'starred' file names (eg multiple output)
                 raise Exception('to be caught')
 
-            currentta = list(models.ta.objects.filter(idta=idta))[0]
+            currentta = models.ta.objects.filter(idta=idta).first()
             if request.GET['action'] == 'downl':
                 response = django.http.HttpResponse(content_type=currentta.contenttype)
-                if currentta.contenttype == 'text/html':
-                    dispositiontype = 'inline'
+                dispositiontype = 'attachment'
+                if currentta.editype == 'edifact' or currentta.contenttype == 'application/edifact':
+                    ext = '.edi'
+                elif currentta.editype == 'x12':
+                    ext = '.x12'
+                elif currentta.editype in ['xml', 'xmlnocheck'] or currentta.contenttype in ['text/xml', 'application/xml']:
+                    ext = '.xml'
+                elif currentta.editype in ['json', 'jsonnocheck'] or currentta.contenttype == 'application/json':
+                    ext = '.json'
+                elif currentta.contenttype == 'text/html':
+                    ext = '.html'
+                elif currentta.contenttype == 'application/pdf':
+                    ext = '.pdf'
+                elif currentta.editype == 'csv':
+                    ext = '.csv'
+                elif currentta.editype == 'idoc':
+                    ext = '.idoc'
+                elif currentta.editype == 'excel':
+                    ext = '.xls'
                 else:
-                    dispositiontype = 'attachment'
+                    ext = '.txt'
                 response['Content-Disposition'] = (
-                    dispositiontype + '; filename=' + currentta.filename + '.txt'
+                    dispositiontype + '; filename=' + currentta.filename + ext
                 )
                 # ~ response['Content-Length'] = os.path.getsize(absfilename)
                 response.write(botslib.readdata_bin(currentta.filename))
                 return response
             if request.GET['action'] == 'previous':
-                if currentta.parent:  # has a explicit parent
+                if currentta.parent:
+                    # has a explicit parent
                     talijst = list(models.ta.objects.filter(idta=currentta.parent))
-                else:  # get list of ta's referring to this idta as child
+                else:
+                    # get list of ta's referring to this idta as child
                     talijst = list(
                         models.ta.objects.filter(
                             idta__range=(currentta.script, currentta.idta), child=currentta.idta
@@ -560,14 +581,19 @@ def filer(request):
                 else:
                     talijst = [currentta]
             elif request.GET['action'] == 'next':
-                if currentta.child:  # has a explicit child
+                if currentta.child:
+                    # has a explicit child
                     talijst = list(models.ta.objects.filter(idta=currentta.child))
                 else:
                     talijst = list(models.ta.objects.filter(parent=currentta.idta))
             for ta_object in talijst:
                 # determine if can display file
                 if ta_object.filename and ta_object.filename.isdigit():
-                    if ta_object.charset:
+                    if ta_object.contenttype == 'application/pdf':
+                        ta_object.content = str(b64encode(
+                            botslib.readdata_bin(ta_object.filename)
+                        ))[2:-1]
+                    elif ta_object.charset:
                         ta_object.content = botslib.readdata(
                             ta_object.filename, charset=ta_object.charset, errors='ignore'
                         )
@@ -596,7 +622,12 @@ def filer(request):
                     ta_object.has_next = False
                 else:
                     ta_object.has_next = True
-            return django.shortcuts.render(request, 'bots/filer.html', {'idtas': talijst})
+            return django.shortcuts.render(
+                request, 'bots/filer.html', {
+                    'idtas': talijst,
+                    'display': request.GET.get('display', ''),
+                }
+            )
         except:
             return django.shortcuts.render(
                 request, 'bots/filer.html', {'error_content': _('No such file.')}

@@ -1,23 +1,54 @@
 {% load i18n static %}<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
 <html xmlns="http://www.w3.org/1999/xhtml">
 <head>
-<title>Bots File Viewer</title>
+{% with ta=idtas|first %}
+<title>Bots File {{ ta.idta }}</title>
+<meta charset="{{ ta.charset }}" />
+{% endwith %}
 <meta Http-Equiv="Pragma" Content="no-cache" />
-{% with ta=idtas|first %}<meta charset="{{ ta.charset }}" />{% endwith %}
+<link rel="stylesheet" type="text/css" href="{% static "admin/css/base.css" %}">
 <link rel="stylesheet" type="text/css" href="{% static "css/bots.css" %}">
+<style type="text/css">
+th, td {
+  padding: 6px;
+  font-size: 13px;
+  line-height: 13px;
+}
+.info th,
+.info td {
+  padding: 3px;
+}
+pre {
+  color: #333;
+  font-size: 14px;
+  margin: 4px;
+}
+.navbar {
+  width: 100%;
+  background-color: #fff;
+}
+.content {
+  padding-top: 2em;
+}
+#navbar1 {
+  position: fixed;
+  top: 0;
+}
+
+</style>
 </head>
 <body>
 {% if error_content %}
     {{ error_content }}
 {% else %}
-<div">
+<div>
 {% for ta in idtas %}
-	<table border="1" cellpadding="3" cellspacing="0" >
+	<div id="navbar{{ forloop.counter }}" class="navbar">
+	<table border="1" cellpadding="3" cellspacing="0">
 	<tr>
 	<td width="90px" align="center">{% if ta.has_previous %}<a href="/filer/?action=previous&amp;idta={{ta.idta}}">{% trans 'Previous' %}</a>{% endif %}</td>
 	<td width="90px" align="center">{% if ta.has_next %}<a href="/filer/?action=next&amp;idta={{ta.idta}}">{% trans 'Next' %}</a>{% endif %}</td>
 	<td width="90px" align="center">{% if ta.has_file %}<a href="/filer/?action=downl&amp;idta={{ta.idta}}">{% trans 'Download' %}</a>{% endif %}</td>
-	<td width="90px" align="center">{{ ta.get_status_display }}</td>
 	<td width="90px">
 		<div class="info" align="center">info
 			<table>
@@ -32,7 +63,7 @@
 				<tr><td>{% trans 'Frompartner' %}</td><td>{{ ta.frompartner }}</td></tr>
 				<tr><td>{% trans 'Topartner' %}</td><td>{{ ta.topartner }}</td></tr>
 				<tr><td>{% trans 'Nrmessages' %}</td><td>{{ ta.nrmessages }}</td></tr>
-				<tr><td>{% trans 'Filesize' %}</td><td>{{ ta.filesize }}</td></tr>
+				<tr><td>{% trans 'Filesize' %}</td><td>{{ ta.filesize|filesizeformat }}</td></tr>
 				<tr><td>{% trans 'Charset' %}</td><td>{{ ta.charset }}</td></tr>
 				<tr><td>{% trans 'Test' %}</td><td>{{ ta.testindicator }}</td></tr>
 				<tr><td>{% trans 'Contenttype' %}</td><td>{{ ta.contenttype }}</td></tr>
@@ -44,10 +75,36 @@
 			</table>
 		</div>
 	</td>
+	<td width="90px" align="center">{{ ta.get_status_display }}</td>
+	<td>{% if ta.contenttype == 'text/html' %}
+	{% if display != 'raw' %}
+		<a href="/filer/?action=this&amp;idta={{ ta.idta }}&amp;display=raw" title="{% trans 'Show raw html' %}">{{ ta.contenttype }}</a>
+	{% else %}
+		<a href="/filer/?action=this&amp;idta={{ ta.idta }}" title="{% trans 'Display html' %}">{{ ta.contenttype }}</a>
+	{% endif %}
+	{% else %}{{ ta.contenttype }}{% endif %}
+	</td>
+	<td>{{ ta.reference }}</td>
 	</tr>
 	</table>
-	<pre>{{ ta.content }}</pre>
-	<hr/>
+	</div>
+	<div class="content">
+	{% if not ta.has_file %}
+		<pre>{{ ta.content }}</pre>
+	{% elif ta.contenttype == 'text/html' and display != 'raw' %}
+		<iframe style="height: -webkit-fill-available; width: 100%;" srcdoc='{{ ta.content }}'><pre>{{ ta.content }}</pre></iframe>
+	{% elif ta.contenttype == 'application/pdf' %}
+		<object type="application/pdf" style="height: -webkit-fill-available; width: 100%" data="data:application/pdf;base64,{{ ta.content|safe }}">
+		<iframe style="height: -webkit-fill-available; width: 100%;" src="data:application/pdf;base64,{{ ta.content|safe }}">
+			This browser does not support PDFs. Please download the PDF to view it:
+			<a href="/filer/?action=downl&amp;idta={{ ta.idta }}">{% trans 'Download' %} PDF</a>
+		</iframe>
+		</object>
+	{% else %}
+		<pre>{{ ta.content }}</pre>
+	{% endif %}
+	<hr />
+	</div>
 {% endfor %}
 </div>
 {% endif %}
