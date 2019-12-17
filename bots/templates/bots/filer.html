@@ -46,9 +46,9 @@ pre {
 	<div id="navbar{{ forloop.counter }}" class="navbar">
 	<table border="1" cellpadding="3" cellspacing="0">
 	<tr>
-	<td width="90px" align="center">{% if ta.has_previous %}<a href="/filer/?action=previous&amp;idta={{ta.idta}}">{% trans 'Previous' %}</a>{% endif %}</td>
-	<td width="90px" align="center">{% if ta.has_next %}<a href="/filer/?action=next&amp;idta={{ta.idta}}">{% trans 'Next' %}</a>{% endif %}</td>
-	<td width="90px" align="center">{% if ta.has_file %}<a href="/filer/?action=downl&amp;idta={{ta.idta}}">{% trans 'Download' %}</a>{% endif %}</td>
+	<td width="90px" align="center">{% if ta.has_previous %}<a href="/filer/?action=previous&amp;idta={{ ta.idta }}&amp;display={{ display }}">{% trans 'Previous' %}</a>{% endif %}</td>
+	<td width="90px" align="center">{% if ta.has_next %}<a href="/filer/?action=next&amp;idta={{ ta.idta }}&amp;display={{ display }}">{% trans 'Next' %}</a>{% endif %}</td>
+	<td width="90px" align="center">{% if ta.has_file %}<a href="/filer/?action=downl&amp;idta={{ ta.idta }}">{% trans 'Download' %}</a>{% endif %}</td>
 	<td width="90px">
 		<div class="info" align="center">info
 			<table>
