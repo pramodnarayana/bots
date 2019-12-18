@@ -1,6 +1,30 @@
 Changelog
 =========
 
+3.3.4 (2019-12-18)
+------------------
+
+- filer.html improvement, display html and pdf files.
+
+- Download file in filer, now check editype/contenttype to set appropriate filename extention.
+
+- templatehtml could access to ta_info, like ta_info['reference']
+  in template.html and envelope.html to.
+
+- Parametize and add templatehtml engines: genshi, django (for now)
+  maybe more in future like jinja2, but genshi is already powerfull
+
+- Add save_on_top for all admin change_form
+
+- Update for new engine log file stored by idta,
+  now param in bots.ini [settings] log_file_number is 'idta'.
+  That store engine.log in logging/engine/idta of each run.
+
+- Better title display for logfiler
+
+- Update logging formating
+
+
 3.3.3 (2019-10-14)
 ------------------
 
