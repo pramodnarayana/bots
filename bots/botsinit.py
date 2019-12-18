@@ -287,14 +287,18 @@ def initenginelogging(logname):
             when='midnight',
             backupCount=10,
         )
+    elif log_file_number == 'idta':
+        handler = logging.handlers.RotatingFileHandler(
+            os.path.join(logdir, logname + '.log'),
+            backupCount=10,
+        )
     else:
         handler = logging.handlers.RotatingFileHandler(
             os.path.join(logdir, logname + '.log'),
             backupCount=botsglobal.ini.getint('settings', 'log_file_number', 10),
         )
-        if log_file_number:
-            # each run a new log file is used; old one is rotated for old behaviour
-            handler.doRollover()
+        # each run a new log file is used; old one is rotated for old behaviour
+        handler.doRollover()
     fileformat = logging.Formatter(
         '%(asctime)s %(levelname)-8s [bots.%(name)s]: %(message)s', '%Y%m%d %H:%M:%S'
     )

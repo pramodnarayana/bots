@@ -474,7 +474,8 @@ def confirm(request):
         # go to default confirm-query using these default parameters
     else:
         # request.method == 'POST'
-        if 'fromselect' in request.POST:  # from SelectConfirm form
+        if 'fromselect' in request.POST:
+            # from SelectConfirm form
             formin = forms.SelectConfirm(request.POST)
             if not formin.is_valid():
                 return django.shortcuts.render(request, formin.template, {'form': formin})
@@ -491,7 +492,8 @@ def confirm(request):
             ta_object = models.ta.objects.get(idta=viewlib.safe_int(request.POST['confirm']))
             if ta_object.confirmed == False and ta_object.confirmtype.startswith('ask'):
                 ta_object.confirmed = True
-                ta_object.confirmidta = '-1'  # to indicate a manual confirmation
+                # to indicate a manual confirmation
+                ta_object.confirmidta = '-1'
                 ta_object.save()
                 messages.add_message(request, messages.INFO, _('Manual confirmed.'))
             else:
@@ -538,9 +540,11 @@ def filer(request):
                     ext = '.edi'
                 elif currentta.editype == 'x12':
                     ext = '.x12'
-                elif currentta.editype in ['xml', 'xmlnocheck'] or currentta.contenttype in ['text/xml', 'application/xml']:
+                elif currentta.editype in ['xml', 'xmlnocheck'] \
+                        or currentta.contenttype in ['text/xml', 'application/xml']:
                     ext = '.xml'
-                elif currentta.editype in ['json', 'jsonnocheck'] or currentta.contenttype == 'application/json':
+                elif currentta.editype in ['json', 'jsonnocheck'] \
+                        or currentta.contenttype == 'application/json':
                     ext = '.json'
                 elif currentta.contenttype == 'text/html':
                     ext = '.html'
@@ -679,6 +683,8 @@ def logfiler(request):
             logdir = botslib.join(logdir, logname)
             logfiles = glob.glob(os.path.join(logdir, '*'))
             logfiles.sort(key=os.path.getmtime, reverse=True)
+            if logname == 'engine' and botsglobal.ini.get('settings', 'log_file_number', None) == 'idta':
+                logfiles = logfiles[:25]
             context['logfiles'] = [os.path.basename(l) for l in logfiles]
             log = request.GET.get(logname, '').split(os.sep)[-1]
             if not log and context['logfiles']:
@@ -876,7 +882,7 @@ def delete(request):
                 messages.add_message(request, messages.INFO, _('Transactions are deleted.'))
                 botsglobal.logger.info(_('Transactions are deleted.'))
                 # clean engine logs
-                if not botsglobal.ini.get('settings', 'log_file_number', None):
+                if botsglobal.ini.get('settings', 'log_file_number', None) == 'idta':
                     logdir = botslib.join(botsglobal.ini.get('directories', 'logging'), 'engine')
                     if os.access(logdir, os.W_OK):
                         shutil.rmtree(logdir, ignore_errors=True)

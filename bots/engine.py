@@ -28,7 +28,7 @@ PROCESS_NAME = 'engine'
 def logging_exit():
     """Shutown logging and move log file if requested"""
     logging.shutdown()
-    if not botsglobal.ini.get('settings', 'log_file_number', None) \
+    if botsglobal.ini.get('settings', 'log_file_number', None) == 'idta' \
             and getattr(botsglobal.currentrun, 'minta4query', None):
         # Not for classic logging, dailly or rotating
         # Rename engine.log with "botsglobal.currentrun.minta4query

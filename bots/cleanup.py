@@ -203,7 +203,7 @@ def _deletereport(sql, data):
            WHERE idta IN %s
         """ % reportids
     )
-    if not botsglobal.ini.get('settings', 'log_file_number', None):
+    if botsglobal.ini.get('settings', 'log_file_number', None) == 'idta':
         # Clean relative logging/engine/idta
         logdir = botslib.join(botsglobal.ini.get('directories', 'logging'), 'engine')
         logfiles = [os.path.join(logdir, i) for i in reports]

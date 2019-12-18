@@ -1003,7 +1003,7 @@ class report(models.Model):
 
     def delete(self, *args, **kwargs):
         """Delete linked files (engine logs)"""
-        if not botsglobal.ini.get('settings', 'log_file_number', None):
+        if botsglobal.ini.get('settings', 'log_file_number', None) == 'idta':
             logfile = os.path.join(
                 botsglobal.ini.get('directories', 'logging'), 'engine', str(self.idta),
             )
