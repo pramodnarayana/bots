@@ -1,0 +1,2 @@
+{% load i18n botsfilters %}
+{% if channel %}{% if perms.bots.change_channel %}<a href="{% url 'admin:bots_channel_change' channel %}" title="{% trans 'channel'|capfirst %}: {{ channel }}" onclick="return popup(this, 820, 600, '?_popup=1');"><input class="pad3" type="button" value="{{ channel }}" /></a>{% else %}{{ channel }}{% endif %}{% endif %}

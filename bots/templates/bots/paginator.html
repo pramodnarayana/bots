@@ -1,16 +1,45 @@
+{% spaceless %}
 {% load i18n %}
+
+{% trans "page" as page %}
+{% if queryset.paginator.num_pages > 1 %}
     {% if queryset.has_previous %}
-        <input type="submit" name="first" value="&lt;&lt;" />
-        <input type="submit" name="previous" value="&lt;" />
+        <input type="submit" title="{% trans 'First page' %}" name="first" value="&lt;&lt;" />
+        <input type="submit" title="{% trans 'Previous page' %}" name="previous" value="&lt;" />
     {% else %}
         <input disabled type="submit" name="first" value="&lt;&lt;" />
         <input disabled type="submit" name="previous" value="&lt;" />
     {% endif %}
-    ({% trans 'Page' %} {{ queryset.number }} {% trans 'of' %} {{ queryset.paginator.num_pages }}; {{ queryset.paginator.count }} {% trans 'items' %})
+    {% if queryset.paginator.num_pages > 1 and queryset.paginator.num_pages < 999 %}
+        <label for="id_page" style=""> {{ page|capfirst }} </label>
+	<select id="id_page" name="page" onchange="this.form.submit();">
+        {% for i in "x"|rjust:queryset.paginator.num_pages %}
+            <option value="{{ forloop.counter }}"{% if forloop.counter == queryset.number %} selected="selected"{% endif %}>{{ forloop.counter }}</option>
+        {% endfor %}
+        </select>
+    {% else %}
+        <input type="text" id="id_page" name="page" maxlength="4" size="2" value="{{ queryset.number }}" onchange="this.form.submit();" />
+    {% endif %} / {{ queryset.paginator.num_pages }}
     {% if queryset.has_next %}
-        <input type="submit" name="next" value="&gt;" />
-        <input type="submit" name="last" value="&gt;&gt;" />
+        <input type="submit" title="{% trans 'Next page' %}" name="next" value="&gt;" />
+        <input type="submit" title="{% trans 'Last page' %}" name="last" value="&gt;&gt;" />
     {% else %}
         <input disabled type="submit" name="next" value="&gt;" />
         <input disabled type="submit" name="last" value="&gt;&gt;" />
     {% endif %}
+{% endif %}
+{% if form.limit and not form.limit.is_hidden %} {{ form.limit }} / {{ page }} {% trans 'of' %}{% endif %}
+{% if not count_suffix and not hide_count_suffix %}
+{% trans "entry" as count_suffix %}
+{% trans "entries" as count_suffixs %}
+{% with total=queryset.paginator.count %}
+{% if total %}{{ total }}{% else %}0{% endif %}
+{% if count_suffix %}
+    {% if total <= 1 %}{{ count_suffix }}
+    {% elif count_suffixs %}{{ count_suffixs }}
+    {% else %}{{ count_suffix }}{{ total|pluralize }}
+    {% endif %}
+{% endif %}
+{% endwith %}
+{% endif %}
+{% endspaceless %}

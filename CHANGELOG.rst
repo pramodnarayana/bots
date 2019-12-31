@@ -1,6 +1,15 @@
 Changelog
 =========
 
+3.4.0 (2020-01-xx)
+------------------
+
+- Update all views with nicer botstable headers using filtered field menu.
+- Added saving selection in select to recall a selection in view and select.
+- Add botsmenu context to have possibility to customize menu like botslogo.
+
+
+
 3.3.4 (2019-12-18)
 ------------------
 

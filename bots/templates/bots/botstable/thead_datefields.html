@@ -1,0 +1,5 @@
+{% load i18n static %}
+<th class="nowrap">
+    <button type="submit" name="order" value="ts" class="botsheader" onclick="document.getElementById('id_sortedasc').value = 'True'" title="Sort recent first">▲</button>{{ form.datefrom }}<input class="filteredfield" type="submit" value="▸" title="{% trans 'Submit' %}" /><br />
+    <button type="submit" name="order" value="ts" class="botsheader" onclick="document.getElementById('id_sortedasc').value = 'False'" title="Sort older first">▼</button>{{ form.dateuntil }}<input class="filteredfield" type="submit" value="▸" title="{% trans 'Submit' %}" />
+</th>

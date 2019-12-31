@@ -46,9 +46,9 @@ pre {
 	<div id="navbar{{ forloop.counter }}" class="navbar">
 	<table border="1" cellpadding="3" cellspacing="0">
 	<tr>
-	<td width="90px" align="center">{% if ta.has_previous %}<a href="/filer/?action=previous&amp;idta={{ ta.idta }}&amp;display={{ display }}">{% trans 'Previous' %}</a>{% endif %}</td>
-	<td width="90px" align="center">{% if ta.has_next %}<a href="/filer/?action=next&amp;idta={{ ta.idta }}&amp;display={{ display }}">{% trans 'Next' %}</a>{% endif %}</td>
-	<td width="90px" align="center">{% if ta.has_file %}<a href="/filer/?action=downl&amp;idta={{ ta.idta }}">{% trans 'Download' %}</a>{% endif %}</td>
+	<td width="90px" align="center">{% if ta.has_previous %}<a href="{% url 'bots:filer' %}/?action=previous{% if display %}&amp;display={{ display }}{% endif %}&amp;idta={{ ta.idta }}">{% trans 'Previous' %}</a>{% endif %}</td>
+	<td width="90px" align="center">{% if ta.has_next %}<a href="{% url 'bots:filer' %}/?action=next{% if display %}&amp;display={{ display }}{% endif %}&amp;idta={{ ta.idta }}">{% trans 'Next' %}</a>{% endif %}</td>
+	<td width="90px" align="center">{% if ta.has_file %}<a href="{% url 'bots:filer' %}/?action=downl&amp;idta={{ ta.idta }}">{% trans 'Download' %}</a>{% endif %}</td>
 	<td width="90px">
 		<div class="info" align="center">info
 			<table>
@@ -75,16 +75,15 @@ pre {
 			</table>
 		</div>
 	</td>
-	<td width="90px" align="center">{{ ta.get_status_display }}</td>
-	<td>{% if ta.contenttype == 'text/html' %}
-	{% if display != 'raw' %}
-		<a href="/filer/?action=this&amp;idta={{ ta.idta }}&amp;display=raw" title="{% trans 'Show raw html' %}">{{ ta.contenttype }}</a>
-	{% else %}
-		<a href="/filer/?action=this&amp;idta={{ ta.idta }}" title="{% trans 'Display html' %}">{{ ta.contenttype }}</a>
+	<td width="90px" align="center" class="botsstatus{{ ta.statust }}" title="{% trans 'Status' %}: {{ ta.get_statust_display }}">{{ ta.get_status_display }}</td>
+	<td title="Content-Type: {{ ta.contenttype }}">{% if ta.contenttype == 'text/html' %}
+	{% if display != 'raw' %}<a href="{% url 'bots:filer' %}/?action=this&amp;idta={{ ta.idta }}&amp;display=raw" title="{% trans 'Show raw html' %}">{{ ta.contenttype }}</a>
+	{% else %}<a href="{% url 'bots:filer' %}/?action=this&amp;idta={{ ta.idta }}" title="{% trans 'Display html' %}">{{ ta.contenttype }}</a>
 	{% endif %}
 	{% else %}{{ ta.contenttype }}{% endif %}
 	</td>
-	<td>{{ ta.reference }}</td>
+	<td title="{% trans 'reference' %}: {{ ta.reference }}">{{ ta.reference }}</td>
+	{% if perms.bots.view_ta %}<td><a title="{% trans 'Details' %} {{ ta.idta }}" href="{% url 'bots:detail' %}/?{% if ta.has_previous %}outidta{% else %}inidta{% endif %}={{ ta.idta }}&_popup=1" target="_blank" onclick="window.open(this.href,  this.title, 'width=1200, height=600'); return false;"><button class="botsheader">{% trans 'View details' %}</button></a></td>{% endif %}
 	</tr>
 	</table>
 	</div>
@@ -97,7 +96,7 @@ pre {
 		<object type="application/pdf" style="height: -webkit-fill-available; width: 100%" data="data:application/pdf;base64,{{ ta.content|safe }}">
 		<iframe style="height: -webkit-fill-available; width: 100%;" src="data:application/pdf;base64,{{ ta.content|safe }}">
 			This browser does not support PDFs. Please download the PDF to view it:
-			<a href="/filer/?action=downl&amp;idta={{ ta.idta }}">{% trans 'Download' %} PDF</a>
+			<a href="{% url 'bots:filer' %}/?action=downl&amp;idta={{ ta.idta }}">{% trans 'Download' %} PDF</a>
 		</iframe>
 		</object>
 	{% else %}

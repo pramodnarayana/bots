@@ -9,9 +9,10 @@ import os
 import re
 import sys
 
-from django.db import models
+import django
 from django.core.exceptions import ValidationError
 from django.core.validators import validate_integer
+from django.db import models
 from django.utils.encoding import python_2_unicode_compatible
 from django.utils.safestring import mark_safe
 from django.utils.timezone import now
@@ -25,6 +26,12 @@ if sys.version_info[0] > 2:
     from urllib.parse import quote as urllib_quote
 else:
     from urllib import quote as urllib_quote
+
+if django.get_version() > '2':
+    from django.urls import reverse_lazy
+else:
+    from django.core.urlresolvers import reverse_lazy
+
 
 STATIC_URL = getattr(botsglobal.settings, 'STATIC_URL', '/static/')
 # ***Declare constants, mostly codelists.**********************************************
@@ -204,8 +211,9 @@ def script_link1(script, linktext):
     """
     if os.path.exists(script):
         return mark_safe(
-            '<a href="/srcfiler/?src=%s" target="_blank">%s</a>'
-            % (urllib_quote(script.encode("utf-8")), linktext)
+            '<a href="%s/?src=%s" target="_blank" title="%s"'
+            ' onclick="window.open(this.href, this.title, \'width=1200, height=600\')">%s</a>'
+            % (reverse_lazy('bots:srcfiler'), urllib_quote(script.encode("utf-8")), linktext, linktext)
         )
     return mark_safe('<img src="%sadmin/img/icon-no.svg" /> %s' % (STATIC_URL, linktext))
 
@@ -217,8 +225,10 @@ def script_link2(script):
     """
     if os.path.exists(script):
         return mark_safe(
-            '<a class="nowrap" href="/srcfiler/?src=%s" target="_blank"><img src="%sadmin/img/icon-yes.svg"/> view</a>'
-            % (urllib_quote(script.encode("utf-8")), STATIC_URL)
+            '<a href="%s/?src=%s" target="_blank" class="nowrap" title="%s"'
+            ' onclick="window.open(this.href, this.title, \'width=1200, height=600\')">'
+            '<img src="%sadmin/img/icon-yes.svg"/> view</a>'
+            % (reverse_lazy('bots:srcfiler'), urllib_quote(script.encode("utf-8")), script, STATIC_URL)
         )
     return mark_safe('<img src="%sadmin/img/icon-no.svg" />' % STATIC_URL)
 

@@ -1,149 +1,279 @@
+# -*- coding: utf-8 -*-
 from __future__ import unicode_literals
 
 import django
+from django.core.validators import validate_unicode_slug
 from django.utils.translation import ugettext as _
 
+from .botsconfig import SPLITUP, TRANSLATED
+from . import botsglobal
 from . import models
 from . import viewlib
 
+if django.get_version() > '2':
+    from django.urls import reverse_lazy
+else:
+    from django.core.urlresolvers import reverse_lazy
+
 HIDDENINPUT = django.forms.widgets.HiddenInput
 
+if botsglobal.ini:
+    limit = botsglobal.ini.getint('settings', 'limit', 10)
+else:
+    limit = 10
 
-class Select(django.forms.Form):
-    datefrom = django.forms.DateTimeField(
-        initial=viewlib.datetimefrom, label=_('Date from')
-    )
-    dateuntil = django.forms.DateTimeField(
-        initial=viewlib.datetimeuntil, label=_('Date until')
-    )
-    page = django.forms.IntegerField(required=False, initial=1, widget=HIDDENINPUT())
-    sortedby = django.forms.CharField(initial='ts', widget=HIDDENINPUT())
-    sortedasc = django.forms.BooleanField(initial=False, required=False, widget=HIDDENINPUT())
+limits = (
+    (10, '10'),
+    (15, '15'),
+    (20, '20'),
+    (25, '25'),
+    (30, '30'),
+    (50, '50'),
+    (75, '75'),
+    (100, '100'),
+    #~ (0, 'ALL'),
+)
+if limit not in [a for a, b in limits]:
+    limits += ((limit, str(limit)),)
+limits = tuple(sorted(limits))
+
+refreshs = (
+    (0, '---'),
+    (60, _('1 min')),
+    (120, _('2 mins')),
+    (300, _('5 mins')),
+    (600, _('10 mins')),
+    (1200, _('20 mins')),
+    (1800, _('30 mins')),
+    (2700, _('45 mins')),
+    (3600, _('1 hour')),
+)
+
+statust_choices = [('', _('Status')),] + models.STATUST
+report_status = [('', _('Status')), ('1', _('Error')), ('0', _('Done'))]
 
 
-class View(django.forms.Form):
-    datefrom = django.forms.DateTimeField(
-        required=False, initial=viewlib.datetimefrom, widget=HIDDENINPUT()
-    )
-    dateuntil = django.forms.DateTimeField(
-        required=False, initial=viewlib.datetimeuntil, widget=HIDDENINPUT()
-    )
-    page = django.forms.IntegerField(required=False, initial=1, widget=HIDDENINPUT())
+class BotsForm(django.forms.Form):
     sortedby = django.forms.CharField(required=False, initial='ts', widget=HIDDENINPUT())
     sortedasc = django.forms.BooleanField(required=False, initial=False, widget=HIDDENINPUT())
+    datefrom = django.forms.DateTimeField(
+        required=False, initial=viewlib.datetimefrom, label=_('Date from'))
+    dateuntil = django.forms.DateTimeField(
+        required=False, initial=viewlib.datetimeuntil, label=_('Date until'))
+    page = django.forms.IntegerField(required=False, initial=1)
+    limit = django.forms.ChoiceField(required=False, choices=limits, initial=limit)
+    refresh = django.forms.ChoiceField(required=False, choices=refreshs, initial=0)
+    selection = django.forms.ChoiceField(choices=[], required=False, initial='')
+
+    datefrom.widget.attrs.update(
+        size='15', title=datefrom.label,
+        onkeydown="if (event.keyCode == 13) { this.form.submit(); return false; }",
+    )
+    dateuntil.widget.attrs.update(
+        size='15', title=dateuntil.label,
+        onkeydown="if (event.keyCode == 13) { this.form.submit(); return false; }",
+    )
+
+    def __init__(self, *args, **kwargs):
+        self.request = kwargs.pop('request', None)
+        super(BotsForm, self).__init__(*args, **kwargs)
+        self.fields['selection'].choices = viewlib.get_user_selections(self)
 
 
-class SelectReports(Select):
+class Select(BotsForm):
     template = 'bots/selectform.html'
-    action = '/reports/'
-    title = _('Select reports')
+    selection_name = django.forms.CharField(required=False)
+    selection_name.widget.attrs.update(
+        placeholder=_('Selection'), size='10',
+        title=_('Name of the selection to be saved'),
+        onkeydown="if (event.keyCode == 13) { this.form.submit(); return false; }",
+        # pattern='[A-Za-z0-9 ]+',
+    )
+
+    def __init__(self, *args, **kwargs):
+        super(Select, self).__init__(*args, **kwargs)
+        for field in ['page', 'limit', 'refresh']:
+            self.fields[field].widget = HIDDENINPUT()
+        self.fields['selection'].widget.attrs.update(
+            onchange="document.location.href='%s?select&selection=' + this.value;" % self.action,
+        )
+
+    def clean_selection_name(self):
+        """Clean invalid characters"""
+        selection_name = self.cleaned_data.get('selection_name')
+        if selection_name:
+            validate_unicode_slug(selection_name)
+        return selection_name
+
+
+class View(BotsForm):
+
+    def __init__(self, *args, **kwargs):
+        super(View, self).__init__(*args, **kwargs)
+        self.fields['sortedasc'].widget.choices = [(True, '▲'), (False, '▼')]
+        for field in ['page', 'limit', 'refresh']:
+            self.fields[field].widget.attrs = {'onchange': 'this.form.submit();'}
+        self.fields['selection'].widget.attrs.update(
+            onchange="document.location.href='%s?selection=' + this.value;" % self.action,
+        )
+
+
+class ReportsForm(BotsForm):
+    related_view = 'reports'
+    action = reverse_lazy('bots:reports')
+
     status = django.forms.ChoiceField(
-        choices=[models.DEFAULT_ENTRY, ('1', _('Error')), ('0', _('Done'))],
+        choices=report_status,
         required=False,
         initial='',
-        label=_('Status'),
+        label=_('State'),
     )
 
 
-class ViewReports(View):
+class SelectReports(Select, ReportsForm):
+    title = _('Select reports')
+
+
+class ViewReports(View, ReportsForm):
     template = 'bots/reports.html'
-    action = '/reports/'
-    status = django.forms.IntegerField(required=False, initial='', widget=HIDDENINPUT())
+
+    def __init__(self, *args, **kwargs):
+        super(ViewReports, self).__init__(*args, **kwargs)
+        self.fields['status'].widget.attrs = {'onchange': 'this.form.submit();'}
 
 
-class SelectIncoming(Select):
-    template = 'bots/selectform.html'
-    action = '/incoming/'
-    title = _('Select incoming')
+class IncomingForm(BotsForm):
+    related_view = 'incoming'
+    action = reverse_lazy('bots:incoming')
+
     statust = django.forms.ChoiceField(
-        choices=[models.DEFAULT_ENTRY, ('1', _('Error')), ('3', _('Done'))],
+        choices=statust_choices,
         required=False,
         initial='',
         label=_('Status'),
     )
     idroute = django.forms.ChoiceField(choices=[], required=False, initial='', label=_('Route'))
     fromchannel = django.forms.ChoiceField(choices=[], required=False, label=_('From channel'))
+    tochannel = django.forms.ChoiceField(choices=[], required=False, label=_('To channel'))
     frompartner = django.forms.ChoiceField(choices=[], required=False, label=_('From partner'))
     topartner = django.forms.ChoiceField(choices=[], required=False, label=_('To partner'))
     ineditype = django.forms.ChoiceField(choices=models.EDITYPESLIST, required=False)
     inmessagetype = django.forms.ChoiceField(choices=[], required=False)
     outeditype = django.forms.ChoiceField(choices=models.EDITYPESLIST, required=False)
     outmessagetype = django.forms.ChoiceField(choices=[], required=False)
-    infilename = django.forms.CharField(required=False, label=_('Filename'), max_length=70)
-    lastrun = django.forms.BooleanField(required=False, initial=False)
+    infilename = django.forms.CharField(required=False, label=_('In filename'), max_length=256)
+    outfilename = django.forms.CharField(required=False, label=_('Out filename'), max_length=256)
     errortext = django.forms.CharField(required=False, label=_('Error'), max_length=70)
+    lastrun = django.forms.BooleanField(required=False, initial=False)
+
+    infilename.widget.attrs.update(
+        placeholder=_('Incoming filename'), size='15',
+        onkeydown="if (event.keyCode == 13) { this.form.submit(); return false; }",
+        # autofocus=True,
+    )
+    outfilename.widget.attrs.update(
+        placeholder=_('Outgoing filename'), size='15',
+        onkeydown="if (event.keyCode == 13) { this.form.submit(); return false; }",
+    )
+    errortext.widget.attrs.update(
+        placeholder=_('Error text'), size='15',
+        title=_('Search error'),
+        onkeydown="if (event.keyCode == 13) { this.form.submit(); return false; }",
+    )
 
     def __init__(self, *args, **kwargs):
-        super(SelectIncoming, self).__init__(*args, **kwargs)
+        super(IncomingForm, self).__init__(*args, **kwargs)
         self.fields['idroute'].choices = models.getroutelist()
         self.fields['inmessagetype'].choices = models.getinmessagetypes()
         self.fields['outmessagetype'].choices = models.getoutmessagetypes()
         self.fields['frompartner'].choices = models.getpartners()
         self.fields['topartner'].choices = models.getpartners()
         self.fields['fromchannel'].choices = models.getfromchannels()
+        self.fields['tochannel'].choices = models.gettochannels()
 
 
-class ViewIncoming(View):
+class SelectIncoming(Select, IncomingForm):
+    title = _('Select incoming')
+
+
+class ViewIncoming(View, IncomingForm):
     template = 'bots/incoming.html'
-    action = '/incoming/'
-    statust = django.forms.IntegerField(required=False, initial='', widget=HIDDENINPUT())
-    idroute = django.forms.CharField(required=False, widget=HIDDENINPUT())
-    fromchannel = django.forms.CharField(required=False, widget=HIDDENINPUT())
-    frompartner = django.forms.CharField(required=False, widget=HIDDENINPUT())
-    topartner = django.forms.CharField(required=False, widget=HIDDENINPUT())
-    ineditype = django.forms.CharField(required=False, widget=HIDDENINPUT())
-    inmessagetype = django.forms.CharField(required=False, widget=HIDDENINPUT())
-    outeditype = django.forms.CharField(required=False, widget=HIDDENINPUT())
-    outmessagetype = django.forms.CharField(required=False, widget=HIDDENINPUT())
-    infilename = django.forms.CharField(required=False, widget=HIDDENINPUT(), max_length=256)
-    lastrun = django.forms.BooleanField(required=False, initial=False, widget=HIDDENINPUT())
-    errortext = django.forms.CharField(required=False, widget=HIDDENINPUT())
+
+    def __init__(self, *args, **kwargs):
+        super(ViewIncoming, self).__init__(*args, **kwargs)
+        for field in [
+                'statust', 'idroute', 'fromchannel', 'tochannel', 'frompartner', 'topartner',
+                'ineditype', 'inmessagetype', 'outeditype', 'outmessagetype', 'lastrun']:
+            self.fields[field].widget.attrs = {'onchange': 'this.form.submit();'}
 
 
-class SelectDocument(Select):
-    template = 'bots/selectform.html'
-    action = '/document/'
-    title = _('Select document')
+class DocumentForm(BotsForm):
+    related_view = 'document'
+    action = reverse_lazy('bots:document')
+
     status = django.forms.TypedChoiceField(
-        choices=[(0, '---------')] + models.STATUS,
+        choices=[(0, '---------'), (SPLITUP, _('Document-in')), (TRANSLATED, _('Document-out'))],
         required=False,
         initial=0,
         coerce=int,
-        label=_('Status'),
+        label=_('Phase'),
     )
     idroute = django.forms.ChoiceField(choices=[], required=False, initial='', label=_('Route'))
+    fromchannel = django.forms.ChoiceField(choices=[], required=False, label=_('From channel'))
     frompartner = django.forms.ChoiceField(choices=[], required=False, label=_('From partner'))
     topartner = django.forms.ChoiceField(choices=[], required=False, label=_('To partner'))
     editype = django.forms.ChoiceField(choices=models.EDITYPESLIST, required=False)
     messagetype = django.forms.ChoiceField(required=False)
-    lastrun = django.forms.BooleanField(required=False, initial=False)
+    confirmtype = django.forms.ChoiceField(
+        choices=models.CONFIRMTYPELIST, required=False, initial=''
+    )
+    contenttype = django.forms.CharField(required=False, label=_('Content-Type'), max_length=35)
+    filename = django.forms.CharField(required=False, label=_('File'), max_length=256)
     reference = django.forms.CharField(required=False, label=_('Reference'), max_length=70)
+    lastrun = django.forms.BooleanField(required=False, initial=False)
+
+    contenttype.widget.attrs.update(
+        placeholder=_('text/xml'), size='6',
+        onkeydown="if (event.keyCode == 13) { this.form.submit(); return false; }",
+    )
+    filename.widget.attrs.update(
+        placeholder=_('File'), size='8',
+        onkeydown="if (event.keyCode == 13) { this.form.submit(); return false; }",
+    )
+    reference.widget.attrs.update(
+        placeholder=_('Enter reference'), size='15',
+        onkeydown="if (event.keyCode == 13) { this.form.submit(); return false; }",
+    )
 
     def __init__(self, *args, **kwargs):
-        super(SelectDocument, self).__init__(*args, **kwargs)
+        super(DocumentForm, self).__init__(*args, **kwargs)
         self.fields['idroute'].choices = models.getroutelist()
         self.fields['messagetype'].choices = models.getoutmessagetypes()
         self.fields['frompartner'].choices = models.getpartners()
         self.fields['topartner'].choices = models.getpartners()
+        self.fields['fromchannel'].choices = models.getfromchannels()
 
 
-class ViewDocument(View):
+class SelectDocument(Select, DocumentForm):
+    title = _('Select document')
+
+
+class ViewDocument(View, DocumentForm):
     template = 'bots/document.html'
-    action = '/document/'
-    status = django.forms.IntegerField(required=False, initial=0, widget=HIDDENINPUT())
-    idroute = django.forms.CharField(required=False, widget=HIDDENINPUT())
-    frompartner = django.forms.CharField(required=False, widget=HIDDENINPUT())
-    topartner = django.forms.CharField(required=False, widget=HIDDENINPUT())
-    editype = django.forms.CharField(required=False, widget=HIDDENINPUT())
-    messagetype = django.forms.CharField(required=False, widget=HIDDENINPUT())
-    lastrun = django.forms.BooleanField(required=False, initial=False, widget=HIDDENINPUT())
-    reference = django.forms.CharField(required=False, widget=HIDDENINPUT())
+
+    def __init__(self, *args, **kwargs):
+        super(ViewDocument, self).__init__(*args, **kwargs)
+        self.fields['reference'].widget.attrs.update(autofocus=True)
+        for field in [
+                'status', 'idroute', 'fromchannel', 'frompartner', 'topartner',
+                'editype', 'messagetype', 'confirmtype', 'lastrun']:
+            self.fields[field].widget.attrs = {'onchange': 'this.form.submit();'}
 
 
-class SelectOutgoing(Select):
-    template = 'bots/selectform.html'
-    action = '/outgoing/'
-    title = _('Select outgoing')
+class OutgoingForm(BotsForm):
+    action = reverse_lazy('bots:outgoing')
+    related_view = 'outgoing'
+
     statust = django.forms.ChoiceField(
         choices=[models.DEFAULT_ENTRY, ('1', _('Error')), ('3', _('Done')), ('4', _('Resend'))],
         required=False,
@@ -157,11 +287,21 @@ class SelectOutgoing(Select):
     editype = django.forms.ChoiceField(choices=models.EDITYPESLIST, required=False)
     messagetype = django.forms.ChoiceField(required=False)
     filename = django.forms.CharField(required=False, label=_('Filename'), max_length=256)
-    lastrun = django.forms.BooleanField(required=False, initial=False)
     errortext = django.forms.CharField(required=False, label=_('Error'), max_length=70)
+    lastrun = django.forms.BooleanField(required=False, initial=False)
+
+    filename.widget.attrs.update(
+        placeholder=_('Enter filename'), size='15',
+        onkeydown="if (event.keyCode == 13) { this.form.submit(); return false; }",
+    )
+    errortext.widget.attrs.update(
+        placeholder=_('Error text'), size='15',
+        title=_('Search error'),
+        onkeydown="if (event.keyCode == 13) { this.form.submit(); return false; }",
+    )
 
     def __init__(self, *args, **kwargs):
-        super(SelectOutgoing, self).__init__(*args, **kwargs)
+        super(OutgoingForm, self).__init__(*args, **kwargs)
         self.fields['idroute'].choices = models.getroutelist()
         self.fields['messagetype'].choices = models.getoutmessagetypes()
         self.fields['frompartner'].choices = models.getpartners()
@@ -169,51 +309,70 @@ class SelectOutgoing(Select):
         self.fields['tochannel'].choices = models.gettochannels()
 
 
-class ViewOutgoing(View):
+class SelectOutgoing(Select, OutgoingForm):
+    title = _('Select outgoing')
+
+
+class ViewOutgoing(View, OutgoingForm):
     template = 'bots/outgoing.html'
-    action = '/outgoing/'
-    statust = django.forms.IntegerField(required=False, initial='', widget=HIDDENINPUT())
-    idroute = django.forms.CharField(required=False, widget=HIDDENINPUT())
-    tochannel = django.forms.CharField(required=False, widget=HIDDENINPUT())
-    frompartner = django.forms.CharField(required=False, widget=HIDDENINPUT())
-    topartner = django.forms.CharField(required=False, widget=HIDDENINPUT())
-    editype = django.forms.CharField(required=False, widget=HIDDENINPUT())
-    messagetype = django.forms.CharField(required=False, widget=HIDDENINPUT())
-    filename = django.forms.CharField(required=False, widget=HIDDENINPUT())
-    lastrun = django.forms.BooleanField(required=False, initial=False, widget=HIDDENINPUT())
-    errortext = django.forms.CharField(required=False, widget=HIDDENINPUT())
-
-
-class SelectProcess(Select):
-    template = 'bots/selectform.html'
-    action = '/process/'
-    title = _('Select process errors')
-    idroute = django.forms.ChoiceField(choices=[], required=False, initial='', label=_('Route'))
-    lastrun = django.forms.BooleanField(required=False, initial=False)
 
     def __init__(self, *args, **kwargs):
-        super(SelectProcess, self).__init__(*args, **kwargs)
+        super(ViewOutgoing, self).__init__(*args, **kwargs)
+        for field in [
+                'statust', 'idroute', 'tochannel', 'frompartner', 'topartner',
+                'editype', 'messagetype', 'lastrun']:
+            self.fields[field].widget.attrs = {'onchange': 'this.form.submit();'}
+
+
+class ProcessForm(BotsForm):
+    related_view = 'process'
+    action = reverse_lazy('bots:process')
+
+    idroute = django.forms.ChoiceField(choices=[], required=False, initial='', label=_('Route'))
+    fromchannel = django.forms.ChoiceField(choices=[], required=False, label=_('From channel'))
+    tochannel = django.forms.ChoiceField(choices=[], required=False, label=_('To channel'))
+    errortext = django.forms.CharField(required=False, label=_('Error'), max_length=70)
+    lastrun = django.forms.BooleanField(required=False, initial=False)
+
+    errortext.widget.attrs.update(
+        placeholder=_('Error'), size='15',
+        title=_('Search process error'),
+        onkeydown="if (event.keyCode == 13) { this.form.submit(); return false; }",
+    )
+
+    def __init__(self, *args, **kwargs):
+        super(ProcessForm, self).__init__(*args, **kwargs)
         self.fields['idroute'].choices = models.getroutelist()
+        self.fields['fromchannel'].choices = models.getfromchannels()
+        self.fields['tochannel'].choices = models.gettochannels()
 
 
-class ViewProcess(View):
+class SelectProcess(Select, ProcessForm):
+    title = _('Select process errors')
+
+
+class ViewProcess(View, ProcessForm):
     template = 'bots/process.html'
-    action = '/process/'
-    idroute = django.forms.CharField(required=False, widget=HIDDENINPUT())
-    lastrun = django.forms.BooleanField(required=False, initial=False, widget=HIDDENINPUT())
+
+    def __init__(self, *args, **kwargs):
+        super(ViewProcess, self).__init__(*args, **kwargs)
+        for field in ['idroute', 'fromchannel', 'tochannel', 'lastrun']:
+            self.fields[field].widget.attrs = {'onchange': 'this.form.submit();'}
 
 
-class SelectConfirm(Select):
-    template = 'bots/selectform.html'
-    action = '/confirm/'
-    title = _('Select confirmations')
+class ConfirmForm(BotsForm):
+    related_view = 'confirm'
+    action = reverse_lazy('bots:confirm')
+
     confirmtype = django.forms.ChoiceField(
-        choices=models.CONFIRMTYPELIST, required=False, initial='0'
+        choices=models.CONFIRMTYPELIST, required=False, initial='',
+        label=_('Confirm Type'),
     )
     confirmed = django.forms.ChoiceField(
-        choices=[('0', 'All runs'), ('1', 'Current run'), ('2', 'Last run')],
+        choices=[('0', _('All runs')), ('1', _('Current run')), ('2', _('Last run'))],
         required=False,
         initial='0',
+        label=_('Confirmed'),
     )
     idroute = django.forms.ChoiceField(choices=[], required=False, initial='', label=_('Route'))
     editype = django.forms.ChoiceField(choices=models.EDITYPESLIST, required=False)
@@ -222,9 +381,20 @@ class SelectConfirm(Select):
     topartner = django.forms.ChoiceField(choices=[], required=False, label=_('To partner'))
     fromchannel = django.forms.ChoiceField(choices=[], required=False, label=_('From channel'))
     tochannel = django.forms.ChoiceField(choices=[], required=False, label=_('To channel'))
+    filename = django.forms.CharField(required=False, label=_('File'), max_length=256)
+    reference = django.forms.CharField(required=False, label=_('Reference'), max_length=70)
+
+    filename.widget.attrs.update(
+        placeholder=_('File'), size='8',
+        onkeydown="if (event.keyCode == 13) { this.form.submit(); return false; }",
+    )
+    reference.widget.attrs.update(
+        placeholder=_('Enter reference'), size='15',
+        onkeydown="if (event.keyCode == 13) { this.form.submit(); return false; }",
+    )
 
     def __init__(self, *args, **kwargs):
-        super(SelectConfirm, self).__init__(*args, **kwargs)
+        super(ConfirmForm, self).__init__(*args, **kwargs)
         self.fields['idroute'].choices = models.getroutelist()
         self.fields['messagetype'].choices = models.getallmessagetypes()
         self.fields['frompartner'].choices = models.getpartners()
@@ -233,18 +403,21 @@ class SelectConfirm(Select):
         self.fields['tochannel'].choices = models.gettochannels()
 
 
-class ViewConfirm(View):
+class SelectConfirm(Select, ConfirmForm):
+    title = _('Select confirmations')
+
+
+class ViewConfirm(View, ConfirmForm):
     template = 'bots/confirm.html'
-    action = '/confirm/'
-    confirmtype = django.forms.CharField(required=False, widget=HIDDENINPUT())
-    confirmed = django.forms.CharField(required=False, widget=HIDDENINPUT())
-    idroute = django.forms.CharField(required=False, widget=HIDDENINPUT())
-    editype = django.forms.CharField(required=False, widget=HIDDENINPUT())
-    messagetype = django.forms.CharField(required=False, widget=HIDDENINPUT())
-    frompartner = django.forms.CharField(required=False, widget=HIDDENINPUT())
-    topartner = django.forms.CharField(required=False, widget=HIDDENINPUT())
-    fromchannel = django.forms.CharField(required=False, widget=HIDDENINPUT())
-    tochannel = django.forms.CharField(required=False, widget=HIDDENINPUT())
+
+    def __init__(self, *args, **kwargs):
+        super(ViewConfirm, self).__init__(*args, **kwargs)
+        self.fields['confirmed'].widget = HIDDENINPUT()
+        self.fields['reference'].widget.attrs.update(autofocus=True)
+        for field in [
+                'confirmtype', 'idroute', 'fromchannel', 'tochannel',
+                'frompartner', 'topartner', 'editype', 'messagetype']:
+            self.fields[field].widget.attrs = {'onchange': 'this.form.submit();'}
 
 
 class UploadFileForm(django.forms.Form):

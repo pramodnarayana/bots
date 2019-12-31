@@ -1,0 +1,11 @@
+{% load i18n static botsfilters %}
+{% if perms.bots.change_translate and tscript and messagetype %}
+    {% with translate=messagetype|get_translate:tscript %}
+    {% if translate and translate.pk %}
+        {% if tscript_link %}{{ translate.tscript_link|safe }}<br />{% endif %}
+        {% if admin_link %}<a href="{% url 'admin:bots_translate_change' translate.pk %}" target="_blank" onclick="return popup(this, 820, 600, '?_popup=1');" title="{% trans 'Admin translate' %} {{ translate.pk }}"><input type="button" class="pad2" value="{% trans 'Admin' %}" /></a>{% endif %}
+    {% else %}<img src="{% static 'admin/img/icon-no.svg' %}" /> {{ tscript }}{% endif %}
+    {% endwith %}
+{% else %}
+    {{ tscript }}
+{% endif %}

@@ -1,34 +1,34 @@
 <!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
+{% load i18n %}
 <html xmlns="http://www.w3.org/1999/xhtml">
 <head>
     <title>Bots {% if logname == 'engine' %}{{ logname }} {% endif %}log {{ log }}</title>
-    <META Http-Equiv="Pragma" Content="no-cache" />
+    <meta Http-Equiv="Pragma" Content="no-cache" />
 </head>
-{% load i18n %}
 <body>
-    {% if error_content %} 
-        {{ error_content }} 
-    {% else %}
-        <table id="log" border="1" cellpadding=5>
-            <tr>
-		<td><b>Bots{% if logname %}-{{ logname }}{% endif %} <a href="/logfiler/">logfiles</a></b></td>
-		<td>{% if log %}<b>{{ log }}</b>&nbsp;&nbsp;&nbsp;&nbsp;<a href="/logfiler/?{{ logname }}={{ log }}&amp;action=download">{% trans 'Download' %}</a>{% endif %}</td>
-            </tr>
-            <tr>
-                <td valign="top">
-                    {% for file in logfiles %}
-                      {% if logname %}
-                        <a href="/logfiler/?{{ logname }}={{ file }}">{{ file }}</a><br>
-                      {% else %}
-                        <a href="/logfiler/?{{ file }}">{{ file }}</a><br>
-                      {% endif %}
-                    {% endfor %}
-                </td>
-                <td valign="top" colspan="2">
-                    <pre>{{ logdata }}</pre>
-                </td>
-            </tr>
-        </table>
-    {% endif %}
+{% if error_content %}
+    {{ error_content }}
+{% else %}
+    <table id="log" border="1" cellpadding=5 style="border-collapse: collapse;">
+        <tr>
+            <td><b>Bots{% if logname %}-{{ logname }}{% endif %} <a href="{% url 'bots:logfiler' %}">logfiles</a></b></td>
+            <td>{% if log %}<b>{{ log }}</b>&nbsp;&nbsp;&nbsp;&nbsp;<a href="{% url 'bots:logfiler' %}?{{ logname }}={{ log }}&amp;action=download">{% trans 'Download' %}</a>{% endif %}</td>
+        </tr>
+        <tr>
+            <td valign="top">
+            {% for file in logfiles %}
+              {% if logname %}
+                <a href="{% url 'bots:logfiler' %}?{{ logname }}={{ file }}">{{ file }}</a><br>
+              {% else %}
+                <a href="{% url 'bots:logfiler' %}?{{ file }}">{{ file }}</a><br>
+              {% endif %}
+            {% endfor %}
+            </td>
+            <td valign="top" colspan="2">
+                <pre>{{ logdata }}</pre>
+            </td>
+        </tr>
+    </table>
+{% endif %}
 </body>
 </html>

@@ -2,18 +2,96 @@ from __future__ import unicode_literals
 
 import copy
 import datetime
+import json
+import os
 import re
 import sys
 
 import django
+from django.contrib import messages
 from django.core.paginator import Paginator, EmptyPage, InvalidPage
+from django.utils.translation import ugettext as _
 
 from .botsconfig import FILEOUT, EXTERNIN, EXTERNOUT, MERGED, SPLITUP
 from . import botsglobal
+from . import botslib
 from . import models
 
 
 DT_FORMAT = '%Y-%m-%d %H:%M:%S'
+
+
+def get_user_selections(form):
+    """Return list of user selections"""
+    selections = []
+    if form.request:
+        selection_dir = os.path.join(
+            botsglobal.ini.get('directories', 'selections'),
+            str(form.request.user.id),
+            form.related_view
+        )
+        selections = os.listdir(selection_dir) if os.path.isdir(selection_dir) else []
+    return [('', '------- %s -------' % _('Selection'))] + [(v, v) for v in sorted(selections)]
+
+
+def save_selection(form):
+    """Save cleaned_data to json file"""
+    cleaned_data = form.cleaned_data
+    request = form.request
+    selection = cleaned_data.pop('selection_name', None) or cleaned_data.pop('selection', None) \
+        or datetime.datetime.now().strftime('%Y%m%d_%H%M%S')
+    cleaned_data['selection'] = selection
+    selection_path = os.path.join(
+        botsglobal.ini.get('directories', 'selections'),
+        str(request.user.id),
+        form.related_view,
+        selection
+    )
+    botslib.dirshouldbethere(os.path.dirname(selection_path))
+    cleaned_data = cleaned_data.copy()
+    cleaned_data['datefrom'] = str(cleaned_data.get('datefrom', '') or '')
+    cleaned_data['dateuntil'] = str(cleaned_data.get('dateuntil', '') or '')
+    with open(selection_path, 'w') as selectionf:
+        json.dump(cleaned_data, selectionf)
+    botsglobal.logger.debug('selection saved: %s', selection_path)
+    messages.add_message(
+        form.request, messages.INFO, _("Selection '%s' saved.") % selection)
+
+
+def load_selection(request, related_view):
+    """Load cleaned_data from json file"""
+    selection_path = os.path.join(
+        botsglobal.ini.get('directories', 'selections'),
+        str(request.user.id),
+        related_view,
+        request.GET.get('selection')
+    )
+    if os.path.isfile(selection_path):
+        with open(selection_path, 'r') as selectionf:
+            return json.load(selectionf)
+    return None
+
+
+def delete_selection(form):
+    """Delete selection file"""
+    selection = form.cleaned_data['selection']
+    selection_path = os.path.join(
+        botsglobal.ini.get('directories', 'selections'),
+        str(form.request.user.id),
+        form.related_view,
+        selection
+    )
+    if os.path.isfile(selection_path) and os.access(selection_path, os.W_OK):
+        try:
+            os.remove(selection_path)
+            botsglobal.logger.debug('selection deleted: %s', selection_path)
+            messages.add_message(
+                form.request, messages.INFO, _("Selection '%s' deleted.") % selection)
+            form.cleaned_data['selection'] = ''
+            return True
+        except:
+            pass
+    return False
 
 
 def safe_int(value):
@@ -33,46 +111,49 @@ def preparereport2view(post, runidta):
             terugpost['dateuntil'] = nextrun.ts
         except:
             terugpost['dateuntil'] = datetimeuntil()
+    terugpost['sortedby'] = 'ts'
     return terugpost
 
 
 def changepostparameters(post, soort):
     terugpost = post.copy()
+    terugpost.pop('selection', None)
     if soort == 'confirm2in':
-        for key in ['confirmtype', 'confirmed', 'fromchannel', 'tochannel']:
+        for key in ['confirmtype', 'confirmed']:
             terugpost.pop(key)
         terugpost['ineditype'] = terugpost.pop('editype')[0]
         terugpost['inmessagetype'] = terugpost.pop('messagetype')[0]
         # ~ terugpost['outeditype'] = ''
         # ~ terugpost['outmessagetype'] = ''
     elif soort == 'confirm2out':
-        for key in ['confirmtype', 'confirmed', 'fromchannel', 'tochannel']:
+        for key in ['confirmtype', 'confirmed', 'fromchannel']:
             terugpost.pop(key)
     elif soort == 'out2in':
         terugpost['outeditype'] = terugpost.pop('editype')[0]
         terugpost['outmessagetype'] = terugpost.pop('messagetype')[0]
-        # ~ terugpost['ineditype'] = ''
-        # ~ terugpost['inmessagetype'] = ''
+        terugpost['outfilename'] = terugpost.pop('filename')[0]
     elif soort == 'out2confirm':
         for key in ['lastrun']:
-            terugpost.pop(key)
+            terugpost.pop(key, None)
     elif soort == 'in2out':
         terugpost['editype'] = terugpost.pop('outeditype')[0]
         terugpost['messagetype'] = terugpost.pop('outmessagetype')[0]
+        terugpost['filename'] = terugpost.pop('outfilename')[0]
         for key in ['ineditype', 'inmessagetype']:
             terugpost.pop(key)
     elif soort == 'in2confirm':
         terugpost['editype'] = terugpost.pop('outeditype')[0]
         terugpost['messagetype'] = terugpost.pop('outmessagetype')[0]
         for key in ['lastrun', 'statust', 'ineditype', 'inmessagetype']:
-            terugpost.pop(key)
+            terugpost.pop(key, None)
     elif soort == '2process':
         # when going to process, most parameters are deleted.
         for key in list(terugpost.keys()):
             if key not in ['datefrom', 'dateuntil', 'lastrun', 'idroute']:  # keep these
                 terugpost.pop(key)
     elif soort == 'fromprocess':
-        pass  # is OK, all values are used
+        # is OK, all values are used
+        pass
     terugpost['sortedby'] = 'ts'
     terugpost['sortedasc'] = False
     terugpost['page'] = 1
@@ -92,9 +173,8 @@ def django_trace_origin(idta, where):
 
     def trace_recurse(ta_object):
         """
-        recursive
-       walk over ta_object's backward (to origin).
-       if condition is met, add the ta_object to a list
+        recursive walk over ta_object's backward (to origin).
+        If condition is met, add the ta_object to a list
         """
         for parent in get_parent(ta_object):
             donelijst.append(parent.idta)
@@ -121,8 +201,9 @@ def django_trace_origin(idta, where):
 
     donelijst = []
     teruglijst = []
-    ta_object = models.ta.objects.get(idta=idta)
-    trace_recurse(ta_object)
+    ta_object = models.ta.objects.filter(idta=idta).first()
+    if ta_object:
+        trace_recurse(ta_object)
     return teruglijst
 
 
@@ -313,12 +394,13 @@ def handlepagination(requestpost, cleaned_data):
     if 'first' in requestpost:
         cleaned_data['page'] = 1
     elif 'previous' in requestpost:
-        cleaned_data['page'] = cleaned_data['page'] - 1
+        cleaned_data['page'] -= 1
     elif 'next' in requestpost:
-        cleaned_data['page'] = cleaned_data['page'] + 1
+        cleaned_data['page'] += 1
     elif 'last' in requestpost:
         cleaned_data['page'] = sys.maxsize
-    elif 'order' in requestpost:  # change the sorting order
+    elif 'order' in requestpost:
+        # change the sorting order
         if requestpost['order'] == cleaned_data['sortedby']:
             # sort same row, but desc->asc etc
             cleaned_data['sortedasc'] = not cleaned_data['sortedasc']
@@ -343,43 +425,53 @@ def filterquery(query, org_cleaned_data, incoming=False, paginate=True):
     # copy because it it destroyed in setting up query
     cleaned_data = copy.copy(org_cleaned_data)
     # do not use this in query, use in paginator
-    page = cleaned_data.pop('page')
-    if 'dateuntil' in cleaned_data:
+    page = cleaned_data.pop('page', 1) or 1
+    limit = cleaned_data.pop(
+        'limit',
+        botsglobal.ini.getint('settings', 'limit', 30),
+    ) or botsglobal.ini.getint('settings', 'limit', 30)
+    cleaned_data.pop('refresh', None)
+    cleaned_data.pop('selection', None)
+    cleaned_data.pop('selection_name', None)
+    if cleaned_data.get('dateuntil'):
         query = query.filter(ts__lt=cleaned_data.pop('dateuntil'))
-    if 'datefrom' in cleaned_data:
+    if cleaned_data.get('datefrom'):
         query = query.filter(ts__gte=cleaned_data.pop('datefrom'))
-    if 'sortedby' in cleaned_data:
+    if cleaned_data.get('sortedby'):
         query = query.order_by(
             {True: '', False: '-'}[cleaned_data.pop('sortedasc')] + cleaned_data.pop('sortedby')
         )
-    if 'lastrun' in cleaned_data:
-        if cleaned_data.pop('lastrun'):
-            idtalastrun = getidtalastrun()
-            if idtalastrun:
-                # no result (=None): there are no filereports.
-                if incoming:
-                    # incoming detected: do other selection
-                    query = query.filter(reportidta=idtalastrun)
-                else:
-                    query = query.filter(idta__gt=idtalastrun)
-    if 'frompartner' in cleaned_data and cleaned_data['frompartner']:
+    if cleaned_data.pop('lastrun', None):
+        idtalastrun = getidtalastrun()
+        if idtalastrun:
+            # no result (=None): there are no filereports.
+            if incoming:
+                # incoming detected: do other selection
+                query = query.filter(reportidta=idtalastrun)
+            else:
+                query = query.filter(idta__gt=idtalastrun)
+    if cleaned_data.get('frompartner'):
         query = frompartnerquery(query, cleaned_data.pop('frompartner'))
-    if 'topartner' in cleaned_data and cleaned_data['topartner']:
+    if cleaned_data.get('topartner'):
         query = topartnerquery(query, cleaned_data.pop('topartner'))
-    if 'infilename' in cleaned_data and cleaned_data['infilename']:
+    if cleaned_data.get('infilename'):
         query = query.filter(infilename__contains=cleaned_data.pop('infilename'))
-    if 'filename' in cleaned_data and cleaned_data['filename']:
+    if cleaned_data.get('outfilename'):
+        query = query.filter(outfilename__contains=cleaned_data.pop('outfilename'))
+    if cleaned_data.get('filename'):
         query = query.filter(filename__contains=cleaned_data.pop('filename'))
     if cleaned_data.get('reference'):
         query = query.filter(reference__contains=cleaned_data.pop('reference'))
     if cleaned_data.get('errortext'):
         query = query.filter(errortext__contains=cleaned_data.pop('errortext'))
+    if cleaned_data.get('contenttype'):
+        query = query.filter(contenttype__contains=cleaned_data.pop('contenttype'))
     for key, value in list(cleaned_data.items()):
         if not value:
             del cleaned_data[key]
     query = query.filter(**cleaned_data)
     if paginate:
-        paginator = Paginator(query, botsglobal.ini.getint('settings', 'limit', 30))
+        paginator = Paginator(query, limit)
         try:
             return paginator.page(page)
         except (EmptyPage, InvalidPage):
@@ -388,8 +480,8 @@ def filterquery(query, org_cleaned_data, incoming=False, paginate=True):
             # change value in form as well
             org_cleaned_data['page'] = lastpage
             return paginator.page(lastpage)
-    else:  # do not use paginator; return everything
-        return query
+    # do not use paginator; return everything
+    return query
 
 
 def frompartnerquery(query, idpartner):

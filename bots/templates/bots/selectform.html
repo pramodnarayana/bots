@@ -1,67 +1,32 @@
 {% extends "admin/base.html" %}
 {% load i18n static %}
 
-{# 2019.05.03 LWA - Replace datetimepicker widget with this nice one:
-                    https://github.com/xdan/datetimepicker
-#}
 {% block extrahead %}
 {{ block.super }}
-<link rel="stylesheet" type="text/css" href="{% static "css/jquery.datetimepicker.min.css" %}">
-<script src="{% static "admin/js/vendor/jquery/jquery.min.js" %}"></script>
-<script src="{% static "js/jquery.datetimepicker.full.min.js" %}"></script>
-<script type="text/javascript">
-    $(function() {
-        $("#id_datefrom").datetimepicker({
-            format: 'Y-m-d H:i:s',
-            formatDate: 'Y-m-d',
-            formatTime: 'H:i',
-            step: 15,
-            yearStart: '{{ bots_mindate|date:"Y" }}',
-            yearEnd: '{{ bots_maxdate|date:"Y" }}',
-            minDate: '{{ bots_mindate|date:"Y-m-d" }}',
-            maxDate: '{{ bots_maxdate|date:"Y-m-d" }}',
-            dayOfWeekStart: 1,
-            //roundTime: 'round',
-            //roundTime: 'floor',
-            closeOnDateSelect: true,
-            onShow: function(ct) {
-               this.setOptions({
-                   maxDate: jQuery('#id_dateuntil').val()?jQuery('#id_dateuntil').val():false,
-               })
-            },
-        });
-        $("#id_dateuntil").datetimepicker({
-            format: 'Y-m-d H:i:s',
-            formatDate: 'Y-m-d',
-            formatTime: 'H:i',
-            step: 15,
-            yearStart: '{{ bots_mindate|date:"Y" }}',
-            yearEnd: '{{ bots_maxdate|date:"Y" }}',
-            minDate: '{{ bots_mindate|date:"Y-m-d" }}',
-            maxDate: '{{ bots_maxdate|date:"Y-m-d" }}',
-            dayOfWeekStart: 1,
-            closeOnDateSelect: true,
-            onShow: function(ct) {
-               this.setOptions({
-                   minDate: jQuery('#id_datefrom').val()?jQuery('#id_datefrom').val():false,
-               })
-            },
-        });
-    });
-</script>
+{% include "bots/timepicker.html" %}
+<style type="text/css">
+th, td {
+  padding: 4px;
+}
+</style>
 {% endblock %}
 
 {% block content %}
 <h1>{{ form.title }}</h1>
 <form action="{{ form.action }}" method="post">{% csrf_token %}
+    {{ form.selection }}{% if form.selection.value %} <button type="submit" name="deleteselection" class="botsheader middle" title="{% trans 'Delete selection' %}: {{ form.selection.value }}" value="{{ form.selection.value }}" style="font-size: 1.4em;" />🗑</button>{% endif %}
+    {{ form.selection_name }}<input type="submit" name="save" value="{% trans 'Save' %}" class="pad7" title="{% trans 'Save selection' %}" />
+
     <input type="submit" name="fromselect" value="{% trans 'Show selection' %}" />
-    <br/>
-    <p>&nbsp;{% trans 'Make your required selections below' %}:</p>
+    <br />{{ form.selection_name.errors }}
+    <h3>{% trans 'Parameters' %}:</h3>
     <table>
-        {{ form.as_table }}
+    {% for field in form %}
+        {% if field.is_hidden %}{{ field }}{% elif field.name == 'selection' %}{% elif field.name == 'selection_name' %}{% else %}
+        <tr><th class="middle">{{ field.label }}</th><td class="middle">{% include 'bots/botstable/clear_field.html' with submit=False icon=1 %}</td><td>{{ field }}{{ field.errors }}</td></tr>{% endif %}
+    {% endfor %}
     </table>
-    <br/>&nbsp;
-    <p></p>
+    <br />
     <input type="submit" name="fromselect" value="{% trans 'Show selection' %}" />
 </form>
 {% endblock %}

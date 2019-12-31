@@ -1,0 +1,45 @@
+{% load static %}
+{# 2019.05.03 LWA - https://github.com/xdan/datetimepicker #}
+<link rel="stylesheet" type="text/css" href="{% static "css/jquery.datetimepicker.min.css" %}">
+<script src="{% static "admin/js/vendor/jquery/jquery.min.js" %}"></script>
+<script src="{% static "js/jquery.datetimepicker.full.min.js" %}"></script>
+<script type="text/javascript">
+$(function() {
+    $("#id_datefrom").datetimepicker({
+        format: 'Y-m-d H:i:s',
+        formatDate: 'Y-m-d',
+        formatTime: 'H:i',
+        step: 15,
+        yearStart: '{{ bots_mindate|date:"Y" }}',
+        yearEnd: '{{ bots_maxdate|date:"Y" }}',
+        minDate: '{{ bots_mindate|date:"Y-m-d" }}',
+        maxDate: '{{ bots_maxdate|date:"Y-m-d" }}',
+        dayOfWeekStart: 1,
+        //roundTime: 'round',
+        //roundTime: 'floor',
+        closeOnDateSelect: true,
+        onShow: function(ct) {
+           this.setOptions({
+               maxDate: jQuery('#id_dateuntil').val()?jQuery('#id_dateuntil').val():false,
+           })
+        },
+    });
+    $("#id_dateuntil").datetimepicker({
+        format: 'Y-m-d H:i:s',
+        formatDate: 'Y-m-d',
+        formatTime: 'H:i',
+        step: 15,
+        yearStart: '{{ bots_mindate|date:"Y" }}',
+        yearEnd: '{{ bots_maxdate|date:"Y" }}',
+        minDate: '{{ bots_mindate|date:"Y-m-d" }}',
+        maxDate: '{{ bots_maxdate|date:"Y-m-d" }}',
+        dayOfWeekStart: 1,
+        closeOnDateSelect: true,
+        onShow: function(ct) {
+           this.setOptions({
+               minDate: jQuery('#id_datefrom').val()?jQuery('#id_datefrom').val():false,
+           })
+        },
+    });
+});
+</script>

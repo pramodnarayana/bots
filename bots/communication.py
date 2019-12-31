@@ -3,11 +3,11 @@ from __future__ import print_function
 
 import datetime
 import email
-import email.utils
-import email.generator
-import email.message
-import email.header
 import email.encoders
+import email.generator
+import email.header
+import email.message
+import email.utils
 import ftplib
 import fnmatch
 import glob

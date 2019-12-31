@@ -1,0 +1,8 @@
+<div style="position: absolute; white-space: pre;" id="err{{ row.idta }}">
+    {{ row.errortext|linebreaks }}
+</div>
+<script>
+(function() {
+    document.getElementById("tr{{ row.idta }}").style.height = (document.getElementById("tr{{ row.idta }}").clientHeight + document.getElementById("err{{ row.idta }}").clientHeight) + "px";
+})();
+</script>

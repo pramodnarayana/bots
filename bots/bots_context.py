@@ -23,6 +23,7 @@ def set_context(request):
             'webserver', 'environment_text_color', '#000000'
         )
         my_context['botslogo'] = botsglobal.ini.get('webserver', 'botslogo', 'bots/botslogo.html')
+        my_context['botsmenu'] = botsglobal.ini.get('webserver', 'botsmenu', 'bots/menu.html')
         my_context['bots_touchscreen'] = botsglobal.ini.getboolean(
             'webserver', 'bots_touchscreen', False
         )
@@ -70,13 +71,12 @@ def set_context(request):
         bots_http_path = 'home'
     my_context['bots_http_path'] = bots_http_path
 
-    if '/?select' in bots_http_path:
-        my_context['bots_mindate'] = datetime.datetime.strptime(
-            viewlib.datetimefrom(), viewlib.DT_FORMAT
-        )
-        my_context['bots_maxdate'] = datetime.datetime.strptime(
-            viewlib.datetimeuntil(), viewlib.DT_FORMAT
-        )
+    my_context['bots_mindate'] = datetime.datetime.strptime(
+        viewlib.datetimefrom(), viewlib.DT_FORMAT
+    )
+    my_context['bots_maxdate'] = datetime.datetime.strptime(
+        viewlib.datetimeuntil(), viewlib.DT_FORMAT
+    )
 
     # ***variables are set now for template use, eg {{ bots_environment_text }}
     return my_context

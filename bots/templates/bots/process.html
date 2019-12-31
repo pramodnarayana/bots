@@ -1,49 +1,75 @@
 {% extends "admin/base.html" %}
 {% load i18n static %}
 
+{% block extrahead %}
+{{ block.super }}
+{% include "bots/timepicker.html" %}
+<script type="text/javascript" src="{% static 'js/bots.js' %}"></script>
+<script type="text/javascript">window.onload = add_class_sortedby;</script>
+{% endblock %}
+
 {% block content %}
 <form action="{{ form.action }}" method="post">{% csrf_token %}
-    <input onClick="history.back()" type="button" value="{% trans 'Back' %}" />
+    {% include "bots/paginator.html" %}<br />
+    {% include 'bots/button_back_close.html' %}
+    {% include "bots/selector.html" %}
     <input type="submit" name="2select" value="{% trans 'Change selection' %}" />
     <input type="submit" name="2incoming" value="{% trans 'Incoming (same selection)' %}" />
     <input type="submit" name="2outgoing" value="{% trans 'Outgoing (same selection)' %}" />
-    {% include "bots/paginator.html" %}
-
+    {{ form.lastrun }} {{ form.lastrun.label }}
+    {% for hidden in form.hidden_fields %}
+        {{ hidden }}
+    {% endfor %}
+    {% if not perms.bots.change_mutex %}
+        {% include 'bots/botstable/hidden_field.html' with field=form.idroute %}
+        {% include 'bots/botstable/hidden_field.html' with field=form.fromchannel %}
+        {% include 'bots/botstable/hidden_field.html' with field=form.tochannel %}
+    {% endif %}
     <table id="botstable">
-        {% for hidden in form.hidden_fields %}
-            {{ hidden }}
-        {% endfor %}
         <thead>
             <tr>
+                <th id="th_filename"><button class="botsheader" type="submit" name="order" value="filename">{% trans 'Process' %}</button></th>
+                <th id="th_status"><button class="botsheader" type="submit" name="order" value="status">{% trans 'State' %}</button></th>
+                <th id="th_ts"><button class="botsheader" type="submit" name="order" value="ts">{% trans 'Date/time' %}</button></th>
+                {% if perms.bots.change_mutex %}
+                    {% include 'bots/botstable/thead_field.html' with field=form.idroute %}
+                    {% include 'bots/botstable/thead_field.html' with field=form.fromchannel %}
+                    {% include 'bots/botstable/thead_field.html' with field=form.tochannel %}
+                {% endif %}
+                <th id="th_errortext"><button class="botsheader" type="submit" name="order" value="errortext">{% trans 'Error' %}</button></th>
+            </tr>
+            <tr class="nowrap">
                 <th></th>
-                <th><button class="botsheader" type="submit" name="order" value="status" >{% trans 'State' %}</button></th>
-                <th><button class="botsheader" type="submit" name="order" value="idroute" >{% trans 'Route' %}</button></th>
-                <th><button class="botsheader" type="submit" name="order" value="ts" >{% trans 'Date/time' %}</button></th>
-                <th><button class="botsheader" type="submit" name="order" value="fromchannel" >{% trans 'FromChannel' %}</button></th>
-                <th><button class="botsheader" type="submit" name="order" value="tochannel" >{% trans 'ToChannel' %}</button></th>
-                <th><button class="botsheader" type="submit" name="order" value="filename" >{% trans 'Process' %}</button></th>
-                <th><button class="botsheader" type="submit" name="order" value="errortext" >{% trans 'Error' %}</button></th>
+                <th></th>
+                {% include 'bots/botstable/thead_datefields.html' %}
+                {% if perms.bots.change_mutex %}
+                    {% include 'bots/botstable/thead_filtered.html' with field=form.idroute %}
+                    {% include 'bots/botstable/thead_filtered.html' with field=form.fromchannel %}
+                    {% include 'bots/botstable/thead_filtered.html' with field=form.tochannel %}
+                {% endif %}
+                {% include 'bots/botstable/thead_textfield.html' with field=form.errortext %}
             </tr>
         </thead>
         <tbody>
         {% for row in queryset.object_list %}
             <tr class="{% cycle 'row1' 'row2' %} botstrstatus{{ row.statust }}">
-                <td>
+                <td class="nowrap pad0" style="cursor: pointer;">
                     <div class="dropdown">
-                        <img class="action" src="{% static "images/star.png" %}">
+                      {% if perms.bots.view_ta %}<a href="{% url 'bots:detail' %}/?inidta={{ row.idta }}" onclick="return popup(this, 1200, 600, '&_popup=1')" title="{% trans 'Details' %} {{ row.idta }}"><input type="button" value="{{ row.filename }}" class="pad4" /></a>
+		      {% else %}<input type="button" value="{{ row.filename }}" class="pad4" />{% endif %}
                     </div>
                 </td>
-                <td class="botsstatus{{ row.statust }}">{{row.get_statust_display}}</td>
-                <td>{{row.idroute}}</td>
-                <td class="nowrap">{{row.ts|date:"Y-m-d H:i:s"}}</td>
-                <td>{{row.fromchannel}}</td>
-                <td>{{row.tochannel}}</td>
-                <td>{{row.filename}}</td>
-                <td style="white-space: pre;">{{row.errortext}}</td>
+                <td class="botsstatus{{ row.statust }}">{{ row.get_statust_display }}</td>
+                {% include 'bots/botstable/td_ts.html' %}
+                {% if perms.bots.change_mutex %}
+                    <td>{{ row.idroute }}</td>
+                    <td>{{ row.fromchannel }}</td>
+                    <td>{{ row.tochannel }}</td>
+                {% endif %}
+                <td style="white-space: pre;">{{ row.errortext }}</td>
             </tr>
         {% endfor %}
         </tbody>
     </table>
 </form>
 {% endblock %}
-

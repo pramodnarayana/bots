@@ -2,10 +2,12 @@
 {% load i18n %}
 {% load botsfilters %}
 
+{% block title %}Bots {{ bots_environment_text }} {{ title }}{% endblock %}
+
 {% block content %}
 {% include 'bots/button_back_close.html' %}
 <table>
-    <tr><th>{% trans 'Date/time' %}</th><td class="nowrap">{{rootta.ts|date:"Y-m-d H:i:s"}}</td></tr>
+    <tr><th>{% trans 'Date/time' %}</th>{% include 'bots/botstable/td_ts.html' with row=rootta display_seconds=True %}</tr>
     {% with detaillist|last as lastta %}
     <tr>
       <th>{% trans 'Status' %}</th>
@@ -16,7 +18,7 @@
         {% endif %}
     </tr>
     {% endwith %}
-    <tr><th>{% trans 'Route' %}</th><td>{{rootta.idroute}}</td></tr>
+    <tr><th>{% trans 'Route' %}</th><th>{{ rootta.idroute }}</th></tr>
 </table>
 <table id="botstable">
     <thead>
@@ -44,7 +46,7 @@
     {% for row in detaillist %}
         <tr class="{% cycle 'row1' 'row2' %} botstrstatus{{ row.statust }}" id="tr{{ row.idta }}">
             <td class="nowrap">{{ row.ind }}</td>
-            <td class="nowrap" title="{{ row.idta }}">{{ row.get_status_display }}</td>
+	    <td class="nowrap" title="{{ row.idta }} at {{ row.ts|date:'d.m.Y H:i:s' }}">{{ row.get_status_display }}</td>
             {% if row.statust == 1 %}<td class="nowrap" style="">{{ row.statust_icon }} {{ row.get_statust_display }}
             <div style="position: absolute; white-space: pre-wrap;" class="botsstatus{{ row.statust }}" id="err{{ row.idta }}">
                 {{ row.errortext|linebreaks }}

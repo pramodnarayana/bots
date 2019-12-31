@@ -64,10 +64,11 @@ div#menu {
 	position:	absolute;
 	top:		3.6em;
 	height:		1.0em;
+	color:		#fff;
 	z-index:	99;
 }
 div#menu a {
-	color:      	#000000;
+	color:      	#fff;
 	text-decoration: none;
 	margin:	2px;
 }
@@ -109,10 +110,15 @@ div#menu ul:hover li a:hover {
 }
 /***********************************************************************/
 /**ACTION**************************************************************/
+div.fielddown {
+	width: 100%;
+}
+div.fielddown,
 div.dropdown {
 	position: relative;
 	float: left;
 }
+
 div.dropdown button {
     color: #666;
 }
@@ -126,10 +132,12 @@ div.dropdown ul {
 	top: 1px;
 	background: #efefef;
 }
+div.fielddown:hover ul,
 div.dropdown:hover ul {
 	visibility:visible;
 	z-index:598;
 }
+div.fielddown ul li,
 div.dropdown ul li {
 	list-style: none;
 }
@@ -140,6 +148,16 @@ div.dropdown:hover >button,
 div.dropdown ul li:hover,
 div.dropdown ul li button:hover {
 	color: #028;
+}
+div.fielddown ul {
+	list-style-type: none;
+	margin: 0;
+	padding: 0;
+	position: absolute;
+	visibility: hidden;
+	background: #efefef;
+	top: 100%;
+	left: 0;
 }
 /***********************************************************************/
 /**INFO**************************************************************/
@@ -179,6 +197,11 @@ div#changelist-filter:hover ul {
 	white-space:		nowrap;
 	color: 			#000000;
 	background:		transparent;
+	border-radius: 8px;
+}
+.botsheader:hover {
+	background-color: rgba(0,0,0,0.6);
+	color: #fff;
 }
 p.botsheader2 {
 	border-style:		none;
@@ -205,11 +228,17 @@ table#botstable {
 	border-collapse: collapse;
 	border-width: 0;
 }
-img.action {
-	width: 1em;
+table#botstable thead th {
+    text-transform: initial;
+    vertical-align: middle;
+    padding: 5px 5px;
 }
 table#botstable td {
-	line-height: 1em;
+	height: 1em;
+	padding: 2px;
+}
+img.action {
+	width: 1em;
 }
 .row1 {
 	background: white;
@@ -228,13 +257,58 @@ table thead th .text a {
     padding: 15px 5px 2px 5px;
 }
 
+.button,
+input[type=submit],
+input[type=button],
+.submit-row input,
+a.button {
+	margin: 1px;
+}
+div.fielddown:hover,
+.sortedby {
+	background: #ababab;
+}
+.filteredfield,
+input.filteredfield {
+	font-size: 12px;
+	padding: 6px;
+	background-color: rgba(0,0,0,0.6);
+	color: #fff;
+}
+input.filteredfield:hover {
+	background-color: rgba(180,180,180,0.6);
+	color: #333;
+}
+.pad0 {padding: 0px !important;}
+.pad1 {padding: 1px !important;}
+.pad2 {padding: 2px !important;}
+.pad3 {padding: 3px !important;}
+.pad4 {padding: 5px !important;}
+.pad5 {padding: 5px !important;}
+.pad6 {padding: 6px !important;}
+.pad7 {padding: 7px !important;}
+.pad8 {padding: 8px !important;}
+.pad9 {padding: 9px !important;}
+.pad10 {padding: 10px !important;}
+/************** Icons *********************/
+.icon,
+.delete_icon {
+	width: 20px;
+	vertical-align: middle;
+}
+.middle {
+	vertical-align: middle;
+}
+.center {
+	text-align: center;
+}
 /************** Status *********************/
 /*** File report Status 0:Open, 1:Error, 2:Stuck, 3:Done, 4:Resend ****/
-.botsstatus0, .botstrstatus0 {background: #b7b7b7; !important}
-.botsstatus1, .botstrstatus1 {background: #de7777; !important}
-.botsstatus2, .botstrstatus2 {background: #8e8a85; !important}
-.botsstatus3 {background: #77DD77; !important}
-.botsstatus4, .botstrstatus4 {background: #1919EB; !important}
+.botsstatus0, .botstrstatus0 {background: #b7b7b7 !important;}
+.botsstatus1, .botstrstatus1 {background: #de7777 !important;}
+.botsstatus2, .botstrstatus2 {background: #8e8a85 !important;}
+.botsstatus3 {background: #77DD77 !important;}
+.botsstatus4, .botstrstatus4 {background: #1919EB !important;}
 
 /* Django admin */
 .object-tools {

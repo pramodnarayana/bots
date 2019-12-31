@@ -1,28 +1,47 @@
 {% extends "admin/base.html" %}
 {% load i18n static %}
 
+{% block extrahead %}
+{{ block.super }}
+{% include "bots/timepicker.html" %}
+<script type="text/javascript" src="{% static 'js/bots.js' %}"></script>
+<script type="text/javascript">window.onload = add_class_sortedby;</script>
+{% endblock %}
+
 {% block content %}
 <form action="{{ form.action }}" method="post">{% csrf_token %}
-    <input onClick="history.back()" type="button" value="{% trans 'Back' %}" />
+    {% include "bots/paginator.html" %}<br />
+    {% include 'bots/button_back_close.html' %}
+    {% include "bots/selector.html" %}
     <input type="submit" name="2select" value="{% trans 'Change selection' %}" />
-    {% include "bots/paginator.html" %}
-
+    {% for hidden in form.hidden_fields %}
+        {{ hidden }}
+    {% endfor %}
     <table id="botstable">
-        {% for hidden in form.hidden_fields %}
-            {{ hidden }}
-        {% endfor %}
         <thead>
             <tr>
                 <th></th>
-                <th><button class="botsheader" type="submit" name="order" value="status" >{% trans 'State' %}</button></th>
-                <th><button class="botsheader" type="submit" name="order" value="ts" >{% trans 'Date/time' %}</button></th>
-                <th><button class="botsheader" type="submit" name="order" value="type" >{% trans 'Type' %}</button></th>
-                <th><button class="botsheader" type="submit" name="order" value="lastreceived" >{% trans '#in' %}</button></th>
-                <th><button class="botsheader" type="submit" name="order" value="send" >{% trans '#out' %}</button></th>
-                <th><button class="botsheader" >{% trans 'Size' %}</button></th>
-                <th><button class="botsheader" >{% trans 'Error' %}</button></th>
-                <th><button class="botsheader" >{% trans 'Commandline' %}</button></th>
-                <th><button class="botsheader" >{% trans 'Acceptance' %}</button></th>
+                {% include 'bots/botstable/thead_field.html' with field=form.status %}
+                <th id="th_ts"><button class="botsheader" type="submit" name="order" value="ts" >{% trans 'Date/time' %}</button></th>
+                <th id="th_type"><button class="botsheader" type="submit" name="order" value="type" >{% trans 'Type' %}</button></th>
+                <th id="th_lastreceived"><button class="botsheader" type="submit" name="order" value="lastreceived" >{% trans '#in' %}</button></th>
+                <th id="th_send"><button class="botsheader" type="submit" name="order" value="send" >{% trans '#out' %}</button></th>
+                <th id="th_filesize"><button class="botsheader" type="submit" name="order" value="filesize">{% trans 'Size' %}</button></th>
+                <th><button class="botsheader">{% trans 'Error' %}</button></th>
+                <th><button class="botsheader">{% trans 'Commandline' %}</button></th>
+                <th><button class="botsheader">{% trans 'Acceptance' %}</button></th>
+            </tr>
+            <tr class="nowrap">
+                <th></th>
+                {% include 'bots/botstable/thead_filtered.html' with field=form.status get_field_display=True %}
+                {% include 'bots/botstable/thead_datefields.html' %}
+                <th></th>
+                <th></th>
+                <th></th>
+                <th></th>
+                <th></th>
+                <th></th>
+                <th></th>
             </tr>
         </thead>
         <tbody>
@@ -30,48 +49,31 @@
             <tr class="{% cycle 'row1' 'row2' %}{% if row.status %} botstrstatus1{% endif %}">
                 <td>
                     <div class="dropdown">
-                      {% if user.is_superuser %}
-                        <a href="/logfiler/?engine={{ row.idta }}" title="{% trans 'View log' %} {{ row.idta }}" target="_blank">
-                          <img src="{% static "admin/img/icon-viewlink.svg" %}" style="width: 1.25em;"/>
-                        </a>
-                      {% else %}
-                          <img src="{% static "admin/img/icon-viewlink.svg" %}" style="width: 1.25em;"/>
-                      {% endif %}
+                        {% if user.is_staff %}{% include 'bots/link/logfiler.html' with logname='engine' value=row.idta %}
+                        {% else %}<img src="{% static 'admin/img/icon-viewlink.svg' %}" style="width: 1.25em;"/>
+                        {% endif %}
                         <ul>
-                            {% if row.status and not row.lasterror and not row.lastok and not row.lastopen %}
-                            <li><button class="botsheader" type="submit" name="report2commerrors" value="{{row.idta}}" >{% trans 'View out-communication errors' %}</button></li>
-			    {% endif %}
+                        {% if row.status and not row.lasterror and not row.lastok and not row.lastopen %}
+                            <li><button class="botsheader" type="submit" name="report2commerrors" value="{{ row.idta }}" >{% trans 'View out-communication errors' %}</button></li>
+                        {% endif %}
                         </ul>
                     </div>
                 </td>
                 <td>
                 {% if row.status %}
-                    {% if row.lasterror or row.lastok or row.lastopen %}
-                        <img src="{% static "admin/img/icon-no.svg" %}" style="width: 1.25em;"/>
-                    {% else %}
-                        <img src="{% static "admin/img/icon-alert.svg" %}" style="width: 1.25em;"/>
-                    {% endif %}
-                {% else %}
-                    <img src="{% static "admin/img/icon-yes.svg" %}" style="width: 1.25em;"/>
-                {% endif %}
+                    {% if row.lasterror or row.lastok or row.lastopen %}<img src="{% static 'admin/img/icon-no.svg' %}" style="width: 1.25em;"/>
+                    {% else %}<img src="{% static 'admin/img/icon-alert.svg' %}" style="width: 1.25em;"/>{% endif %}
+                {% else %}<img src="{% static 'admin/img/icon-yes.svg' %}" style="width: 1.25em;"/>{% endif %}
                 </td>
-                <td class="nowrap">{{row.ts|date:"Y-m-d H:i:s"}}</td>
+                {% include 'bots/botstable/td_ts.html' %}
                 <td>{{row.type}}</td>
-                <td>
-                {% if row.lastreceived %}
-		    <button type="submit" name="report2incoming" value="{{ row.idta }}" class="button" title="{% trans 'View incoming' %}">{{ row.lastreceived }}</button>
-                {% else %}
-		    {{row.lastreceived}}
-                {% endif %}
+                <td>{% if row.lastreceived %}<button type="submit" name="report2incoming" value="{{ row.idta }}" class="button" title="{% trans 'View incoming' %}">{{ row.lastreceived }}</button>
+                {% else %}{{ row.lastreceived }}{% endif %}
                 </td>
-                <td>
-                {% if row.send %}
-		    <button type="submit" name="report2outgoing" value="{{ row.idta }}" class="button" title="{% trans 'View outgoing' %}">{{ row.send }}</button>
-                {% else %}
-                    {{row.send}}
-                {% endif %}
+                <td>{% if row.send %}<button type="submit" name="report2outgoing" value="{{ row.idta }}" class="button" title="{% trans 'View outgoing' %}">{{ row.send }}</button>
+                {% else %}{{ row.send }}{% endif %}
                 </td>
-                <td class="nowrap">{% if row.filesize %}{{row.filesize|filesizeformat}}{% endif %}</td>
+                <td class="nowrap">{% if row.filesize %}{{ row.filesize|filesizeformat }}{% endif %}</td>
                 <td>
                     {% if row.lasterror %}
                       <button type="submit" name="report2errors" value="{{ row.idta }}" class="button" title="{% trans 'View file errors' %}">
@@ -95,11 +97,7 @@
                     {% endif %}
                 </td>
                 <td>{{ row.rsrv1 }}</td>
-                <td>{% if row.acceptance %}
-                        True
-                    {% else %}
-                        False
-                    {% endif %}
+                <td>{% if row.acceptance %}True{% else %}False{% endif %}
                 </td>
             </tr>
         {% endfor %}
