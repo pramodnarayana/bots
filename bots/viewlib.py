@@ -53,7 +53,7 @@ def save_selection(form):
     cleaned_data['dateuntil'] = str(cleaned_data.get('dateuntil', '') or '')
     with open(selection_path, 'w') as selectionf:
         json.dump(cleaned_data, selectionf)
-    botsglobal.logger.debug('selection saved: %s', selection_path)
+    botsglobal.logger.info('User selection saved: %s', selection_path)
     messages.add_message(
         form.request, messages.INFO, _("Selection '%s' saved.") % selection)
 
@@ -84,7 +84,7 @@ def delete_selection(form):
     if os.path.isfile(selection_path) and os.access(selection_path, os.W_OK):
         try:
             os.remove(selection_path)
-            botsglobal.logger.debug('selection deleted: %s', selection_path)
+            botsglobal.logger.info('User selection deleted: %s', selection_path)
             messages.add_message(
                 form.request, messages.INFO, _("Selection '%s' deleted.") % selection)
             form.cleaned_data['selection'] = ''
