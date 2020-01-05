@@ -1,44 +1,77 @@
-{% load static %}
 {# 2019.05.03 LWA - https://github.com/xdan/datetimepicker #}
+{% load i18n static %}
+{% get_current_language as LANGUAGE_CODE %}
 <link rel="stylesheet" type="text/css" href="{% static "css/jquery.datetimepicker.min.css" %}">
 <script src="{% static "admin/js/vendor/jquery/jquery.min.js" %}"></script>
 <script src="{% static "js/jquery.datetimepicker.full.min.js" %}"></script>
 <script type="text/javascript">
+jQuery.datetimepicker.setLocale('{{ LANGUAGE_CODE }}');
+var mindate = '{{ bots_mindate|date:"Y-m-d" }}';
+var maxdate = '{{ bots_maxdate|date:"Y-m-d" }}';
+var year_start = '{{ bots_mindate|date:"Y" }}';
+var year_end = '{{ bots_maxdate|date:"Y" }}';
 $(function() {
     $("#id_datefrom").datetimepicker({
+        allowBlank:true,
         format: 'Y-m-d H:i:s',
         formatDate: 'Y-m-d',
         formatTime: 'H:i',
         step: 15,
-        yearStart: '{{ bots_mindate|date:"Y" }}',
-        yearEnd: '{{ bots_maxdate|date:"Y" }}',
-        minDate: '{{ bots_mindate|date:"Y-m-d" }}',
-        maxDate: '{{ bots_maxdate|date:"Y-m-d" }}',
+        yearStart: year_start,
+        yearEnd: year_end,
+        minDate: mindate,
+        maxDate: maxdate,
         dayOfWeekStart: 1,
+        {% comment %}
+        //highlightedPeriods: [mindate + "," + maxdate + ",Bots period,background-color:#666;color:#fff;"],
         //roundTime: 'round',
         //roundTime: 'floor',
+        {% endcomment %}
         closeOnDateSelect: true,
         onShow: function(ct) {
-           this.setOptions({
-               maxDate: jQuery('#id_dateuntil').val()?jQuery('#id_dateuntil').val():false,
-           })
+            var datefrom = jQuery('#id_datefrom').val();
+            var dateuntil = jQuery('#id_dateuntil').val();
+            this.setOptions({
+                maxDate: dateuntil||maxdate?dateuntil||maxdate:false,
+            });
+            if (dateuntil.split(' ')[0] == datefrom.split(' ')[0]) {
+                this.setOptions({
+                    maxTime: dateuntil.split(' ')[1],
+                });
+            } else {
+                this.setOptions({
+                    maxTime: '23:59:59',
+                });
+            };
         },
     });
     $("#id_dateuntil").datetimepicker({
+        allowBlank: true,
         format: 'Y-m-d H:i:s',
         formatDate: 'Y-m-d',
         formatTime: 'H:i',
         step: 15,
-        yearStart: '{{ bots_mindate|date:"Y" }}',
-        yearEnd: '{{ bots_maxdate|date:"Y" }}',
-        minDate: '{{ bots_mindate|date:"Y-m-d" }}',
-        maxDate: '{{ bots_maxdate|date:"Y-m-d" }}',
+        yearStart: year_start,
+        yearEnd: year_end,
+        minDate: mindate,
+        maxDate: maxdate,
         dayOfWeekStart: 1,
         closeOnDateSelect: true,
         onShow: function(ct) {
-           this.setOptions({
-               minDate: jQuery('#id_datefrom').val()?jQuery('#id_datefrom').val():false,
-           })
+            var datefrom = jQuery('#id_datefrom').val();
+            var dateuntil = jQuery('#id_dateuntil').val();
+            this.setOptions({
+               minDate: datefrom||mindate?datefrom||mindate:false,
+            });
+            if (dateuntil.split(' ')[0] == datefrom.split(' ')[0]) {
+                this.setOptions({
+                    minTime: datefrom.split(' ')[1],
+                });
+            } else {
+                this.setOptions({
+                    minTime: '00:00:00',
+                });
+            };
         },
     });
 });

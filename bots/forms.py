@@ -66,11 +66,11 @@ class BotsForm(django.forms.Form):
     selection = django.forms.ChoiceField(choices=[], required=False, initial='')
 
     datefrom.widget.attrs.update(
-        size='15', title=datefrom.label,
+        size='15', title=datefrom.label, placeholder=datefrom.label,
         onkeydown="if (event.keyCode == 13) { this.form.submit(); return false; }",
     )
     dateuntil.widget.attrs.update(
-        size='15', title=dateuntil.label,
+        size='15', title=dateuntil.label, placeholder=dateuntil.label,
         onkeydown="if (event.keyCode == 13) { this.form.submit(); return false; }",
     )
 
@@ -385,11 +385,11 @@ class ConfirmForm(BotsForm):
     reference = django.forms.CharField(required=False, label=_('Reference'), max_length=70)
 
     filename.widget.attrs.update(
-        placeholder=_('File'), size='8',
+        placeholder=_('File'), size='10',
         onkeydown="if (event.keyCode == 13) { this.form.submit(); return false; }",
     )
     reference.widget.attrs.update(
-        placeholder=_('Enter reference'), size='15',
+        placeholder=_('Enter reference'), size='12',
         onkeydown="if (event.keyCode == 13) { this.form.submit(); return false; }",
     )
 

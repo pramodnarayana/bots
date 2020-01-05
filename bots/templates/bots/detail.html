@@ -1,8 +1,12 @@
 {% extends "admin/base.html" %}
-{% load i18n %}
+{% load i18n static %}
 {% load botsfilters %}
 
 {% block title %}Bots {{ bots_environment_text }} {{ title }}{% endblock %}
+
+{% block extrahead %}{{ block.super }}
+<script type="text/javascript" src="{% static 'js/bots.js' %}"></script>
+{% endblock %}
 
 {% block content %}
 {% include 'bots/button_back_close.html' %}
@@ -18,7 +22,7 @@
         {% endif %}
     </tr>
     {% endwith %}
-    <tr><th>{% trans 'Route' %}</th><th>{{ rootta.idroute }}</th></tr>
+    <tr><th>{% trans 'Route' %}</th><th>{% include 'bots/link/change_route.html' with idroute=rootta.idroute %}</th></tr>
 </table>
 <table id="botstable">
     <thead>
@@ -46,9 +50,9 @@
     {% for row in detaillist %}
         <tr class="{% cycle 'row1' 'row2' %} botstrstatus{{ row.statust }}" id="tr{{ row.idta }}">
             <td class="nowrap">{{ row.ind }}</td>
-	    <td class="nowrap" title="{{ row.idta }} at {{ row.ts|date:'d.m.Y H:i:s' }}">{{ row.get_status_display }}</td>
-            {% if row.statust == 1 %}<td class="nowrap" style="">{{ row.statust_icon }} {{ row.get_statust_display }}
-            <div style="position: absolute; white-space: pre-wrap;" class="botsstatus{{ row.statust }}" id="err{{ row.idta }}">
+	    <td class="nowrap" title="{{ row.ts|date:'d.m.Y  H:i:s' }}   index: {{ row.idta }}">{{ row.get_status_display }}</td>
+            {% if row.statust == 1 %}<td class="nowrap botsstatus{{ row.statust }}">{{ row.statust_icon }} {{ row.get_statust_display }}
+            <div style="position: absolute; white-space: pre-wrap;" class="botstrstatus{{ row.statust }}" id="err{{ row.idta }}">
                 {{ row.errortext|linebreaks }}
             </div>
             <script>
@@ -60,11 +64,11 @@
             {% else %}
             <td class="nowrap">{{ row.statust_icon }}{% if row.statust != 3 %} {{ row.get_statust_display }}{% endif %}</td>
             {% endif %}
-            <td><a href="/filer/?action=this&amp;idta={{ row.idta }}" target="_blank" class="botslink" title="{{ row.filename }}"{% if is_popup %} onclick="window.open('/filer/?action=this&amp;idta={{ row.idta }}', '{% trans 'View file' %} {{ row.idta }}', 'width=1000, height=600'); return false;"{% endif %}>{{ row.filename|shortpath }}</a></td>
+            <td>{% include 'bots/link/filer.html' with idta=row.idta filename=row.filename popup=True %}</td>
             <td>{{row.nrmessages}}</td>
             <td class="nowrap">{{row.editype}}</td>
             <td class="nowrap">{{row.messagetype}}</td>
-            <td class="nowrap">{{row.channel}}</td>
+            <td class="nowrap">{% include 'bots/link/change_channel.html' with channel=row.channel %}</td>
             <td class="nowrap">{{row.frompartner}}</td>
             <td class="nowrap">{{row.topartner}}</td>
             <td>{{row.reference}}</td>
@@ -72,7 +76,9 @@
             <td>{{row.charset}}</td>
             <td>{{row.contenttype}}</td>
             <td>{{row.alt}}</td>
-            <td>{{row.divtext}}</td>
+            <td class="nowrap">
+            {% if row.status == 320 and perms.bots.change_mutex %}{% include 'bots/link/translate.html' with messagetype=row.messagetype tscript=row.divtext tscript_link=True admin_link=True %}</td>
+            {% else %}{{ row.divtext }}{% endif %}</td>
             <td>{{row.testindicator}}</td>
         </tr>
     {% endfor %}

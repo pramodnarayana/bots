@@ -2,8 +2,7 @@
 {% load i18n static %}
 {% load botsfilters %}
 
-{% block extrahead %}
-{{ block.super }}
+{% block extrahead %}{{ block.super }}
 {% include "bots/timepicker.html" %}
 <script type="text/javascript" src="{% static 'js/bots.js' %}"></script>
 <script type="text/javascript">window.onload = add_class_sortedby;</script>
@@ -32,8 +31,6 @@
         {% include 'bots/botstable/hidden_field.html' with field=form.errortext %}
         {% include 'bots/botstable/hidden_field.html' with field=form.idroute %}
         {% include 'bots/botstable/hidden_field.html' with field=form.tochannel %}
-        {% include 'bots/botstable/hidden_field.html' with field=form.editype %}
-        {% include 'bots/botstable/hidden_field.html' with field=form.messagetype %}
     {% endif %}
     {{ form.errors }}
     <table id="botstable">
@@ -48,9 +45,9 @@
                 <th id="th_numberofresends"><button class="botsheader" type="submit" name="order" value="numberofresends">{% trans '#send' %}</button></th>
                 <th id="th_filename"><button class="botsheader" type="submit" name="order" value="filename">{% trans 'File' %}</button></th>
                 <th id="th_nrmessages"><button class="botsheader" type="submit" name="order" value="nrmessages">{% trans '#mes' %}</button></th>
+                {% include 'bots/botstable/thead_field.html' with field=form.editype %}
+                {% include 'bots/botstable/thead_field.html' with field=form.messagetype %}
                 {% if perms.bots.change_mutex %}
-                    {% include 'bots/botstable/thead_field.html' with field=form.editype %}
-                    {% include 'bots/botstable/thead_field.html' with field=form.messagetype %}
                     {% include 'bots/botstable/thead_field.html' with field=form.idroute %}
                     {% include 'bots/botstable/thead_field.html' with field=form.tochannel %}
                 {% endif %}
@@ -68,9 +65,9 @@
                 <th></th>
                 {% include 'bots/botstable/thead_textfield.html' with field=form.filename %}
                 <th></th>
+                {% include 'bots/botstable/thead_filtered.html' with field=form.editype %}
+                {% include 'bots/botstable/thead_filtered.html' with field=form.messagetype %}
                 {% if perms.bots.change_mutex %}
-                    {% include 'bots/botstable/thead_filtered.html' with field=form.editype %}
-                    {% include 'bots/botstable/thead_filtered.html' with field=form.messagetype %}
                     {% include 'bots/botstable/thead_filtered.html' with field=form.idroute %}
                     {% include 'bots/botstable/thead_filtered.html' with field=form.tochannel %}
                 {% endif %}
@@ -106,9 +103,9 @@
                 <td class="nowrap">{{ row.numberofresends }}</td>
                 <td>{% include 'bots/link/filer.html' with idta=row.idta filename=row.filename %}</td>
                 <td>{{ row.nrmessages }}</td>
+                <td class="nowrap">{{ row.editype }}</td>
+                <td class="nowrap">{{ row.messagetype }}</td>
                 {% if perms.bots.change_mutex %}
-                    <td class="nowrap">{{ row.editype }}</td>
-                    <td class="nowrap">{{ row.messagetype }}</td>
                     <td class="nowrap">{% include 'bots/link/change_route.html' with idroute=row.idroute %}</td>
                     <td class="nowrap">{% include 'bots/link/change_channel.html' with channel=row.tochannel %}</td>
                 {% endif %}

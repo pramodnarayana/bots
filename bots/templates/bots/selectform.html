@@ -23,7 +23,7 @@ th, td {
     <table>
     {% for field in form %}
         {% if field.is_hidden %}{{ field }}{% elif field.name == 'selection' %}{% elif field.name == 'selection_name' %}{% else %}
-        <tr><th class="middle">{{ field.label }}</th><td class="middle">{% include 'bots/botstable/clear_field.html' with submit=False icon=1 %}</td><td>{{ field }}{{ field.errors }}</td></tr>{% endif %}
+	<tr><th class="middle">{{ field.label }}</th><td class="middle">{% if field.name != 'lastrun' %}{% include 'bots/botstable/clear_field.html' with submit=False %}{% endif %}</td><td>{{ field }}{{ field.errors }}</td></tr>{% endif %}
     {% endfor %}
     </table>
     <br />

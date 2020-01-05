@@ -2,8 +2,7 @@
 {% load i18n static %}
 {% load botsfilters %}
 
-{% block extrahead %}
-{{ block.super }}
+{% block extrahead %}{{ block.super }}
 {% include "bots/timepicker.html" %}
 <script type="text/javascript" src="{% static 'js/bots.js' %}"></script>
 <script type="text/javascript">window.onload = add_class_sortedby;</script>
@@ -24,8 +23,6 @@
         {% include 'bots/botstable/hidden_field.html' with field=form.idroute %}
         {% include 'bots/botstable/hidden_field.html' with field=form.fromchannel %}
         {% include 'bots/botstable/hidden_field.html' with field=form.tochannel %}
-        {% include 'bots/botstable/hidden_field.html' with field=form.editype %}
-        {% include 'bots/botstable/hidden_field.html' with field=form.messagetype %}
     {% endif %}
     {{ form.errors }}
     <table id="botstable">
@@ -34,35 +31,35 @@
                 <th></th>
                 <th id="th_ts"><button class="botsheader" type="submit" name="order" value="ts">{% trans 'Date/time' %}</button></th>
                 <th id="th_filename"><button class="botsheader" type="submit" name="order" value="filename" >{% trans 'File' %}</button></th>
+                <th id="th_reference"><button class="botsheader" type="submit" name="order" value="reference" >{% trans 'Reference' %}</button></th>
                 {% include 'bots/botstable/thead_field.html' with field=form.confirmtype %}
                 <th><button class="botsheader" >{% trans 'ConfirmFile' %}</button></th>
+                {% include 'bots/botstable/thead_field.html' with field=form.editype %}
+                {% include 'bots/botstable/thead_field.html' with field=form.messagetype %}
                 {% if perms.bots.change_mutex %}
-                    {% include 'bots/botstable/thead_field.html' with field=form.editype %}
-                    {% include 'bots/botstable/thead_field.html' with field=form.messagetype %}
                     {% include 'bots/botstable/thead_field.html' with field=form.idroute %}
                     {% include 'bots/botstable/thead_field.html' with field=form.fromchannel %}
                     {% include 'bots/botstable/thead_field.html' with field=form.tochannel %}
                 {% endif %}
                 {% include 'bots/botstable/thead_field.html' with field=form.frompartner %}
                 {% include 'bots/botstable/thead_field.html' with field=form.topartner %}
-                <th id="th_reference"><button class="botsheader" type="submit" name="order" value="reference" >{% trans 'Reference' %}</button></th>
             </tr>
             <tr class="nowrap">
                 <th></th>
                 {% include 'bots/botstable/thead_datefields.html' %}
                 {% include 'bots/botstable/thead_textfield.html' with field=form.filename %}
+                {% include 'bots/botstable/thead_textfield.html' with field=form.reference %}
                 {% include 'bots/botstable/thead_filtered.html' with field=form.confirmtype %}
                 <th></th>
+                {% include 'bots/botstable/thead_filtered.html' with field=form.editype %}
+                {% include 'bots/botstable/thead_filtered.html' with field=form.messagetype %}
                 {% if perms.bots.change_mutex %}
-                    {% include 'bots/botstable/thead_filtered.html' with field=form.editype %}
-                    {% include 'bots/botstable/thead_filtered.html' with field=form.messagetype %}
                     {% include 'bots/botstable/thead_filtered.html' with field=form.idroute %}
                     {% include 'bots/botstable/thead_filtered.html' with field=form.fromchannel %}
                     {% include 'bots/botstable/thead_filtered.html' with field=form.tochannel %}
                 {% endif %}
                 {% include 'bots/botstable/thead_filtered.html' with field=form.frompartner %}
                 {% include 'bots/botstable/thead_filtered.html' with field=form.topartner %}
-                {% include 'bots/botstable/thead_textfield.html' with field=form.reference %}
             </tr>
         </thead>
         <tbody>
@@ -78,18 +75,20 @@
                 </td>
                 {% include 'bots/botstable/td_ts.html' %}
                 <td>{% include 'bots/link/filer.html' with idta=row.idta filename=row.filename %}</td>
+                <td class="nowrap">{{ row.reference }}</td>
                 <td>{{ row.confirmtype }}</td>
                 <td>{% if row.confirmidta > 0 %}{% include 'bots/link/filer.html' with idta=row.confirmidta %}
                     {% elif row.confirmidta %}{% trans 'Manual confirm' %}{% endif %}
                 </td>
                 <td class="nowrap">{{ row.editype }}</td>
                 <td class="nowrap">{{ row.messagetype }}</td>
-                <td class="nowrap">{{ row.idroute }}</td>
-                <td class="nowrap">{{ row.fromchannel }}</td>
-                <td class="nowrap">{{ row.tochannel }}</td>
+                {% if perms.bots.change_mutex %}
+                    <td class="nowrap">{{ row.idroute }}</td>
+                    <td class="nowrap">{{ row.fromchannel }}</td>
+                    <td class="nowrap">{{ row.tochannel }}</td>
+                {% endif %}
                 <td class="nowrap">{{ row.frompartner }}</td>
                 <td class="nowrap">{{ row.topartner }}</td>
-                <td class="nowrap">{{ row.reference }}</td>
             </tr>
         {% endfor %}
         </tbody>
