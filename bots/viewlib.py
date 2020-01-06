@@ -103,6 +103,7 @@ def safe_int(value):
 
 def preparereport2view(post, runidta):
     terugpost = post.copy()
+    terugpost.pop('selection', None)
     thisrun = models.report.objects.filter(idta=runidta).first()
     if thisrun:
         terugpost['datefrom'] = thisrun.ts
