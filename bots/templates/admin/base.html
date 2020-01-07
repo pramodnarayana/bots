@@ -3,8 +3,7 @@
 
 {% block title %}Bots {{ bots_environment_text }} {{ bots_http_path }}{% endblock %}
 
-{% block extrahead %}
-{{ block.super }}
+{% block extrahead %}{{ block.super }}
 <link rel="icon" type="image/png" href="{% static "images/favicon.ico" %}">
 <link rel="stylesheet" type="text/css" href="{% static "css/bots.css" %}">
 {% endblock %}
@@ -12,12 +11,12 @@
 {% block branding %}
 {% include botslogo %}
 {% include botsmenu %}
+{% if bots_environment_text %}<div id="environment">
+  <div style="{{ bots_environment_text_style }}">{{ bots_environment_text }}</div>
+</div>{% endif %}
 {% endblock %}
 
 {% block content %}
-<div id="environment">
-  <div style="color:{{ bots_environment_text_color }}">{{ bots_environment_text }}</div>
-</div>
 {% endblock %}
 
 {% block breadcrumbs %}

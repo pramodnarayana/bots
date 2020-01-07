@@ -19,8 +19,9 @@ def set_context(request):
         my_context['bots_environment_text'] = botsglobal.ini.get(
             'webserver', 'environment_text', ' '
         )
-        my_context['bots_environment_text_color'] = botsglobal.ini.get(
-            'webserver', 'environment_text_color', '#000000'
+        my_context['bots_environment_text_style'] = botsglobal.ini.get(
+            'webserver', 'environment_text_style', 'color:%s' % botsglobal.ini.get(
+                'webserver', 'environment_text_color', '#000')
         )
         my_context['botslogo'] = botsglobal.ini.get('webserver', 'botslogo', 'bots/botslogo.html')
         my_context['botsmenu'] = botsglobal.ini.get('webserver', 'botsmenu', 'bots/menu.html')
