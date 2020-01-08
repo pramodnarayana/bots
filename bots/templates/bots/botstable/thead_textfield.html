@@ -1,5 +1,5 @@
-{% load i18n static %}
+{% load i18n %}
 <th{% if field.value %} class="filteredfield"{% endif %}>
-    {{ field }}{% if show_submit != False %}<input class="filteredfield" type="submit" value="▸" title="{% trans 'Submit' %}" />{% endif %}
+    {{ field }}{% if show_submit != False %}{% include 'bots/botstable/submit.html' %}{% endif %}
     {% include 'bots/botstable/clear_field.html' %}
 </th>
