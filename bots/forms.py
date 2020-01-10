@@ -8,12 +8,9 @@ from django.utils.translation import ugettext as _
 from .botsconfig import SPLITUP, TRANSLATED
 from . import botsglobal
 from . import models
+from .models import reverse_lazy
 from . import viewlib
 
-if django.get_version() > '2':
-    from django.urls import reverse_lazy
-else:
-    from django.core.urlresolvers import reverse_lazy
 
 HIDDENINPUT = django.forms.widgets.HiddenInput
 

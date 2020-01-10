@@ -5,8 +5,8 @@
 		<a {% if not bots_touchscreen %} href="{% url 'bots:home' %}" {% endif %} >{% trans 'Home' %}</a>
 		<li><a href="{% url 'bots:home' %}">{% trans 'Home' %}{% if not bots_touchscreen %} *{% endif %}</a></li>
 		<li><a href="https://bots.readthedocs.io/en/latest/guide-for-botsmonitor/">{% trans 'Help' %}</a></li>
-		<li><a href="{% url 'logout' %}">{% trans 'Log out' %}</a></li>
 		<li><a href="{% url 'password_change' %}">{% trans 'Change password' %}</a></li>
+		<li><a href="{% url 'logout' %}">{% trans 'Log out' %}</a></li>
 	</ul>
 	{% if perms.bots.view_filereport %}
 	<ul>
@@ -20,8 +20,8 @@
 		<li><a href="{% url 'bots:process' %}/?lastrun=1" >{% trans 'Process Errors' %}</a></li>
 	</ul>
 	<ul>
-		{% if perms.bots.view_report %}<a {% if not bots_touchscreen %} href="{% url 'bots:reports' %}/?lastrun=0" {% endif %} >{% trans 'All runs' %}</a>
-		<li><a href="{% url 'bots:reports' %}/?lastrun=0" >{% trans 'Report (per run)' %}{% if not bots_touchscreen %} *{% endif %}</a></li>
+		{% if perms.bots.view_report %}<a {% if not bots_touchscreen %}href="{% url 'bots:reports' %}"{% endif %}>{% trans 'All runs' %}</a>
+		<li><a href="{% url 'bots:reports' %}" >{% trans 'Report (per run)' %}{% if not bots_touchscreen %} *{% endif %}</a></li>
 		{% else %}{% trans 'All runs' %}
 		{% endif %}
 		<li><a href="{% url 'bots:incoming' %}/?lastrun=0" >{% trans 'Incoming' %}</a></li>
@@ -43,8 +43,8 @@
 		<li><a href="{% url 'bots:document' %}/?select">{% trans 'Document' %}{% if not bots_touchscreen %} *{% endif %}</a></li>
 		{% endif %}
 		<li><a href="{% url 'bots:outgoing' %}/?select">{% trans 'Outgoing' %}</a></li>
-		<li><a href="{% url 'bots:process' %}/?select">{% trans 'Process Errors' %}</a></li>
 		<li><a href="{% url 'bots:confirm' %}/?select">{% trans 'Confirmations' %}</a></li>
+		<li><a href="{% url 'bots:process' %}/?select">{% trans 'Process Errors' %}</a></li>
 	</ul>
 	{% endif %}
 	{% if user.is_staff %}

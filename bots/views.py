@@ -70,6 +70,7 @@ def index(request):
     return django.shortcuts.render(request, 'admin/base.html')
 
 
+@login_required
 def home(request):
     return django.shortcuts.render(request, 'bots/about.html', {'botsinfo': botslib.botsinfo()})
 
@@ -174,10 +175,10 @@ def reports(request):
     query = models.report.objects.all()
     pquery = viewlib.filterquery(query, cleaned_data)
     form = forms.ViewReports(initial=cleaned_data, request=request)
-    return django.shortcuts.render(
-        request, form.template,
-        {'form': form, 'queryset': pquery, 'title': _('Reports')}
-    )
+    context = {'form': form, 'queryset': pquery, 'title': _('Reports')}
+    if cleaned_data.get('selection'):
+        context['title'] += ': %s' % cleaned_data.get('selection')
+    return django.shortcuts.render(request, form.template, context)
 
 
 @login_required
@@ -197,15 +198,12 @@ def incoming(request):
             return django.shortcuts.render(request, form.template, {'form': form})
         else:
             # from menu:run->incoming
-            # print('XXXXXX1', repr(request.GET))
-            lastrun = bool(viewlib.safe_int(request.GET.get('lastrun', 0)))
-            idroute = request.GET.get('idroute')
             cleaned_data = {
                 'page': 1,
                 'sortedby': 'idta',
                 'sortedasc': False,
-                'lastrun': lastrun,
-                'idroute': idroute,
+                'lastrun': bool(viewlib.safe_int(request.GET.get('lastrun', 0))),
+                'idroute': request.GET.get('idroute'),
             }
         # go to default incoming-query using these default parameters
     else:
@@ -297,10 +295,14 @@ def incoming(request):
     query = models.filereport.objects.all()
     pquery = viewlib.filterquery(query, cleaned_data, incoming=True)
     form = forms.ViewIncoming(initial=cleaned_data, request=request)
-    return django.shortcuts.render(
-        request, form.template,
-        {'form': form, 'queryset': pquery, 'title': _('Incoming')}
-    )
+    context = {'form': form, 'queryset': pquery, 'title': _('Incoming')}
+    if cleaned_data.get('selection'):
+        context['title'] += ': %s' % cleaned_data.get('selection')
+    elif cleaned_data.get('idroute'):
+        context['title'] += ' - route: %s' % cleaned_data.get('idroute')
+    if cleaned_data.get('lastrun'):
+        context['title'] += ' - lastrun'
+    return django.shortcuts.render(request, form.template, context)
 
 
 @login_required
@@ -406,10 +408,12 @@ def outgoing(request):
     query = models.ta.objects.filter(status=EXTERNOUT)
     pquery = viewlib.filterquery(query, cleaned_data)
     form = forms.ViewOutgoing(initial=cleaned_data, request=request)
-    return django.shortcuts.render(
-        request, form.template,
-        {'form': form, 'queryset': pquery, 'title': _('Outgoing')}
-    )
+    context = {'form': form, 'queryset': pquery, 'title': _('Outgoing')}
+    if cleaned_data.get('selection'):
+        context['title'] += ': %s' % cleaned_data.get('selection')
+    if cleaned_data.get('lastrun'):
+        context['title'] += ' - lastrun'
+    return django.shortcuts.render(request, form.template, context)
 
 
 @login_required
@@ -482,10 +486,16 @@ def document(request):
     pquery = viewlib.filterquery(query, cleaned_data)
     viewlib.trace_document(pquery)
     form = forms.ViewDocument(initial=cleaned_data, request=request)
-    return django.shortcuts.render(
-        request, form.template,
-        {'form': form, 'queryset': pquery, 'title': _('Documents')}
-    )
+    context = {'form': form, 'queryset': pquery, 'title': _('Documents')}
+    if cleaned_data.get('status') == SPLITUP:
+        context['title'] = _('Document-in')
+    elif cleaned_data.get('status') == TRANSLATED:
+        context['title'] = _('Document-out')
+    if cleaned_data.get('selection'):
+        context['title'] += ': %s' % cleaned_data.get('selection')
+    if cleaned_data.get('lastrun'):
+        context['title'] += ' - lastrun'
+    return django.shortcuts.render(request, form.template, context)
 
 
 @login_required
@@ -559,10 +569,10 @@ def process(request):
     query = models.ta.objects.filter(status=PROCESS, statust=ERROR)
     pquery = viewlib.filterquery(query, cleaned_data)
     form = forms.ViewProcess(initial=cleaned_data, request=request)
-    return django.shortcuts.render(
-        request, form.template,
-        {'form': form, 'queryset': pquery, 'title': _('Process')}
-    )
+    context = {'form': form, 'queryset': pquery, 'title': _('Process')}
+    if cleaned_data.get('selection'):
+        context['title'] += ': %s' % cleaned_data.get('selection')
+    return django.shortcuts.render(request, form.template, context)
 
 
 @login_required
@@ -686,10 +696,10 @@ def confirm(request):
     query = models.ta.objects.filter(confirmasked=True)
     pquery = viewlib.filterquery(query, cleaned_data)
     form = forms.ViewConfirm(initial=cleaned_data, request=request)
-    return django.shortcuts.render(
-        request, form.template,
-        {'form': form, 'queryset': pquery, 'title': _('Confirmations')}
-    )
+    context = {'form': form, 'queryset': pquery, 'title': _('Confirmations')}
+    if cleaned_data.get('selection'):
+        context['title'] += ': %s' % cleaned_data.get('selection')
+    return django.shortcuts.render(request, form.template, context)
 
 
 @login_required

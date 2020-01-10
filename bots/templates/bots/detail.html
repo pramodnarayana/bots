@@ -1,8 +1,5 @@
 {% extends "admin/base.html" %}
 {% load i18n static %}
-{% load botsfilters %}
-
-{% block title %}Bots {{ bots_environment_text }} {{ title }}{% endblock %}
 
 {% block extrahead %}{{ block.super }}
 <script type="text/javascript" src="{% static 'js/bots.js' %}"></script>

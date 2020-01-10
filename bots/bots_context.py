@@ -4,6 +4,7 @@ import datetime
 
 from . import botsglobal
 from . import models
+from .models import reverse_lazy
 from . import viewlib
 
 
@@ -61,7 +62,7 @@ def set_context(request):
 
     # bots_http_path is used in name of browser-window; this is derived from url/path
     bots_http_path = request.get_full_path()
-    if bots_http_path.startswith('/admin/bots/'):
+    if bots_http_path.startswith(str(reverse_lazy('admin:app_list', kwargs={'app_label': 'bots'}))):
         bots_http_path = bots_http_path[12:]
     else:
         bots_http_path = bots_http_path[1:]
