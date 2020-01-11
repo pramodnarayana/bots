@@ -79,8 +79,8 @@ def home(request):
 @permission_required('bots.view_report', login_url='/')
 def reports(request):
     if request.method == 'GET':
-        if request.GET.get('selection'):
-            cleaned_data = viewlib.load_selection(request, forms.SelectReports.related_view)
+        cleaned_data = viewlib.load_selection(request, forms.SelectReports)
+        if cleaned_data:
             form = forms.SelectReports(cleaned_data, request=request)
             if 'select' in request.GET or not form.is_valid():
                 return django.shortcuts.render(request, form.template, {'form': form})
@@ -185,8 +185,8 @@ def reports(request):
 @permission_required('bots.view_filereport', login_url='/')
 def incoming(request):
     if request.method == 'GET':
-        if request.GET.get('selection'):
-            cleaned_data = viewlib.load_selection(request, forms.SelectIncoming.related_view)
+        cleaned_data = viewlib.load_selection(request, forms.SelectIncoming)
+        if cleaned_data:
             form = forms.SelectIncoming(cleaned_data, request=request)
             if 'select' in request.GET or not form.is_valid():
                 return django.shortcuts.render(request, form.template, {'form': form})
@@ -309,8 +309,8 @@ def incoming(request):
 @permission_required('bots.view_filereport', login_url='/')
 def outgoing(request):
     if request.method == 'GET':
-        if request.GET.get('selection'):
-            cleaned_data = viewlib.load_selection(request, forms.SelectOutgoing.related_view)
+        cleaned_data = viewlib.load_selection(request, forms.SelectOutgoing)
+        if cleaned_data:
             form = forms.SelectOutgoing(cleaned_data, request=request)
             if 'select' in request.GET or not form.is_valid():
                 return django.shortcuts.render(request, form.template, {'form': form})
@@ -420,8 +420,8 @@ def outgoing(request):
 @permission_required('bots.view_ta', login_url='/')
 def document(request):
     if request.method == 'GET':
-        if request.GET.get('selection'):
-            cleaned_data = viewlib.load_selection(request, forms.SelectDocument.related_view)
+        cleaned_data = viewlib.load_selection(request, forms.SelectDocument)
+        if cleaned_data:
             form = forms.SelectDocument(cleaned_data, request=request)
             if 'select' in request.GET or not form.is_valid():
                 return django.shortcuts.render(request, form.template, {'form': form})
@@ -502,8 +502,8 @@ def document(request):
 @permission_required('bots.view_filereport', login_url='/')
 def process(request):
     if request.method == 'GET':
-        if request.GET.get('selection'):
-            cleaned_data = viewlib.load_selection(request, forms.SelectProcess.related_view)
+        cleaned_data = viewlib.load_selection(request, forms.SelectProcess)
+        if cleaned_data:
             form = forms.SelectProcess(cleaned_data, request=request)
             if 'select' in request.GET or not form.is_valid():
                 return django.shortcuts.render(request, form.template, {'form': form})
@@ -619,8 +619,8 @@ def detail(request):
 @permission_required('bots.view_filereport', login_url='/')
 def confirm(request):
     if request.method == 'GET':
-        if request.GET.get('selection'):
-            cleaned_data = viewlib.load_selection(request, forms.SelectConfirm.related_view)
+        cleaned_data = viewlib.load_selection(request, forms.SelectConfirm)
+        if cleaned_data:
             form = forms.SelectConfirm(cleaned_data, request=request)
             if 'select' in request.GET or not form.is_valid():
                 return django.shortcuts.render(request, form.template, {'form': form})
