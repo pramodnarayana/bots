@@ -66,7 +66,15 @@ def save_selection(form):
 
 
 def load_selection(request, form, selection='default'):
-    """Load cleaned_data selection from json file"""
+    """
+    Load cleaned_data from json file
+
+    :return: dict
+    """
+    if not request.GET.get('selection'):
+        for arg in ['lastrun', 'select', 'status', 'idroute']:
+            if arg in request.GET.keys():
+                return None
     selection = request.GET.get('selection', selection)
     if selection:
         selection_path = os.path.join(
