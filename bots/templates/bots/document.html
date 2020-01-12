@@ -42,6 +42,7 @@
                 {% endif %}
                 {% include 'bots/botstable/thead_field.html' with field=form.frompartner %}
                 {% include 'bots/botstable/thead_field.html' with field=form.topartner %}
+                <th id="th_filesize"><button class="botsheader" type="submit" name="order" value="filesize">{% trans 'Size' %}</button></th>
             </tr>
             <tr class="nowrap">
                 {% include 'bots/botstable/thead_filtered.html' with field=form.status get_field_display=True numeric_choices=True %}
@@ -59,6 +60,7 @@
                 {% endif %}
                 {% include 'bots/botstable/thead_filtered.html' with field=form.frompartner %}
                 {% include 'bots/botstable/thead_filtered.html' with field=form.topartner %}
+                <th></th>
             </tr>
         </thead>
         <tbody>
@@ -93,6 +95,7 @@
                 {% endif %}
                 <td class="nowrap">{{ row.frompartner }}</td>
                 <td class="nowrap">{{ row.topartner }}</td>
+                <td class="nowrap">{% if row.filesize %}{{ row.filesize|filesizeformat }}{% endif %}</td>
             </tr>
         {% endfor %}
         </tbody>
