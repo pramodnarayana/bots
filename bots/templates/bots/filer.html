@@ -43,7 +43,7 @@ pre {
 <div>
 {% for ta in idtas %}
 	<div id="navbar{{ forloop.counter }}" class="navbar">
-	<table border="1" cellpadding="3" cellspacing="0">
+	<table border="1" cellpadding="3" cellspacing="0" class="nowrap">
 	<tr>
 	<td width="90px" align="center">{% if ta.has_previous %}<a href="{% url 'bots:filer' %}/?action=previous{% if display %}&amp;display={{ display }}{% endif %}&amp;idta={{ ta.idta }}">{% trans 'Previous' %}</a>{% endif %}</td>
 	<td width="90px" align="center">{% if ta.has_next %}<a href="{% url 'bots:filer' %}/?action=next{% if display %}&amp;display={{ display }}{% endif %}&amp;idta={{ ta.idta }}">{% trans 'Next' %}</a>{% endif %}</td>
