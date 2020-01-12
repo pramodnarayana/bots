@@ -366,10 +366,10 @@ class ConfirmForm(BotsForm):
         label=_('Confirm Type'),
     )
     confirmed = django.forms.ChoiceField(
-        choices=[('0', _('All runs')), ('1', _('Current run')), ('2', _('Last run'))],
+        choices=[models.DEFAULT_ENTRY, ('0', _('Pending ...')), ('1', _('Confirmed'))],
         required=False,
         initial='0',
-        label=_('Confirmed'),
+        label=_('Confirmation'),
     )
     idroute = django.forms.ChoiceField(choices=[], required=False, initial='', label=_('Route'))
     editype = django.forms.ChoiceField(choices=models.EDITYPESLIST, required=False)
