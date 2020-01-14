@@ -950,6 +950,7 @@ class filereport(models.Model):
 
     class Meta:
         db_table = 'filereport'
+        ordering = ['-idta']
 
     def statust_icon(self):
         return mark_safe(
@@ -1010,6 +1011,7 @@ class report(models.Model):
 
     class Meta:
         db_table = 'report'
+        ordering = ['-idta']
 
     def delete(self, *args, **kwargs):
         """Delete linked files (engine logs)"""
@@ -1080,6 +1082,7 @@ class ta(models.Model):
 
     class Meta:
         db_table = 'ta'
+        ordering = ['-idta']
         managed = False
 
     def statust_icon(self):
