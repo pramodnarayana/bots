@@ -50,7 +50,7 @@ def save_selection(form):
     if not selection:
         selection = 'default'
         if os.path.isfile(get_selection_path(form, selection)) or cleaned_data.get('datefrom') \
-                or cleaned_data.get('dateuntil') or cleaned_data.get('lastrun'):
+                or cleaned_data.get('dateuntil'):
             selection = datetime.datetime.now().strftime('%Y%m%d_%H%M%S')
     cleaned_data['selection'] = selection
     selection_path = get_selection_path(form, selection)
@@ -84,7 +84,6 @@ def load_selection(request, form, selection='default'):
         if os.path.isfile(selection_path):
             with open(selection_path, 'r') as selectionf:
                 return json.load(selectionf)
-        return {'selection': selection}
     return None
 
 
