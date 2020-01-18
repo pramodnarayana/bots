@@ -24,6 +24,8 @@
         {% include 'bots/botstable/hidden_field.html' with field=form.fromchannel %}
         {% include 'bots/botstable/hidden_field.html' with field=form.tochannel %}
     {% endif %}
+    {% include 'bots/botstable/hidden_field.html' with field=form.idta %}
+    {{ form.errors }}
     <table id="botstable">
         <thead>
             <tr>
@@ -54,7 +56,7 @@
             <tr class="{% cycle 'row1' 'row2' %} botstrstatus{{ row.statust }}">
                 <td class="nowrap pad0" style="cursor: pointer;">
                     <div class="dropdown">
-                      {% if perms.bots.view_ta %}<a href="{% url 'bots:detail' %}/?inidta={{ row.idta }}" onclick="return popup(this, 1200, 600, '&_popup=1')" title="{% trans 'Details' %} {{ row.idta }}"><input type="button" value="{{ row.filename }}" class="pad4" /></a>
+                      {% if perms.bots.view_ta %}<a href="{% url 'bots:detail' %}/?inidta={{ row.idta }}" onclick="return popup(this, 1200, 600, '&_popup=1')" title="{% trans 'View details' %}: {{ row.idta }}"><input type="button" value="{{ row.filename }}" class="pad4" /></a>
 		      {% else %}<input type="button" value="{{ row.filename }}" class="pad4" />{% endif %}
                     </div>
                 </td>

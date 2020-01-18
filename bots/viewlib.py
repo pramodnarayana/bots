@@ -71,10 +71,8 @@ def load_selection(request, form, selection='default'):
 
     :return: dict
     """
-    if not request.GET.get('selection'):
-        for arg in ['lastrun', 'select', 'status', 'idroute']:
-            if arg in request.GET.keys():
-                return None
+    if not request.GET.get('selection') and request.GET:
+        return None
     selection = request.GET.get('selection', selection)
     if selection:
         selection_path = os.path.join(
@@ -86,6 +84,7 @@ def load_selection(request, form, selection='default'):
         if os.path.isfile(selection_path):
             with open(selection_path, 'r') as selectionf:
                 return json.load(selectionf)
+        return {'selection': selection}
     return None
 
 
@@ -130,7 +129,8 @@ def preparereport2view(post, runidta):
 
 def changepostparameters(post, soort):
     terugpost = post.copy()
-    terugpost.pop('selection', None)
+    for key in ['selection', 'idta']:
+        terugpost.pop(key, None)
     if soort == 'confirm2in':
         for key in ['confirmtype', 'confirmed']:
             terugpost.pop(key)
@@ -443,16 +443,15 @@ def filterquery(query, org_cleaned_data, incoming=False, paginate=True):
         'limit',
         botsglobal.ini.getint('settings', 'limit', 30),
     ) or botsglobal.ini.getint('settings', 'limit', 30)
-    cleaned_data.pop('refresh', None)
-    cleaned_data.pop('selection', None)
-    cleaned_data.pop('selection_name', None)
+    for key in ['refresh', 'selection', 'selection_name']:
+        cleaned_data.pop(key, None)
     if cleaned_data.get('dateuntil'):
         query = query.filter(ts__lt=cleaned_data.pop('dateuntil'))
     if cleaned_data.get('datefrom'):
         query = query.filter(ts__gte=cleaned_data.pop('datefrom'))
     if cleaned_data.get('sortedby'):
         query = query.order_by(
-            {True: '', False: '-'}[cleaned_data.pop('sortedasc')] + cleaned_data.pop('sortedby')
+            {True: '', False: '-'}[cleaned_data.pop('sortedasc', False)] + cleaned_data.pop('sortedby')
         )
     if cleaned_data.pop('lastrun', None):
         idtalastrun = getidtalastrun()

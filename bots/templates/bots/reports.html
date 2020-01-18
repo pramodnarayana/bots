@@ -16,6 +16,8 @@
     {% for hidden in form.hidden_fields %}
         {{ hidden }}
     {% endfor %}
+    {% include 'bots/botstable/hidden_field.html' with field=form.idta %}
+    {{ form.errors }}
     <table id="botstable">
         <thead>
             <tr>

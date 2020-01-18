@@ -78,26 +78,31 @@ def home(request):
 @login_required
 @permission_required('bots.view_report', login_url='/')
 def reports(request):
+    context = {'title': _('Reports')}
     if request.method == 'GET':
         cleaned_data = viewlib.load_selection(request, forms.SelectReports)
         if cleaned_data:
-            form = forms.SelectReports(cleaned_data, request=request)
-            if 'select' in request.GET or not form.is_valid():
-                return django.shortcuts.render(request, form.template, {'form': form})
-            cleaned_data = form.cleaned_data
+            context['form'] = formin = forms.SelectReports(cleaned_data, request=request)
+            if 'select' in request.GET or not formin.is_valid():
+                return django.shortcuts.render(request, formin.template, context)
+            cleaned_data = formin.cleaned_data
         elif 'select' in request.GET:
             # from menu:select->reports
-            form = forms.SelectReports(request=request)
+            context['form'] = form = forms.SelectReports(request=request)
             # go to the SelectReports form
-            return django.shortcuts.render(request, form.template, {'form': form})
+            return django.shortcuts.render(request, form.template, context)
         else:
             # from menu:run->report
-            # go to default report-query using these default parameters
-            cleaned_data = {
-                'page': 1,
-                'sortedby': 'idta',
-                'sortedasc': False,
-            }
+            context['form'] = formin = forms.ViewReports(request.GET, request=request)
+            if not formin.is_valid():
+                return django.shortcuts.render(request, formin.template, context)
+            cleaned_data = {'page': 1, 'sortedby': 'idta', 'sortedasc': False}
+            if formin.cleaned_data.get('idta'):
+                cleaned_data.update({
+                    'idta': formin.cleaned_data['idta'],
+                    'datefrom': '', 'dateuntil': '',
+                })
+        # go to default report-query
     else:
         # request.method == 'POST'
         if 'report2incoming' in request.POST:
@@ -134,48 +139,38 @@ def reports(request):
             newpost['statust'] = ERROR
             request.POST = newpost
             return outgoing(request)
-        if 'fromselect' in request.POST:
+        if 'selection_name' in request.POST:
             # from SelectReports form
-            formin = forms.SelectReports(request.POST, request=request)
+            context['form'] = formin = forms.SelectReports(request.POST, request=request)
             if not formin.is_valid():
-                return django.shortcuts.render(request, formin.template, {'form': formin})
+                return django.shortcuts.render(request, formin.template, context)
+            if 'save' in request.POST or request.POST.get('selection_name') \
+                    or 'deleteselection' in request.POST:
+                if 'deleteselection' in request.POST:
+                    # delete selection
+                    viewlib.delete_selection(formin)
+                elif 'save' in request.POST or request.POST.get('selection_name'):
+                    # Save selection
+                    viewlib.save_selection(formin)
+                context['form'] = form = forms.SelectReports(formin.cleaned_data, request=request)
+                return django.shortcuts.render(request, form.template, context)
             # go to default report-query using parameters from select screen
-
-        elif 'save' in request.POST or request.POST.get('selection_name') \
-                or 'deleteselection' in request.POST:
-            formin = forms.SelectReports(request.POST, request=request)
-            if not formin.is_valid():
-                return django.shortcuts.render(request, formin.template, {'form': formin})
-            if 'deleteselection' in request.POST:
-                # delete selection
-                viewlib.delete_selection(formin)
-                if 'selection_name' in request.POST:
-                    formin = forms.SelectReports(formin.cleaned_data, request=request)
-                    return django.shortcuts.render(request, formin.template, {'form': formin})
-            elif 'save' in request.POST or request.POST.get('selection_name'):
-                # Save selection
-                viewlib.save_selection(formin)
-                if 'selection_name' in request.POST:
-                    formin = forms.SelectReports(formin.cleaned_data, request=request)
-                    return django.shortcuts.render(request, formin.template, {'form': formin})
-            # go to default report-query using posted parameters
         else:
             # from ViewReports form
-            formin = forms.ViewReports(request.POST, request=request)
+            context['form'] = formin = forms.ViewReports(request.POST, request=request)
             if not formin.is_valid():
-                return django.shortcuts.render(request, formin.template, {'form': formin})
+                return django.shortcuts.render(request, formin.template, context)
             if '2select' in request.POST:
                 # from ViewReports form using button change selection
-                form = forms.SelectReports(formin.cleaned_data, request=request)
-                return django.shortcuts.render(request, form.template, {'form': form})
+                context['form'] = form = forms.SelectReports(formin.cleaned_data, request=request)
+                return django.shortcuts.render(request, form.template, context)
             # from ViewReports, next page etc
             viewlib.handlepagination(request.POST, formin.cleaned_data)
         cleaned_data = formin.cleaned_data
     # normal report-query with parameters
     query = models.report.objects.all()
-    pquery = viewlib.filterquery(query, cleaned_data)
-    form = forms.ViewReports(initial=cleaned_data, request=request)
-    context = {'form': form, 'queryset': pquery, 'title': _('Reports')}
+    context['queryset'] = viewlib.filterquery(query, cleaned_data)
+    context['form'] = form = forms.ViewReports(initial=cleaned_data, request=request)
     if cleaned_data.get('selection'):
         context['title'] += ': %s' % cleaned_data.get('selection')
     return django.shortcuts.render(request, form.template, context)
@@ -184,27 +179,35 @@ def reports(request):
 @login_required
 @permission_required('bots.view_filereport', login_url='/')
 def incoming(request):
+    context = {'title': _('Incoming')}
     if request.method == 'GET':
         cleaned_data = viewlib.load_selection(request, forms.SelectIncoming)
         if cleaned_data:
-            form = forms.SelectIncoming(cleaned_data, request=request)
-            if 'select' in request.GET or not form.is_valid():
-                return django.shortcuts.render(request, form.template, {'form': form})
-            cleaned_data = form.cleaned_data
+            context['form'] = formin = forms.SelectIncoming(cleaned_data, request=request)
+            if 'select' in request.GET or not formin.is_valid():
+                return django.shortcuts.render(request, formin.template, context)
+            cleaned_data = formin.cleaned_data
         elif 'select' in request.GET:
             # from menu:select->incoming
-            form = forms.SelectIncoming(request=request)
+            context['form'] = form = forms.SelectIncoming(request=request)
             # go to the SelectIncoming form
-            return django.shortcuts.render(request, form.template, {'form': form})
+            return django.shortcuts.render(request, form.template, context)
         else:
             # from menu:run->incoming
-            cleaned_data = {
-                'page': 1,
-                'sortedby': 'idta',
-                'sortedasc': False,
-                'lastrun': bool(viewlib.safe_int(request.GET.get('lastrun', 0))),
-                'idroute': request.GET.get('idroute'),
-            }
+            context['form'] = formin = forms.ViewOutgoing(request.GET, request=request)
+            if not formin.is_valid():
+                return django.shortcuts.render(request, formin.template, context)
+            cleaned_data = {'page': 1, 'sortedby': 'idta', 'sortedasc': False}
+            if formin.cleaned_data.get('idta'):
+                cleaned_data.update({
+                    'idta': formin.cleaned_data['idta'],
+                    'datefrom': '', 'dateuntil': '',
+                })
+            else:
+                cleaned_data.update({
+                    'lastrun': bool(viewlib.safe_int(request.GET.get('lastrun', 0))),
+                    'idroute': request.GET.get('idroute'),
+                })
         # go to default incoming-query using these default parameters
     else:
         # request.method == 'POST'
@@ -220,39 +223,31 @@ def incoming(request):
             # from ViewIncoming form, using button 'confirm (same selection)'
             request.POST = viewlib.changepostparameters(request.POST, soort='in2confirm')
             return confirm(request)
-        if 'fromselect' in request.POST:
+        if 'selection_name' in request.POST:
             # from SelectIncoming form
-            formin = forms.SelectIncoming(request.POST, request=request)
+            context['form'] = formin = forms.SelectIncoming(request.POST, request=request)
             if not formin.is_valid():
-                return django.shortcuts.render(request, formin.template, {'form': formin})
+                return django.shortcuts.render(request, formin.template, context)
+            if 'save' in request.POST or request.POST.get('selection_name') \
+                    or 'deleteselection' in request.POST:
+                if 'deleteselection' in request.POST:
+                    # delete selection
+                    viewlib.delete_selection(formin)
+                else:
+                    # Save selection
+                    viewlib.save_selection(formin)
+                context['form'] = form = forms.SelectIncoming(formin.cleaned_data, request=request)
+                return django.shortcuts.render(request, form.template, context)
             # go to default query using parameters from select screen
-        elif 'save' in request.POST or request.POST.get('selection_name') \
-                or 'deleteselection' in request.POST:
-            formin = forms.SelectIncoming(request.POST, request=request)
-            if not formin.is_valid():
-                return django.shortcuts.render(request, formin.template, {'form': formin})
-            if 'deleteselection' in request.POST:
-                # delete selection
-                viewlib.delete_selection(formin)
-                if 'selection_name' in request.POST:
-                    formin = forms.SelectIncoming(formin.cleaned_data, request=request)
-                    return django.shortcuts.render(request, formin.template, {'form': formin})
-            elif 'save' in request.POST or request.POST.get('selection_name'):
-                # Save selection
-                viewlib.save_selection(formin)
-                if 'selection_name' in request.POST:
-                    formin = forms.SelectIncoming(formin.cleaned_data, request=request)
-                    return django.shortcuts.render(request, formin.template, {'form': formin})
-            # go to default query using posted parameters
         else:
             # from ViewIncoming form, check this form first
-            formin = forms.ViewIncoming(request.POST, request=request)
+            context['form'] = formin = forms.ViewIncoming(request.POST, request=request)
             if not formin.is_valid():
-                return django.shortcuts.render(request, formin.template, {'form': formin})
+                return django.shortcuts.render(request, formin.template, context)
             if '2select' in request.POST:
                 # from ViewIncoming form using button change selection
-                form = forms.SelectIncoming(formin.cleaned_data, request=request)
-                return django.shortcuts.render(request, form.template, {'form': form})
+                context['form'] = form = forms.SelectIncoming(formin.cleaned_data, request=request)
+                return django.shortcuts.render(request, form.template, context)
             if request.POST.get('delete'):
                 # from ViewIncoming form using star delete
                 if request.user.has_perm('bots.delete_filereport'):
@@ -293,9 +288,8 @@ def incoming(request):
         cleaned_data = formin.cleaned_data
     # normal incoming-query with parameters
     query = models.filereport.objects.all()
-    pquery = viewlib.filterquery(query, cleaned_data, incoming=True)
-    form = forms.ViewIncoming(initial=cleaned_data, request=request)
-    context = {'form': form, 'queryset': pquery, 'title': _('Incoming')}
+    context['queryset'] = viewlib.filterquery(query, cleaned_data, incoming=True)
+    context['form'] = form = forms.ViewIncoming(initial=cleaned_data, request=request)
     if cleaned_data.get('selection'):
         context['title'] += ': %s' % cleaned_data.get('selection')
     elif cleaned_data.get('idroute'):
@@ -308,25 +302,33 @@ def incoming(request):
 @login_required
 @permission_required('bots.view_filereport', login_url='/')
 def outgoing(request):
+    context = {'title': _('Outgoing')}
     if request.method == 'GET':
         cleaned_data = viewlib.load_selection(request, forms.SelectOutgoing)
         if cleaned_data:
-            form = forms.SelectOutgoing(cleaned_data, request=request)
-            if 'select' in request.GET or not form.is_valid():
-                return django.shortcuts.render(request, form.template, {'form': form})
-            cleaned_data = form.cleaned_data
+            context['form'] = formin = forms.SelectOutgoing(cleaned_data, request=request)
+            if 'select' in request.GET or not formin.is_valid():
+                return django.shortcuts.render(request, formin.template, context)
+            cleaned_data = formin.cleaned_data
         elif 'select' in request.GET:
             # from menu:select->outgoing
-            form = forms.SelectOutgoing(request=request)
-            return django.shortcuts.render(request, form.template, {'form': form})
+            context['form'] = form = forms.SelectOutgoing(request=request)
+            return django.shortcuts.render(request, form.template, context)
         else:
             # from menu:run->outgoing
-            cleaned_data = {
-                'page': 1,
-                'sortedby': 'idta',
-                'sortedasc': False,
-                'lastrun': bool(viewlib.safe_int(request.GET.get('lastrun', 0))),
-            }
+            context['form'] = formin = forms.ViewOutgoing(request.GET, request=request)
+            if not formin.is_valid():
+                return django.shortcuts.render(request, formin.template, context)
+            cleaned_data = {'page': 1, 'sortedby': 'idta', 'sortedasc': False}
+            if formin.cleaned_data.get('idta'):
+                cleaned_data.update({
+                    'idta': formin.cleaned_data['idta'],
+                    'datefrom': '', 'dateuntil': '',
+                })
+            else:
+                cleaned_data.update({
+                    'lastrun': bool(viewlib.safe_int(request.GET.get('lastrun', 0))),
+                })
         # go to default outgoing-query using these default parameters
     else:
         # request.method == 'POST'
@@ -342,39 +344,31 @@ def outgoing(request):
             # from ViewOutgoing form, using button 'confirm (same selection)'
             request.POST = viewlib.changepostparameters(request.POST, soort='out2confirm')
             return confirm(request)
-        if 'fromselect' in request.POST:
+        if 'selection_name' in request.POST:
             # from SelectOutgoing form
-            formin = forms.SelectOutgoing(request.POST, request=request)
+            context['form'] = formin = forms.SelectOutgoing(request.POST, request=request)
             if not formin.is_valid():
-                return django.shortcuts.render(request, formin.template, {'form': formin})
+                return django.shortcuts.render(request, formin.template, context)
+            if 'save' in request.POST or request.POST.get('selection_name') \
+                    or 'deleteselection' in request.POST:
+                if 'deleteselection' in request.POST:
+                    # delete selection
+                    viewlib.delete_selection(formin)
+                else:
+                    # Save selection
+                    viewlib.save_selection(formin)
+                context['form'] = form = forms.SelectOutgoing(formin.cleaned_data, request=request)
+                return django.shortcuts.render(request, form.template, context)
             # go to default outgoing-query using parameters from select screen
-        elif 'save' in request.POST or request.POST.get('selection_name') \
-                or 'deleteselection' in request.POST:
-            formin = forms.SelectOutgoing(request.POST, request=request)
-            if not formin.is_valid():
-                return django.shortcuts.render(request, formin.template, {'form': formin})
-            if 'deleteselection' in request.POST:
-                # delete selection
-                viewlib.delete_selection(formin)
-                if 'selection_name' in request.POST:
-                    formin = forms.SelectOutgoing(formin.cleaned_data, request=request)
-                    return django.shortcuts.render(request, formin.template, {'form': formin})
-            elif 'save' in request.POST or request.POST.get('selection_name'):
-                # Save selection
-                viewlib.save_selection(formin)
-                if 'selection_name' in request.POST:
-                    formin = forms.SelectOutgoing(formin.cleaned_data, request=request)
-                    return django.shortcuts.render(request, formin.template, {'form': formin})
-            # go to default query using posted parameters
         else:
             # from ViewOutgoing form, check this form first
-            formin = forms.ViewOutgoing(request.POST, request=request)
+            context['form'] = formin = forms.ViewOutgoing(request.POST, request=request)
             if not formin.is_valid():
-                return django.shortcuts.render(request, formin.template, {'form': formin})
+                return django.shortcuts.render(request, formin.template, context)
             if '2select' in request.POST:
                 # from ViewOutgoing form using button change selection
-                form = forms.SelectOutgoing(formin.cleaned_data, request=request)
-                return django.shortcuts.render(request, form.template, {'form': form})
+                context['form'] = form = forms.SelectOutgoing(formin.cleaned_data, request=request)
+                return django.shortcuts.render(request, form.template, context)
             if 'retransmit' in request.POST and request.user.has_perm('bots.change_mutex'):
                 # from ViewOutgoing form using star resend
                 ta_object = models.ta.objects.get(idta=viewlib.safe_int(request.POST['retransmit']))
@@ -406,9 +400,8 @@ def outgoing(request):
         cleaned_data = formin.cleaned_data
     # normal outgoing-query with parameters
     query = models.ta.objects.filter(status=EXTERNOUT)
-    pquery = viewlib.filterquery(query, cleaned_data)
-    form = forms.ViewOutgoing(initial=cleaned_data, request=request)
-    context = {'form': form, 'queryset': pquery, 'title': _('Outgoing')}
+    context['queryset'] = viewlib.filterquery(query, cleaned_data)
+    context['form'] = form = forms.ViewOutgoing(initial=cleaned_data, request=request)
     if cleaned_data.get('selection'):
         context['title'] += ': %s' % cleaned_data.get('selection')
     if cleaned_data.get('lastrun'):
@@ -419,56 +412,63 @@ def outgoing(request):
 @login_required
 @permission_required('bots.view_ta', login_url='/')
 def document(request):
+    context = {'title': _('Documents')}
+    # context['is_popup'] = cleaned_data['is_popup']
     if request.method == 'GET':
         cleaned_data = viewlib.load_selection(request, forms.SelectDocument)
         if cleaned_data:
-            form = forms.SelectDocument(cleaned_data, request=request)
-            if 'select' in request.GET or not form.is_valid():
-                return django.shortcuts.render(request, form.template, {'form': form})
-            cleaned_data = form.cleaned_data
+            context['form'] = formin = forms.SelectDocument(cleaned_data, request=request)
+            if 'select' in request.GET or not formin.is_valid():
+                return django.shortcuts.render(request, formin.template, context)
+            cleaned_data = formin.cleaned_data
         elif 'select' in request.GET:
             # from menu:select->document
-            form = forms.SelectDocument(request=request)
-            return django.shortcuts.render(request, form.template, {'form': form})
+            context['form'] = form = forms.SelectDocument(request=request)
+            return django.shortcuts.render(request, form.template, context)
         else:
+            context['form'] = formin = forms.ViewDocument(request.GET, request=request)
+            if not formin.is_valid():
+                return django.shortcuts.render(request, formin.template, context)
             cleaned_data = {'page': 1, 'sortedby': 'idta', 'sortedasc': False}
-            cleaned_data['lastrun'] = bool(viewlib.safe_int(request.GET.get('lastrun', 0)))
-            cleaned_data['status'] = viewlib.safe_int(request.GET.get('status', 0))
+            if formin.cleaned_data.get('idta'):
+                cleaned_data.update({
+                    'idta': formin.cleaned_data['idta'],
+                    'datefrom': '', 'dateuntil': '',
+                })
+            else:
+                cleaned_data.update({
+                    'lastrun': bool(viewlib.safe_int(request.GET.get('lastrun', 0))),
+                    'status': viewlib.safe_int(request.GET.get('status', '')),
+                })
         # go to default document-query using these default parameters
     else:
         # request.method == 'POST'
-        if 'fromselect' in request.POST:
+        if 'selection_name' in request.POST:
             # from SelectDocument form
             formin = forms.SelectDocument(request.POST, request=request)
             if not formin.is_valid():
-                return django.shortcuts.render(request, formin.template, {'form': formin})
+                context['form'] = formin
+                return django.shortcuts.render(request, formin.template, context)
+            if 'save' in request.POST or request.POST.get('selection_name') \
+                    or 'deleteselection' in request.POST:
+                if 'deleteselection' in request.POST:
+                    # delete selection
+                    viewlib.delete_selection(formin)
+                else:
+                    # Save selection
+                    viewlib.save_selection(formin)
+                context['form'] = form = forms.SelectDocument(formin.cleaned_data, request=request)
+                return django.shortcuts.render(request, form.template, context)
             # go to default document-query using parameters from select screen
-        elif 'save' in request.POST or request.POST.get('selection_name') \
-                or 'deleteselection' in request.POST:
-            formin = forms.SelectDocument(request.POST, request=request)
-            if not formin.is_valid():
-                return django.shortcuts.render(request, formin.template, {'form': formin})
-            if 'deleteselection' in request.POST:
-                # delete selection
-                viewlib.delete_selection(formin)
-                if 'selection_name' in request.POST:
-                    formin = forms.SelectDocument(formin.cleaned_data, request=request)
-                    return django.shortcuts.render(request, formin.template, {'form': formin})
-            elif 'save' in request.POST or request.POST.get('selection_name'):
-                # Save selection
-                viewlib.save_selection(formin)
-                if 'selection_name' in request.POST:
-                    formin = forms.SelectDocument(formin.cleaned_data, request=request)
-                    return django.shortcuts.render(request, formin.template, {'form': formin})
-            # go to default query using posted parameters
         else:
             formin = forms.ViewDocument(request.POST, request=request)
             if not formin.is_valid():
-                return django.shortcuts.render(request, formin.template, {'form': formin})
+                context['form'] = formin
+                return django.shortcuts.render(request, formin.template, context)
             if '2select' in request.POST:
                 # coming from ViewDocument, change the selection criteria, go to select form
-                form = forms.SelectDocument(formin.cleaned_data, request=request)
-                return django.shortcuts.render(request, form.template, {'form': form})
+                context['form'] = form = forms.SelectDocument(formin.cleaned_data, request=request)
+                return django.shortcuts.render(request, form.template, context)
             if 'retransmit' in request.POST and request.user.has_perm('bots.change_mutex'):
                 # coming from ViewDocument, no reportidta
                 idta = request.POST['retransmit']
@@ -479,14 +479,14 @@ def document(request):
                 # coming from ViewDocument, next page etc
                 viewlib.handlepagination(request.POST, formin.cleaned_data)
         cleaned_data = formin.cleaned_data
+
     # normal document-query with parameters
     query = models.ta.objects.filter(
         django.db.models.Q(status=SPLITUP) | django.db.models.Q(status=TRANSLATED)
     )
-    pquery = viewlib.filterquery(query, cleaned_data)
+    context['queryset'] = pquery = viewlib.filterquery(query, cleaned_data)
     viewlib.trace_document(pquery)
-    form = forms.ViewDocument(initial=cleaned_data, request=request)
-    context = {'form': form, 'queryset': pquery, 'title': _('Documents')}
+    context['form'] = form = forms.ViewDocument(initial=cleaned_data, request=request)
     if cleaned_data.get('status') == SPLITUP:
         context['title'] = _('Document-in')
     elif cleaned_data.get('status') == TRANSLATED:
@@ -501,25 +501,33 @@ def document(request):
 @login_required
 @permission_required('bots.view_filereport', login_url='/')
 def process(request):
+    context = {'title': _('Process')}
     if request.method == 'GET':
         cleaned_data = viewlib.load_selection(request, forms.SelectProcess)
         if cleaned_data:
-            form = forms.SelectProcess(cleaned_data, request=request)
-            if 'select' in request.GET or not form.is_valid():
-                return django.shortcuts.render(request, form.template, {'form': form})
-            cleaned_data = form.cleaned_data
+            context['form'] = formin = forms.SelectProcess(cleaned_data, request=request)
+            if 'select' in request.GET or not formin.is_valid():
+                return django.shortcuts.render(request, formin.template, context)
+            cleaned_data = formin.cleaned_data
         elif 'select' in request.GET:
             # from menu:select->process
-            form = forms.SelectProcess(request=request)
-            return django.shortcuts.render(request, form.template, {'form': form})
+            context['form'] = form = forms.SelectProcess(request=request)
+            return django.shortcuts.render(request, form.template, context)
         else:
-            # from menu:run->process
-            cleaned_data = {
-                'page': 1,
-                'sortedby': 'idta',
-                'sortedasc': False,
-                'lastrun': bool(viewlib.safe_int(request.GET.get('lastrun', 0))),
-            }
+            # from menu:all process->Errors
+            context['form'] = formin = forms.ViewProcess(request.GET, request=request)
+            if not formin.is_valid():
+                return django.shortcuts.render(request, formin.template, context)
+            cleaned_data = {'page': 1, 'sortedby': 'idta', 'sortedasc': False}
+            if formin.cleaned_data.get('idta'):
+                cleaned_data.update({
+                    'idta': formin.cleaned_data['idta'],
+                    'datefrom': '', 'dateuntil': '',
+                })
+            else:
+                cleaned_data.update({
+                    'lastrun': bool(viewlib.safe_int(request.GET.get('lastrun', 0))),
+                })
         # go to default process-query using these default parameters
     else:
         # request.method == 'POST'
@@ -531,45 +539,37 @@ def process(request):
             # coming from ViewProcess, go to outgoing form using same criteria
             request.POST = viewlib.changepostparameters(request.POST, soort='fromprocess')
             return outgoing(request)
-        if 'fromselect' in request.POST:
+        if 'selection_name' in request.POST:
             # from SelectProcess form
-            formin = forms.SelectProcess(request.POST, request=request)
+            context['form'] = formin = forms.SelectProcess(request.POST, request=request)
             if not formin.is_valid():
-                return django.shortcuts.render(request, formin.template, {'form': formin})
-        elif 'save' in request.POST or request.POST.get('selection_name') \
-                or 'deleteselection' in request.POST:
-            formin = forms.SelectProcess(request.POST, request=request)
-            if not formin.is_valid():
-                return django.shortcuts.render(request, formin.template, {'form': formin})
-            if 'deleteselection' in request.POST:
-                # delete selection
-                viewlib.delete_selection(formin)
-                if 'selection_name' in request.POST:
-                    formin = forms.SelectProcess(formin.cleaned_data, request=request)
-                    return django.shortcuts.render(request, formin.template, {'form': formin})
-            elif 'save' in request.POST or request.POST.get('selection_name'):
-                # Save selection
-                viewlib.save_selection(formin)
-                if 'selection_name' in request.POST:
-                    formin = forms.SelectProcess(formin.cleaned_data, request=request)
-                    return django.shortcuts.render(request, formin.template, {'form': formin})
+                return django.shortcuts.render(request, formin.template, context)
+            if 'save' in request.POST or request.POST.get('selection_name') \
+                    or 'deleteselection' in request.POST:
+                if 'deleteselection' in request.POST:
+                    # delete selection
+                    viewlib.delete_selection(formin)
+                else:
+                    # Save selection
+                    viewlib.save_selection(formin)
+                context['form'] = form = forms.SelectProcess(formin.cleaned_data, request=request)
+                return django.shortcuts.render(request, form.template, context)
             # go to default document-query using parameters
         else:
-            formin = forms.ViewProcess(request.POST, request=request)
+            context['form'] = formin = forms.ViewProcess(request.POST, request=request)
             if not formin.is_valid():
-                return django.shortcuts.render(request, formin.template, {'form': formin})
+                return django.shortcuts.render(request, formin.template, context)
             if '2select' in request.POST:
                 # coming from ViewProcess, change the selection criteria, go to select form
-                form = forms.SelectProcess(formin.cleaned_data, request=request)
-                return django.shortcuts.render(request, form.template, {'form': form})
+                context['form'] = form = forms.SelectProcess(formin.cleaned_data, request=request)
+                return django.shortcuts.render(request, form.template, context)
             # coming from ViewProcess
             viewlib.handlepagination(request.POST, formin.cleaned_data)
         cleaned_data = formin.cleaned_data
     # normal process-query with parameters
     query = models.ta.objects.filter(status=PROCESS, statust=ERROR)
-    pquery = viewlib.filterquery(query, cleaned_data)
-    form = forms.ViewProcess(initial=cleaned_data, request=request)
-    context = {'form': form, 'queryset': pquery, 'title': _('Process')}
+    context['queryset'] = viewlib.filterquery(query, cleaned_data)
+    context['form'] = form = forms.ViewProcess(initial=cleaned_data, request=request)
     if cleaned_data.get('selection'):
         context['title'] += ': %s' % cleaned_data.get('selection')
     return django.shortcuts.render(request, form.template, context)
@@ -599,7 +599,7 @@ def detail(request):
             rootta = viewlib.django_trace_origin(
                 viewlib.safe_int(request.GET['outidta']), {'status': EXTERNIN}
             )
-            if len(rootta) > 0:
+            if rootta:
                 rootta = rootta[0]
         if not rootta:
             raise Http404()
@@ -618,20 +618,30 @@ def detail(request):
 @login_required
 @permission_required('bots.view_filereport', login_url='/')
 def confirm(request):
+    context = {'title': _('Confirmations')}
     if request.method == 'GET':
         cleaned_data = viewlib.load_selection(request, forms.SelectConfirm)
         if cleaned_data:
-            form = forms.SelectConfirm(cleaned_data, request=request)
-            if 'select' in request.GET or not form.is_valid():
-                return django.shortcuts.render(request, form.template, {'form': form})
-            cleaned_data = form.cleaned_data
+            context['form'] = formin = forms.SelectConfirm(cleaned_data, request=request)
+            if 'select' in request.GET or not formin.is_valid():
+                return django.shortcuts.render(request, formin.template, context)
+            cleaned_data = formin.cleaned_data
         elif 'select' in request.GET:
             # from menu:select->confirm
-            form = forms.SelectConfirm(request=request)
-            return django.shortcuts.render(request, form.template, {'form': form})
+            context['form'] = form = forms.SelectConfirm(request=request)
+            return django.shortcuts.render(request, form.template, context)
         else:
             # from menu:run->confirm
+            context['form'] = formin = forms.ViewConfirm(request.GET, request=request)
+            if not formin.is_valid():
+                return django.shortcuts.render(request, formin.template, context)
             cleaned_data = {'page': 1, 'sortedby': 'idta', 'sortedasc': False}
+            cleaned_data['confirmed'] = formin.cleaned_data['confirmed'] or ''
+            if formin.cleaned_data.get('idta'):
+                cleaned_data.update({
+                    'idta': formin.cleaned_data['idta'],
+                    'datefrom': '', 'dateuntil': '', 'confirmed': '',
+                })
         # go to default confirm-query using these default parameters
     else:
         # request.method == 'POST'
@@ -643,28 +653,21 @@ def confirm(request):
             # coming from ViewConfirm, go to outgoing form using same criteria
             request.POST = viewlib.changepostparameters(request.POST, soort='confirm2out')
             return outgoing(request)
-        if 'fromselect' in request.POST:
+        if 'selection_name' in request.POST:
             # from SelectConfirm form
-            formin = forms.SelectConfirm(request.POST, request=request)
+            context['form'] = formin = forms.SelectConfirm(request.POST, request=request)
             if not formin.is_valid():
-                return django.shortcuts.render(request, formin.template, {'form': formin})
-        elif 'save' in request.POST or request.POST.get('selection_name') \
-                or 'deleteselection' in request.POST:
-            formin = forms.SelectConfirm(request.POST, request=request)
-            if not formin.is_valid():
-                return django.shortcuts.render(request, formin.template, {'form': formin})
-            if 'deleteselection' in request.POST:
-                # delete selection
-                viewlib.delete_selection(formin)
-                if 'selection_name' in request.POST:
-                    formin = forms.SelectConfirm(formin.cleaned_data, request=request)
-                    return django.shortcuts.render(request, formin.template, {'form': formin})
-            elif 'save' in request.POST or request.POST.get('selection_name'):
-                # Save selection
-                viewlib.save_selection(formin)
-                if 'selection_name' in request.POST:
-                    formin = forms.SelectConfirm(formin.cleaned_data, request=request)
-                    return django.shortcuts.render(request, formin.template, {'form': formin})
+                return django.shortcuts.render(request, formin.template, context)
+            if 'save' in request.POST or request.POST.get('selection_name') \
+                    or 'deleteselection' in request.POST:
+                if 'deleteselection' in request.POST:
+                    # delete selection
+                    viewlib.delete_selection(formin)
+                else:
+                    # Save selection
+                    viewlib.save_selection(formin)
+                context['form'] = form = forms.SelectConfirm(formin.cleaned_data, request=request)
+                return django.shortcuts.render(request, form.template, context)
             # go to default document-query using parameters
         elif 'confirm' in request.POST:
             # coming ViewConfirm, using star 'Manual confirm'
@@ -678,25 +681,28 @@ def confirm(request):
             else:
                 messages.add_message(request, messages.ERROR, _('Manual confirm not possible.'))
             # then just refresh the current view
-            formin = forms.ViewConfirm(request.POST, request=request)
+            context['form'] = formin = forms.ViewConfirm(request.POST, request=request)
             if not formin.is_valid():
-                return django.shortcuts.render(request, formin.template, {'form': formin})
+                return django.shortcuts.render(request, formin.template, context)
         else:
-            formin = forms.ViewConfirm(request.POST, request=request)
+            context['form'] = formin = forms.ViewConfirm(request.POST, request=request)
             if not formin.is_valid():
-                return django.shortcuts.render(request, formin.template, {'form': formin})
+                return django.shortcuts.render(request, formin.template, context)
             if '2select' in request.POST:
                 # coming from ViewConfirm, change the selection criteria, go to select form
-                form = forms.SelectConfirm(formin.cleaned_data, request=request)
-                return django.shortcuts.render(request, form.template, {'form': form})
+                context['form'] = form = forms.SelectConfirm(formin.cleaned_data, request=request)
+                return django.shortcuts.render(request, form.template, context)
             # coming from ViewConfirm, next page etc
             viewlib.handlepagination(request.POST, formin.cleaned_data)
         cleaned_data = formin.cleaned_data
     # normal confirm-query with parameters
     query = models.ta.objects.filter(confirmasked=True)
-    pquery = viewlib.filterquery(query, cleaned_data)
-    form = forms.ViewConfirm(initial=cleaned_data, request=request)
-    context = {'form': form, 'queryset': pquery, 'title': _('Confirmations')}
+    context['queryset'] = viewlib.filterquery(query, cleaned_data)
+    context['form'] = form = forms.ViewConfirm(initial=cleaned_data, request=request)
+    if cleaned_data.get('confirmed') == '0':
+        context['title'] += ' - %s' % _('Pending ...')
+    elif cleaned_data.get('confirmed') == '1':
+        context['title'] += ' - %s' % _('Confirmed')
     if cleaned_data.get('selection'):
         context['title'] += ': %s' % cleaned_data.get('selection')
     return django.shortcuts.render(request, form.template, context)

@@ -36,14 +36,14 @@
     <table id="botstable">
         <thead>
             <tr>
-                <th id="th_idta"><button class="botsheader" type="submit" name="order" value="idta">{% trans 'Index' %}</button></th>
+                {% include 'bots/botstable/thead_field.html' with field=form.idta %}
                 {% include 'bots/botstable/thead_field.html' with field=form.statust %}
                 {% if perms.bots.change_mutex %}
                     <th id="th_retransmit"><button class="botsheader" type="submit" name="order" value="retransmit" title="{% trans 'Resend' %}">Re*</button></th>
                 {% endif %}
                 <th id="th_ts"><button class="botsheader" type="submit" name="order" value="ts">{% trans 'Date/time' %}</button></th>
                 <th id="th_numberofresends"><button class="botsheader" type="submit" name="order" value="numberofresends">{% trans '#send' %}</button></th>
-                <th id="th_filename"><button class="botsheader" type="submit" name="order" value="filename">{% trans 'File' %}</button></th>
+                <th id="th_filename"><button class="botsheader" type="submit" name="order" value="filename">{% trans 'OutFile' %}</button></th>
                 <th id="th_nrmessages"><button class="botsheader" type="submit" name="order" value="nrmessages">{% trans '#mes' %}</button></th>
                 {% include 'bots/botstable/thead_field.html' with field=form.editype %}
                 {% include 'bots/botstable/thead_field.html' with field=form.messagetype %}
@@ -58,7 +58,7 @@
                 <th id="th_testindicator"><button class="botsheader" type="submit" name="order" value="testindicator">{% trans 'Test' %}</button></th>
             </tr>
             <tr class="nowrap">
-                <th></th>
+                {% include 'bots/botstable/thead_filtered.html' with field=form.idta %}
                 {% include 'bots/botstable/thead_filtered.html' with field=form.statust get_field_display=True class='center' %}
                 {% if perms.bots.change_mutex %}<th></th>{% endif %}
                 {% include 'bots/botstable/thead_datefields.html' %}
@@ -83,7 +83,7 @@
             <tr class="{% cycle 'row1' 'row2' %} botstrstatus{{ row.statust }}">
                 <td>
                  <div class="dropdown">
-                    {% if perms.bots.view_ta %}<a href="{% url 'bots:detail' %}/?outidta={{ row.idta }}" onclick="return popup(this, 1200, 600, '&_popup=1')" title="{% trans 'Details' %} {{ row.idta }}"><input type="button" value="{{ row.idta }}" class="pad10" /></a>{% else %}<input type="button" value="{{ row.idta }}" class="pad10" />{% endif %}
+                    {% if perms.bots.view_ta %}<a href="{% url 'bots:detail' %}/?outidta={{ row.idta }}" onclick="return popup(this, 1200, 600, '&_popup=1')" title="{% trans 'View details' %}: {{ row.idta }}"><input type="button" value="{{ row.idta }}" class="pad10" /></a>{% else %}<input type="button" value="{{ row.idta }}" class="pad10" />{% endif %}
                     <ul>
                     {% if perms.bots.change_mutex %}
                         <li><button class="botsheader" type="submit" name="retransmit" value="{{ row.idta }}">{% trans 'Resend' %}</button></li>

@@ -51,6 +51,7 @@ report_status = [('', _('Status')), ('1', _('Error')), ('0', _('Done'))]
 
 
 class BotsForm(django.forms.Form):
+    idta = django.forms.IntegerField(required=False, label=_('Index'))
     sortedby = django.forms.CharField(required=False, initial='ts', widget=HIDDENINPUT())
     sortedasc = django.forms.BooleanField(required=False, initial=False, widget=HIDDENINPUT())
     datefrom = django.forms.DateTimeField(
@@ -62,6 +63,10 @@ class BotsForm(django.forms.Form):
     refresh = django.forms.ChoiceField(required=False, choices=refreshs, initial=0)
     selection = django.forms.ChoiceField(choices=[], required=False, initial='')
 
+    idta.widget.attrs.update(
+        title=idta.label, placeholder=idta.label,
+        onkeydown="if (event.keyCode == 13) { this.form.submit(); return false; }",
+    )
     datefrom.widget.attrs.update(
         size='15', title=datefrom.label, placeholder=datefrom.label,
         onkeydown="if (event.keyCode == 13) { this.form.submit(); return false; }",
@@ -108,8 +113,8 @@ class View(BotsForm):
     def __init__(self, *args, **kwargs):
         super(View, self).__init__(*args, **kwargs)
         self.fields['sortedasc'].widget.choices = [(True, '▲'), (False, '▼')]
-        for field in ['page', 'limit', 'refresh']:
-            self.fields[field].widget.attrs = {'onchange': 'this.form.submit();'}
+        for field in ['page', 'limit', 'refresh', 'idta']:
+            self.fields[field].widget.attrs.update(onchange='this.form.submit();')
         self.fields['selection'].widget.attrs.update(
             onchange="document.location.href='%s?selection=' + this.value;" % self.action,
         )
@@ -158,8 +163,8 @@ class IncomingForm(BotsForm):
     inmessagetype = django.forms.ChoiceField(choices=[], required=False)
     outeditype = django.forms.ChoiceField(choices=models.EDITYPESLIST, required=False)
     outmessagetype = django.forms.ChoiceField(choices=[], required=False)
-    infilename = django.forms.CharField(required=False, label=_('In filename'), max_length=256)
-    outfilename = django.forms.CharField(required=False, label=_('Out filename'), max_length=256)
+    infilename = django.forms.CharField(required=False, label=_('InFile'), max_length=256)
+    outfilename = django.forms.CharField(required=False, label=_('OutFile'), max_length=256)
     errortext = django.forms.CharField(required=False, label=_('Error'), max_length=70)
     lastrun = django.forms.BooleanField(required=False, initial=False)
 
@@ -209,9 +214,8 @@ class DocumentForm(BotsForm):
     action = reverse_lazy('bots:document')
 
     status = django.forms.TypedChoiceField(
-        choices=[(0, '---------'), (SPLITUP, _('Document-in')), (TRANSLATED, _('Document-out'))],
+        choices=[models.DEFAULT_ENTRY, (SPLITUP, _('Document-in')), (TRANSLATED, _('Document-out'))],
         required=False,
-        initial=0,
         coerce=int,
         label=_('Phase'),
     )
@@ -225,16 +229,11 @@ class DocumentForm(BotsForm):
         choices=models.CONFIRMTYPELIST, required=False, initial=''
     )
     contenttype = django.forms.CharField(required=False, label=_('Content-Type'), max_length=35)
-    filename = django.forms.CharField(required=False, label=_('File'), max_length=256)
     reference = django.forms.CharField(required=False, label=_('Reference'), max_length=70)
     lastrun = django.forms.BooleanField(required=False, initial=False)
 
     contenttype.widget.attrs.update(
         placeholder=_('text/xml'), size='6',
-        onkeydown="if (event.keyCode == 13) { this.form.submit(); return false; }",
-    )
-    filename.widget.attrs.update(
-        placeholder=_('File'), size='8',
         onkeydown="if (event.keyCode == 13) { this.form.submit(); return false; }",
     )
     reference.widget.attrs.update(
@@ -283,7 +282,7 @@ class OutgoingForm(BotsForm):
     topartner = django.forms.ChoiceField(choices=[], required=False, label=_('To partner'))
     editype = django.forms.ChoiceField(choices=models.EDITYPESLIST, required=False)
     messagetype = django.forms.ChoiceField(required=False)
-    filename = django.forms.CharField(required=False, label=_('Filename'), max_length=256)
+    filename = django.forms.CharField(required=False, label=_('OutFile'), max_length=256)
     errortext = django.forms.CharField(required=False, label=_('Error'), max_length=70)
     lastrun = django.forms.BooleanField(required=False, initial=False)
 
@@ -409,10 +408,9 @@ class ViewConfirm(View, ConfirmForm):
 
     def __init__(self, *args, **kwargs):
         super(ViewConfirm, self).__init__(*args, **kwargs)
-        self.fields['confirmed'].widget = HIDDENINPUT()
         self.fields['reference'].widget.attrs.update(autofocus=True)
         for field in [
-                'confirmtype', 'idroute', 'fromchannel', 'tochannel',
+                'confirmtype', 'idroute', 'fromchannel', 'tochannel', 'confirmed',
                 'frompartner', 'topartner', 'editype', 'messagetype']:
             self.fields[field].widget.attrs = {'onchange': 'this.form.submit();'}
 

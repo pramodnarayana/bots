@@ -18,11 +18,11 @@ th, td {
     {{ form.selection_name }}<input type="submit" name="save" value="{% trans 'Save' %}" class="pad7" title="{% trans 'Save selection' %}" />
 
     <input type="submit" name="fromselect" value="{% trans 'Show selection' %}" />
-    <br />{{ form.selection_name.errors }}
+    <br />{{ form.selection.errors }}{{ form.selection_name.errors }}
     <h3>{% trans 'Parameters' %}:</h3>
     <table>
     {% for field in form %}
-        {% if field.is_hidden %}{{ field }}{% elif field.name == 'selection' %}{% elif field.name == 'selection_name' %}{% else %}
+        {% if field.is_hidden %}{{ field }}{% elif field.name == 'idta' %}{{ field.as_hidden }}{% elif field.name == 'selection' %}{% elif field.name == 'selection_name' %}{% else %}
 	<tr><th class="middle">{{ field.label }}</th><td class="middle">{% if field.name != 'lastrun' %}{% include 'bots/botstable/clear_field.html' with submit=False %}{% endif %}</td><td>{{ field }}{{ field.errors }}</td></tr>{% endif %}
     {% endfor %}
     </table>
