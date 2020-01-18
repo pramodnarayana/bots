@@ -1,0 +1,22 @@
+{% load i18n %}
+{% if perms.bots.change_mutex %}{# change mutex permission is required to run bots-engine! #}
+<ul>
+	<a>{% trans 'Run' %}</a>
+	<li><a href="{% url 'bots:runengine' %}/?clparameter=--new">{% trans 'Run (only new)' %}</a></li>
+	<li><hr/></li>
+	<li><a href="{% url 'bots:runengine' %}/?clparameter=--rereceive">{% trans 'Run user-indicated rereceives' %}</a></li>
+	<li><a href="{% url 'bots:runengine' %}/?clparameter=--resend">{% trans 'Run user-indicated resends' %}</a></li>
+{% if menu_automaticretrycommunication %}
+	<li><a href="{% url 'bots:runengine' %}/?clparameter=--automaticretrycommunication">{% trans 'Retry failed out-communications' %}</a></li>
+{% endif %}
+{% if menu_cleanup %}
+	<li><a href="{% url 'bots:runengine' %}/?clparameter=--cleanup">{% trans 'Run cleanup' %}</a></li>
+{% endif %}
+{% if menu_all_routes %}
+	<li><hr/></li>
+	{% for route in menu_all_routes %}
+		<li><a href="{% url 'bots:runengine' %}/?clparameter={{ route|urlencode:'' }}">{{ route }}</a></li>
+	{% endfor %}
+{% endif %}
+</ul>
+{% endif %}

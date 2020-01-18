@@ -1,0 +1,16 @@
+{% load i18n %}
+{% if perms.bots.view_filereport %}
+<ul>
+	<a{% if not bots_touchscreen %} href="{% url 'bots:incoming' %}"{% endif %}>{% trans 'Incoming' %}</a>
+	<li><a href="{% url 'bots:incoming' %}/?lastrun=0" >{% trans 'Incoming' %}{% if not bots_touchscreen %} *{% endif %}</a></li>
+	<li><a href="{% url 'bots:incoming' %}/?lastrun=1" >{% trans 'Last incoming' %}</a></li>
+	<li><a href="{% url 'bots:incoming' %}/?select">{% trans 'Select incoming' %}</a></li>
+	<li><hr/></li>
+{% if perms.bots.view_ta %}
+	<li><a href="{% url 'bots:document' %}/?lastrun=0;status=320" >{% trans 'Document-in' %}</a></li>
+	<li><a href="{% url 'bots:document' %}/?lastrun=1;status=320" >{% trans 'Last document-in' %}</a></li>
+	<li><a href="{% url 'bots:document' %}/?select;status=320">{% trans 'Select document' %}</a></li>
+	<li><hr/></li>
+{% endif %}
+</ul>
+{% endif %}
