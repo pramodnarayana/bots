@@ -29,9 +29,6 @@ div#header {
 	color:		#555;
 	padding:	10px 10px;
 }
-div#header a:link {
-	color:		#555 !important;
-}
 #changelist #toolbar {
 	margin-bottom:	0;
 }
@@ -264,7 +261,7 @@ input[type=button],
 a.button {
 	margin: 1px;
 	background: #103f56;
-	color: #b9b9b9;
+	color: #eee;
 }
 div.fielddown:hover,
 .sortedby {
