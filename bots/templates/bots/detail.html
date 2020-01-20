@@ -47,15 +47,15 @@
     {% for row in detaillist %}
         <tr class="{% cycle 'row1' 'row2' %} botstrstatus{{ row.statust }}" id="tr{{ row.idta }}">
             <td class="nowrap">{{ row.ind }}</td>
-	    <td class="nowrap" title="{{ row.ts|date:'d.m.Y  H:i:s' }}   index: {{ row.idta }}">
-		{% if row.status == 320 or row.status == 330 %}
-		    <a href="{% url 'bots:document' %}/?idta={{ row.idta }}" onclick="return popup(this, 1200, 600, '&_popup=1')" title="{% trans 'View document' %}: {{ row.idta }}"><input type="button" value="{{ row.get_status_display }}" class="pad4" /></a>
-		{% else %}{{ row.get_status_display }}{% endif %}<br />
-		{% if row.confirmasked %}<b>{% trans 'Confirmation' %}:</b> {{ row.confirmtype }}<br />{% endif %}
-		{% if row.confirmed %}<b>{% trans 'Confirmed' %}</b>{% endif %}
-                {% if row.confirmidta > 0 %}{% include 'bots/link/filer.html' with idta=row.confirmidta %}
-                {% elif row.confirmidta %}{% trans 'Manual confirm' %}{% endif %}
-	    </td>
+            <td class="nowrap" title="{{ row.ts|date:'d.m.Y  H:i:s' }}   index: {{ row.idta }}">
+            {% if row.status == 320 or row.status == 330 %}
+                <a href="{% url 'bots:document' %}/?idta={{ row.idta }}" onclick="return popup(this, 1200, 600, '&_popup=1')" title="{% trans 'View document' %}: {{ row.idta }}"><button class="button pad4">{{ row.get_status_display }}</button></a>
+            {% else %}{{ row.get_status_display }}{% endif %}<br />
+            {% if row.confirmasked %}<a href="{% url 'bots:confirm' %}/?idta={{ row.idta }}" onclick="return popup(this, 1200, 600, '&_popup=1')" title="{% trans 'View confirmation' %}: {{ row.idta }}"><button class="botsheader">{% trans 'Confirmation' %}</button></a> {{ row.confirmtype }}<br />{% endif %}
+            {% if row.confirmed %}<b>{% trans 'Confirmed' %}</b>{% endif %}
+            {% if row.confirmidta > 0 %}{% include 'bots/link/filer.html' with idta=row.confirmidta %}
+            {% elif row.confirmidta %}{% trans 'Manual confirm' %}{% endif %}
+            </td>
             {% if row.statust == 1 %}<td class="nowrap botsstatus{{ row.statust }}">{{ row.statust_icon }} {{ row.get_statust_display }}
             <div style="position: absolute; white-space: pre-wrap;" class="botstrstatus{{ row.statust }}" id="err{{ row.idta }}">
                 {{ row.errortext|linebreaks }}
