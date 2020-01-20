@@ -263,6 +263,8 @@ input[type=button],
 .submit-row input,
 a.button {
 	margin: 1px;
+	background: #103f56;
+	color: #b9b9b9;
 }
 div.fielddown:hover,
 .sortedby {

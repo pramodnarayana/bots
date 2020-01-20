@@ -1,2 +1,2 @@
 {% load i18n botsfilters %}
-{% if idroute %}{% if perms.bots.change_routes %}<a href="{% url 'admin:bots_routes_changelist' %}{{ idroute|adminlinker:'routes' }}active__exact=1" title="Route: {{ idroute }}" onclick="return popup(this, 820, 600);"><input class="pad3" type="button" value="{{ idroute }}" /></a>{% else %}{{ idroute }}{% endif %}{% endif %}
+{% if idroute %}{% if perms.bots.change_routes %}<a href="{% url 'admin:bots_routes_changelist' %}{{ idroute|adminlinker:'routes' }}active__exact=1" title="Route: {{ idroute }}" onclick="return popup(this, 1024, 600);"><button class="pad3 botsheader button">{{ idroute }}</button></a>{% else %}{{ idroute }}{% endif %}{% endif %}
