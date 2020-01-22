@@ -1377,22 +1377,21 @@ class imap4(_comsession):
     @botslib.log_session
     def incommunicate(self):
         """Fetch messages from imap4-mailbox."""
+
         # path may contain a mailbox name, otherwise use INBOX
-        if self.channeldict['path']:
-            mailbox_name = self.channeldict['path']
-        else:
-            mailbox_name = 'INBOX'
+        mailbox_name = self.channeldict.get('path') or 'INBOX'
+        botsglobal.logger.debug('mailbox: %s', mailbox_name)
 
         response, data = self.session.select(mailbox_name)
         if response != 'OK':
             # eg. mailbox does not exist
-            raise botslib.CommunicationError(mailbox_name + ': ' + data[0])
+            raise botslib.CommunicationError(mailbox_name + ': ' + data[0].decode())
 
         # Get the message UIDs that should be read
         response, data = self.session.uid('search', None, '(UNDELETED)')
         if response != 'OK':
             # have never seen this happen, but just in case!
-            raise botslib.CommunicationError(mailbox_name + ': ' + data[0])
+            raise botslib.CommunicationError(mailbox_name + ': ' + data[0].decode())
 
         maillist = data[0].split()
         startdatetime = datetime.datetime.now()
