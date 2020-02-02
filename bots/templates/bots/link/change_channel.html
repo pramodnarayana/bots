@@ -1,2 +1,2 @@
 {% load i18n botsfilters %}
-{% if channel %}{% if perms.bots.change_channel %}<a href="{% url 'admin:bots_channel_change' channel %}" title="{% trans 'channel'|capfirst %}: {{ channel }}" onclick="return popup(this, 820, 600, '?_popup=1');"><button class="pad3 botsheader button">{{ channel }}</button></a>{% else %}{{ channel }}{% endif %}{% endif %}
+{% if channel %}{% if perms.bots.change_channel %}<a href="{% url 'admin:bots_channel_change' channel %}" title="{% trans 'channel'|capfirst %}: {{ channel }}" onclick="return popup(this, 820, 600, '?_popup=1');" class="pad3 botsheader button">{{ channel }}</a>{% else %}{{ channel }}{% endif %}{% endif %}

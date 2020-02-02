@@ -6,11 +6,25 @@ from django.contrib.auth.admin import UserAdmin
 from django.contrib.auth.models import User
 from django import forms
 from django.forms import utils as django_forms_util
+from django.utils.safestring import mark_safe
 from django.utils.translation import ugettext as _
 
 # bots-modules
 from . import botsglobal
 from . import models
+from .models import reverse_lazy
+
+
+def get_admin_url(obj, action='change'):
+    return reverse_lazy(
+        'admin:%s_%s_%s' % (obj._meta.app_label, obj._meta.model_name, action),
+        args=[obj.pk])
+
+
+def admin_link(obj):
+    return mark_safe(
+        '<a href="%s" onclick="return popup(this, 820, 600, \'?_popup=1\');">%s</a>' % (
+        get_admin_url(obj), obj))
 
 
 class BotsAdmin(admin.ModelAdmin):
@@ -22,6 +36,9 @@ class BotsAdmin(admin.ModelAdmin):
         )
     save_as = True
     save_on_top = True
+
+    class Media:
+        js = ('js/bots.js',)
 
     def activate(self, request, queryset):
         """handles the admin 'activate' action."""
@@ -412,17 +429,18 @@ class RoutesAdmin(BotsAdmin):
     form = MyRouteAdminForm
     list_display = (
         'active',
+        'notindefaultrun',
         'idroute',
         'seq',
         'routescript',
-        'fromchannel',
+        'fromchannel_',
         'fromeditype',
         'frommessagetype',
         'alt',
-        'frompartner',
-        'topartner',
+        'frompartner_',
+        'topartner_',
         'translt',
-        'tochannel',
+        'tochannel_',
         'defer',
         'toeditype',
         'tomessagetype',
@@ -484,6 +502,28 @@ class RoutesAdmin(BotsAdmin):
             'classes': ('collapse wide extrapretty',),
         }),
     )
+
+    def fromchannel_(self, obj):
+        if obj.fromchannel:
+            return admin_link(obj.fromchannel)
+    fromchannel_.allow_tags = True
+    fromchannel_.short_description = _('incoming channel')
+
+    def tochannel_(self, obj):
+        if obj.tochannel:
+            return admin_link(obj.tochannel)
+    tochannel_.allow_tags = True
+    tochannel_.short_description = _('outgoing channel')
+
+    def frompartner_(self, obj):
+        if obj.frompartner:
+            return admin_link(obj.frompartner)
+    frompartner_.allow_tags = True
+
+    def topartner_(self, obj):
+        if obj.topartner:
+            return admin_link(obj.topartner)
+    topartner_.allow_tags = True
 
 
 class MyTranslateAdminForm(forms.ModelForm):

@@ -204,33 +204,35 @@ def multiple_email_validator(value):
                 )
 
 
+@mark_safe
 def script_link1(script, linktext):
     """
     if script exists return a plain text name as link; else return "no" icon, plain text name
     used in translate (all scripts should exist, missing script is an error).
     """
     if os.path.exists(script):
-        return mark_safe(
+        return (
             '<a href="%s/?src=%s" target="_blank" title="%s"'
             ' onclick="window.open(this.href, this.title, \'width=1200, height=600\')">%s</a>'
             % (reverse_lazy('bots:srcfiler'), urllib_quote(script.encode("utf-8")), linktext, linktext)
         )
-    return mark_safe('<img src="%sadmin/img/icon-no.svg" /> %s' % (STATIC_URL, linktext))
+    return '<img src="%sadmin/img/icon-no.svg" /> %s' % (STATIC_URL, linktext)
 
 
+@mark_safe
 def script_link2(script):
     """
     if script exists return "yes" icon + view link; else return "no" icon
     used in routes, channels (scripts are optional)
     """
     if os.path.exists(script):
-        return mark_safe(
+        return (
             '<a href="%s/?src=%s" target="_blank" class="nowrap" title="%s"'
             ' onclick="window.open(this.href, this.title, \'width=1200, height=600\')">'
             '<img src="%sadmin/img/icon-yes.svg"/> view</a>'
             % (reverse_lazy('bots:srcfiler'), urllib_quote(script.encode("utf-8")), script, STATIC_URL)
         )
-    return mark_safe('<img src="%sadmin/img/icon-no.svg" />' % STATIC_URL)
+    return '<img src="%sadmin/img/icon-no.svg" />' % STATIC_URL
 
 
 class MultipleEmailField(models.CharField):
