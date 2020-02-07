@@ -469,11 +469,11 @@ def ccode(ccodeid, leftcode, field=str('rightcode'), safe=False):
     converted value is returned, exception if not there.
     """
     for row in botslib.query(
-            """SELECT %(field)s
-                FROM ccode
-                WHERE ccodeid_id = %(ccodeid)s
-                AND leftcode = %(leftcode)s""",
-                {'field': field, 'ccodeid': ccodeid, 'leftcode': leftcode}):
+            "SELECT " + field + """
+             FROM ccode
+             WHERE ccodeid_id=%(ccodeid)s
+             AND leftcode=%(leftcode)s""",
+            {'ccodeid': ccodeid, 'leftcode': leftcode}):
         return row[field]
     if safe is None:
         return None
@@ -493,11 +493,11 @@ def safe_ccode(ccodeid, leftcode, field=str('rightcode')):
 def reverse_ccode(ccodeid, rightcode, field=str('leftcode'), safe=False):
     """as ccode but reversed lookup."""
     for row in botslib.query(
-            """SELECT %(field)s
-                FROM ccode
-                WHERE ccodeid_id = %(ccodeid)s
-                AND rightcode = %(rightcode)s""",
-            {'field': field, 'ccodeid': ccodeid, 'rightcode': rightcode}):
+            "SELECT " + field + """
+             FROM ccode
+             WHERE ccodeid_id=%(ccodeid)s
+             AND rightcode=%(rightcode)s""",
+            {'ccodeid': ccodeid, 'rightcode': rightcode}):
         return row[field]
     if safe is None:
         return None
@@ -526,12 +526,11 @@ def getcodeset(ccodeid, leftcode, field=str('rightcode')):
     """Returns a list of all 'field' values in ccode with right ccodeid and leftcode."""
     terug = []
     for row in botslib.query(
-            """SELECT %(field)s
-                FROM ccode
-                WHERE ccodeid_id = %(ccodeid)s
-                AND leftcode = %(leftcode)s
-                ORDER BY id""",
-                {'field': field, 'ccodeid': ccodeid, 'leftcode': leftcode}):
+            "SELECT " + field + """
+             FROM ccode
+             WHERE ccodeid_id=%(ccodeid)s
+             AND leftcode=%(leftcode)s
+             ORDER BY id""", {'ccodeid': ccodeid, 'leftcode': leftcode}):
         terug.append(row[field])
     return terug
 
@@ -596,13 +595,15 @@ def inn2out(inn, out):
     """
     copies inn-message to outmessage
     option 1: out.root = inn.root
-               works, super fast, no extra memory used ...
-               but not always safe (changing/deleting in inn or out changes the other
-               for most cases this works as a superfast method (if performance is a thing)
+              works, super fast, no extra memory used ...
+              but not always safe (changing/deleting in inn or out changes the other
+              for most cases this works as a superfast method (if performance is a thing)
+
     option 2: out.root = copy.deepcopy(inn.root)
-               works, but quite slow and uses a lot of memory
-    option3: use roll your own method to 'deepcopy' node tree.
-               much faster, way less memory, and safe.
+              works, but quite slow and uses a lot of memory
+
+    option 3: use roll your own method to 'deepcopy' node tree.
+              much faster, way less memory, and safe.
     """
     out.root = inn.root.copynode()
 
@@ -685,10 +686,10 @@ def partnerlookup(value, field, search_field=str('idpartner'), safe=False):
      - None: if not found, return None
     """
     for row in botslib.query(
-            """SELECT %(field)s
-                FROM partner
-                WHERE %(search_field)s=%(value)s""",
-            {'field': field, 'search_field': search_field, 'value': value}):
+            "SELECT %s"
+            " FROM partner"
+            " WHERE %s=" % (field, search_field) + "%(value)s", {'value': value}):
+        # partner found
         if row[field]:
             return row[field]
     # nothing found in partner table
