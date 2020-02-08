@@ -1,0 +1,29 @@
+{% load i18n static %}
+
+<table>
+	<tr><td><b>{{ ta.get_status_display }}</b></td><td>{{ ta.get_statust_display }}</td></tr>
+	<tr><td>{% trans 'Date/time' %}</td><td>{{ ta.ts|date:"Y-m-d H:i:s" }}</td></tr>
+	<tr><td>{% trans 'Index' %}</td><td>{{ ta.idta }}</td></tr>
+	{% if ta.frommail %}<tr><td><b>{% trans 'From' %}</b></td><td>{{ ta.frommail }}</td></tr>{% endif %}
+	{% if ta.tomail %}<tr><td><b>{% trans 'To' %}</b></td><td>{{ ta.tomail }}</td></tr>{% endif %}
+	{% if ta.rsrv1 %}<tr><td><b>{% trans 'Subject' %}</b></td><td>{{ ta.rsrv1 }}</td></tr>{% endif %}
+	{% if ta.rsrv5 %}<tr><td><b>{% trans 'Filename' %}</b></td><td>{{ ta.rsrv5 }}</td></tr>{% endif %}
+	<tr><td>{% trans 'Reference' %}</td><td>{{ ta.reference }}</td></tr>
+	<tr><td>{% trans 'Editype' %}</td><td>{{ ta.editype }}</td></tr>
+	<tr><td>{% trans 'Messagetype' %}</td><td>{{ ta.messagetype }}</td></tr>
+	<tr><td>{% trans 'Route' %}</td><td>{{ ta.idroute }}</td></tr>
+	<tr><td>{% trans 'FromChannel' %}</td><td>{{ ta.fromchannel }}</td></tr>
+	<tr><td>{% trans 'ToChannel' %}</td><td>{{ ta.tochannel }}</td></tr>
+	<tr><td>{% trans 'Frompartner' %}</td><td>{{ ta.frompartner }}</td></tr>
+	<tr><td>{% trans 'Topartner' %}</td><td>{{ ta.topartner }}</td></tr>
+	<tr><td>{% trans 'Nrmessages' %}</td><td>{{ ta.nrmessages }}</td></tr>
+	<tr><td>{% trans 'Filesize' %}</td><td>{{ ta.filesize|filesizeformat }}</td></tr>
+	<tr><td>{% trans 'Charset' %}</td><td>{{ ta.charset }}</td></tr>
+	<tr><td>{% trans 'Test' %}</td><td>{{ ta.testindicator }}</td></tr>
+	<tr><td>{% trans 'Contenttype' %}</td><td>{{ ta.contenttype }}</td></tr>
+	<tr><td>{% trans 'Botskey' %}</td><td>{{ ta.botskey }}</td></tr>
+	<tr><td>{% trans 'Alt' %}</td><td>{{ ta.alt }}</td></tr>
+	<tr><td>{% trans 'Merge' %}</td><td>{{ ta.merge }}</td></tr>
+	<tr><td>{% trans 'Envelope' %}</td><td>{{ ta.envelope }}</td></tr>
+	<tr><td>{% trans 'File' %}</td><td>{{ ta.filename }}</td></tr>
+</table>

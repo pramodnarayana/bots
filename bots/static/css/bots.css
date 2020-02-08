@@ -110,12 +110,12 @@ div#menu ul:hover li a:hover {
 div.fielddown {
 	width: 100%;
 }
+div.info,
 div.fielddown,
 div.dropdown {
 	position: relative;
 	float: left;
 }
-
 div.dropdown button {
     color: #666;
 }
@@ -165,9 +165,18 @@ div.info table {
 	color: #666;
 	white-space: nowrap;
 }
+td.phase:hover table,
 div.info:hover table {
 	visibility:visible;
 	z-index:599;
+}
+div.dropright {
+	position: relative;
+	float: right;
+}
+div.dropright table {
+	left: 99%;
+	top: 1px;
 }
 /***********************************************************************/
 /**FILTER***************************************************************/

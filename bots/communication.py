@@ -626,12 +626,12 @@ class _comsession:
                 filesize = len(content)
                 ta_file = ta_from.copyta(status=FILEIN)
                 outfilename = unicode(ta_file.idta)
-                outfile = botslib.opendata_bin(outfilename, 'wb')
-                outfile.write(content)
-                outfile.close()
+                with botslib.opendata_bin(outfilename, 'wb') as outfile:
+                    outfile.write(content)
                 nrmimesaved += 1
                 ta_file.update(
-                    statust=OK, contenttype=contenttype, filename=outfilename, filesize=filesize
+                    statust=OK, contenttype=contenttype, filename=outfilename, filesize=filesize,
+                    rsrv5=msg.get_filename(),
                 )
             return nrmimesaved
 
@@ -776,23 +776,25 @@ class _comsession:
                 confirmed = False
                 confirmasked = False
                 confirmidta = 0
+
                 # read & parse email
                 ta_from = botslib.OldTransaction(row[str('idta')])
-                infile = botslib.opendata_bin(row[str('filename')], 'rb')
+                with botslib.opendata_bin(row[str('filename')], 'rb') as infile:
+                    # read and parse mail
+                    if sys.version_info[0] > 2:
+                        msg = email.message_from_binary_file(infile)
+                    else:
+                        msg = email.message_from_file(infile)
 
-                # read and parse mail
-                if sys.version_info[0] > 2:
-                    msg = email.message_from_binary_file(infile)
-                else:
-                    msg = email.message_from_file(infile)
-                infile.close()
                 # ******get information from email (sender, receiver etc)*************************
                 reference = self.checkheaderforcharset(msg['message-id']) or ''
                 subject = self.checkheaderforcharset(msg['subject']) or ''
+                botsglobal.logger.info('Subject: %s', subject)
                 contenttype = self.checkheaderforcharset(msg.get_content_type())
 
                 # frompartner
                 frommail = self.checkheaderforcharset(email.utils.parseaddr(msg['from'])[1])
+                botsglobal.logger.info('From: "%s"', frommail)
                 frompartner = ''
                 if not self.channeldict['starttls']:
                     # authorise frompartner or skip authorisation.
@@ -806,6 +808,8 @@ class _comsession:
                             ),
                             {'email': frommail, 'idchannel': self.channeldict['idchannel']},
                         )
+                    botsglobal.logger.debug('frompartner: "%s"', frompartner)
+
                 # topartner, cc
                 list_to_address = [
                     self.checkheaderforcharset(address)
@@ -841,13 +845,15 @@ class _comsession:
                             ),
                             {'email': list_to_address, 'idchannel': self.channeldict['idchannel']},
                         )
+                    botsglobal.logger.debug('topartner: %s', topartner)
                 else:
                     topartner = ''
                     tomail = list_to_address[0] if list_to_address else ''
+                botsglobal.logger.info('To: "%s"', tomail)
 
                 # update transaction of mail with information found in mail
                 # why save now not later:
-                #   when saving the attachments need the amil-header-info to be in ta (copyta)
+                #   when saving the attachments need the mail-header-info to be in ta (copyta)
                 ta_from.update(
                     frommail=frommail,
                     tomail=tomail,
@@ -1222,6 +1228,7 @@ class file(_comsession):
 
 
 class pop3(_comsession):
+
     def connect(self):
         import poplib
 
@@ -1333,6 +1340,7 @@ class pop3(_comsession):
 
 
 class pop3s(pop3):
+
     def connect(self):
         import poplib
 
@@ -1349,6 +1357,7 @@ class pop3s(pop3):
 
 
 class pop3apop(pop3):
+
     def connect(self):
         import poplib
 
@@ -1380,7 +1389,7 @@ class imap4(_comsession):
 
         # path may contain a mailbox name, otherwise use INBOX
         mailbox_name = self.channeldict.get('path') or 'INBOX'
-        botsglobal.logger.debug('mailbox: %s', mailbox_name)
+        botsglobal.logger.debug('Fetching mail(s) in: %s', mailbox_name)
 
         response, data = self.session.select(mailbox_name)
         if response != 'OK':
@@ -1452,6 +1461,7 @@ class imap4(_comsession):
 
 
 class imap4s(imap4):
+
     def connect(self):
         import imaplib
 
@@ -1467,6 +1477,7 @@ class imap4s(imap4):
 
 
 class smtp(_comsession):
+
     @botslib.log_session
     def precommunicate(self):
         self.file2mime()
@@ -1563,6 +1574,7 @@ class smtp(_comsession):
 
 
 class smtps(smtp):
+
     def connect(self):
         """make smpts connection"""
         self.session = smtplib.SMTP_SSL(
@@ -1577,6 +1589,7 @@ class smtps(smtp):
 
 
 class smtpstarttls(smtp):
+
     def connect(self):
         """make smptttls connection"""
         self.session = smtplib.SMTP(
@@ -1593,6 +1606,7 @@ class smtpstarttls(smtp):
 
 
 class mimefile(file):
+
     @botslib.log_session
     def postcommunicate(self):
         self.mime2file()
@@ -1603,6 +1617,7 @@ class mimefile(file):
 
 
 class ftp(_comsession):
+
     def connect(self):
         botslib.settimeout(botsglobal.ini.getint('settings', 'ftptimeout', 10))
         self.session = ftplib.FTP()

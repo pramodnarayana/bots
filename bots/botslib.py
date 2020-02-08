@@ -87,6 +87,7 @@ class _Transaction:
         'filesize',
         'numberofresends',
         'rsrv3',
+        'rsrv5',
     )
     # stack for bots-processes. last one is the current process; starts with 1 element in list: root
     processlist = [0]
