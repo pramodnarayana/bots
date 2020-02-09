@@ -1,5 +1,4 @@
 {% load i18n static %}
-
 <table>
 	<tr><td><b>{{ ta.get_status_display }}</b></td><td>{{ ta.get_statust_display }}</td></tr>
 	<tr><td>{% trans 'Date/time' %}</td><td>{{ ta.ts|date:"Y-m-d H:i:s" }}</td></tr>
@@ -11,11 +10,11 @@
 	<tr><td>{% trans 'Reference' %}</td><td>{{ ta.reference }}</td></tr>
 	<tr><td>{% trans 'Editype' %}</td><td>{{ ta.editype }}</td></tr>
 	<tr><td>{% trans 'Messagetype' %}</td><td>{{ ta.messagetype }}</td></tr>
-	<tr><td>{% trans 'Route' %}</td><td>{{ ta.idroute }}</td></tr>
-	<tr><td>{% trans 'FromChannel' %}</td><td>{{ ta.fromchannel }}</td></tr>
-	<tr><td>{% trans 'ToChannel' %}</td><td>{{ ta.tochannel }}</td></tr>
-	<tr><td>{% trans 'Frompartner' %}</td><td>{{ ta.frompartner }}</td></tr>
-	<tr><td>{% trans 'Topartner' %}</td><td>{{ ta.topartner }}</td></tr>
+	<tr><td>{% trans 'Route' %}</td><td>{% include 'bots/link/change_route.html' with idroute=ta.idroute as_link=True %}</td></tr>
+	<tr><td>{% trans 'FromChannel' %}</td><td>{% include 'bots/link/change_channel.html' with channel=ta.fromchannel as_link=True %}</td></tr>
+	<tr><td>{% trans 'ToChannel' %}</td><td>{% include 'bots/link/change_channel.html' with channel=ta.tochannel as_link=True %}</td></tr>
+	<tr><td>{% trans 'Frompartner' %}</td><td>{% include 'bots/link/change_partner.html' with idpartner=ta.frompartner as_link=True %}</td></tr>
+	<tr><td>{% trans 'Topartner' %}</td><td>{% include 'bots/link/change_partner.html' with idpartner=ta.topartner as_link=True %}</td></tr>
 	<tr><td>{% trans 'Nrmessages' %}</td><td>{{ ta.nrmessages }}</td></tr>
 	<tr><td>{% trans 'Filesize' %}</td><td>{{ ta.filesize|filesizeformat }}</td></tr>
 	<tr><td>{% trans 'Charset' %}</td><td>{{ ta.charset }}</td></tr>
@@ -25,5 +24,5 @@
 	<tr><td>{% trans 'Alt' %}</td><td>{{ ta.alt }}</td></tr>
 	<tr><td>{% trans 'Merge' %}</td><td>{{ ta.merge }}</td></tr>
 	<tr><td>{% trans 'Envelope' %}</td><td>{{ ta.envelope }}</td></tr>
-	<tr><td>{% trans 'File' %}</td><td>{{ ta.filename }}</td></tr>
+	<tr><td>{% trans 'File' %}</td><td>{% include 'bots/link/filer.html' with idta=row.idta filename=ta.filename popup=True %}</td></tr>
 </table>

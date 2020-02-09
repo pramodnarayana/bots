@@ -72,13 +72,13 @@
             {% endif %}
             <td>{% include 'bots/link/filer.html' with idta=row.idta filename=row.rsrv5|default:row.filename popup=True %}</td>
             <td>{{ row.nrmessages }}</td>
-            <td class="nowrap">{{row.editype}}</td>
-            <td class="nowrap">{{row.messagetype}}</td>
+            <td class="nowrap">{{ row.editype }}</td>
+            <td class="nowrap">{{ row.messagetype }}</td>
             <td class="nowrap">{% include 'bots/link/change_channel.html' with channel=row.channel %}</td>
-            <td class="nowrap"{% if row.frommail %} title="{% trans 'From' %}: {{ row.frommail }}"{% endif %}>{{ row.frompartner }}</td>
-            <td class="nowrap"{% if row.tomail %} title="{% trans 'To' %}: {{ row.tomail }}"{% endif %}>{{ row.topartner }}</td>
-            <td>{{ row.reference}}</td>
-            <td class="nowrap">{% if row.filesize %}{{row.filesize|filesizeformat}}{% endif %}</td>
+            <td class="nowrap"{% if row.frommail %} title="{% trans 'From' %}: {{ row.frommail }}"{% endif %}>{% include 'bots/link/change_partner.html' with idpartner=row.frompartner as_link=True %}</td>
+            <td class="nowrap"{% if row.tomail %} title="{% trans 'To' %}: {{ row.tomail }}"{% endif %}>{% include 'bots/link/change_partner.html' with idpartner=row.topartner as_link=True %}</td>
+            <td>{{ row.reference }}</td>
+            <td class="nowrap">{% if row.filesize %}{{ row.filesize|filesizeformat }}{% endif %}</td>
             <td>{{ row.charset }}</td>
             <td>{{ row.contenttype }}</td>
             <td>{{ row.alt }}</td>
