@@ -59,11 +59,12 @@
             </td>
             {% if row.errortext %}<td class="nowrap{% if row.statust == 1 %}botsstatus{{ row.statust }}{% endif %}">{{ row.statust_icon }} {{ row.get_statust_display }}
             <div style="position: absolute; white-space: pre-wrap;"{% if row.statust == 1 %} class="botstrstatus{{ row.statust }}"{% endif %} id="err{{ row.idta }}">
-                {{ row.errortext|linebreaks }}
+                {{ row.errortext|cut:'\n\n'|linebreaks|cut:'<p></p>' }}
             </div>
             <script>
             (function() {
-               document.getElementById("tr{{ row.idta }}").style.height = (document.getElementById("tr{{ row.idta }}").clientHeight + document.getElementById("err{{ row.idta }}").clientHeight) + "px";
+               var tr_idta = document.getElementById("tr{{ row.idta }}");
+               tr_idta.style.height = (tr_idta.clientHeight + document.getElementById("err{{ row.idta }}").clientHeight + 50) + "px";
             })();
             </script>
             </td>

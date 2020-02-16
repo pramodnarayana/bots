@@ -162,7 +162,6 @@ div.info table {
 	position:absolute;
 	visibility:hidden;
 	background: #efefef;
-	color: #666;
 	white-space: nowrap;
 }
 td.phase:hover table,
@@ -177,6 +176,11 @@ div.dropright {
 div.dropright table {
 	left: 99%;
 	top: 1px;
+}
+div.info table,
+div.dropright table {
+	color: black;
+	border: 1px solid black;
 }
 /***********************************************************************/
 /**FILTER***************************************************************/

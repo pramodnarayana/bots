@@ -13,8 +13,8 @@
 	<tr><td>{% trans 'Route' %}</td><td>{% include 'bots/link/change_route.html' with idroute=ta.idroute as_link=True %}</td></tr>
 	<tr><td>{% trans 'FromChannel' %}</td><td>{% include 'bots/link/change_channel.html' with channel=ta.fromchannel as_link=True %}</td></tr>
 	<tr><td>{% trans 'ToChannel' %}</td><td>{% include 'bots/link/change_channel.html' with channel=ta.tochannel as_link=True %}</td></tr>
-	<tr><td>{% trans 'Frompartner' %}</td><td>{% include 'bots/link/change_partner.html' with idpartner=ta.frompartner as_link=True %}</td></tr>
-	<tr><td>{% trans 'Topartner' %}</td><td>{% include 'bots/link/change_partner.html' with idpartner=ta.topartner as_link=True %}</td></tr>
+	<tr><td><b>{% trans 'Frompartner' %}</b></td><td>{% include 'bots/link/change_partner.html' with idpartner=ta.frompartner as_link=True %}</td></tr>
+	<tr><td><b>{% trans 'Topartner' %}</b></td><td>{% include 'bots/link/change_partner.html' with idpartner=ta.topartner as_link=True %}</td></tr>
 	<tr><td>{% trans 'Nrmessages' %}</td><td>{{ ta.nrmessages }}</td></tr>
 	<tr><td>{% trans 'Filesize' %}</td><td>{{ ta.filesize|filesizeformat }}</td></tr>
 	<tr><td>{% trans 'Charset' %}</td><td>{{ ta.charset }}</td></tr>
