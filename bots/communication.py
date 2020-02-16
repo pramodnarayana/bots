@@ -528,17 +528,17 @@ class _comsession:
 
                     # *******write email to file***************************
                     outfilename = unicode(ta_to.idta)
-                    outfile = botslib.opendata_bin(outfilename, 'wb')
-                    if sys.version_info[0] > 2:
-                        generator = email.generator.BytesGenerator(
-                            outfile, mangle_from_=False, maxheaderlen=78
-                        )
-                    else:
-                        generator = email.generator.Generator(
-                            outfile, mangle_from_=False, maxheaderlen=78
-                        )
-                    generator.flatten(message, unixfrom=False)
-                    outfile.close()
+                    with botslib.opendata_bin(outfilename, 'wb') as outfile:
+                        if sys.version_info[0] > 2:
+                            generator = email.generator.BytesGenerator(
+                                outfile, mangle_from_=False, maxheaderlen=78,
+                                policy=email.policy.SMTP,
+                            )
+                        else:
+                            generator = email.generator.Generator(
+                                outfile, mangle_from_=False, maxheaderlen=78,
+                            )
+                        generator.flatten(message, unixfrom=False)
             except:
                 txt = botslib.txtexc()
                 ta_to.update(statust=ERROR, errortext=txt)
@@ -548,6 +548,7 @@ class _comsession:
                     filename=outfilename,
                     confirmtype=confirmtype,
                     confirmasked=confirmasked,
+                    contenttype='message/rfc822',
                     charset=charset,
                 )
             finally:
@@ -788,6 +789,7 @@ class _comsession:
 
                 # ******get information from email (sender, receiver etc)*************************
                 reference = self.checkheaderforcharset(msg['message-id']) or ''
+                botsglobal.logger.info('Email received: %s', reference)
                 subject = self.checkheaderforcharset(msg['subject']) or ''
                 botsglobal.logger.info('Subject: %s', subject)
                 contenttype = self.checkheaderforcharset(msg.get_content_type())
