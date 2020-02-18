@@ -728,15 +728,17 @@ class _comsession:
             message.add_header('Message-ID', mdn_reference)
 
             mdnfilename = unicode(ta_mdn.idta)
-            mdnfile = botslib.opendata_bin(mdnfilename, 'wb')
-            if sys.version_info[0] > 2:
-                generator = email.generator.BytesGenerator(
-                    mdnfile, mangle_from_=False, maxheaderlen=78
-                )
-            else:
-                generator = email.generator.Generator(mdnfile, mangle_from_=False, maxheaderlen=78)
-            generator.flatten(message, unixfrom=False)
-            mdnfile.close()
+            with botslib.opendata_bin(mdnfilename, 'wb') as mdnfile:
+                if sys.version_info[0] > 2:
+                    generator = email.generator.BytesGenerator(
+                        mdnfile, mangle_from_=False, maxheaderlen=78,
+                        policy=email.policy.SMTP,
+                    )
+                else:
+                    generator = email.generator.Generator(
+                        mdnfile, mangle_from_=False, maxheaderlen=78,
+                    )
+                generator.flatten(message, unixfrom=False)
             ta_mdn.update(
                 statust=OK,
                 idroute=self.idroute,
@@ -1278,9 +1280,8 @@ class pop3(_comsession):
                 maillines = self.session.retr(mailid)[1]
                 content = b'\n'.join(maillines)
                 filesize = len(content)
-                tofile = botslib.opendata_bin(tofilename, 'wb')
-                tofile.write(content)
-                tofile.close()
+                with botslib.opendata_bin(tofilename, 'wb') as tofile:
+                    tofile.write(content)
                 if self.channeldict['remove']:
                     # on server side mail is marked to be deleted.
                     # The pop3-server will actually delete the file if the QUIT commnd is receieved!
@@ -1289,7 +1290,6 @@ class pop3(_comsession):
                     # If connection is not OK, QUIT command to POP3 server will not work.
                     # deleted mail will still be on server.
                     self.listoftamarkedfordelete += [ta_from.idta, ta_to.idta]
-
             except:
                 # something went wrong for this mail.
                 txt = botslib.txtexc()
@@ -1423,10 +1423,9 @@ class imap4(_comsession):
                 filename = unicode(ta_to.idta)
                 # Get the message (header and body)
                 response, msg_data = self.session.uid('fetch', mail, '(RFC822)')
-                filehandler = botslib.opendata_bin(filename, 'wb')
                 filesize = len(msg_data[0][1])
-                filehandler.write(msg_data[0][1])
-                filehandler.close()
+                with botslib.opendata_bin(filename, 'wb') as filehandler:
+                    filehandler.write(msg_data[0][1])
                 # Flag message for deletion AND expunge.
                 # Direct expunge has advantages for bad (internet)connections.
             except:
@@ -1537,9 +1536,8 @@ class smtp(_comsession):
                 ta_to = ta_from.copyta(status=EXTERNOUT)
                 addresslist = row[str('tomail')].split(',') + row[str('cc')].split(',')
                 addresslist = [x.strip() for x in addresslist if x.strip()]
-                sendfile = botslib.opendata_bin(row[str('filename')], 'rb')
-                msg = sendfile.read()
-                sendfile.close()
+                with botslib.opendata_bin(row[str('filename')], 'rb') as sendfile:
+                    msg = sendfile.read()
                 self.session.sendmail(row[str('frommail')], addresslist, msg)
             except:
                 txt = botslib.txtexc()
@@ -1765,12 +1763,11 @@ class ftp(_comsession):
                 ta_from = botslib.OldTransaction(row[str('idta')])
                 ta_to = ta_from.copyta(status=EXTERNOUT)
                 tofilename = self.filename_formatter(filename_mask, ta_from)
-                fromfile = botslib.opendata_bin(row[str('filename')], 'rb')
-                if self.channeldict['ftpbinary']:
-                    self.session.storbinary(mode + tofilename, fromfile)
-                else:
-                    self.session.storlines(mode + tofilename, fromfile)
-                fromfile.close()
+                with botslib.opendata_bin(row[str('filename')], 'rb') as fromfile:
+                    if self.channeldict['ftpbinary']:
+                        self.session.storbinary(mode + tofilename, fromfile)
+                    else:
+                        self.session.storlines(mode + tofilename, fromfile)
                 # Rename filename after writing file.
                 # Function: safe file writing:
                 #   do not want another process to read the file while it is being written.
@@ -2054,13 +2051,11 @@ class sftp(_comsession):
                 remove_ta = True
                 tofilename = unicode(ta_to.idta)
                 # SSH treats all files as binary. paramiko doc says: b-flag is ignored
-                fromfile = self.session.open(fromfilename, 'r')
-                content = fromfile.read()
-                filesize = len(content)
-                tofile = botslib.opendata_bin(tofilename, 'wb')
-                tofile.write(content)
-                tofile.close()
-                fromfile.close()
+                with self.session.open(fromfilename, 'r') as fromfile:
+                    content = fromfile.read()
+                    filesize = len(content)
+                    with botslib.opendata_bin(tofilename, 'wb') as tofile:
+                        tofile.write(content)
             except:
                 txt = botslib.txtexc()
                 botslib.ErrorProcess(
@@ -2114,12 +2109,10 @@ class sftp(_comsession):
                 ta_from = botslib.OldTransaction(row[str('idta')])
                 ta_to = ta_from.copyta(status=EXTERNOUT)
                 tofilename = self.filename_formatter(filename_mask, ta_from)
-                fromfile = botslib.opendata_bin(row[str('filename')], 'rb')
-                # SSH treats all files as binary. paramiko doc says: b-flag is ignored
-                tofile = self.session.open(tofilename, mode)
-                tofile.write(fromfile.read())
-                tofile.close()
-                fromfile.close()
+                with botslib.opendata_bin(row[str('filename')], 'rb') as fromfile:
+                    # SSH treats all files as binary. paramiko doc says: b-flag is ignored
+                    with self.session.open(tofilename, mode) as tofile:
+                        tofile.write(fromfile.read())
                 # Rename filename after writing file.
                 # Function: safe file writing: do not want another process
                 # to read the file while it is being written.
@@ -2184,11 +2177,10 @@ class xmlrpc(_comsession):
                 ta_to = ta_from.copyta(status=FILEIN)
                 remove_ta = True
                 tofilename = unicode(ta_to.idta)
-                tofile = botslib.opendata_bin(tofilename, 'wb')
-                simplejson.dump(
-                    content, tofile, skipkeys=False, ensure_ascii=False, check_circular=False
-                )
-                tofile.close()
+                with botslib.opendata_bin(tofilename, 'wb') as tofile:
+                    simplejson.dump(
+                        content, tofile, skipkeys=False, ensure_ascii=False, check_circular=False
+                    )
                 filesize = os.path.getsize(botslib.abspathdata(tofilename))
             except:
                 txt = botslib.txtexc()
@@ -2234,9 +2226,8 @@ class xmlrpc(_comsession):
             try:
                 ta_from = botslib.OldTransaction(row[str('idta')])
                 ta_to = ta_from.copyta(status=EXTERNOUT)
-                fromfile = botslib.opendata(row[str('filename')], 'rb', row[str('charset')])
-                content = fromfile.read()
-                fromfile.close()
+                with botslib.opendata(row[str('filename')], 'rb', row[str('charset')]) as fromfile:
+                    content = fromfile.read()
                 response = self.xmlrpc_call(content)
             except:
                 txt = botslib.txtexc()
@@ -2487,15 +2478,13 @@ class communicationscript(_comsession):
                     ta_to = ta_from.copyta(status=FILEIN)
                     remove_ta = True
                     # open fromfile
-                    fromfile = open(fromfilename, 'rb')
-                    filesize = os.fstat(fromfile.fileno()).st_size
-                    # open tofile
-                    tofilename = unicode(ta_to.idta)
-                    tofile = botslib.opendata_bin(tofilename, 'wb')
-                    # copy
-                    shutil.copyfileobj(fromfile, tofile, 1048576)
-                    fromfile.close()
-                    tofile.close()
+                    with open(fromfilename, 'rb') as fromfile:
+                        filesize = os.fstat(fromfile.fileno()).st_size
+                        # open tofile
+                        tofilename = unicode(ta_to.idta)
+                        with botslib.opendata_bin(tofilename, 'wb') as tofile:
+                            # copy
+                            shutil.copyfileobj(fromfile, tofile, 1048576)
                 except:
                     txt = botslib.txtexc()
                     botslib.ErrorProcess(
@@ -2536,14 +2525,12 @@ class communicationscript(_comsession):
                     )
                     ta_to = ta_from.copyta(status=FILEIN)
                     remove_ta = True
-                    fromfile = open(fromfilename, 'rb')
-                    tofilename = unicode(ta_to.idta)
-                    tofile = botslib.opendata_bin(tofilename, 'wb')
-                    content = fromfile.read()
-                    filesize = len(content)
-                    tofile.write(content)
-                    fromfile.close()
-                    tofile.close()
+                    with open(fromfilename, 'rb') as fromfile:
+                        content = fromfile.read()
+                        filesize = len(content)
+                        tofilename = unicode(ta_to.idta)
+                        with botslib.opendata_bin(tofilename, 'wb') as tofile:
+                            tofile.write(content)
                 except:
                     txt = botslib.txtexc()
                     botslib.ErrorProcess(
@@ -2601,13 +2588,11 @@ class communicationscript(_comsession):
                 tofilename = self.filename_formatter(filename_mask, ta_from)
                 # open tofile
                 tofilename = botslib.join(outputdir, tofilename)
-                tofile = open(tofilename, mode)
-                # open fromfile
-                fromfile = botslib.opendata_bin(row[str('filename')], 'rb')
-                # copy
-                shutil.copyfileobj(fromfile, tofile, 1048576)
-                fromfile.close()
-                tofile.close()
+                with open(tofilename, mode) as tofile:
+                    # open fromfile
+                    with botslib.opendata_bin(row[str('filename')], 'rb') as fromfile:
+                        # copy
+                        shutil.copyfileobj(fromfile, tofile, 1048576)
                 # one file is written; call external
                 if botslib.tryrunscript(
                         self.userscript,
@@ -2756,9 +2741,8 @@ class http(_comsession):
                 ta_to = ta_from.copyta(status=FILEIN)
                 remove_ta = True
                 tofilename = unicode(ta_to.idta)
-                tofile = botslib.opendata_bin(tofilename, 'wb')
-                tofile.write(outResponse.content)
-                tofile.close()
+                with botslib.opendata_bin(tofilename, 'wb') as tofile:
+                    tofile.write(outResponse.content)
                 filesize = len(outResponse.content)
             except:
                 txt = botslib.txtexc()
@@ -2806,9 +2790,8 @@ class http(_comsession):
             try:
                 ta_from = botslib.OldTransaction(row[str('idta')])
                 ta_to = ta_from.copyta(status=EXTERNOUT)
-                fromfile = botslib.opendata_bin(row[str('filename')], 'rb')
-                content = fromfile.read()
-                fromfile.close()
+                with botslib.opendata_bin(row[str('filename')], 'rb') as fromfile:
+                    content = fromfile.read()
                 # communicate via requests library
                 outResponse = self.requests.post(
                     self.url.uri(),
