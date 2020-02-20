@@ -137,6 +137,8 @@ ENCODE_MIME = (
 EDI_AS_ATTACHMENT = (
     ('attachment', _('As attachment')),
     ('body', _('In body of email')),
+    ('multipart', _('multipart')),
+    ('multipart_attach', _('multipart/attachment')),
 )
 ENCODE_ZIP_IN = (
     (1, _('Always unzip file')),

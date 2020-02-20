@@ -476,8 +476,16 @@ class _comsession:
                         self.channeldict['filename'] if self.channeldict['filename'] else '*'
                     )
                     attachmentfilename = self.filename_formatter(filename_mask, ta_to)
-                    # is message send as body or attachment?
-                    if attachmentfilename and self.channeldict['sendmdn'] != 'body':
+
+                    # set multipart message ?
+                    if 'multipart' in self.channeldict['sendmdn']:
+                        message.add_header('Content-Type', 'multipart/mixed')
+                        filemessage = email.message.Message()
+                    else:
+                        filemessage = message
+
+                    # is message send as body or attachment ?
+                    if attachmentfilename and 'body' not in self.channeldict['sendmdn']:
                         # there is an field in channel for this:
                         #    'sendmdn' (in interface this is called: 'as body or as attachment')
                         # another option is to use user scripting (set attachmentfilename - or not)
@@ -488,20 +496,41 @@ class _comsession:
                         # send as body:
                         #     if 'As body or attachment' is 'body' or if there is not attachmentfilename
                         # attachmentfilename can be set to None or '' via user exit 'filename'
-                        message.add_header(
-                            'Content-Disposition', 'attachment', filename=attachmentfilename
-                        )
+
+                        if 'attach' in self.channeldict['sendmdn']:
+                            filemessage.add_header(
+                                'Content-Disposition', 'attachment', filename=attachmentfilename
+                            )
 
                     # set Content-Type and charset
                     charset = self.convertcodecformime(charset)
                     # contenttype is set in grammar.syntax
-                    message.add_header(
+                    filemessage.add_header(
                         'Content-Type', row[str('contenttype')].lower(), charset=charset
                     )
 
+                    # set attachment/payload; the Content-Transfer-Encoding is set by python encoder
+                    # do not use charset; this lead to unwanted encodings...bots always uses base64
+                    filemessage.set_payload(content)
+
+                    if self.channeldict['askmdn'] == 'never':
+                        # channeldict['askmdn'] is the Mime encoding
+                        # no encoding; but the Content-Transfer-Encoding is set to 7-bit or 8-bt
+                        email.encoders.encode_7or8bit(filemessage)
+                    elif self.channeldict['askmdn'] == 'ascii' and charset == 'us-ascii':
+                        # do nothing: ascii is default encoding
+                        pass
+                    else:
+                        # if Mime encoding is 'always' or  (Mime encoding == 'ascii'
+                        # and charset!='us-ascii'): use base64
+                        email.encoders.encode_base64(filemessage)
+
+                    if 'multipart' in self.channeldict['sendmdn']:
+                        message.attach(filemessage)
+
                     # set/change email header in user scripting
                     if self.userscript and hasattr(self.userscript, 'headers'):
-                        botslib.runscript(
+                        msg = botslib.runscript(
                             self.userscript,
                             self.scriptname,
                             'headers',
@@ -510,21 +539,8 @@ class _comsession:
                             ta=ta_to,
                             content=content,
                         )
-
-                    # set attachment/payload; the Content-Transfer-Encoding is set by python encoder
-                    # do not use charset; this lead to unwanted encodings...bots always uses base64
-                    message.set_payload(content)
-                    if self.channeldict['askmdn'] == 'never':
-                        # channeldict['askmdn'] is the Mime encoding
-                        # no encoding; but the Content-Transfer-Encoding is set to 7-bit or 8-bt
-                        email.encoders.encode_7or8bit(message)
-                    elif self.channeldict['askmdn'] == 'ascii' and charset == 'us-ascii':
-                        # do nothing: ascii is default encoding
-                        pass
-                    else:
-                        # if Mime encoding is 'always' or  (Mime encoding == 'ascii'
-                        # and charset!='us-ascii'): use base64
-                        email.encoders.encode_base64(message)
+                        if isinstance(msg, email.message.Message):
+                            message = msg
 
                     # *******write email to file***************************
                     outfilename = unicode(ta_to.idta)
@@ -631,7 +647,11 @@ class _comsession:
                     outfile.write(content)
                 nrmimesaved += 1
                 ta_file.update(
-                    statust=OK, contenttype=contenttype, filename=outfilename, filesize=filesize,
+                    statust=OK,
+                    charset=charset,
+                    contenttype=contenttype,
+                    filename=outfilename,
+                    filesize=filesize,
                     rsrv5=msg.get_filename(),
                 )
             return nrmimesaved
