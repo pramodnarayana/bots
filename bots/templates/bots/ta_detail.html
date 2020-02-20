@@ -24,5 +24,5 @@
 	<tr><td>{% trans 'Alt' %}</td><td>{{ ta.alt }}</td></tr>
 	<tr><td>{% trans 'Merge' %}</td><td>{{ ta.merge }}</td></tr>
 	<tr><td>{% trans 'Envelope' %}</td><td>{{ ta.envelope }}</td></tr>
-	<tr><td>{% trans 'File' %}</td><td>{% include 'bots/link/filer.html' with idta=row.idta filename=ta.filename popup=True %}</td></tr>
+	<tr><td>{% trans 'File' %}</td><td>{% include 'bots/link/filer.html' with idta=ta.idta filename=ta.filename popup=True %}</td></tr>
 </table>
