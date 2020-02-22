@@ -10,15 +10,17 @@ __author__ = 'Raymond Hettinger'
 # It doesn't work quite right for triple quoted strings across multiple lines.
 # The whole string is one token so the line numbers on those lines get the string
 # highlight colour. No simple way to fix this, but it's not really an issue.
+import functools
+import keyword
 import sys
+import tokenize
+
 if sys.version_info[0] > 2:
     import builtins
+    from html import escape
 else:
     import __builtin__ as builtins
-import keyword
-import tokenize
-import cgi
-import functools
+    from cgi import escape
 
 #### Analyze Python Source #################################
 
@@ -86,7 +88,7 @@ def html_highlight(classified_text):
     for kind, text in classified_text:
         if kind:
             result.append('<span class="%s">' % kind)
-        result.append(cgi.escape(text))
+        result.append(escape(text))
         if kind:
             result.append('</span>')
     return ''.join(result)
