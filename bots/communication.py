@@ -44,6 +44,8 @@ elif os.name == 'posix':
     import fcntl
 
 if sys.version_info[0] > 2:
+    import email.policy
+
     basestring = unicode = str
 
 
