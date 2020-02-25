@@ -364,7 +364,12 @@ def read_index2database(orgpluglist):
                 dbobject.save()
         for key, value in plug.items():
             # update object with attributes from plugin
-            setattr(dbobject, key, value)
+            if isinstance(value, list):
+                # for many2many fields
+                obj = getattr(dbobject, key)
+                obj.set(value)
+            else:
+                setattr(dbobject, key, value)
         # save the updated object.
         dbobject.save()
         botsglobal.logger.info(_('        Write to database is OK.'))
