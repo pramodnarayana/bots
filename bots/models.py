@@ -585,6 +585,12 @@ class partner(models.Model):
         super(partner, self).save(*args, **kwargs)
 
 
+class PartnerGroepManager(models.Manager):
+
+    def get_queryset(self):
+        return super().get_queryset().filter(isgroup=True)
+
+
 class partnergroep(partner):
 
     class Meta:
@@ -593,6 +599,8 @@ class partnergroep(partner):
         db_table = 'partner'
         verbose_name = _('partnergroup')
         verbose_name_plural = _('partnergroups')
+
+    objects = PartnerGroepManager()
 
 
 @python_2_unicode_compatible

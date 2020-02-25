@@ -120,6 +120,14 @@ class CcodeAdmin(BotsAdmin):
 
 @admin.register(models.channel)
 class ChannelAdmin(BotsAdmin):
+
+    def secret_(self, obj):
+        if obj.secret:
+            return ('*' * len(obj.secret))[:8]
+
+    secret_.allow_tags = True
+    secret_.short_description = _('Password')
+
     list_display = (
         'idchannel',
         'inorout',
@@ -129,7 +137,7 @@ class ChannelAdmin(BotsAdmin):
         'host',
         'port',
         'username',
-        'secret',
+        'secret_',
         'path',
         'filename',
         'mdnchannel',
@@ -375,7 +383,7 @@ class PartnerAdmin(BotsAdmin):
         }),
     )
 
-    def queryset(self, request):
+    def get_queryset(self, request):
         return self.model.objects.filter(isgroup=False)
 
 # class PartnerInline(admin.TabularInline):
@@ -401,9 +409,6 @@ class PartnerGroepAdmin(BotsAdmin):
             'classes': ('wide extrapretty',),
         }),
     )
-
-    def queryset(self, request):
-        return self.model.objects.filter(isgroup=True)
 
 
 class MyRouteAdminForm(forms.ModelForm):
@@ -506,23 +511,27 @@ class RoutesAdmin(BotsAdmin):
     def fromchannel_(self, obj):
         if obj.fromchannel:
             return admin_link(obj.fromchannel)
+
     fromchannel_.allow_tags = True
     fromchannel_.short_description = _('incoming channel')
 
     def tochannel_(self, obj):
         if obj.tochannel:
             return admin_link(obj.tochannel)
+
     tochannel_.allow_tags = True
     tochannel_.short_description = _('outgoing channel')
 
     def frompartner_(self, obj):
         if obj.frompartner:
             return admin_link(obj.frompartner)
+
     frompartner_.allow_tags = True
 
     def topartner_(self, obj):
         if obj.topartner:
             return admin_link(obj.topartner)
+
     topartner_.allow_tags = True
 
 
