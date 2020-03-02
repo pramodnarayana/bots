@@ -138,9 +138,10 @@ def launcher(jobqueue, maxruntime):
         # logger.debug('queue: %s', repr(jobqueue.queue))
         job = jobqueue.get(block=True, timeout=None)
         if job:
-            logger.debug('job: %s', repr(job))
             jobnumber = job[1]
             task_to_run = job[2]
+            logger.info(_('Starting job %(jobnumber)s: %(task_to_run)s'), locals())
+
             # Start a timer thread for maxruntime error
             timer_thread = threading.Timer(
                 maxseconds,
@@ -150,7 +151,6 @@ def launcher(jobqueue, maxruntime):
             timer_thread.start()
             try:
                 t0 = datetime.datetime.now()
-                logger.info(_('Starting job %(jobnumber)s'), locals())
                 result = subprocess.call(
                     task_to_run,
                     stdin=open(os.devnull, 'r'),
