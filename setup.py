@@ -105,6 +105,7 @@ setuptools.setup(
     keywords='edi edifact x12 tradacoms xml fixedfile csv',
     packages=setuptools.find_packages(where='.', exclude=['tests']),
     include_package_data=True,
+    exclude_package_data={"": ["*.c", "*.pyx", "*.po"]},
     zip_safe=False,
     python_requires=python_requires,
     classifiers=classifiers,

@@ -10,7 +10,7 @@ __all__ = [
 
 __title__ = 'bots-ediint'
 
-__version_info__ = (3, 3, 4)
+__version_info__ = (3, 4, 0)
 __version__ = '.'.join(map(str, __version_info__))
 
 __summary__ = """Bots open source edi translator"""
