@@ -10,7 +10,6 @@ from __future__ import unicode_literals
 
 import atexit
 import fnmatch
-import glob
 import logging
 import os
 import sys
@@ -50,12 +49,24 @@ def process_existing_files(dir_watch_data):
     """Launch route of watching directories if files are found in it."""
     logger.info(_('Looking for files in watched directories ...'))
     for dir_watch in dir_watch_data:
+        match = False
         if dir_watch['rec']:
-            filemask = os.path.join(dir_watch['path'], "**", dir_watch['filemask'], recursive=True)
+            for key in os.walk(dir_watch['path']):
+                for filename in key[2]:
+                    if fnmatch.fnmatch(filename, dir_watch['filemask']):
+                        logger.debug('File(s) found: %s', os.path.join(key[0], filename))
+                        match = True
+                        break
+                if match:
+                    break
         else:
-            filemask = os.path.join(dir_watch['path'], dir_watch['filemask'])
-        if glob.glob(filemask):
-            logger.debug('File(s) found in directory: %s', dir_watch['path'])
+            for filename in os.listdir(dir_watch['path']):
+                if fnmatch.fnmatch(filename, dir_watch['filemask']):
+                    logger.debug('File(s) found: %s', os.path.join(dir_watch['path'], filename))
+                    match = True
+                    break
+        if match:
+            logger.debug('File(s) in directory: %s', dir_watch['path'])
             add_job(dir_watch['route'])
 
 
@@ -80,7 +91,7 @@ if os.name == 'nt':
             5: 'Rename to',
         }
         FILE_LIST_DIRECTORY = 0x0001
-        hDir = win32file.CreateFile(
+        hdir = win32file.CreateFile(
             dir_watch['path'],  # path to directory
             FILE_LIST_DIRECTORY,  # access (read/write) mode
             # share mode: FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE
@@ -100,7 +111,7 @@ if os.name == 'nt':
         # for rec=True: event that subdirectory itself is updated (for file deletes in dir)
         while True:
             results = win32file.ReadDirectoryChangesW(
-                hDir,
+                hdir,
                 8192,  # buffer size was 1024, do not want to miss anything
                 dir_watch['rec'],  # recursive
                 win32con.FILE_NOTIFY_CHANGE_FILE_NAME |
@@ -108,8 +119,8 @@ if os.name == 'nt':
                 # ~ win32con.FILE_NOTIFY_CHANGE_ATTRIBUTES |
                 # ~ win32con.FILE_NOTIFY_CHANGE_SIZE |
                 # ~ win32con.FILE_NOTIFY_CHANGE_SECURITY |
-                # ~ win32con.FILE_NOTIFY_CHANGE_CREATION |       #unknown, does not work!
-                # ~ win32con.FILE_NOTIFsY_CHANGE_LAST_ACCESS |   #unknown, does not work!
+                # ~ win32con.FILE_NOTIFY_CHANGE_CREATION |       # unknown, does not work!
+                # ~ win32con.FILE_NOTIFsY_CHANGE_LAST_ACCESS |   # unknown, does not work!
                 win32con.FILE_NOTIFY_CHANGE_LAST_WRITE,
                 None,
                 None,
@@ -123,9 +134,6 @@ if os.name == 'nt':
                     )
                 for action, filename in results:
                     if action in [1, 3, 5] and fnmatch.fnmatch(filename, dir_watch['filemask']):
-                        # ~ if dir_watch['rec'] and os.sep in filename:
-                        # ~ continue
-                        # ~ full_filename = os.path.join (path_to_watch, file)
                         cond.acquire()
                         tasks.add(dir_watch['route'])
                         cond.notify()
