@@ -52,7 +52,7 @@ class Node:
     # *** queries ********************************************
     # ********************************************************
     def _getquerie(self):
-        """getter for queries: get queries of a node """
+        """getter for queries: get queries of a node"""
         if self._queries:
             return self._queries
         return {}
@@ -711,7 +711,7 @@ class Node:
     # ********************************************************
     @staticmethod
     def _mpath_sanity_check(mpaths):
-        """sanity check of mpaths. """
+        """sanity check of mpaths."""
         if not isinstance(mpaths, tuple):
             raise botslib.MappingFormatError(
                 _('Parameter mpath must be tuple: %(mpaths)s'), {'mpaths': mpaths}

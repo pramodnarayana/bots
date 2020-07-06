@@ -20,27 +20,27 @@ from django.shortcuts import get_object_or_404, Http404
 from django.utils.translation import ugettext as _
 
 from . import (
-    forms,
-    models,
-    viewlib,
-    botslib,
-    pluglib,
     botsglobal,
+    botslib,
+    forms,
     job2queue,
+    models,
+    pluglib,
     py2html,
+    viewlib,
 )
 
 from .botsconfig import (
     ERROR,
-    PROCESS,
     EXTERNIN,
     EXTERNOUT,
     MERGED,
-    TRANSLATED,
-    OPEN,
     NO_RETRY,
+    OPEN,
+    PROCESS,
     RESEND,
     SPLITUP,
+    TRANSLATED,
 )
 
 if sys.version_info[0] > 2:
