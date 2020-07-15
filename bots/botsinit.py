@@ -50,7 +50,7 @@ def generalinit(configdir=None):
     # Try several options for this import.
     if not configdir:
         configdir = os.path.normpath(os.environ.get('BOTS_CONFIG_DIR', 'config'))
-    botsglobal.configdir = configdir
+    botsglobal.configdir = configdir = configdir.rstrip(os.path.sep)
     try:
         # first check if is configdir outside bots-directory: import configdir.settings.py
         importnameforsettings = os.path.normpath(
@@ -78,6 +78,13 @@ def generalinit(configdir=None):
                 sys.path.append(addtopythonpath)
             importnameforsettings = '.'.join((moduletoimport, 'settings'))
             settings = botslib.botsbaseimport(importnameforsettings)
+            if configdir not in settings.__file__:
+                raise botslib.PanicError(
+                    'In initilisation: settings file imported "%(settings_file)s" '
+                    'not in BOTS_CONFIG_DIR "%(configdir)s".'
+                    'Fixe PYTHON_PATH or rename BOTS_CONFIG_DIR folder %(moduletoimport)s.',
+                    {'settings_file': settings.__file__, 'configdir': configdir, 'moduletoimport': moduletoimport},
+                )
 
     # settings is imported, so now we know where to find settings.py: importnameforsettings
     # note: the imported settings.py itself is NOT used, this is doen via django.conf.settings
