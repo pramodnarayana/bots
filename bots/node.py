@@ -85,14 +85,11 @@ class Node:
         usage: in mappingscript:     inn.root.displayqueries()
         """
         if level == 0:
-            print('displaying queries for nodes in tree')
-        print('    ' * level, 'node:', end='')
-        if self.record:
-            print(self.record['BOTSID'], end='')
-        else:
-            print('None', end='')
-        print('', end='')
-        print(self.queries)
+            botsglobal.logger.info('Displaying queries for nodes in tree:')
+        txt = '    ' * level + 'node:'
+        txt += self.record['BOTSID'] if self.record else 'None'
+        txt += str(self.queries)
+        botsglobal.logger.info(txt)
         for childnode in self.children:
             childnode.displayqueries(level + 1)
 
@@ -800,8 +797,8 @@ class Node:
         usage eg in mappingscript:     inn.root.display()
         """
         if level == 0:
-            print('displaying all nodes in node tree:')
-        print('    ' * level, self.record)
+            botsglobal.logger.info('Displaying all nodes in node tree:')
+        botsglobal.logger.info('    ' * level + str(self.record))
         for childnode in self.children:
             childnode.display(level + 1)
 
