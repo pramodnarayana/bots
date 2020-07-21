@@ -457,7 +457,9 @@ class RoutesAdmin(BotsAdmin):
         'zip_outgoing',
     )
     list_display_links = ('idroute',)
-    list_filter = ('active', 'notindefaultrun', 'idroute', 'fromeditype')
+    list_filter = (
+        'active', 'notindefaultrun', 'idroute', 'fromeditype', 'fromchannel', 'tochannel',
+    )
     ordering = ('idroute', 'seq')
     readonly_fields = ('routescript',)
     search_fields = (
