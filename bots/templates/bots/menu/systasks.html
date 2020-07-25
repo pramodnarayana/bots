@@ -1,27 +1,54 @@
 {% load i18n %}
 {% if user.is_superuser %}
+<li><a>{% trans 'SysTasks' %}</a>
 <ul>
-	<a>{% trans 'SysTasks' %}</a>
-	<li><a href="{% url 'bots:plugin' %}">{% trans 'Read plugin' %}</a></li>
-	<li><a href="{% url 'bots:plugout' %}">{% trans 'Make plugin' %}</a></li>
-	<li><a href="{% url 'bots:plugout' %}/backup">{% trans 'Make backup plugin' %}</a></li>
-	<li><hr/></li>
-	<li><a href="{% url 'bots:plugin' %}/index">{% trans 'Read configuration index' %}</a></li>
-	<li><a href="{% url 'bots:plugout' %}/index">{% trans 'Make configuration index' %}</a></li>
-	<li><hr/></li>
-	<li><a href="{% url 'bots:delete' %}" >{% trans 'Bulk delete' %}</a></li>
-	<li><hr/></li>
-	<li><a href="{% url 'admin:auth_user_changelist' %}">{% trans 'Users' %}</a></li>
-	<li><a href="{% url 'admin:auth_group_changelist' %}">{% trans 'UserGroups' %}</a></li>
-	<li><hr/></li>
-	<li><a href="{% url 'admin:bots_uniek_changelist' %}">{% trans 'View/edit counters' %}</a></li>
-	<li><a href="{% url 'bots:sendtestmail' %}">{% trans 'Send test report' %}</a></li>
-	<li><hr/></li>
-	<li><a href="{% url 'bots:logfiler' %}" target="_blank">{% trans 'View logfiles' %}</a>
-	<li><a href="{% url 'bots:logfiler' %}/?engine" target="_blank">{% trans 'View engine logs' %}</a></li>
-	{% if 'Cheroot' in request.META.SERVER_SOFTWARE %}
-	<li><a href="{% url 'bots:logfiler' %}/?webserver" target="_blank">{% trans 'View webserver logs' %}</a></li>
-	{% endif %}
-	<li><hr/></li>
+    <li><a>{% trans 'Plugins' %}</a>
+    <ul>
+        <li><a href="{% url 'bots:plugin' %}">{% trans 'Read plugin' %}</a></li>
+        <li><a href="{% url 'bots:plugout' %}">{% trans 'Make plugin' %}</a></li>
+        <li><a href="{% url 'bots:plugout' %}/backup">{% trans 'Make backup plugin' %}</a></li>
+    </ul>
+    </li>
+    <li><hr/></li>
+    <li><a>{% trans 'Configuration' %}</a>
+    <ul>
+        <li><a href="{% url 'bots:plugin' %}/index">{% trans 'Read configuration index' %}</a></li>
+        <li><a href="{% url 'bots:plugout' %}/index">{% trans 'Make configuration index' %}</a></li>
+        <li><hr/></li>
+        <li><a href="{% url 'bots:delete' %}" >{% trans 'Bulk delete' %}</a></li>
+    </ul>
+    </li>
+    <li><hr/></li>
+    <li><a href="{% url 'admin:auth_user_changelist' %}">{% trans 'Users' %}</a>
+    <ul>
+        <li><a href="{% url 'admin:auth_user_changelist' %}?is_staff__exact=1">{% trans 'Staff' %}</a></li>
+        <li><a href="{% url 'admin:auth_user_changelist' %}?is_superuser__exact=1">{% trans 'Superuser' %}</a></li>
+        <li><a href="{% url 'admin:auth_user_changelist' %}?is_active__exact=1">{% trans 'Actives' %}</a></li>
+        <li><a href="{% url 'admin:auth_user_changelist' %}?is_active__exact=0">{% trans 'Inactives' %}</a></li>
+        {% if perms.auth.add_user %}
+        <li><a href="{% url 'admin:auth_user_add' %}"><span style="font-size:150%;">+&nbsp;</span>{% trans 'Add' %}</a></li>
+        {% endif %}
+    </ul>
+    </li>
+    <li><a href="{% url 'admin:auth_group_changelist' %}">{% trans 'UserGroups' %}</a>
+    {% if perms.auth.add_group %}
+    <ul>
+        <li><a href="{% url 'admin:auth_group_add' %}"><span style="font-size:150%;">+&nbsp;</span>{% trans 'Add' %}</a></li>
+    </ul>
+    {% endif %}
+    </li>
+    <li><hr/></li>
+    <li><a href="{% url 'admin:bots_uniek_changelist' %}">{% trans 'View/edit counters' %}</a></li>
+    <li><a href="{% url 'bots:sendtestmail' %}">{% trans 'Send test report' %}</a></li>
+    <li><hr/></li>
+    <li><a href="{% url 'bots:logfiler' %}" target="_blank">{% trans 'View logfiles' %}</a>
+    <ul>
+        <li><a href="{% url 'bots:logfiler' %}/?engine" target="_blank">{% trans 'View engine logs' %}</a></li>
+        {% if 'Cheroot' in request.META.SERVER_SOFTWARE %}
+        <li><a href="{% url 'bots:logfiler' %}/?webserver" target="_blank">{% trans 'View webserver logs' %}</a></li>
+    </ul>
+    </li>
+    {% endif %}
 </ul>
+</li>
 {% endif %}

@@ -458,7 +458,7 @@ class RoutesAdmin(BotsAdmin):
     )
     list_display_links = ('idroute',)
     list_filter = (
-        'active', 'notindefaultrun', 'idroute', 'fromeditype', 'fromchannel', 'tochannel',
+        'active', 'notindefaultrun', 'idroute', 'fromeditype', 'fromchannel', 'fromchannel__type', 'tochannel', 'tochannel__type',
     )
     ordering = ('idroute', 'seq')
     readonly_fields = ('routescript',)

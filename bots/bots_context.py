@@ -14,7 +14,6 @@ my_context = {}
 
 def set_context(request):
     """set variables in the context of templates."""
-    global my_context
     if not my_context:
         # most context vars are from bots.ini or database. initialise these at startup
         my_context['bots_environment_text'] = botsglobal.ini.get(
@@ -41,6 +40,8 @@ def set_context(request):
                 for key, value in botsglobal.ini.items('custommenus')
                 if key != 'menuname'
             ]
+        my_context['editypes'] = models.EDITYPES
+        my_context['channeltypes'] = models.CHANNELTYPE
 
     # in bots.ini can be indicated that all routes (in config->routes, if route is activated)
     # can be run individually via menu

@@ -85,9 +85,9 @@ else:
 urlpatterns += [
     # only staff
     # do not show django admin root page
-    re_path(r'^admin/$', login_required(views.home)),
+    # re_path(r'^admin/$', login_required(views.home)),
     # do not show django admin root page
-    re_path(r'^admin/bots/$', login_required(views.home)),
+    # re_path(r'^admin/bots/$', login_required(views.home)),
     re_path(r'^admin/', admin.site.urls),
     # Bots urls
     re_path('', include((bots_patterns, 'bots'), namespace='bots')),
