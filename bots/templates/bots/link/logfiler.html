@@ -1,2 +1,2 @@
 {% load i18n static %}
-<a href="{% url 'bots:logfiler' %}/?{{ logname }}={{ value }}" title="{% blocktrans %}View {{ logname }} log{% endblocktrans %} {{ logname }}" target="_blank"{% if popup %} onclick="return popup(this, 1200, 800);"{% endif %}><img src="{% static 'admin/img/icon-viewlink.svg' %}" style="width: 1.25em;" /></a>
+<a href="{% url 'bots:logfiler' %}/?{{ logname }}={{ value }}" title="{% blocktrans %}View {{ logname }} log{% endblocktrans %} {{ value }}" target="_blank"{% if popup %} onclick="return popup(this, 1200, 800);"{% endif %}><img src="{% static 'admin/img/icon-viewlink.svg' %}" style="width: 1.25em;" /></a>
