@@ -54,6 +54,7 @@ class BotsAdmin(admin.ModelAdmin):
 # *************************************************************************************************
 @admin.register(models.ccodetrigger)
 class CcodetriggerAdmin(BotsAdmin):
+    save_on_top = False
     list_display = ('ccodeid', 'ccodeid_desc')
     list_display_links = ('ccodeid',)
     ordering = ('ccodeid',)
@@ -623,6 +624,7 @@ class UniekAdmin(BotsAdmin):
         return False
 
     actions = None
+    save_on_top = False
     list_display = ('domein', 'nummer')
     readonly_fields = ('domein',)  # never edit the domein field
     ordering = ('domein',)
