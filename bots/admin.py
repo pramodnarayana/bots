@@ -620,8 +620,10 @@ class UniekAdmin(BotsAdmin):
         return False
 
     def has_delete_permission(self, request, obj=None):
-        """no deleting counters permission"""
-        return False
+        """no deleting all counters permission"""
+        if obj and obj.domein in ['bots_cleanup_day', 'messagecounter']:
+            return False
+        return request.user.has_perm('bots.delete_uniek')
 
     actions = None
     save_on_top = False
