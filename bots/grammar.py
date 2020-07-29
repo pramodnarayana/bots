@@ -193,10 +193,8 @@ class Grammar:
                 self.recorddefs[ERROR_IN_GRAMMAR] = True
                 raise
             else:
-                self.recorddefs[
-                    ERROR_IN_GRAMMAR
-                ] = False
                 # mark recorddefs as 'read and checked OK'
+                self.recorddefs[ERROR_IN_GRAMMAR] = False
             # read structure
             # structure is checked and changed, so need to indicate if structure
             # has already been checked and changed.
