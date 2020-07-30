@@ -14,7 +14,8 @@ import os
 import shutil
 import sys
 import warnings
-from django.utils.translation import ugettext as _
+
+from django.utils.translation import gettext as _
 
 # bots-modules
 from .botsconfig import OK

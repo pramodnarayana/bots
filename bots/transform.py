@@ -6,7 +6,8 @@ import copy
 import os
 import sys
 import unicodedata
-from django.utils.translation import ugettext as _
+
+from django.utils.translation import gettext as _
 
 # bots-modules
 from . import botslib

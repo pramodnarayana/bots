@@ -7,7 +7,8 @@ import shutil
 import stat
 import sys
 import time
-from django.utils.translation import ugettext as _
+
+from django.utils.translation import gettext as _
 
 # bots-modules
 from . import botsglobal

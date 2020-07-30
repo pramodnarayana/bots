@@ -14,7 +14,7 @@ import socket
 import sys
 import traceback
 import django
-from django.utils.translation import ugettext as _
+from django.utils.translation import gettext as _
 
 # bots-modules (no code)
 from . import botsglobal

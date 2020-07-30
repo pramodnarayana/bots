@@ -2,7 +2,8 @@ from __future__ import print_function
 from __future__ import unicode_literals
 
 import sys
-from django.utils.translation import ugettext as _
+
+from django.utils.translation import gettext as _
 
 # bots-modules
 from .botsconfig import BOTSIDNR, ID, QUERIES, MPATH, SUBFIELDS, FIELDS, ISFIELD, LEVEL

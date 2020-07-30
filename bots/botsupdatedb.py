@@ -6,7 +6,8 @@ import logging
 import os
 import socket
 import sys
-from django.utils.translation import ugettext as _
+
+from django.utils.translation import gettext as _
 
 # bots-modules
 from . import botsinit

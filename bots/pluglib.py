@@ -11,7 +11,7 @@ import zipimport
 
 import django
 from django.core import serializers
-from django.utils.translation import ugettext as _
+from django.utils.translation import gettext as _
 
 from . import botsglobal
 from . import botslib

@@ -10,7 +10,7 @@ import sys
 import django
 from django.contrib import messages
 from django.core.paginator import Paginator, EmptyPage, InvalidPage
-from django.utils.translation import ugettext as _
+from django.utils.translation import gettext as _
 
 from .botsconfig import FILEOUT, EXTERNIN, EXTERNOUT, MERGED, SPLITUP
 from . import botsglobal

@@ -3,7 +3,7 @@ from __future__ import unicode_literals
 
 import django
 from django.core.validators import validate_unicode_slug
-from django.utils.translation import ugettext as _
+from django.utils.translation import gettext as _
 
 from .botsconfig import SPLITUP, TRANSLATED
 from . import botsglobal

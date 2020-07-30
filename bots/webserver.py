@@ -4,10 +4,11 @@ from __future__ import unicode_literals, print_function
 
 import os
 import sys
+
 import cherrypy
 from django.core import management
 from django.core.handlers.wsgi import WSGIHandler
-from django.utils.translation import ugettext as _
+from django.utils.translation import gettext as _
 
 from . import botsinit, botsglobal
 

@@ -7,7 +7,7 @@ from django.contrib.auth.models import User
 from django import forms
 from django.forms import utils as django_forms_util
 from django.utils.safestring import mark_safe
-from django.utils.translation import ugettext as _
+from django.utils.translation import gettext as _
 
 # bots-modules
 from . import botsglobal
