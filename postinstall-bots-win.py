@@ -61,7 +61,9 @@ def start():
     # ***    shortcuts       *******************************************************
     # ******************************************************************************
     scriptpath = join(sys.prefix, 'Scripts')
-    shortcutdir = join(get_special_folder_path('CSIDL_COMMON_PROGRAMS'), '%s-%s' % (about.__title__, about.__version__))
+    shortcutdir = join(
+        get_special_folder_path('CSIDL_COMMON_PROGRAMS'),
+        '%s-%s' % (about.__title__, about.__version__))
     try:
         os.mkdir(shortcutdir)
     except:
@@ -107,13 +109,14 @@ def start():
     # ***    install database; upgrade existing db *********************************
     # ******************************************************************************
     sqlitedir = join(botsdir, 'botssys', 'sqlitedb')
-    if os.path.exists(join(sqlitedir, 'botsdb')):    # use this to see if this is an existing installation
+    # Look at existing installed database
+    if os.path.exists(join(sqlitedir, 'botsdb')):
         print('    Found existing database file botssys/sqlitedb/botsdb')
         print('        Manual action is needed to convert the database to new bots 3.0 format.')
         print('        There is a script to update the database.')
         print('        See bots wiki for more info: https://bots.readthedocs.io/')
     else:
-        if not os.path.exists(sqlitedir):    # use this to see if this is an existing installation
+        if not os.path.exists(sqlitedir):
             os.makedirs(sqlitedir)
         shutil.copy(join(botsdir, 'install', 'botsdb'), join(sqlitedir, 'botsdb'))
         print('    Installed SQLite database')
