@@ -13,7 +13,6 @@ import django
 from django.core.exceptions import ValidationError
 from django.core.validators import validate_integer
 from django.db import models
-from django.utils.encoding import python_2_unicode_compatible
 from django.utils.safestring import mark_safe
 from django.utils.timezone import now
 from django.utils.translation import gettext as _
@@ -249,7 +248,6 @@ class TextAsInteger(models.CharField):
 # ***********************************************************************************
 # ******** written by webserver ********************************************************
 # ***********************************************************************************
-@python_2_unicode_compatible
 class confirmrule(models.Model):
     active = models.BooleanField(default=False)
     confirmtype = StripCharField(max_length=35, choices=CONFIRMTYPE)
@@ -308,7 +306,6 @@ class confirmrule(models.Model):
         ]
 
 
-@python_2_unicode_compatible
 class ccodetrigger(models.Model):
     ccodeid = StripCharField(primary_key=True, max_length=35, verbose_name=_('Type of user code'))
     ccodeid_desc = models.TextField(blank=True, null=True, verbose_name=_('Description'))
@@ -322,7 +319,6 @@ class ccodetrigger(models.Model):
         ordering = ['ccodeid']
 
 
-@python_2_unicode_compatible
 class ccode(models.Model):
     ccodeid = models.ForeignKey(
         ccodetrigger, on_delete=models.CASCADE, verbose_name=_('Type of user code')
@@ -348,7 +344,6 @@ class ccode(models.Model):
         ordering = ['ccodeid', 'leftcode']
 
 
-@python_2_unicode_compatible
 class channel(models.Model):
     idchannel = StripCharField(max_length=35, primary_key=True)
     inorout = StripCharField(max_length=35, choices=INOROUT, verbose_name=_('in/out'))
@@ -519,7 +514,6 @@ class channel(models.Model):
         return self.idchannel + ' (' + self.type + ')'
 
 
-@python_2_unicode_compatible
 class partner(models.Model):
     idpartner = StripCharField(
         max_length=35, primary_key=True, verbose_name=_('partner identification')
@@ -603,7 +597,6 @@ class partnergroep(partner):
     objects = PartnerGroepManager()
 
 
-@python_2_unicode_compatible
 class chanpar(models.Model):
     idpartner = models.ForeignKey(partner, on_delete=models.CASCADE, verbose_name=_('partner'))
     idchannel = models.ForeignKey(channel, on_delete=models.CASCADE, verbose_name=_('channel'))
@@ -623,7 +616,6 @@ class chanpar(models.Model):
         return unicode(self.idpartner) + ' ' + unicode(self.idchannel) + ' ' + unicode(self.mail)
 
 
-@python_2_unicode_compatible
 class translate(models.Model):
     active = models.BooleanField(default=False)
     fromeditype = StripCharField(
@@ -729,7 +721,6 @@ class translate(models.Model):
         )
 
 
-@python_2_unicode_compatible
 class routes(models.Model):
     TRANSLATE_ICONS = (
         (0, 'admin/img/icon-no.svg'),
