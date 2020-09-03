@@ -1,8 +1,7 @@
 {% load i18n %}
-<div>
-<nav>
+<nav id="bots-menu">
 <ul>
-{% block nav %}
+{% block bots-menu %}
 {% if user.is_authenticated %}
 <li><a{% if not bots_touchscreen %} href="{% url 'bots:home' %}"{% endif %}>{% trans 'Home' %}</a>
     <ul>
@@ -19,11 +18,9 @@
 {% include 'bots/menu/systasks.html' %}
 {% include 'bots/menu/run.html' %}
 {% include 'bots/menu/custom.html' %}
-<noscript>{% trans '*****Javascript is not enabled. Bots works better with javascript*****' %}</noscript>
 {% else %}
     <li><a href="{% url 'login' %}">{% trans 'Log in' %}</a></li>
 {% endif %}
 {% endblock %}
 </ul>
 </nav>
-</div>

@@ -1,5 +1,5 @@
-/** Bots Nav Bar **/
-nav {
+/** Bots Menu Nav Bar **/
+#bots-menu {
     margin: 15px 0;
     position: absolute;
     left: 1em;
@@ -9,22 +9,22 @@ nav {
     font-size: 14px;
     z-index: 99;
 }
-nav hr {
+#bots-menu hr {
     height: 1px;
     width: 100%;
     background-color: #999;
 }
-nav ul {
+#bots-menu ul {
     padding: 0;
     margin: 0;
     list-style: none;
     position: relative;
 }
-nav ul li {
+#bots-menu ul li {
     display:inline-block;
     list-style-type: none;
 }
-nav a {
+#bots-menu a {
     display: block;
     padding: 0 8px;
     color: #FFF;
@@ -32,36 +32,36 @@ nav a {
     line-height: 24px;
     text-decoration: none;
 }
-nav ul ul a {
+#bots-menu ul ul a {
     color: #333 !important;
 }
-nav li:hover > a,
-nav a:hover {
+#bots-menu li:hover > a,
+#bots-menu a:hover {
     color: #fff !important;
     background-color: #103f56;
 }
-nav ul ul {
+#bots-menu ul ul {
     display: none;
     position: absolute; 
     top: 24px;
     border: 1px solid #999;
 }
 
-nav ul li:hover > ul {
+#bots-menu ul li:hover > ul {
     display: inherit;
 }
 
-nav ul ul li {
+#bots-menu ul ul li {
     width: 220px;
     float: none;
     display: list-item;
     position: relative;
     background-color: #bbb;
 }
-nav ul ul ul {
+#bots-menu ul ul ul {
     border: 0px;
 }
-nav ul ul ul li {
+#bots-menu ul ul ul li {
     position: relative;
     top: -24px;
     left: 220px;
