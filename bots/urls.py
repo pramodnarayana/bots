@@ -90,7 +90,8 @@ urlpatterns = auth_patterns + [
     # re_path(r'^admin/bots/$', login_required(views.home)),
     re_path(r'^admin/', admin.site.urls),
     # Bots urls
-    re_path('', include((bots_patterns, 'bots'), namespace='bots')),
+    re_path('bots/', include((bots_patterns, 'bots'), namespace='bots')),
+    re_path(r'^.*', views.index),
 ]
 
 handler500 = 'bots.views.server_error'
