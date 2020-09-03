@@ -47,7 +47,7 @@ bots_patterns = [
 ]
 
 if django.get_version() > '2':
-    urlpatterns = [
+    auth_patterns = [
         # Auth
         re_path(r'^login.*', auth_views.LoginView.as_view(
             template_name='admin/login.html'),
@@ -63,7 +63,7 @@ if django.get_version() > '2':
                 name='password_change_done'),
     ]
 else:
-    urlpatterns = [
+    auth_patterns = [
         # Auth
         re_path(
             r'^login.*', auth_views.login,
@@ -82,7 +82,7 @@ else:
     ]
 
 
-urlpatterns += [
+urlpatterns = auth_patterns + [
     # only staff
     # do not show django admin root page
     # re_path(r'^admin/$', login_required(views.home)),
