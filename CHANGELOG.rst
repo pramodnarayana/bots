@@ -1,13 +1,57 @@
 Changelog
 =========
 
-3.4.0 (2020-01-xx)
+
+3.4.1 (2020-09-03)
+------------------
+- Prefix bots views urls path: /bots/(in..,out..,report,...) 
+
+- Now auth_patterns could be imported from bots.urls
+
+- [UI] Fix bots menu integration with others nav bar (Django 3, ...)
+
+- Update for Django 4 ugettext() > gettext()
+
+- Django 3 compatibility, remove python_2_unicode_compatible in models.py
+
+- Clean/add fields in all bots.ini
+
+   log_file_number = idta
+   compatibility_mailbag = False
+   nr_threads = 1
+   unow = utf_8
+
+- Delete counter in admin are now allowed execept internals
+
+- [ui] remove save_on_top for Ccodetrigger and Uniek in admin.py
+
+- [ui] Fix title in link/logfiler.html
+
+- [ui] Better menu, config>* submenus (routes, chan, ...)
+
+- Add fromchannel, tochannel to routes list_filter in admin.py
+
+- Add clear_filter for date fields when value
+
+- node.display*() now use logger.info() instead of print()
+
+- Add verification for imported settings in generalinit()
+
+- Fix xml2botsgrammar with python3
+
+- Fix & clean whatched recursive directories in dirmonitor.py
+
+- Fix for Node, cast part results to string if enhancedget with list
+
+
+3.4.0 (2020-03-02)
 ------------------
 
 - Update all views with nicer botstable headers using filtered field menu.
-- Added saving selection in select to recall a selection in view and select.
-- Add botsmenu context to have possibility to customize menu like botslogo.
 
+- Added saving selection in select to recall a selection in view and select.
+
+- Add botsmenu context to have possibility to customize menu like botslogo.
 
 
 3.3.4 (2019-12-18)

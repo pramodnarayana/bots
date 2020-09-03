@@ -18,7 +18,7 @@ bdist_wininst_args += --title="Bots open source edi translator $(VERSION)" --ins
 
 RELEASE_EXT := bots_ediint*$(VERSION)*.whl
 
-AUTO_CLEAN := 0
+AUTO_CLEAN := 1
 
 THIRDPARTY_DIR := $(SDIST_DIR)/bots/install
 
