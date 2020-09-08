@@ -37,7 +37,7 @@ except ImportError:
 if sys.version_info[0] > 2:
     basestring = unicode = str
 
-PROCESS_NAME = 'engine2'
+
 data_storage = 'botssys/data2'
 
 
@@ -100,7 +100,7 @@ def start():
     os.chdir(botsglobal.ini.get('directories', 'botspath'))
 
     # **************initialise logging******************************
-    botsglobal.logger = botsinit.initenginelogging(PROCESS_NAME)
+    botsglobal.logger = botsinit.initenginelogging(__name__)
     atexit.register(logging_exit)
     if botsglobal.ini.get('settings', 'log_file_number', None) != 'daily':
         for key, value in botslib.botsinfo():

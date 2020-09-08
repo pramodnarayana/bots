@@ -23,8 +23,6 @@ from . import router
 if sys.version_info[0] > 2:
     basestring = unicode = str
 
-PROCESS_NAME = 'engine'
-
 
 def logging_exit():
     """Shutown logging and move log file if requested"""
@@ -119,7 +117,7 @@ def start():
         atexit.register(engine_socket.close)
 
     # **************initialise logging******************************
-    botsglobal.logger = botsinit.initenginelogging(PROCESS_NAME)
+    botsglobal.logger = botsinit.initenginelogging(__name__)
     atexit.register(logging_exit)
     if botsglobal.ini.get('settings', 'log_file_number', None) != 'daily':
         for key, value in botslib.botsinfo():

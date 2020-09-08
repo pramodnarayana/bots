@@ -26,8 +26,7 @@ from . import job2queue
 # get path to bots-engine
 BOTSENGINEPATH = os.path.join(os.path.dirname(os.path.abspath(sys.argv[0])), 'bots-engine')
 
-PROCESS_NAME = 'dirmonitor'
-logger = logging.getLogger(PROCESS_NAME)
+logger = logging.getLogger(__name__)
 
 
 def add_job(task):
@@ -256,13 +255,13 @@ def start():
             )
         )
         sys.exit(1)
-    botsinit.initserverlogging(PROCESS_NAME)
+    botsinit.initserverlogging(__name__)
     atexit.register(logging.shutdown)
-    logger.log(25, _('Bots %(PROCESS_NAME)s started.'), {'PROCESS_NAME': PROCESS_NAME})
+    logger.log(25, _('Starting ...'))
     logger.log(
         25,
-        _('Bots %(PROCESS_NAME)s configdir: "%(configdir)s".'),
-        {'PROCESS_NAME': PROCESS_NAME, 'configdir': botsglobal.ini.get('directories', 'config')},
+        _('configdir: "%(configdir)s".'),
+        {'configdir': botsglobal.ini.get('directories', 'config')},
     )
 
     cond = threading.Condition()
@@ -280,7 +279,7 @@ def start():
         sys.exit(0)
 
     # process existings files before watcher
-    if botsglobal.ini.getboolean(PROCESS_NAME, 'process_existing', True):
+    if botsglobal.ini.getboolean('dirmonitor', 'process_existing', True):
         process_existing_files(dir_watch_data)
 
     if os.name == 'nt':
@@ -301,10 +300,10 @@ def start():
     dir_watch_thread.start()
 
     # this main thread get the results from the watch-thread(s).
-    logger.info(_('Bots %(PROCESS_NAME)s started.'), {'PROCESS_NAME': PROCESS_NAME})
     active_receiving = False
     timeout = 2.0
     cond.acquire()
+    logger.info(_('Started.'))
     try:
         while True:
             # this functions as a buffer: all events go into set tasks.
@@ -342,9 +341,11 @@ def start():
                         # cond.wait returned probably because of a timeout
                         logger.debug(_('time difference to small.'))
                         last_time = current_time
+
     except (KeyboardInterrupt, SystemExit):
         sys.stderr.write(os.linesep)
-        logger.info(_('Exiting %s ...'), PROCESS_NAME)
+        logger.info(_('Exiting ...'))
+
     cond.release()
     sys.exit(0)
 

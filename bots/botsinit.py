@@ -27,8 +27,9 @@ class BotsConfig(configparser.RawConfigParser):
             return configparser.RawConfigParser.get(self, section, option)
         if default == '':
             raise botslib.BotsError(
-                'No entry "%(option)s" in section "%(section)s" in "bots.ini".',
-                {'option': option, 'section': section},
+                'No entry "%(option)s" in section "%(section)s" in "bots.ini".', {
+                    'option': option, 'section': section,
+                }
             )
         return default
 
@@ -69,8 +70,9 @@ def generalinit(configdir=None):
             # check if configdir exists.
             if not os.path.exists(configdir):
                 raise botslib.PanicError(
-                    'In initilisation: path to configuration does not exists: "%(configdir)s".',
-                    {'configdir': configdir},
+                    'In initilisation: path to configuration does not exists: "%(configdir)s".', {
+                        'configdir': configdir,
+                    }
                 )
             addtopythonpath = os.path.abspath(os.path.dirname(configdir))
             moduletoimport = os.path.basename(configdir)
@@ -82,8 +84,11 @@ def generalinit(configdir=None):
                 raise botslib.PanicError(
                     'In initilisation: settings file imported "%(settings_file)s" '
                     'not in BOTS_CONFIG_DIR "%(configdir)s".'
-                    'Fixe PYTHON_PATH or rename BOTS_CONFIG_DIR folder %(moduletoimport)s.',
-                    {'settings_file': settings.__file__, 'configdir': configdir, 'moduletoimport': moduletoimport},
+                    'Fixe PYTHON_PATH or rename BOTS_CONFIG_DIR folder %(moduletoimport)s.', {
+                        'settings_file': settings.__file__,
+                        'configdir': configdir,
+                        'moduletoimport': moduletoimport,
+                    }
                 )
 
     # settings is imported, so now we know where to find settings.py: importnameforsettings
@@ -117,8 +122,9 @@ def generalinit(configdir=None):
             # set pythonpath to usersys directory first
             if not os.path.exists(usersys):  # check if configdir exists.
                 raise botslib.PanicError(
-                    'In initilisation: path to configuration does not exists: "%(usersys)s".',
-                    {'usersys': usersys},
+                    'In initilisation: path to configuration does not exists: "%(usersys)s".', {
+                        'usersys': usersys,
+                    }
                 )
             # Usersys directory is absolute path
             addtopythonpath = os.path.abspath(os.path.dirname(usersys))
@@ -263,8 +269,9 @@ def connect():
         botsglobal.db.set_client_encoding('UNICODE')
     else:
         raise botslib.PanicError(
-            'Unknown database engine "%(engine)s".',
-            {'engine': botsglobal.settings.DATABASES['default']['ENGINE']},
+            'Unknown database engine "%(engine)s".', {
+                'engine': botsglobal.settings.DATABASES['default']['ENGINE'],
+            }
         )
 
 
@@ -283,32 +290,33 @@ LOG_LEVELS = {
 
 
 def initenginelogging(logname):
-    """initialise file logging: create main logger 'bots'"""
+    """initialise engine logging: create engine logger."""
     logger = logging.getLogger(logname)
+    proc_name = logname.replace('%s.' % __package__, '')
     loglevel = LOG_LEVELS[botsglobal.ini.get('settings', 'log_file_level', 'INFO')]
-    logdir = os.path.join(botsglobal.ini.get('directories', 'logging'), logname)
+    logdir = os.path.join(botsglobal.ini.get('directories', 'logging'), proc_name)
     botslib.dirshouldbethere(logdir)
     log_file_number = botsglobal.ini.get('settings', 'log_file_number', None)
     if log_file_number == 'daily':
         handler = logging.handlers.TimedRotatingFileHandler(
-            os.path.join(logdir, logname + '.log'),
+            os.path.join(logdir, proc_name + '.log'),
             when='midnight',
             backupCount=10,
         )
     elif log_file_number == 'idta':
         handler = logging.handlers.RotatingFileHandler(
-            os.path.join(logdir, logname + '.log'),
+            os.path.join(logdir, proc_name + '.log'),
             backupCount=10,
         )
     else:
         handler = logging.handlers.RotatingFileHandler(
-            os.path.join(logdir, logname + '.log'),
+            os.path.join(logdir, proc_name + '.log'),
             backupCount=botsglobal.ini.getint('settings', 'log_file_number', 10),
         )
         # each run a new log file is used; old one is rotated for old behaviour
         handler.doRollover()
     fileformat = logging.Formatter(
-        '%(asctime)s %(levelname)-8s [bots.%(name)s]: %(message)s', '%Y%m%d %H:%M:%S'
+        '%(asctime)s %(levelname)-8s [%(name)s]: %(message)s', '%Y%m%d %H:%M:%S'
     )
     handler.setFormatter(fileformat)
     handler.setLevel(loglevel)
@@ -327,7 +335,9 @@ def initenginelogging(logname):
         console = logging.StreamHandler()
         consolelevel = LOG_LEVELS[botsglobal.ini.get('settings', 'log_console_level', 'INFO')]
         console.setLevel(consolelevel)
-        consoleformat = logging.Formatter('[bots-%(name)s] %(levelname)-9s: %(message)s')
+        consoleformat = logging.Formatter(
+            '[%(name)s] %(asctime)s %(levelname)-9s: %(message)s', '%Y%m%d %H:%M:%S'
+        )
         # add formatter to console
         console.setFormatter(consoleformat)
         # add console to logger
@@ -341,28 +351,29 @@ def initenginelogging(logname):
 def initserverlogging(logname):
     """initialise file logging"""
     logger = logging.getLogger(logname)
-    loglevel = LOG_LEVELS[botsglobal.ini.get(logname, 'log_file_level', 'STARTINFO')]
-    logdir = os.path.join(botsglobal.ini.get('directories', 'logging'), logname)
+    proc_name = logname.replace('%s.' % __package__, '').replace('jobqueueserver', 'jobqueue')
+    loglevel = LOG_LEVELS[botsglobal.ini.get(proc_name, 'log_file_level', 'STARTINFO')]
+    logdir = os.path.join(botsglobal.ini.get('directories', 'logging'), proc_name)
     botslib.dirshouldbethere(logdir)
     handler = logging.handlers.TimedRotatingFileHandler(
-        os.path.join(logdir, logname + '.log'),
+        os.path.join(logdir, proc_name + '.log'),
         when='midnight',
         backupCount=10,
     )
     handler.setLevel(loglevel)
     fileformat = logging.Formatter(
-        '%(asctime)s %(levelname)-9s [bots.%(name)s]: %(message)s', '%Y%m%d %H:%M:%S'
+        '%(asctime)s %(levelname)-9s [%(name)s]: %(message)s', '%Y%m%d %H:%M:%S'
     )
     handler.setFormatter(fileformat)
     logger.addHandler(handler)
 
     # initialise console/screen logging
-    if botsglobal.ini.getboolean(logname, 'log_console', True):
+    if botsglobal.ini.getboolean(proc_name, 'log_console', True):
         console = logging.StreamHandler()
-        consolelevel = LOG_LEVELS[botsglobal.ini.get(logname, 'log_console_level', 'STARTINFO')]
+        consolelevel = LOG_LEVELS[botsglobal.ini.get(proc_name, 'log_console_level', 'STARTINFO')]
         console.setLevel(consolelevel)
         consoleformat = logging.Formatter(
-            '[bots-%(name)s] %(asctime)s %(levelname)-9s: %(message)s', '%Y%m%d %H:%M:%S'
+            '[%(name)s] %(asctime)s %(levelname)-9s: %(message)s', '%Y%m%d %H:%M:%S'
         )
         # add formatter to console
         console.setFormatter(consoleformat)

@@ -15,14 +15,13 @@ from . import botsinit, botsglobal
 try:
     from cheroot.server import get_ssl_adapter_class
     from cheroot.wsgi import Server, PathInfoDispatcher
+
 except ImportError:
     from cherrypy.wsgiserver import (
         get_ssl_adapter_class,
         CherryPyWSGIServer as Server,
         WSGIPathInfoDispatcher as PathInfoDispatcher
     )
-
-PROCESS_NAME = 'webserver'
 
 
 def start():
@@ -39,6 +38,7 @@ def start():
         -c<directory>   directory for configuration files (default: config).
 
     """ % {'name': os.path.basename(sys.argv[0]), 'version': botsglobal.version}
+
     configdir = None
     for arg in sys.argv[1:]:
         if arg.startswith('-c'):
@@ -49,13 +49,16 @@ def start():
         else:
             print(usage)
             sys.exit(0)
+
     # ***end handling command line arguments**************************
     # find locating of bots, configfiles, init paths etc.
     botsinit.generalinit(configdir)
     settings = botsglobal.settings
+
     # initialise file-logging for web-server.
     # This logging only contains the logging from bots-webserver, not from cherrypy.
-    botsglobal.logger = botsinit.initserverlogging(PROCESS_NAME)
+    botsglobal.logger = botsinit.initserverlogging(__name__)
+    botsglobal.logger.log(25, _('Starting ...'))
 
     # ***init cherrypy as webserver*********************************************
     # global configuration for cherrypy
@@ -100,35 +103,22 @@ def start():
         wsgi_app=dispatcher,
         server_name=botsglobal.ini.get('webserver', 'name', 'bots-webserver')
     )
-    botsglobal.logger.log(25, _('Bots %s started.'), PROCESS_NAME)
     botsglobal.logger.log(
-        25, _('Bots %(PROCESS_NAME)s configdir: "%(configdir)s".'),
-        {
-            'PROCESS_NAME': PROCESS_NAME,
-            'configdir': botsglobal.ini.get('directories', 'config')
-        }
-    )
-    botsglobal.logger.log(
-        25, _('Bots %(PROCESS_NAME)s serving at port: "%(port)s".'),
-        {
-            'PROCESS_NAME': PROCESS_NAME,
-            'port': botsglobal.ini.getint('webserver', 'port', 8080)
-        }
+        25, _('configdir: "%(configdir)s".'),
+        {'configdir': botsglobal.ini.get('directories', 'config')}
     )
     ssl_certificate = botsglobal.ini.get('webserver', 'ssl_certificate', None)
     ssl_private_key = botsglobal.ini.get('webserver', 'ssl_private_key', None)
     if ssl_certificate and ssl_private_key:
         adapter_class = get_ssl_adapter_class('builtin')
         botswebserver.ssl_adapter = adapter_class(ssl_certificate, ssl_private_key)
-        botsglobal.logger.log(
-            25, _('Bots %(PROCESS_NAME)s uses ssl (https).'),
-            {'PROCESS_NAME': PROCESS_NAME}
-        )
+        botsglobal.logger.log(25, _('using ssl (https).'))
     else:
-        botsglobal.logger.log(
-            25, _('Bots %(PROCESS_NAME)s uses plain http (no ssl).'),
-            {'PROCESS_NAME': PROCESS_NAME}
-        )
+        botsglobal.logger.log(25, _('using plain http (no ssl).'))
+    botsglobal.logger.log(
+        25, _('Serving at port: "%(port)s".'),
+        {'port': botsglobal.ini.getint('webserver', 'port', 8080)}
+    )
 
     # start the cherrypy webserver.************************************************
     try:

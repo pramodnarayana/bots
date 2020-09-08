@@ -17,7 +17,6 @@ from . import botslib
 if sys.version_info[0] > 2:
     basestring = unicode = str
 
-PROCESS_NAME = 'updatedatabase'
 
 def sqlite_database_is_version3():
     for row in botslib.query("""PRAGMA table_info(routes)"""):
@@ -326,7 +325,7 @@ def start():
         atexit.register(engine_socket.close)
 
     # **************initialise logging******************************
-    botsglobal.logger = botsinit.initenginelogging(PROCESS_NAME)
+    botsglobal.logger = botsinit.initenginelogging(__name__)
     atexit.register(logging.shutdown)
     for key, value in botslib.botsinfo():
         # log info about environement, versions, etc

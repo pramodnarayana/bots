@@ -30,14 +30,13 @@ else:
     import Queue as queue
     from SimpleXMLRPCServer import SimpleXMLRPCServer
 
-PROCESS_NAME = 'jobqueue'
 
 # Job args
 PRIORITY = 0
 JOBNUMBER = 1
 TASK = 2
 
-logger = logging.getLogger(PROCESS_NAME)
+logger = logging.getLogger(__name__)
 
 
 class Jobqueue:
@@ -223,19 +222,13 @@ def start():
         )
         sys.exit(1)
 
-    botsinit.initserverlogging(PROCESS_NAME)
+    botsglobal.logger = botsinit.initserverlogging(__name__)
     # atexit.register(logging.shutdown)
-    logger.log(25, 'Bots %s started.', PROCESS_NAME)
+    logger.log(25, _('Starting ...'))
     logger.log(
         25,
-        _('Bots %(PROCESS_NAME)s configdir: "%(configdir)s".'),
-        {'PROCESS_NAME': PROCESS_NAME, 'configdir': botsglobal.ini.get('directories', 'config')},
-    )
-    port = botsglobal.ini.getint('jobqueue', 'port', 28082)
-    logger.log(
-        25,
-        _('Bots %(PROCESS_NAME)s listens for xmlrpc at port: "%(port)s".'),
-        {'PROCESS_NAME': PROCESS_NAME, 'port': port},
+        _('configdir: "%(configdir)s".'),
+        {'configdir': botsglobal.ini.get('directories', 'config')},
     )
 
     # Init job queue
@@ -254,18 +247,24 @@ def start():
         launcher_thread.start()
         atexit.register(launcher_thread.join)
 
+    port = botsglobal.ini.getint('jobqueue', 'port', 28082)
     # the main thread is the xmlrpc server:
     # all adding, getting etc for jobqueue is done via xmlrpc.
-    logger.info(_('Jobqueue server started.'))
     server = SimpleXMLRPCServer(('localhost', port), logRequests=False)
     server.register_instance(Jobqueue(jobqueue))
     atexit.register(server.shutdown)
+    logger.log(
+        25,
+        _('Listening xmlrpc request on port: "%(port)s".'),
+        {'port': port},
+    )
 
     try:
         server.serve_forever()
+
     except (KeyboardInterrupt, SystemExit):
         sys.stderr.write(os.linesep)
-        logger.info(_('Exiting %s ...'), PROCESS_NAME)
+        logger.info(_('Exiting ...'))
         os.kill(os.getpid(), signal.SIGTERM)
 
     sys.exit(0)

@@ -26,7 +26,6 @@ from . import outmessage
 from . import node
 from .botsconfig import *
 
-PROCESS_NAME = 'xml2botsgrammar'
 #**************************************************************************************
 #***classes used in inmessage for xml2botsgrammar.
 #***These classes are dynamically added to inmessage
@@ -45,10 +44,8 @@ class xmlforgrammar(inmessage.Inmessage):
         if self._is_record(xmlnode):
             if xmlnode.text is None:
                 return False
-            else:
-                return not xmlnode.text.isspace()
-        else:
-            return True
+            return not xmlnode.text.isspace()
+        return True
             
     def _etree2botstree(self,xmlnode):
         newnode = node.Node(record=self._etreenode2botstreenode(xmlnode))
@@ -238,7 +235,7 @@ def start():
         sys.exit(0)
     #***end handling command line arguments**************************
     botsinit.generalinit(configdir)     #find locating of bots, configfiles, init paths etc.
-    botsglobal.logger = botsinit.initenginelogging(PROCESS_NAME)
+    botsglobal.logger = botsinit.initenginelogging(__name__)
     atexit.register(logging.shutdown)
 
     targetNamespace = ''
