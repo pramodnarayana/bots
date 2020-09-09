@@ -30,3 +30,11 @@ all: distinfos bdist_wheel
 .PHONY: test pytest
 test pytest:
 	$(PYTHON) $(SETUP_PY) $@
+
+
+# LOCALE MESSAGES
+.PHONY: locales locale_fr locale_nl
+locales: locale_fr locale_nl
+
+locale_fr locale_nl: locale_%:
+	@(cd bots && django-admin makemessages -l $* && django-admin compilemessages -l $*)
