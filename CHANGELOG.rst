@@ -2,6 +2,19 @@ Changelog
 =========
 
 
+3.4.2 (2020-09-09)
+------------------
+- Cleaning logging: logger.name = __name__
+   - 'bots.webserver'
+   - 'bots.jobqueueserver'
+   - 'bots.dirmonitor'
+   - ...
+
+- Console log with timestamp
+
+- Fix LOGIN_REDIRECT_URL = /bots/home in settings.py
+
+
 3.4.1 (2020-09-03)
 ------------------
 - Prefix bots views urls path: /bots/(in..,out..,report,...) 
