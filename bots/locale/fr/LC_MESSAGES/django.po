@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Bots Open Source EDI Translator 3.2\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2020-07-26 11:38+0200\n"
+"POT-Creation-Date: 2020-09-09 14:41+0200\n"
 "PO-Revision-Date: 2013-12-28 17:40+0100\n"
 "Last-Translator: Ludovic WATTEAUX <l.watteaux@free.fr>\n"
 "Language-Team: French <LL@li.org>\n"
@@ -21,89 +21,89 @@ msgstr ""
 msgid "activate/de-activate"
 msgstr "(de)activer"
 
-#: admin.py:109
+#: admin.py:110
 msgid "For description of user code lists and usage in mapping: see"
 msgstr ""
 
-#: admin.py:129
+#: admin.py:130
 msgid "Password"
 msgstr "Mot de passe"
 
-#: admin.py:186
+#: admin.py:187
 msgid "Email specific"
 msgstr "Paramètres email"
 
-#: admin.py:190
+#: admin.py:191
 msgid "FTP specific"
 msgstr "Paramètres FTP"
 
-#: admin.py:194
+#: admin.py:195
 msgid "Safe writing & file locking"
 msgstr "Ecriture prudente & fichier verrou"
 
-#: admin.py:196
+#: admin.py:197
 msgid "For more info see"
 msgstr "Pour plus d'info voir"
 
-#: admin.py:200
+#: admin.py:201
 msgid "Other"
 msgstr "Autre"
 
-#: admin.py:221
+#: admin.py:222
 msgid "For ruletype \"route\" it is required to indicate a route."
 msgstr ""
 
-#: admin.py:226
+#: admin.py:227
 msgid "For ruletype \"channel\" it is required to indicate a channel."
 msgstr ""
 
-#: admin.py:231
+#: admin.py:232
 msgid "For ruletype \"frompartner\" it is required to indicate a frompartner."
 msgstr ""
 
-#: admin.py:236
+#: admin.py:237
 msgid "For ruletype \"topartner\" it is required to indicate a topartner."
 msgstr ""
 
-#: admin.py:241
+#: admin.py:242
 msgid "For ruletype \"messagetype\" it is required to indicate a messagetype."
 msgstr ""
 
-#: admin.py:362
+#: admin.py:363
 msgid "Address"
 msgstr "Adresse"
 
-#: admin.py:376
+#: admin.py:377
 msgid "Is in groups"
 msgstr "Est dans le groupe"
 
-#: admin.py:380
+#: admin.py:381
 msgid "User defined"
 msgstr "Définie par l'utilisateur"
 
-#: admin.py:426
+#: admin.py:427
 msgid ""
 "When using an inchannel and not pass-through, both \"fromeditype\" and "
 "\"frommessagetype\" are required."
 msgstr ""
 
-#: admin.py:490
+#: admin.py:491
 msgid "Filtering for outchannel"
 msgstr "Filtré par canal sortant"
 
-#: admin.py:500
+#: admin.py:501
 msgid "Advanced"
 msgstr "Avancée"
 
-#: admin.py:518 models.py:761
+#: admin.py:519 models.py:752
 msgid "incoming channel"
 msgstr "canal entrant"
 
-#: admin.py:525 models.py:784
+#: admin.py:526 models.py:775
 msgid "outgoing channel"
 msgstr "canal sortant"
 
-#: admin.py:561
+#: admin.py:562
 msgid ""
 "Combination of fromeditype, frommessagetype, alt, frompartner, topartner "
 "already exists."
@@ -111,7 +111,7 @@ msgstr ""
 "Combinaison (fromeditype, frommessagetype, alt, frompartner, topartner) déjà "
 "existante."
 
-#: admin.py:606
+#: admin.py:607
 msgid "Multiple translations per editype/messagetype"
 msgstr "Traduction multiple pour editype/messagetype"
 
@@ -281,7 +281,7 @@ msgstr "répertoire botsssys"
 msgid "usersys path"
 msgstr "répertoire usersys"
 
-#: botsupdatedb.py:340 engine.py:134 engine2.py:115
+#: botsupdatedb.py:340 engine.py:133 engine2.py:116
 #, python-format
 msgid ""
 "Could not connect to database. Database settings are in bots/config/settings."
@@ -290,7 +290,7 @@ msgstr ""
 "Impossible de se connecter à la base de données. Le paramètre de la base "
 "utilisé est dans bots/config/settings.py. Erreur: \"%(exc)s\"."
 
-#: botsupdatedb.py:346 engine.py:141 engine2.py:122
+#: botsupdatedb.py:346 engine.py:140 engine2.py:123
 msgid "Connected to database."
 msgstr "Connécté à la base de données."
 
@@ -302,15 +302,15 @@ msgid ""
 "bots-engine terminated by user, etc."
 msgstr ""
 
-#: cleanup.py:109 cleanup.py:127
+#: cleanup.py:110 cleanup.py:128
 msgid "Cleanup could not remove file"
 msgstr "La maintenance ne peut supprimer le fichier."
 
-#: cleanup.py:132
+#: cleanup.py:133
 msgid "Cleanup could not remove directory"
 msgstr "La maintenance ne peut supprimer le répertoire."
 
-#: cleanup.py:215 models.py:1038
+#: cleanup.py:216 models.py:1029
 #, python-format
 msgid "Could not remove file: %s"
 msgstr "Ne peut supprimer le fichier: %s"
@@ -357,7 +357,7 @@ msgstr ""
 "Pas d'adresse email pour ce partner \"%(partner)s\" (canal \"%(idchannel)s"
 "\")."
 
-#: communication.py:1062 engine2.py:530
+#: communication.py:1062 engine2.py:531
 #, python-format, python-brace-format
 msgid "Error in format of \"{filename}\": unknown format: \"%(format)s\"."
 msgstr ""
@@ -472,77 +472,79 @@ msgstr ""
 msgid "%(scheme)s send error, response code: \"%(status_code)s\"."
 msgstr ""
 
-#: dirmonitor.py:36
+#: dirmonitor.py:35
 #, python-format
 msgid "Send job to queue: \"%(path)s %(config)s %(task)s\"."
 msgstr ""
 
-#: dirmonitor.py:50
+#: dirmonitor.py:49
 msgid "Looking for files in watched directories ..."
 msgstr ""
 
-#: dirmonitor.py:80
+#: dirmonitor.py:79
 msgid ""
 "Dependency failure: bots directory monitoring requires python library "
 "\"Python Win32 Extensions\" on windows."
 msgstr ""
 
-#: dirmonitor.py:152
+#: dirmonitor.py:151
 msgid ""
 "Dependency failure: bots directory monitoring requires python library "
 "\"pyinotify\" on linux."
 msgstr ""
 
-#: dirmonitor.py:243 job2queue.py:93 jobqueueserver.py:208
+#: dirmonitor.py:242 job2queue.py:93 jobqueueserver.py:207
 msgid "Error: configuration directory indicated, but no directory name."
 msgstr "Erreur: Configuration de répertoire spécifié sans nom"
 
-#: dirmonitor.py:254 job2queue.py:114 jobqueueserver.py:220
+#: dirmonitor.py:253 job2queue.py:114 jobqueueserver.py:219
 #, python-format
 msgid "Error: bots jobqueue is not enabled in %(configdir)s/bots.ini"
 msgstr "Erreur: bots jobqueue n'est pas activé dans %(configdir)s/bots.ini"
 
-#: dirmonitor.py:261 dirmonitor.py:304
-#, python-format
-msgid "Bots %(PROCESS_NAME)s started."
-msgstr "Bots %(PROCESS_NAME)s démarré."
+#: dirmonitor.py:260 jobqueueserver.py:227 webserver.py:61
+msgid "Starting ..."
+msgstr "Démarrage ..."
 
-#: dirmonitor.py:264 jobqueueserver.py:231 webserver.py:104
+#: dirmonitor.py:263 jobqueueserver.py:230 webserver.py:107
 #, python-format
-msgid "Bots %(PROCESS_NAME)s configdir: \"%(configdir)s\"."
-msgstr "Bots %(PROCESS_NAME)s répertoire de configuration: \"%(configdir)s\"."
+msgid "configdir: \"%(configdir)s\"."
+msgstr "Répertoire de configuration: \"%(configdir)s\"."
 
-#: dirmonitor.py:279
+#: dirmonitor.py:278
 msgid "Nothing to watch!"
-msgstr ""
+msgstr "Rien à regarder!"
 
-#: dirmonitor.py:336
+#: dirmonitor.py:306
+msgid "Started."
+msgstr "Démarré"
+
+#: dirmonitor.py:335
 #, python-format
 msgid "Error in running task: \"%(exc)s\"."
 msgstr "Erreur pendant le traitement: \"%(exc)s\"."
 
-#: dirmonitor.py:343
+#: dirmonitor.py:342
 msgid "time difference to small."
 msgstr ""
 
-#: dirmonitor.py:347 jobqueueserver.py:268
-#, python-format
-msgid "Exiting %s ..."
-msgstr ""
+#: dirmonitor.py:347 jobqueueserver.py:267
+msgid "Exiting ..."
+msgstr "Arrêt ..."
 
-#: engine.py:154 engine2.py:137
+#: engine.py:153 engine2.py:138
 msgid ""
 "This run is an acceptance test - as indicated in option \"runacceptancetest"
 "\" in bots.ini."
 msgstr ""
 
-#: engine.py:165 engine2.py:147
+#: engine.py:164 engine2.py:148
 msgid ""
 "In acceptance test there is no script file \"bots_acceptancetest.py\" to "
 "check the results of the acceptance test."
 msgstr ""
 
-#: engine.py:181
+#: engine.py:180
 msgid ""
 "!Bots database is locked!\n"
 "Bots did an integrity check on the database, but database was not OK.\n"
@@ -550,11 +552,11 @@ msgid ""
 "Bots has stopped processing EDI files."
 msgstr ""
 
-#: engine.py:187
+#: engine.py:186
 msgid "[Bots severe error]Database is damaged"
 msgstr "[Bots: Erreur sévère] Base de données endommgé"
 
-#: engine.py:190
+#: engine.py:189
 msgid ""
 "!Bots database is locked!\n"
 "Bots-engine has ended in an unexpected way during the last run.\n"
@@ -563,32 +565,32 @@ msgid ""
 "Bots will do an automatic crash recovery now."
 msgstr ""
 
-#: engine.py:197
+#: engine.py:196
 msgid "[Bots severe error]Database is locked"
 msgstr "[Erreur Sévère Bots]Base de données vérouillée"
 
-#: engine.py:226
+#: engine.py:225
 #, python-format
 msgid "Run \"%(command)s\"."
 msgstr ""
 
-#: engine.py:231
+#: engine.py:230
 #, python-format
 msgid "Run routes from command line: \"%(routes)s\"."
 msgstr "Demarage des routes en ligne de commande: \"%(routes)s\"."
 
-#: engine.py:246
+#: engine.py:245
 #, python-format
 msgid ""
 "Run active routes from database that are in default run: \"%(routes)s\"."
 msgstr ""
 
-#: engine.py:260
+#: engine.py:259
 #, python-format
 msgid "Run all active routes from database: \"%(routes)s\"."
 msgstr "Démarage de toutes les routes actives pour la base: \"%(routes)s\"."
 
-#: engine.py:294 engine2.py:160
+#: engine.py:293 engine2.py:161
 #, python-format
 msgid ""
 "Severe error in bots system:\n"
@@ -597,12 +599,12 @@ msgstr ""
 "Erreur sévère dans le système bots:\n"
 "%(exc)s"
 
-#: engine2.py:316 transform.py:229
+#: engine2.py:317 transform.py:230
 #, python-format
 msgid "Mappingscript \"%(tscript)s\" finished."
 msgstr "Traducteur \"%(tscript)s\" terminé."
 
-#: engine2.py:350 transform.py:256
+#: engine2.py:351 transform.py:257
 #, python-format
 msgid ""
 "Mappingscript returned \"%(alt)s\". This dict should not have \"type\" and "
@@ -611,52 +613,52 @@ msgstr ""
 "Le traducteur à renvoyé \"%(alt)s\". Ce dictionnaire ne devrait pas contenir "
 "\"type\" et \"alt\"."
 
-#: engine2.py:388 transform.py:292
+#: engine2.py:389 transform.py:293
 #, python-format
 msgid ""
 "Mappingscript returned dict with an unknown \"type\": \"%(doalttranslation)s"
 "\"."
 msgstr ""
 
-#: engine2.py:406 transform.py:310
+#: engine2.py:407 transform.py:311
 #, python-format
 msgid ""
 "Mappingscript returns same alt value over and over again (infinite loop?). "
 "Alt: \"%(doalttranslation)s\"."
 msgstr ""
 
-#: envelope.py:199
+#: envelope.py:200
 #, python-format
 msgid "Not found envelope \"%(envelope)s\" for editype \"%(editype)s\"."
 msgstr ""
 "Pas d'enveloppe trouvée \"%(envelope)s\" pour le format de message "
 "\"%(editype)s\"."
 
-#: envelope.py:237
+#: envelope.py:238
 #, python-format
 msgid "In enveloping \"frompartner\" unknown: \"%(frompartner)s\"."
 msgstr ""
 
-#: envelope.py:241
+#: envelope.py:242
 #, python-format
 msgid "In enveloping \"topartner\" unknown: \"%(topartner)s\"."
 msgstr ""
 
-#: envelope.py:259 envelope.py:282
+#: envelope.py:260 envelope.py:283
 #, python-format
 msgid ""
 "In enveloping \"frompartner\" is expected to have format \"%(IDmode)s\", but "
 "is \"%(frompartner)s\"."
 msgstr ""
 
-#: envelope.py:267 envelope.py:290
+#: envelope.py:268 envelope.py:291
 #, python-format
 msgid ""
 "In enveloping \"topartner\" is expected to have format \"%(IDmode)s\", but "
 "is \"%(topartner)s\"."
 msgstr ""
 
-#: envelope.py:537
+#: envelope.py:538
 #, python-format
 msgid ""
 "While enveloping in \"%(editype)s.%(messagetype)s\": syntax option "
@@ -665,7 +667,7 @@ msgstr ""
 "Pendant la création de l'enveloppe dans \"%(editype)s.%(messagetype)s\": "
 "syntaxe option \"envelope-template\" vide; champ obligatoire."
 
-#: envelope.py:554 envelope.py:573
+#: envelope.py:555 envelope.py:574
 #, python-format
 msgid ""
 "While enveloping in \"%(editype)s.%(messagetype)s\", error:\n"
@@ -674,7 +676,7 @@ msgstr ""
 "Création de l'enveloppe \"%(editype)s.%(messagetype)s\", erreur:\n"
 "%(txt)s"
 
-#: envelope.py:581
+#: envelope.py:582
 #, python-format
 msgid "End html enveloping file \"%(filename)s\"."
 msgstr "Fin d'envelopage html du fichier \"%(filename)s\"."
@@ -717,11 +719,11 @@ msgid "Status"
 msgstr "Statut"
 
 #: forms.py:50 forms.py:168 forms.py:274 forms.py:286 forms.py:330 forms.py:334
-#: models.py:41 templates/bots/process.html:40 templates/bots/reports.html:31
+#: models.py:40 templates/bots/process.html:40 templates/bots/reports.html:31
 msgid "Error"
 msgstr "Erreur"
 
-#: forms.py:50 forms.py:274 models.py:43
+#: forms.py:50 forms.py:274 models.py:42
 msgid "Done"
 msgstr "Ok"
 
@@ -754,7 +756,7 @@ msgid "Select reports"
 msgstr "Recherche de rapport"
 
 #: forms.py:157 forms.py:222 forms.py:279 forms.py:327 forms.py:373
-#: models.py:126 templates/bots/detail.html:22 templates/bots/ta_detail.html:13
+#: models.py:125 templates/bots/detail.html:22 templates/bots/ta_detail.html:13
 msgid "Route"
 msgstr ""
 
@@ -803,11 +805,11 @@ msgstr "Recherche erreur"
 msgid "Select incoming"
 msgstr "Recherche sur les entrées"
 
-#: forms.py:217 models.py:61 templates/bots/menu/incoming.html:10 views.py:491
+#: forms.py:217 models.py:60 templates/bots/menu/incoming.html:10 views.py:491
 msgid "Document-in"
 msgstr "Documents reçus"
 
-#: forms.py:217 models.py:62 templates/bots/menu/outgoing.html:10 views.py:493
+#: forms.py:217 models.py:61 templates/bots/menu/outgoing.html:10 views.py:493
 msgid "Document-out"
 msgstr "Documents émis"
 
@@ -838,7 +840,7 @@ msgstr "Référence"
 msgid "Select document"
 msgstr "Recherche de document"
 
-#: forms.py:274 models.py:44 templates/bots/outgoing.html:42
+#: forms.py:274 models.py:43 templates/bots/outgoing.html:42
 #: templates/bots/outgoing.html:89 templates/bots/outgoing.html:100
 msgid "Resend"
 msgstr "Réenvoie"
@@ -1048,7 +1050,7 @@ msgstr "Effacer persist"
 msgid "Delete the persist information."
 msgstr "Effacer l'information de persist."
 
-#: grammar.py:51
+#: grammar.py:52
 #, python-format
 msgid ""
 "Read grammar for editype \"%(editype)s\" messagetype \"%(messagetype)s\", "
@@ -1057,40 +1059,40 @@ msgstr ""
 "Début d'écriture du fichier de type \"%(editype)s\" format \"%(messagetype)s"
 "\"."
 
-#: grammar.py:157
+#: grammar.py:158
 #, python-format
 msgid "Grammar \"%(grammar)s\": syntax is not a dict{}."
 msgstr ""
 
-#: grammar.py:169
+#: grammar.py:170
 #, python-format
 msgid "Grammar \"%(grammar)s\": if nextmessage2: nextmessage has to be used."
 msgstr ""
 
-#: grammar.py:175
+#: grammar.py:176
 #, python-format
 msgid ""
 "Grammar \"%(grammar)s\": nextmessageblock and nextmessage not both allowed."
 msgstr ""
 
-#: grammar.py:232
+#: grammar.py:231
 #, python-format
 msgid "Grammar \"%(grammar)s\": no recorddefs, is required."
 msgstr ""
 
-#: grammar.py:239
+#: grammar.py:238
 #, python-format
 msgid "Grammar \"%(grammar)s\": recorddefs is not a dict."
 msgstr ""
 
-#: grammar.py:248
+#: grammar.py:247
 #, python-format
 msgid ""
 "Grammar \"%(grammar)s\": recorddefs has error that is already reported in "
 "this run."
 msgstr ""
 
-#: grammar.py:260
+#: grammar.py:259
 #, python-format
 msgid ""
 "Grammar \"%(grammar)s\", in recorddefs, record \"%(record)s\": is not a "
@@ -1099,7 +1101,7 @@ msgstr ""
 "Grammar \"%(grammar)s\", dans recorddefs, record \"%(record)s\": N'est pas "
 "une chaine de caractères."
 
-#: grammar.py:268
+#: grammar.py:267
 #, python-format
 msgid ""
 "Grammar \"%(grammar)s\", in recorddefs, record \"%(record)s\": recordid with "
@@ -1108,7 +1110,7 @@ msgstr ""
 "Grammar \"%(grammar)s\", dans recorddefs, record \"%(record)s\": recordid "
 "avec chaine de caractères vide."
 
-#: grammar.py:276
+#: grammar.py:275
 #, python-format
 msgid ""
 "Grammar \"%(grammar)s\", in recorddefs, record \"%(record)s\": no correct "
@@ -1117,7 +1119,7 @@ msgstr ""
 "Grammar \"%(grammar)s\", dans recorddefs, record \"%(record)s\": aucun champ "
 "valide trouvé."
 
-#: grammar.py:285 grammar.py:294
+#: grammar.py:284 grammar.py:293
 #, python-format
 msgid ""
 "Grammar \"%(grammar)s\", in recorddefs, record \"%(record)s\": too few "
@@ -1126,7 +1128,7 @@ msgstr ""
 "Grammar \"%(grammar)s\", dans recorddefs, record \"%(record)s\": trop peu de "
 "champs."
 
-#: grammar.py:313 grammar.py:330
+#: grammar.py:312 grammar.py:329
 #, python-format
 msgid ""
 "Grammar \"%(grammar)s\", in recorddefs, record \"%(record)s\": field "
@@ -1135,7 +1137,7 @@ msgstr ""
 "Grammar \"%(grammar)s\", dans recorddefs, record \"%(record)s\": champ "
 "\"%(field)s\" apparait deux fois. Ce champs doit être unique dans ce record."
 
-#: grammar.py:342
+#: grammar.py:341
 #, python-format
 msgid ""
 "Grammar \"%(grammar)s\", in recorddefs, record \"%(record)s\": no field "
@@ -1144,7 +1146,7 @@ msgstr ""
 "Grammar \"%(grammar)s\", dans recorddefs, record \"%(record)s\": pas de "
 "champ BOTSID."
 
-#: grammar.py:366
+#: grammar.py:365
 #, python-format
 msgid ""
 "Grammar \"%(grammar)s\", in recorddefs, record \"%(record)s\", field "
@@ -1153,7 +1155,7 @@ msgstr ""
 "Grammar \"%(grammar)s\", dans recorddefs, record \"%(record)s\", champ "
 "\"%(field)s\": list ne contient pas le bon nombre d'arguments."
 
-#: grammar.py:374
+#: grammar.py:373
 #, python-format
 msgid ""
 "Grammar \"%(grammar)s\", in recorddefs, record \"%(record)s\", field "
@@ -1162,7 +1164,7 @@ msgstr ""
 "Grammar \"%(grammar)s\", dans recorddefs, record \"%(record)s\", champ "
 "\"%(field)s\": fieldID doit être une chaine de caractères."
 
-#: grammar.py:383 grammar.py:393 grammar.py:401
+#: grammar.py:382 grammar.py:392 grammar.py:400
 #, python-format
 msgid ""
 "Grammar \"%(grammar)s\", in recorddefs, record \"%(record)s\", field "
@@ -1171,7 +1173,7 @@ msgstr ""
 "Grammar \"%(grammar)s\", dans recorddefs, record \"%(record)s\", champ "
 "\"%(field)s\": obligatoire/conditionnel doit être \"M\" or \"C\"."
 
-#: grammar.py:409
+#: grammar.py:408
 #, python-format
 msgid ""
 "Grammar \"%(grammar)s\", in recorddefs, record \"%(record)s\", field "
@@ -1180,7 +1182,7 @@ msgstr ""
 "Grammar \"%(grammar)s\", dans recorddefs, record \"%(record)s\", champ "
 "\"%(field)s\": nombre de répétitions doit être un entier (integer)."
 
-#: grammar.py:419
+#: grammar.py:418
 #, python-format
 msgid ""
 "Grammar \"%(grammar)s\", in recorddefs, record \"%(record)s\", field "
@@ -1191,7 +1193,7 @@ msgstr ""
 "\"%(field)s\": obligatoire/conditionnel doit être un caractère (ou tuple en "
 "cas de champ de répétiton)."
 
-#: grammar.py:435
+#: grammar.py:434
 #, python-format
 msgid ""
 "Grammar \"%(grammar)s\", in recorddefs, record \"%(record)s\", field "
@@ -1200,7 +1202,7 @@ msgstr ""
 "Grammar \"%(grammar)s\", dans recorddefs, record \"%(record)s\", champ "
 "\"%(field)s\": longeur min \"%(min)s\" doit être un number."
 
-#: grammar.py:448
+#: grammar.py:447
 #, python-format
 msgid ""
 "Grammar \"%(grammar)s\", in recorddefs, record \"%(record)s\", field "
@@ -1209,7 +1211,7 @@ msgstr ""
 "Grammar \"%(grammar)s\", dans recorddefs, record \"%(record)s\", champ "
 "\"%(field)s\": longeur max \"%(max)s\" doit être un number."
 
-#: grammar.py:461
+#: grammar.py:460
 #, python-format
 msgid ""
 "Grammar \"%(grammar)s\", in recorddefs, record \"%(record)s\", field "
@@ -1218,7 +1220,7 @@ msgstr ""
 "Grammar \"%(grammar)s\", dans recorddefs, record \"%(record)s\", champ "
 "\"%(field)s\": longeur min \"%(min)s\" doit être > longeur max \"%(max)s\"."
 
-#: grammar.py:477
+#: grammar.py:476
 #, python-format
 msgid ""
 "Grammar \"%(grammar)s\", in recorddefs, record \"%(record)s\", field "
@@ -1227,7 +1229,7 @@ msgstr ""
 "Grammar \"%(grammar)s\", dans recorddefs, record \"%(record)s\", champ "
 "\"%(field)s\": longeur \"%(len)s\" doit être un number ou (min, max)."
 
-#: grammar.py:490
+#: grammar.py:489
 #, python-format
 msgid ""
 "Grammar \"%(grammar)s\", in recorddefs, record \"%(record)s\", field "
@@ -1236,7 +1238,7 @@ msgstr ""
 "Grammar \"%(grammar)s\", dans recorddefs, record \"%(record)s\", champ "
 "\"%(field)s\": longeur \"%(len)s\" doit être au minimum à 1."
 
-#: grammar.py:503
+#: grammar.py:502
 #, python-format
 msgid ""
 "Grammar \"%(grammar)s\", in recorddefs, record \"%(record)s\", field "
@@ -1245,7 +1247,7 @@ msgstr ""
 "Grammar \"%(grammar)s\", dans recorddefs, record \"%(record)s\", champ "
 "\"%(field)s\": longeur min \"%(len)s\" doit être au minimum à 0."
 
-#: grammar.py:517
+#: grammar.py:516
 #, python-format
 msgid ""
 "Grammar \"%(grammar)s\", in recorddefs, record \"%(record)s\", field "
@@ -1254,7 +1256,7 @@ msgstr ""
 "Grammar \"%(grammar)s\", dans recorddefs, record \"%(record)s\", champ "
 "\"%(field)s\": format \"%(format)s\" doit être une chaine de caractères."
 
-#: grammar.py:538
+#: grammar.py:537
 #, python-format
 msgid ""
 "Grammar \"%(grammar)s\", in recorddefs, record \"%(record)s\", field "
@@ -1265,7 +1267,7 @@ msgstr ""
 "\"%(field)s\": longeur du champ \"%(len)s\" doit être suppérieur au nombre "
 "de decimales \"%(decimals)s\"."
 
-#: grammar.py:554
+#: grammar.py:553
 #, python-format
 msgid ""
 "Grammar \"%(grammar)s\", in recorddefs, record \"%(record)s\", field "
@@ -1274,7 +1276,7 @@ msgstr ""
 "Grammar \"%(grammar)s\", dans recorddefs, record \"%(record)s\", champ "
 "\"%(field)s\": si format \"%(format)s\", pas de longeur  \"%(len)s\"."
 
-#: grammar.py:568
+#: grammar.py:567
 #, python-format
 msgid ""
 "Grammar \"%(grammar)s\", in recorddefs, record \"%(record)s\", field "
@@ -1283,7 +1285,7 @@ msgstr ""
 "Grammar \"%(grammar)s\", dans recorddefs, record \"%(record)s\", champ "
 "\"%(field)s\": si format \"%(format)s\", pas de longeur min  \"%(len)s\"."
 
-#: grammar.py:584
+#: grammar.py:583
 #, python-format
 msgid ""
 "Grammar \"%(grammar)s\", in recorddefs, record \"%(record)s\", field "
@@ -1292,7 +1294,7 @@ msgstr ""
 "Grammar \"%(grammar)s\", dans recorddefs, record \"%(record)s\", champ "
 "\"%(field)s\": est un champ composé et doit contenir des sous-champs."
 
-#: grammar.py:592
+#: grammar.py:591
 #, python-format
 msgid ""
 "Grammar \"%(grammar)s\", in recorddefs, record \"%(record)s\", field "
@@ -1301,153 +1303,153 @@ msgstr ""
 "Grammar \"%(grammar)s\", dans recorddefs, record \"%(record)s\", champ "
 "\"%(field)s\" contient moins de 2 sous-champs."
 
-#: grammar.py:609
+#: grammar.py:608
 #, python-format
 msgid "Grammar \"%(grammar)s\": no structure, is required."
 msgstr ""
 
-#: grammar.py:616
+#: grammar.py:615
 #, python-format
 msgid "Grammar \"%(grammar)s\": structure is not a list."
 msgstr ""
 
-#: grammar.py:621
+#: grammar.py:620
 #, python-format
 msgid ""
 "Grammar \"%(grammar)s\", in structure: structure must have exactlty one root "
 "record."
 msgstr ""
 
-#: grammar.py:629
+#: grammar.py:628
 #, python-format
 msgid ""
 "Grammar \"%(grammar)s\": in structure: expect a dict for root record, but "
 "did not find that."
 msgstr ""
 
-#: grammar.py:641
+#: grammar.py:640
 #, python-format
 msgid ""
 "Grammar \"%(grammar)s\": structure has error that is already reported in "
 "this run."
 msgstr ""
 
-#: grammar.py:663
+#: grammar.py:662
 #, python-format
 msgid "Grammar \"%(grammar)s\", in structure, at \"%(mpath)s\": not a list."
 msgstr ""
 
-#: grammar.py:670
+#: grammar.py:669
 #, python-format
 msgid ""
 "Grammar \"%(grammar)s\", in structure, at \"%(mpath)s\": record should be a "
 "dict: \"%(record)s\"."
 msgstr ""
 
-#: grammar.py:678
+#: grammar.py:677
 #, python-format
 msgid ""
 "Grammar \"%(grammar)s\", in structure, at \"%(mpath)s\": record without ID: "
 "\"%(record)s\"."
 msgstr ""
 
-#: grammar.py:686
+#: grammar.py:685
 #, python-format
 msgid ""
 "Grammar \"%(grammar)s\", in structure, at \"%(mpath)s\": recordid of record "
 "is not a string: \"%(record)s\"."
 msgstr ""
 
-#: grammar.py:694
+#: grammar.py:693
 #, python-format
 msgid ""
 "Grammar \"%(grammar)s\", in structure, at \"%(mpath)s\": recordid of record "
 "is empty: \"%(record)s\"."
 msgstr ""
 
-#: grammar.py:702
+#: grammar.py:701
 #, python-format
 msgid ""
 "Grammar \"%(grammar)s\", in structure, at \"%(mpath)s\": record without MIN: "
 "\"%(record)s\"."
 msgstr ""
 
-#: grammar.py:710
+#: grammar.py:709
 #, python-format
 msgid ""
 "Grammar \"%(grammar)s\", in structure, at \"%(mpath)s\": record without MAX: "
 "\"%(record)s\"."
 msgstr ""
 
-#: grammar.py:718
+#: grammar.py:717
 #, python-format
 msgid ""
 "Grammar \"%(grammar)s\", in structure, at \"%(mpath)s\": record where MIN is "
 "not whole number: \"%(record)s\"."
 msgstr ""
 
-#: grammar.py:726
+#: grammar.py:725
 #, python-format
 msgid ""
 "Grammar \"%(grammar)s\", in structure, at \"%(mpath)s\": record where MAX is "
 "not whole number: \"%(record)s\"."
 msgstr ""
 
-#: grammar.py:734
+#: grammar.py:733
 #, python-format
 msgid ""
 "Grammar \"%(grammar)s\", in structure, at \"%(mpath)s\": MAX is zero: "
 "\"%(record)s\"."
 msgstr ""
 
-#: grammar.py:742
+#: grammar.py:741
 #, python-format
 msgid ""
 "Grammar \"%(grammar)s\", in structure, at \"%(mpath)s\": record where MIN > "
 "MAX: \"%(record)s\"."
 msgstr ""
 
-#: grammar.py:767
+#: grammar.py:766
 #, python-format
 msgid ""
 "Grammar \"%(grammar)s\", in structure: back-collision detected at record "
 "\"%(mpath)s\"."
 msgstr ""
 
-#: grammar.py:847
+#: grammar.py:846
 #, python-format
 msgid ""
 "Grammar \"%(grammar)s\", in structure: nesting collision detected at record "
 "\"%(mpath)s\"."
 msgstr ""
 
-#: grammar.py:870
+#: grammar.py:869
 #, python-format
 msgid "Grammar \"%(grammar)s\": record \"%(record)s\""
 msgstr ""
 
-#: grammar.py:923
+#: grammar.py:922
 #, python-format
 msgid ""
 "Grammar \"%(grammar)s\", record \"%(record)s\", field \"%(field)s\": format "
 "\"%(format)s\" has to be one of \"%(keys)s\"."
 msgstr ""
 
-#: grammar.py:952 grammar.py:1008
+#: grammar.py:951 grammar.py:1007
 #, python-format
 msgid ""
 "Grammar \"%(grammar)s\": if syntax[\"noBOTSID\"]: there can be only one "
 "record in recorddefs."
 msgstr ""
 
-#: grammar.py:960 grammar.py:1016
+#: grammar.py:959 grammar.py:1015
 #, python-format
 msgid ""
 "Grammar \"%(grammar)s\": if nextmessageblock: there can be only one record "
 "in recorddefs."
 msgstr ""
 
-#: grammar.py:1083
+#: grammar.py:1082
 #, python-format
 msgid ""
 "Grammar \"%(grammar)s\": record \"%(record)s\" is in structure but not in "
@@ -1456,33 +1458,33 @@ msgstr ""
 "Grammar \"%(grammar)s\", record \"%(record)s\" est dans la structure, mais "
 "pas dans recorddefs."
 
-#: grammar.py:1109
+#: grammar.py:1108
 #, python-format
 msgid ""
 "Grammar \"%(grammar)s\", record %(key)s: position and length of BOTSID "
 "should be equal in all records."
 msgstr ""
 
-#: grammar.py:1170
+#: grammar.py:1169
 #, python-format
 msgid ""
 "Grammar \"%(grammar)s\": in this xml grammar merge is \"True\" but no (user) "
 "enveloping is specified. This will lead to invalid xml files"
 msgstr ""
 
-#: inmessage.py:66
+#: inmessage.py:67
 #, python-format
 msgid "Unknown editype for incoming message: %(editype)s"
 msgstr "Type de message entrant inconnu: %(editype)s"
 
-#: inmessage.py:82
+#: inmessage.py:83
 #, python-format
 msgid ""
 "[A59]: incoming file has not allowed characters at/after file-position "
 "%(pos)s: \"%(content)s\"."
 msgstr ""
 
-#: inmessage.py:138
+#: inmessage.py:139
 #, python-format
 msgid ""
 "[A50] line %(line)s pos %(pos)s: Found non-valid data at end of edi file; "
@@ -1491,7 +1493,7 @@ msgstr ""
 "[A50]: line %(line)s pos %(pos)s: données invalide en fin de fichier edi; "
 "Peut être causé par les séparateurs ou la structure du message."
 
-#: inmessage.py:172
+#: inmessage.py:173
 #, python-format
 msgid ""
 "[F05]%(linpos)s: Record \"%(record)s\" field \"%(field)s\" too big (max "
@@ -1500,7 +1502,7 @@ msgstr ""
 "[F05]%(linpos)s: Record \"%(record)s\" champ \"%(field)s\" trop grand (max "
 "%(max)s): \"%(content)s\".\n"
 
-#: inmessage.py:186
+#: inmessage.py:187
 #, python-format
 msgid ""
 "[F06]%(linpos)s: Record \"%(record)s\" field \"%(field)s\" too small (min "
@@ -1509,7 +1511,7 @@ msgstr ""
 "[F06]%(linpos)s: Record \"%(record)s\" champ \"%(field)s\" trop petit (min "
 "%(min)s): \"%(content)s\".\n"
 
-#: inmessage.py:210 inmessage.py:857
+#: inmessage.py:211 inmessage.py:858
 #, python-format
 msgid ""
 "[F07]%(linpos)s: Record \"%(record)s\" date field \"%(field)s\" not a valid "
@@ -1518,7 +1520,7 @@ msgstr ""
 "[F07]%(linpos)s: Record \"%(record)s\" champ date \"%(field)s\" n'est pas "
 "une date valide: \"%(content)s\".\n"
 
-#: inmessage.py:236 inmessage.py:882
+#: inmessage.py:237 inmessage.py:883
 #, python-format
 msgid ""
 "[F08]%(linpos)s: Record \"%(record)s\" time field \"%(field)s\" not a valid "
@@ -1527,7 +1529,7 @@ msgstr ""
 "[F08]%(linpos)s: Record \"%(record)s\" champ heure \"%(field)s\"  n'est pas "
 "une heure valide: \"%(content)s\".\n"
 
-#: inmessage.py:258
+#: inmessage.py:259
 #, python-format
 msgid ""
 "[F10]%(linpos)s: Record \"%(record)s\" field \"%(field)s\" too big (max "
@@ -1536,7 +1538,7 @@ msgstr ""
 "[F10]%(linpos)s: Record \"%(record)s\" champ \"%(field)s\" trop grand (max "
 "%(max)s): \"%(content)s\".\n"
 
-#: inmessage.py:272
+#: inmessage.py:273
 #, python-format
 msgid ""
 "[F11]%(linpos)s: Record \"%(record)s\" field \"%(field)s\" too small (min "
@@ -1545,7 +1547,7 @@ msgstr ""
 "[F11]%(linpos)s: Record \"%(record)s\" champ \"%(field)s\" trop petit (min "
 "%(min)s): \"%(content)s\".\n"
 
-#: inmessage.py:295
+#: inmessage.py:296
 #, python-format
 msgid ""
 "[F09]%(linpos)s: Record \"%(record)s\" field \"%(field)s\" has non-numerical "
@@ -1554,7 +1556,7 @@ msgstr ""
 "[F16]%(linpos)s: Record \"%(record)s\" champ \"%(field)s\" ne contient pas "
 "un nombre: \"%(content)s\".\n"
 
-#: inmessage.py:314 inmessage.py:922
+#: inmessage.py:315 inmessage.py:923
 #, python-format
 msgid ""
 "[F16]%(linpos)s: Record \"%(record)s\" numeric field \"%(field)s\" has non-"
@@ -1563,7 +1565,7 @@ msgstr ""
 "[F16]%(linpos)s: Record \"%(record)s\" champ numerique \"%(field)s\" n'est "
 "pas un nombre: \"%(content)s\".\n"
 
-#: inmessage.py:329 inmessage.py:937
+#: inmessage.py:330 inmessage.py:938
 #, python-format
 msgid ""
 "[F14]%(linpos)s: Record \"%(record)s\" numeric field \"%(field)s\" has "
@@ -1572,7 +1574,7 @@ msgstr ""
 "[F14]%(linpos)s: Record \"%(record)s\" champ heure \"%(field)s\"  n'est pas "
 "un nombre décimale valide: \"%(content)s\".\n"
 
-#: inmessage.py:346 inmessage.py:954
+#: inmessage.py:347 inmessage.py:955
 #, python-format
 msgid ""
 "[F15]%(linpos)s: Record \"%(record)s\" numeric field \"%(field)s\" has non-"
@@ -1581,7 +1583,7 @@ msgstr ""
 "[F15]%(linpos)s: Record \"%(record)s\" champ \"%(field)s\" contient "
 "l'exposant: \"%(content)s\".\n"
 
-#: inmessage.py:360 inmessage.py:968
+#: inmessage.py:361 inmessage.py:969
 #, python-format
 msgid ""
 "[F12]%(linpos)s: Record \"%(record)s\" field \"%(field)s\" has format \"I\" "
@@ -1590,7 +1592,7 @@ msgstr ""
 "[F12]%(linpos)s: Record \"%(record)s\" champ \"%(field)s\" est formaté \"I\" "
 "mais contient des caractères décimale: \"%(content)s\".\n"
 
-#: inmessage.py:378 inmessage.py:987
+#: inmessage.py:379 inmessage.py:988
 #, python-format
 msgid ""
 "[F13]%(linpos)s: Record \"%(record)s\" numeric field \"%(field)s\" has non-"
@@ -1599,7 +1601,7 @@ msgstr ""
 "[F13]%(linpos)s: Record \"%(record)s\" champ \"%(field)s\" contient "
 "l'exposant: \"%(content)s\".\n"
 
-#: inmessage.py:430 inmessage.py:459
+#: inmessage.py:431 inmessage.py:460
 #, python-format
 msgid ""
 "[S50]: Line:%(line)s pos:%(pos)s record:\"%(record)s\": message has an error "
@@ -1607,17 +1609,17 @@ msgid ""
 "definition until mandatory record: \"%(looked)s\"."
 msgstr ""
 
-#: inmessage.py:447
+#: inmessage.py:448
 #, python-format
 msgid "[S51]: Missing mandatory record \"%(record)s\"."
 msgstr "[S51]: Record obligatoire manquant \"%(record)s\"."
 
-#: inmessage.py:497
+#: inmessage.py:498
 #, python-format
 msgid "Could not find SUBTRANSLATION \"%(sub)s\" in (sub)message."
 msgstr ""
 
-#: inmessage.py:528
+#: inmessage.py:529
 #, python-format
 msgid ""
 "No (valid) grammar for editype \"%(editype)s\" messagetype \"%(messagetype)s"
@@ -1626,31 +1628,31 @@ msgstr ""
 "Début d'écriture du fichier de type \"%(editype)s\" format \"%(messagetype)s"
 "\"."
 
-#: inmessage.py:535
+#: inmessage.py:536
 #, python-format
 msgid "Message nr %(count)s, type %(type)s, "
 msgstr ""
 
-#: inmessage.py:784
+#: inmessage.py:785
 #, python-format
 msgid "Characterset problem in file. At/after line %(line)s: \"%(content)s\""
 msgstr ""
 
-#: inmessage.py:802
+#: inmessage.py:803
 #, python-format
 msgid ""
 "[S52] line %(line)s: Record \"%(record)s\" too short; is %(pos)s pos, "
 "defined is %(defpos)s pos."
 msgstr ""
 
-#: inmessage.py:813
+#: inmessage.py:814
 #, python-format
 msgid ""
 "[S53] line %(line)s: Record \"%(record)s\" too long; is %(pos)s pos, defined "
 "is %(defpos)s pos."
 msgstr ""
 
-#: inmessage.py:903
+#: inmessage.py:904
 #, python-format
 msgid ""
 "[F09]%(linpos)s: Record \"%(record)s\" field \"%(field)s\" contains "
@@ -1659,14 +1661,14 @@ msgstr ""
 "[F09]%(linpos)s: Record \"%(record)s\" champ \"%(field)s\" contient  "
 "l'exposant: \"%(content)s\".\n"
 
-#: inmessage.py:1111
+#: inmessage.py:1112
 #, python-format
 msgid ""
 "[A67]: Found space characters between segments. Line %(countline)s, position "
 "%(pos)s, position %(countpos)s."
 msgstr ""
 
-#: inmessage.py:1197
+#: inmessage.py:1198
 #, python-format
 msgid ""
 "[A51]: Found non-valid data at end of edi file; probably a problem with "
@@ -1675,7 +1677,7 @@ msgstr ""
 "[A51]: données invalide en fin de fichier edi; peut être causé par les "
 "séparateurs ou la structure du message: \"%(leftover)s\"."
 
-#: inmessage.py:1233
+#: inmessage.py:1234
 #, python-format
 msgid ""
 "[F19] line %(line)s pos %(pos)s: Record \"%(record)s\" too many fields in "
@@ -1684,14 +1686,14 @@ msgstr ""
 "[F19]: Record \"%(record)s\" trop de champs dans l'enregistrement; chmap "
 "inconnue \"%(content)s\" (ligne %(line)s position %(pos)s).\n"
 
-#: inmessage.py:1288
+#: inmessage.py:1289
 #, python-format
 msgid ""
 "[F17] line %(line)s pos %(pos)s: Record \"%(record)s\" expect field but "
 "\"%(content)s\" is a subfield.\n"
 msgstr ""
 
-#: inmessage.py:1303
+#: inmessage.py:1304
 #, python-format
 msgid ""
 "[F18] line %(line)s pos %(pos)s: Record \"%(record)s\" too many subfields in "
@@ -1700,238 +1702,238 @@ msgstr ""
 "[F19]: Record \"%(record)s\" trop de champs dans l'enregistrement; chmap "
 "inconnue \"%(content)s\" (ligne %(line)s position %(pos)s).\n"
 
-#: inmessage.py:1335
+#: inmessage.py:1336
 #, python-format
 msgid ""
 "[F40] line %(line)s pos %(pos)s: Record \"%(record)s\" expect not-repeating "
 "elemen, but \"%(content)s\" is repeating.\n"
 msgstr ""
 
-#: inmessage.py:1371
+#: inmessage.py:1372
 msgid "[A64]: Separator problem in edi file: overlapping separators."
 msgstr ""
 
-#: inmessage.py:1375
+#: inmessage.py:1376
 msgid "[A65]: Separator problem in edi file: space is used as an separator."
 msgstr ""
 
-#: inmessage.py:1381
+#: inmessage.py:1382
 msgid "[A66]: Separator problem in edi file: found alfanumeric separator."
 msgstr ""
 
-#: inmessage.py:1415
+#: inmessage.py:1416
 msgid "Dependency failure: editype \"excel\" requires python library \"xlrd\"."
 msgstr ""
 
-#: inmessage.py:1441 inmessage.py:1445
+#: inmessage.py:1442 inmessage.py:1446
 #, python-format
 msgid ""
 "Excel extraction failed, may not be an Excel file? Error:\n"
 "%(txt)s"
 msgstr ""
 
-#: inmessage.py:1471
+#: inmessage.py:1472
 #, python-format
 msgid "[A52]: Found non-valid data at end of excel file: \"%(leftover)s\"."
 msgstr ""
 "[A52]: données invalide en fin de fichier excel : \"%(leftover)s\".Peut être "
 "causé par des séparateurs ou la structure du message."
 
-#: inmessage.py:1575
+#: inmessage.py:1576
 msgid "[A53]: Edifact file contains only whitespace."
 msgstr ""
 
-#: inmessage.py:1597
+#: inmessage.py:1598
 msgid "[A54]: Found no \"UNB\" at the start of edifact file."
 msgstr ""
 
-#: inmessage.py:1610
+#: inmessage.py:1611
 msgid "[A55]: Problems with UNB-segment; encountered too many <CR/LF>."
 msgstr ""
 
-#: inmessage.py:1619
+#: inmessage.py:1620
 msgid ""
 "[A56]: Separators used in edifact file differ from values indicated in UNA-"
 "segment."
 msgstr ""
 
-#: inmessage.py:1643
+#: inmessage.py:1644
 msgid ""
 "[A57]: Edifact file with non-standard separators. An UNA segment should be "
 "used."
 msgstr ""
 
-#: inmessage.py:1657
+#: inmessage.py:1658
 #, python-format
 msgid "[A58]: Edifact file has unknown characterset \"%(charset)s\"."
 msgstr ""
 
-#: inmessage.py:1693
+#: inmessage.py:1694
 #, python-format
 msgid ""
 "[E01]: UNB-reference is \"%(unbreference)s\"; should be equal to UNZ-"
 "reference \"%(unzreference)s\".\n"
 msgstr ""
 
-#: inmessage.py:1704
+#: inmessage.py:1705
 #, python-format
 msgid ""
 "[E02]: Count of messages in UNZ is %(unzcount)s; should be equal to number "
 "of messages %(messagecount)s.\n"
 msgstr ""
 
-#: inmessage.py:1711
+#: inmessage.py:1712
 #, python-format
 msgid "[E03]: Count of messages in UNZ is invalid: \"%(count)s\".\n"
 msgstr ""
 
-#: inmessage.py:1720
+#: inmessage.py:1721
 #, python-format
 msgid ""
 "[E04]: UNH-reference is \"%(unhreference)s\"; should be equal to UNT-"
 "reference \"%(untreference)s\".\n"
 msgstr ""
 
-#: inmessage.py:1731
+#: inmessage.py:1732
 #, python-format
 msgid ""
 "[E05]: Segmentcount in UNT is %(untcount)s; should be equal to number of "
 "segments %(segmentcount)s.\n"
 msgstr ""
 
-#: inmessage.py:1738
+#: inmessage.py:1739
 #, python-format
 msgid "[E06]: Count of segments in UNT is invalid: \"%(count)s\".\n"
 msgstr ""
 
-#: inmessage.py:1747
+#: inmessage.py:1748
 #, python-format
 msgid ""
 "[E07]: UNG-reference is \"%(ungreference)s\"; should be equal to UNE-"
 "reference \"%(unereference)s\".\n"
 msgstr ""
 
-#: inmessage.py:1758
+#: inmessage.py:1759
 #, python-format
 msgid ""
 "[E08]: Groupcount in UNE is %(unecount)s; should be equal to number of "
 "groups %(groupcount)s.\n"
 msgstr ""
 
-#: inmessage.py:1765
+#: inmessage.py:1766
 #, python-format
 msgid "[E09]: Groupcount in UNE is invalid: \"%(count)s\".\n"
 msgstr ""
 
-#: inmessage.py:1774
+#: inmessage.py:1775
 #, python-format
 msgid ""
 "[E10]: UNH-reference is \"%(unhreference)s\"; should be equal to UNT-"
 "reference \"%(untreference)s\".\n"
 msgstr ""
 
-#: inmessage.py:1785
+#: inmessage.py:1786
 #, python-format
 msgid ""
 "[E11]: Segmentcount in UNT is %(untcount)s; should be equal to number of "
 "segments %(segmentcount)s.\n"
 msgstr ""
 
-#: inmessage.py:1792
+#: inmessage.py:1793
 #, python-format
 msgid "[E12]: Count of segments in UNT is invalid: \"%(count)s\".\n"
 msgstr ""
 
-#: inmessage.py:2072
+#: inmessage.py:2073
 #, python-format
 msgid "[A60]: Expect \"ISA\", found \"%(content)s\". Probably no x12?"
 msgstr ""
 
-#: inmessage.py:2079
+#: inmessage.py:2080
 #, python-format
 msgid ""
 "[A63]: Non-valid ISA header; position %(pos)s of ISA is \"%(foundchar)s\", "
 "expect here element separator \"%(field_sep)s\"."
 msgstr ""
 
-#: inmessage.py:2105
+#: inmessage.py:2106
 msgid "[A61]: Edi file contains only whitespace."
 msgstr ""
 
-#: inmessage.py:2108
+#: inmessage.py:2109
 msgid "[A62]: Expect X12 file but envelope is not right."
 msgstr ""
 
-#: inmessage.py:2137
+#: inmessage.py:2138
 #, python-format
 msgid ""
 "[E13]: ISA-reference is \"%(isareference)s\"; should be equal to IEA-"
 "reference \"%(ieareference)s\".\n"
 msgstr ""
 
-#: inmessage.py:2148
+#: inmessage.py:2149
 #, python-format
 msgid ""
 "[E14]: Count in IEA-IEA01 is %(ieacount)s; should be equal to number of "
 "groups %(groupcount)s.\n"
 msgstr ""
 
-#: inmessage.py:2155
+#: inmessage.py:2156
 #, python-format
 msgid "[E15]: Count of messages in IEA is invalid: \"%(count)s\".\n"
 msgstr ""
 
-#: inmessage.py:2164
+#: inmessage.py:2165
 #, python-format
 msgid ""
 "[E16]: GS-reference is \"%(gsreference)s\"; should be equal to GE-reference "
 "\"%(gereference)s\".\n"
 msgstr ""
 
-#: inmessage.py:2175
+#: inmessage.py:2176
 #, python-format
 msgid ""
 "[E17]: Count in GE-GE01 is %(gecount)s; should be equal to number of "
 "transactions: %(messagecount)s.\n"
 msgstr ""
 
-#: inmessage.py:2182
+#: inmessage.py:2183
 #, python-format
 msgid "[E18]: Count of messages in GE is invalid: \"%(count)s\".\n"
 msgstr ""
 
-#: inmessage.py:2192
+#: inmessage.py:2193
 #, python-format
 msgid ""
 "[E19]: ST-reference is \"%(streference)s\"; should be equal to SE-reference "
 "\"%(sereference)s\".\n"
 msgstr ""
 
-#: inmessage.py:2203
+#: inmessage.py:2204
 #, python-format
 msgid ""
 "[E20]: Count in SE-SE01 is %(secount)s; should be equal to number of "
 "segments %(segmentcount)s.\n"
 msgstr ""
 
-#: inmessage.py:2210
+#: inmessage.py:2211
 #, python-format
 msgid "[E21]: Count of segments in SE is invalid: \"%(count)s\".\n"
 msgstr ""
 
-#: inmessage.py:2405
+#: inmessage.py:2406
 #, python-format
 msgid ""
 "[E22]: Count in END is %(endcount)s; should be equal to number of messages "
 "%(messagecount)s.\n"
 msgstr ""
 
-#: inmessage.py:2412
+#: inmessage.py:2413
 #, python-format
 msgid "[E23]: Count of messages in END is invalid: \"%(count)s\".\n"
 msgstr "[E23]: Nombre de messages en fin est invalid: \"%(count)s\".\n"
 
-#: inmessage.py:2426
+#: inmessage.py:2427
 #, python-format
 msgid ""
 "[E24]: Count in MTR is %(mtrcount)s; should be equal to number of segments "
@@ -1940,43 +1942,43 @@ msgstr ""
 "[E24]: Nombre dans le MTR est %(mtrcount)s; doit être égal au nombre de "
 "segments %(segmentcount)s.\n"
 
-#: inmessage.py:2433
+#: inmessage.py:2434
 #, python-format
 msgid "[E25]: Count of segments in MTR is invalid: \"%(count)s\".\n"
 msgstr "[E25]: Nombre de segments dans MTR est invalide: \"%(count)s\".\n"
 
-#: inmessage.py:2479
+#: inmessage.py:2480
 msgid "Invalid search parameters in xml mailbag."
 msgstr ""
 
-#: inmessage.py:2487
+#: inmessage.py:2488
 msgid "Could not find right xml messagetype for mailbag."
 msgstr ""
 
-#: inmessage.py:2548
+#: inmessage.py:2549
 #, python-format
 msgid ""
 "[S02]%(linpos)s: Unknown xml-tag \"%(recordunkown)s\" (within \"%(record)s"
 "\") in message.\n"
 msgstr ""
 
-#: inmessage.py:2628
+#: inmessage.py:2629
 msgid "[J51]: No usable content."
 msgstr ""
 
-#: inmessage.py:2649
+#: inmessage.py:2650
 msgid "[J52]: No usable content."
 msgstr ""
 
-#: inmessage.py:2654
+#: inmessage.py:2655
 msgid "[J53]: Content must be a \"list\" or \"object\"."
 msgstr ""
 
-#: inmessage.py:2669
+#: inmessage.py:2670
 msgid "[J54]: List content must be a \"object\"."
 msgstr ""
 
-#: inmessage.py:2696
+#: inmessage.py:2697
 #, python-format
 msgid ""
 "[J55]: Key \"%(key)s\" value \"%(value)s\": is not string, list or dict."
@@ -1986,65 +1988,65 @@ msgstr ""
 msgid "Error: priority should be numeric (1=highest, 9=lowest)."
 msgstr ""
 
-#: jobqueueserver.py:67
+#: jobqueueserver.py:66
 #, python-format
 msgid "Duplicate job, changed priority to %(priority)s: %(task)s"
 msgstr ""
 
-#: jobqueueserver.py:73
+#: jobqueueserver.py:72
 #, python-format
 msgid "Duplicate job not added: %(task)s"
 msgstr ""
 
-#: jobqueueserver.py:80
+#: jobqueueserver.py:79
 #, python-format
 msgid "Added job %(job)s, priority %(priority)s: %(task)s"
 msgstr ""
 
-#: jobqueueserver.py:95
+#: jobqueueserver.py:94
 msgid "Job queue cleared."
 msgstr ""
 
-#: jobqueueserver.py:117
+#: jobqueueserver.py:116
 #, python-format
 msgid "Job %(jobnumber)s exceeded maxruntime of %(maxruntime)s minutes"
 msgstr ""
 
-#: jobqueueserver.py:120
+#: jobqueueserver.py:119
 msgid "[Bots Job Queue] - Job exceeded maximum runtime"
 msgstr ""
 
-#: jobqueueserver.py:122
+#: jobqueueserver.py:121
 #, python-format
 msgid ""
 "Job %(jobnumber)s exceeded maxruntime of %(maxruntime)s minutes:\n"
 " %(task_to_run)s"
 msgstr ""
 
-#: jobqueueserver.py:136
+#: jobqueueserver.py:135
 msgid "Job launcher running"
-msgstr ""
+msgstr "Job launcher démarré"
 
-#: jobqueueserver.py:143
+#: jobqueueserver.py:142
 #, python-format
 msgid "Starting job %(jobnumber)s: %(task_to_run)s"
-msgstr ""
+msgstr "Démarrage job %(jobnumber)s: %(task_to_run)s"
 
-#: jobqueueserver.py:165
+#: jobqueueserver.py:164
 #, python-format
 msgid ""
 "Finished job %(jobnumber)s, elapsed time: %(time_taken)ss, result %(result)s"
 msgstr ""
 
-#: jobqueueserver.py:171
+#: jobqueueserver.py:170
 msgid "Error starting job %(jobnumber)s: %(exc)"
 msgstr ""
 
-#: jobqueueserver.py:174
+#: jobqueueserver.py:173
 msgid "[Bots Job Queue] - Error starting job"
 msgstr ""
 
-#: jobqueueserver.py:175
+#: jobqueueserver.py:174
 #, python-format
 msgid ""
 "Error starting job %(jobnumber)s:\n"
@@ -2053,14 +2055,10 @@ msgid ""
 " %(exc)s"
 msgstr ""
 
-#: jobqueueserver.py:237
+#: jobqueueserver.py:258
 #, python-format
-msgid "Bots %(PROCESS_NAME)s listens for xmlrpc at port: \"%(port)s\"."
-msgstr "Bots %(PROCESS_NAME)s écoute xmlrpc sur le port: \"%(port)s\"."
-
-#: jobqueueserver.py:259
-msgid "Jobqueue server started."
-msgstr ""
+msgid "Listening xmlrpc request on port: \"%(port)s\"."
+msgstr "Ecoute xmlrpc sur le port: \"%(port)s\"."
 
 #: message.py:56
 #, python-format
@@ -2269,386 +2267,386 @@ msgid ""
 "inn.getloop"
 msgstr ""
 
-#: models.py:40
+#: models.py:39
 msgid "Open"
 msgstr "Ouvert"
 
-#: models.py:42
+#: models.py:41
 msgid "Stuck"
 msgstr "Bloqué"
 
-#: models.py:45
+#: models.py:44
 msgid "No retry"
 msgstr "Pas de réessai"
 
-#: models.py:56 templates/bots/process.html:32 views.py:504
+#: models.py:55 templates/bots/process.html:32 views.py:504
 msgid "Process"
 msgstr "Traitements"
 
-#: models.py:57
+#: models.py:56
 msgid "Discarded"
 msgstr "Ecarté"
 
-#: models.py:58
+#: models.py:57
 msgid "Received"
 msgstr "Réceptions"
 
-#: models.py:59
+#: models.py:58
 msgid "Infile"
 msgstr "Fichier Entrant"
 
-#: models.py:60
+#: models.py:59
 msgid "Parsed"
 msgstr "Annalyse"
 
-#: models.py:63
+#: models.py:62
 msgid "Merged"
 msgstr "Finalisation"
 
-#: models.py:64
+#: models.py:63
 msgid "Outfile"
 msgstr "Fichier Sortant"
 
-#: models.py:65
+#: models.py:64
 msgid "Send"
 msgstr "Envoie"
 
-#: models.py:69
+#: models.py:68
 msgid "csv"
 msgstr ""
 
-#: models.py:70 models.py:114
+#: models.py:69 models.py:113
 msgid "database (old)"
 msgstr ""
 
-#: models.py:71 models.py:113
+#: models.py:70 models.py:112
 msgid "db"
 msgstr ""
 
-#: models.py:72
+#: models.py:71
 msgid "edifact"
 msgstr ""
 
-#: models.py:73
+#: models.py:72
 msgid "email-confirmation"
 msgstr ""
 
-#: models.py:74
+#: models.py:73
 msgid "excel (only incoming)"
 msgstr ""
 
-#: models.py:75
+#: models.py:74
 msgid "fixed"
 msgstr ""
 
-#: models.py:76
+#: models.py:75
 msgid "idoc"
 msgstr ""
 
-#: models.py:77
+#: models.py:76
 msgid "json"
 msgstr ""
 
-#: models.py:78
+#: models.py:77
 msgid "jsonnocheck"
 msgstr ""
 
-#: models.py:79
+#: models.py:78
 msgid "mailbag"
 msgstr ""
 
-#: models.py:80
+#: models.py:79
 msgid "raw"
 msgstr ""
 
-#: models.py:81
+#: models.py:80
 msgid "template-html"
 msgstr ""
 
-#: models.py:82
+#: models.py:81
 msgid "tradacoms"
 msgstr ""
 
-#: models.py:83
+#: models.py:82
 msgid "xml"
 msgstr ""
 
-#: models.py:84
+#: models.py:83
 msgid "xmlnocheck"
 msgstr ""
 
-#: models.py:85
+#: models.py:84
 msgid "x12"
 msgstr ""
 
-#: models.py:88
+#: models.py:87
 msgid "in"
 msgstr "entrée"
 
-#: models.py:89
+#: models.py:88
 msgid "out"
 msgstr "sortie"
 
-#: models.py:94
+#: models.py:93
 msgid "file"
 msgstr "fichier"
 
-#: models.py:95
+#: models.py:94
 msgid "smtp"
 msgstr ""
 
-#: models.py:96
+#: models.py:95
 msgid "smtps"
 msgstr ""
 
-#: models.py:97
+#: models.py:96
 msgid "smtpstarttls"
 msgstr ""
 
-#: models.py:98
+#: models.py:97
 msgid "pop3"
 msgstr ""
 
-#: models.py:99
+#: models.py:98
 msgid "pop3s"
 msgstr ""
 
-#: models.py:100
+#: models.py:99
 msgid "pop3apop"
 msgstr ""
 
-#: models.py:101
+#: models.py:100
 msgid "http"
 msgstr ""
 
-#: models.py:102
+#: models.py:101
 msgid "https"
 msgstr ""
 
-#: models.py:103
+#: models.py:102
 msgid "imap4"
 msgstr ""
 
-#: models.py:104
+#: models.py:103
 msgid "imap4s"
 msgstr ""
 
-#: models.py:105
+#: models.py:104
 msgid "ftp"
 msgstr ""
 
-#: models.py:106
+#: models.py:105
 msgid "ftps (explicit)"
 msgstr ""
 
-#: models.py:107
+#: models.py:106
 msgid "ftps (implicit)"
 msgstr ""
 
-#: models.py:108
+#: models.py:107
 msgid "sftp (ssh)"
 msgstr ""
 
-#: models.py:109
+#: models.py:108
 msgid "xmlrpc"
 msgstr ""
 
-#: models.py:110
+#: models.py:109
 msgid "mimefile"
 msgstr ""
 
-#: models.py:111
+#: models.py:110
 msgid "trash/discard"
 msgstr ""
 
-#: models.py:112
+#: models.py:111
 msgid "communicationscript"
 msgstr ""
 
-#: models.py:117
+#: models.py:116
 msgid "ask an email confirmation (MDN) when sending"
 msgstr "Demander une confirmation (MDN) à l'émission"
 
-#: models.py:118
+#: models.py:117
 msgid "send an email confirmation (MDN) when receiving"
 msgstr "Envoyer une confirmation (MDN) à la réception"
 
-#: models.py:119
+#: models.py:118
 msgid "ask a x12 confirmation (997) when sending"
 msgstr "Demander une confirmation x12 (997) à l'émission"
 
-#: models.py:120
+#: models.py:119
 msgid "send a x12 confirmation (997) when receiving"
 msgstr "Envoyer une confirmation x12 (997) à la réception"
 
-#: models.py:121
+#: models.py:120
 msgid "ask an edifact confirmation (CONTRL) when sending"
 msgstr "Demander une confirmation (CONTRL) à l'émission"
 
-#: models.py:122
+#: models.py:121
 msgid "send an edifact confirmation (CONTRL) when receiving"
 msgstr "Envoyer une confirmation (CONTRL) à la réception"
 
-#: models.py:125
+#: models.py:124
 msgid "Confirm all"
 msgstr "Confirmations"
 
-#: models.py:127 templates/bots/detail.html:34
+#: models.py:126 templates/bots/detail.html:34
 msgid "Channel"
 msgstr "Canal"
 
-#: models.py:128 templates/bots/ta_detail.html:16
+#: models.py:127 templates/bots/ta_detail.html:16
 msgid "Frompartner"
 msgstr "DuPartenaire"
 
-#: models.py:129 templates/bots/ta_detail.html:17
+#: models.py:128 templates/bots/ta_detail.html:17
 msgid "Topartner"
 msgstr "VersPartenaire"
 
-#: models.py:130 templates/bots/detail.html:33 templates/bots/ta_detail.html:12
+#: models.py:129 templates/bots/detail.html:33 templates/bots/ta_detail.html:12
 msgid "Messagetype"
 msgstr ""
 
-#: models.py:133
+#: models.py:132
 msgid "Base64"
 msgstr ""
 
-#: models.py:134
+#: models.py:133
 msgid "Never"
 msgstr "Jamais"
 
-#: models.py:135
+#: models.py:134
 msgid "Base64 if not ascii"
 msgstr ""
 
-#: models.py:138
+#: models.py:137
 msgid "As attachment"
 msgstr "En attachement"
 
-#: models.py:139
+#: models.py:138
 msgid "In body of email"
 msgstr "Dans le message email"
 
-#: models.py:140
+#: models.py:139
 msgid "multipart"
 msgstr ""
 
-#: models.py:141
+#: models.py:140
 msgid "multipart/attachment"
 msgstr ""
 
-#: models.py:144
+#: models.py:143
 msgid "Always unzip file"
 msgstr "Toujours dezipper le fichier"
 
-#: models.py:145
+#: models.py:144
 msgid "If zip-file: unzip"
 msgstr ""
 
-#: models.py:148
+#: models.py:147
 msgid "Always zip"
 msgstr "Toujours Zipper"
 
-#: models.py:151
+#: models.py:150
 msgid "Nothing"
 msgstr "Aucune"
 
-#: models.py:152
+#: models.py:151
 msgid "Translate"
 msgstr "Traduire"
 
-#: models.py:153
+#: models.py:152
 msgid "Pass-through"
 msgstr "Passe plat"
 
-#: models.py:154
+#: models.py:153
 msgid "Parse & Pass-through"
 msgstr "Annalyse & passe plat"
 
-#: models.py:205
+#: models.py:204
 msgid "Enter valid e-mail address(es) separated by commas."
 msgstr "Entrer une adesse email valide, séparer par des commas."
 
-#: models.py:242
+#: models.py:241
 msgid "One or more e-mail address(es),separated by \",\"."
 msgstr "Une ou plusieurs adresse emails séparer par  \",\"."
 
-#: models.py:260
+#: models.py:258
 msgid ""
 "Use to exclude. Bots first checks positive rules, than negative rules. Eg "
 "include certain channel, exclude partner XXX."
 msgstr ""
 
-#: models.py:279 models.py:907
+#: models.py:277 models.py:898
 msgid "route"
 msgstr ""
 
-#: models.py:281 models.py:515 models.py:609
+#: models.py:279 models.py:510 models.py:602
 #: templates/bots/link/change_channel.html:2
 msgid "channel"
 msgstr "canal"
 
-#: models.py:287
+#: models.py:285
 msgid "Eg \"850004010\" (x12) or \"ORDERSD96AUN\" (edifact)."
 msgstr ""
 
-#: models.py:297
+#: models.py:295
 msgid "confirm rule"
 msgstr "règle de confirmation"
 
-#: models.py:298
+#: models.py:296
 msgid "confirm rules"
 msgstr "règles de confirmation"
 
-#: models.py:313 models.py:328
+#: models.py:310 models.py:324
 msgid "Type of user code"
 msgstr "Type de code utilisateur"
 
-#: models.py:314 models.py:452 models.py:565 models.py:665 models.py:861
+#: models.py:311 models.py:447 models.py:559 models.py:657 models.py:852
 msgid "Description"
 msgstr ""
 
-#: models.py:321
+#: models.py:318
 msgid "user code type"
 msgstr "code type utilisateur"
 
-#: models.py:346
+#: models.py:342
 msgid "user code"
 msgstr "code utilisateur"
 
-#: models.py:354
+#: models.py:349
 msgid "in/out"
 msgstr "direction"
 
-#: models.py:361
+#: models.py:356
 msgid "username"
 msgstr "utilisateur"
 
-#: models.py:362
+#: models.py:357
 msgid "password"
 msgstr "mot de passe"
 
-#: models.py:365
+#: models.py:360
 msgid "No check from-address"
 msgstr "Pas de control émetteur"
 
-#: models.py:366
+#: models.py:361
 msgid "Do not check if incoming \"from\" email addresses is known."
 msgstr "Ne pas vérifier si l'émetteur de l'email est connue."
 
-#: models.py:370
+#: models.py:365
 msgid "No check to-address"
 msgstr "Pas de contrôle du destinataire"
 
-#: models.py:371
+#: models.py:366
 msgid "Do not check if incoming \"to\" email addresses is known."
 msgstr "Ne pas vérifier si le destinataire de l'email est connue."
 
-#: models.py:375
+#: models.py:370
 msgid "remove"
 msgstr "supprimer"
 
-#: models.py:377
+#: models.py:372
 msgid ""
 "Delete incoming edi files after reading.<br>Use in production else files are "
 "read again and again."
@@ -2656,178 +2654,178 @@ msgstr ""
 "Effacer les fichiers entrants après lecture.<br>A utiliser en production, "
 "sinon les fichiers seront traités encore et encore."
 
-#: models.py:382
+#: models.py:377
 msgid "path"
 msgstr "chemin"
 
-#: models.py:387
+#: models.py:382
 msgid "filename"
 msgstr "fichier"
 
-#: models.py:388
+#: models.py:383
 msgid "Incoming: use wild-cards eg: \"*.edi\"."
 msgstr ""
 
-#: models.py:388
+#: models.py:383
 msgid "Outgoing: many options, see"
 msgstr ""
 
-#: models.py:390
+#: models.py:385
 msgid ""
 "Advised: use \"*\" in filename (is replaced by unique counter per channel)."
 msgstr ""
 
-#: models.py:396
+#: models.py:391
 msgid "Lock-file"
 msgstr "Fichier-verrou"
 
-#: models.py:398
+#: models.py:393
 msgid ""
 "Directory locking: if lock-file exists in directory, directory is locked for "
 "reading/writing."
 msgstr ""
 
-#: models.py:403
+#: models.py:398
 msgid "System locks"
 msgstr "Verrou systême"
 
-#: models.py:404
+#: models.py:399
 msgid "Use system file locks for reading or writing edi files (windows, *nix)."
 msgstr ""
 "Utiliser le verrou de fichier systême pour lire et écrire les fichiers "
 "(windows, *nix)."
 
-#: models.py:408 templates/bots/selectform.html:22
+#: models.py:403 templates/bots/selectform.html:22
 msgid "Parameters"
 msgstr "Paramètres"
 
-#: models.py:409
+#: models.py:404
 msgid "For use in user communication scripting."
 msgstr "Pour utiliser un script de communication."
 
-#: models.py:414
+#: models.py:409
 msgid "ftp account"
 msgstr "compte ftp"
 
-#: models.py:415
+#: models.py:410
 msgid "FTP accounting information; note that few systems implement this."
 msgstr ""
 
-#: models.py:419
+#: models.py:414
 msgid "ftp active mode"
 msgstr "ftp actif"
 
-#: models.py:420
+#: models.py:415
 msgid "Passive mode is used unless this is ticked."
 msgstr "Desactive le mode passif."
 
-#: models.py:424
+#: models.py:419
 msgid "ftp binary transfer mode"
 msgstr "Transfert ftp binaire"
 
-#: models.py:425
+#: models.py:420
 msgid "File transfers are ASCII unless this is ticked."
 msgstr ""
 
-#: models.py:428
+#: models.py:423
 msgid "mime encoding"
 msgstr ""
 
-#: models.py:434
+#: models.py:429
 msgid "as body or attachment"
 msgstr "disposition"
 
-#: models.py:439
+#: models.py:434
 msgid "Tmp-part file name"
 msgstr "Nom du fichier temporaire"
 
-#: models.py:441
+#: models.py:436
 msgid ""
 "Write file than rename. Bots renames to filename without this tmp-part."
 "<br>Eg first write \"myfile.edi.tmp\", tmp-part is \".tmp\", rename to "
 "\"myfile.edi\"."
 msgstr ""
 
-#: models.py:447
+#: models.py:442
 msgid "Archive path"
 msgstr "Répertoire d'archivage"
 
-#: models.py:448
+#: models.py:443
 msgid "Write edi files to an archive."
 msgstr "Ecrire les fichiers edi dans une archive"
 
-#: models.py:448
+#: models.py:443
 msgid "See"
 msgstr "Voir"
 
-#: models.py:457
+#: models.py:452
 msgid "Max failures"
 msgstr "Max echecs"
 
-#: models.py:459
+#: models.py:454
 msgid ""
 "Max number of connection failures of incommunication before this is reported "
 "as a processerror (default: direct report)."
 msgstr ""
 
-#: models.py:465
+#: models.py:460
 msgid "Max seconds"
 msgstr "Max secondes"
 
-#: models.py:467
+#: models.py:462
 msgid ""
 "Max seconds for in-communication channel to run. Purpose: limit incoming edi "
 "files; for large volumes it is better read more often than all files in one "
 "time."
 msgstr ""
 
-#: models.py:473
+#: models.py:468
 msgid "Max days archive"
 msgstr "Maximum de jours archiver"
 
-#: models.py:475
+#: models.py:470
 msgid ""
 "Max number of days files are kept in archive.<br>Overrules global setting in "
 "bots.ini."
 msgstr ""
 
-#: models.py:482
+#: models.py:477
 msgid "Private key file"
 msgstr "Clef privée"
 
-#: models.py:483
+#: models.py:478
 msgid "Path to file that contains PEM formatted private key."
 msgstr "Répertoire des clefs privées aux format PEM "
 
-#: models.py:489
+#: models.py:484
 msgid "Certificate chain file"
 msgstr "Certificat maitre"
 
-#: models.py:490
+#: models.py:485
 msgid "Path to file that contains PEM formatted certificate chain."
 msgstr "Répertoire des clefs maitre aux format PEM "
 
-#: models.py:495
+#: models.py:490
 msgid "Acceptance test path"
 msgstr "Répertoire du test d'acceptance"
 
-#: models.py:496
+#: models.py:491
 msgid "Path used during acceptance tests, see"
 msgstr ""
 
-#: models.py:510
+#: models.py:505
 msgid "User script"
 msgstr "Script utilisateur"
 
-#: models.py:516
+#: models.py:511
 msgid "channels"
 msgstr "canaux"
 
-#: models.py:525
+#: models.py:519
 msgid "partner identification"
 msgstr "Identifiant partenaire"
 
-#: models.py:531
+#: models.py:525
 msgid ""
 "Indicate if normal partner or a partner group. Partners can be assigned to "
 "partner groups."
@@ -2835,344 +2833,344 @@ msgstr ""
 "Indique s'il s'agit d'un partenaire normal ou d'un groupe de parntenaire. Un "
 "partenaire peut appartenir à un groupe de partenaire."
 
-#: models.py:539
+#: models.py:533
 msgid "Multiple CC-addresses supported (comma-separated)."
 msgstr ""
 
-#: models.py:567
+#: models.py:561
 msgid "attr1"
 msgstr ""
 
-#: models.py:569
+#: models.py:563
 msgid "attr2"
 msgstr ""
 
-#: models.py:570
+#: models.py:564
 msgid "attr3"
 msgstr ""
 
-#: models.py:571
+#: models.py:565
 msgid "attr4"
 msgstr ""
 
-#: models.py:572
+#: models.py:566
 msgid "attr5"
 msgstr ""
 
-#: models.py:577 models.py:608 templates/bots/link/change_partner.html:2
+#: models.py:571 models.py:601 templates/bots/link/change_partner.html:2
 msgid "partner"
 msgstr "partenaire"
 
-#: models.py:578
+#: models.py:572
 msgid "partners"
 msgstr "partenaires"
 
-#: models.py:600
+#: models.py:594
 msgid "partnergroup"
 msgstr "groupe de partenaires"
 
-#: models.py:601
+#: models.py:595
 msgid "partnergroups"
 msgstr "groupes de partenaires"
 
-#: models.py:619 models.py:620
+#: models.py:612 models.py:613
 msgid "email address per channel"
 msgstr "adresse email par canal"
 
-#: models.py:630
+#: models.py:622
 msgid "Editype to translate from."
 msgstr "Type du fichier entrant (Editype)"
 
-#: models.py:632
+#: models.py:624
 msgid "Messagetype to translate from."
 msgstr "Type du message entrant (Messagetype)"
 
-#: models.py:637 models.py:803
+#: models.py:629 models.py:794
 msgid "Alternative translation"
 msgstr "Traduction alternative"
 
-#: models.py:638
+#: models.py:630
 msgid "Do translation only for this alternative translation."
 msgstr "Traduction uniquement pour la traduction alternative."
 
-#: models.py:646
+#: models.py:638
 msgid "Do translation only for this frompartner."
 msgstr "Traduction uniquement pour DuPartner."
 
-#: models.py:654
+#: models.py:646
 msgid "Do translation only for this topartner."
 msgstr "Traduction uniquement pour VersPartner."
 
-#: models.py:658
+#: models.py:650
 msgid "Mapping Script"
 msgstr "Script de traduction"
 
-#: models.py:659
+#: models.py:651
 msgid "Mappingscript to use in translation."
 msgstr "Script à utiliser pour la traduction."
 
-#: models.py:662
+#: models.py:654
 msgid "Editype to translate to."
 msgstr "Editype à traduire vers."
 
-#: models.py:664
+#: models.py:656
 msgid "Messagetype to translate to."
 msgstr "Messages à traduire vers "
 
-#: models.py:718
+#: models.py:710
 msgid "translation rule"
 msgstr "règle de traduction"
 
-#: models.py:719
+#: models.py:711
 msgid "translation rules"
 msgstr "règles de traduction"
 
-#: models.py:744
+#: models.py:735
 msgid ""
 "Identification of route; a composite route consists of multiple parts having "
 "the same \"idroute\"."
 msgstr ""
 
-#: models.py:749
+#: models.py:740
 msgid "Sequence"
 msgstr "Séquence"
 
-#: models.py:751
+#: models.py:742
 msgid ""
 "For routes consisting of multiple parts, this indicates the order these "
 "parts are run."
 msgstr ""
 
-#: models.py:754
+#: models.py:745
 msgid "Bots-engine only uses active routes."
 msgstr "Bots-engine utilise seulement les routes actives."
 
-#: models.py:763
+#: models.py:754
 msgid "Receive edi files via this communication channel."
 msgstr "Recevoire les fichiers edi par ce canal."
 
-#: models.py:769
+#: models.py:760
 msgid "Editype of the incoming edi files."
 msgstr "edi-type du fichier entrant"
 
-#: models.py:775
+#: models.py:766
 msgid ""
 "Messagetype of incoming edi files. For edifact: messagetype=edifact; for "
 "x12: messagetype=x12."
 msgstr ""
 
-#: models.py:786
+#: models.py:777
 msgid "Send edi files via this communication channel."
 msgstr "Envoyer les fichiers edi par ce canal."
 
-#: models.py:792
+#: models.py:783
 msgid "Filter edi files of this editype for outgoing channel."
 msgstr "Filtrer les fichiers edi de cet editype pour les canaux sortants."
 
-#: models.py:797
+#: models.py:788
 msgid "Filter edi files of this messagetype for outgoing channel."
 msgstr "Filtrer les fichiers edi de ce messagetype pour les canaux sortants."
 
-#: models.py:805
+#: models.py:796
 msgid ""
 "Only use if there is more than one \"translation\" for the same editype and "
 "messagetype."
 msgstr ""
 
-#: models.py:815
+#: models.py:806
 msgid "The frompartner of the incoming edi files."
 msgstr "DuPartenaire des fichiers edi entrants"
 
-#: models.py:824
+#: models.py:815
 msgid "The topartner of the incoming edi files."
 msgstr "VersPartenaire des fichiers edi entrants"
 
-#: models.py:832 models.py:840
+#: models.py:823 models.py:831
 msgid "Filter edi files of this partner/partnergroup for outgoing channel"
 msgstr ""
 "Filtrer les fichiers edi avec ce partenaire/group pour les canaux sortants."
 
-#: models.py:845
+#: models.py:836
 msgid "Filter edi files with this test-indicator for outgoing channel."
 msgstr ""
 "Filtrer les fichiers edi avec cet indicateur de test pour les canaux "
 "sortants."
 
-#: models.py:850
+#: models.py:841
 msgid "translate"
 msgstr "Traduire"
 
-#: models.py:851
+#: models.py:842
 msgid "Indicates what to do with incoming files for this route(part)."
 msgstr "Indiquer quoi faire avec les fichiers entrant par cette route(part)"
 
-#: models.py:856 templates/bots/menu/config.html:31
+#: models.py:847 templates/bots/menu/config.html:31
 msgid "Not in default run"
 msgstr "Pas dans le démarrage par défaut."
 
-#: models.py:858
+#: models.py:849
 msgid ""
 "Do not use this route in a normal run. Advanced, related to scheduling "
 "specific routes or not."
 msgstr "Ne pas inclure dans les démarrages par défaut."
 
-#: models.py:867
+#: models.py:858
 msgid "Defer"
 msgstr "Différer"
 
-#: models.py:869
+#: models.py:860
 msgid ""
 "Set ready for communication, defer actual communication. Communication is "
 "done later in another route(-part)."
 msgstr ""
 
-#: models.py:876
+#: models.py:867
 msgid "Incoming zip-file handling"
 msgstr "Dezipper"
 
-#: models.py:877
+#: models.py:868
 msgid "Unzip received files."
 msgstr "Dezipper les fichiers entrants"
 
-#: models.py:883
+#: models.py:874
 msgid "Outgoing zip-file handling"
 msgstr "Zipper les fichiers sortants"
 
-#: models.py:884
+#: models.py:875
 msgid "Send files as zip-files."
 msgstr "Envoyer les fichiers zipper"
 
-#: models.py:903 templates/bots/menu/config.html:30
+#: models.py:894 templates/bots/menu/config.html:30
 msgid "Default run"
 msgstr "Démarrage par défaut"
 
-#: models.py:1112
+#: models.py:1103
 msgid "Counter domain"
 msgstr "Compteur du domaine"
 
-#: models.py:1113
+#: models.py:1104
 msgid "Last used number"
 msgstr "Dernier numéro utilisé"
 
-#: models.py:1117
+#: models.py:1108
 msgid "counter"
 msgstr "compteur"
 
-#: node.py:125
+#: node.py:126
 #, python-format
 msgid ""
 "Errors in mpath for QUERIES, SUBTRANSLATION or nextmessageblock; you used "
 "%(mpath)s."
 msgstr ""
 
-#: node.py:195
+#: node.py:196
 #, python-format
 msgid ""
 "Parameter \"change\" must be dict: change(where=%(where)s,change=%(change)s)"
 msgstr ""
 
-#: node.py:206
+#: node.py:207
 #, python-format
 msgid ""
 "Keys in \"change\" must be strings: change(where=%(where)s,change=%(change)s)"
 msgstr ""
 
-#: node.py:255
+#: node.py:256
 #, python-format
 msgid "Only one dict: not allowed. Use different solution: delete(%(mpath)s)"
 msgstr ""
 
-#: node.py:306 node.py:659
+#: node.py:307 node.py:660
 #, python-format
 msgid "Must be dicts in tuple: get(%(mpath)s)"
 msgstr ""
 
-#: node.py:310 node.py:663
+#: node.py:311 node.py:664
 #, python-format
 msgid "Last section without \"BOTSID\": get(%(mpath)s)"
 msgstr ""
 
-#: node.py:316 node.py:669
+#: node.py:317 node.py:670
 #, python-format
 msgid "Keys must be strings in last section: get(%(mpath)s)"
 msgstr ""
 
-#: node.py:322 node.py:675
+#: node.py:323 node.py:676
 #, python-format
 msgid "Values must be strings (or none) in last section: get(%(mpath)s)"
 msgstr ""
 
-#: node.py:327 node.py:680
+#: node.py:328 node.py:681
 #, python-format
 msgid "Max one \"None\" in last section: get(%(mpath)s)"
 msgstr ""
 
-#: node.py:514 node.py:519
+#: node.py:515 node.py:520
 #, python-format
 msgid "Must be dicts in tuple: put(%(mpath)s)"
 msgstr ""
 
-#: node.py:523
+#: node.py:524
 #, python-format
 msgid "Section without \"BOTSID\": put(%(mpath)s)"
 msgstr ""
 
-#: node.py:533
+#: node.py:534
 #, python-format
 msgid "Keys must be strings: put(%(mpath)s)"
 msgstr ""
 
-#: node.py:556
+#: node.py:557
 #, python-format
 msgid "Error in root put \"%(mpath)s\"."
 msgstr ""
 
-#: node.py:579 node.py:584
+#: node.py:580 node.py:585
 #, python-format
 msgid "Must be dicts in tuple: putloop(%(mpath)s)"
 msgstr ""
 
-#: node.py:588
+#: node.py:589
 #, python-format
 msgid "Section without \"BOTSID\": putloop(%(mpath)s)"
 msgstr ""
 
-#: node.py:593
+#: node.py:594
 #, python-format
 msgid "Keys must be strings: putloop(%(mpath)s)"
 msgstr ""
 
-#: node.py:605
+#: node.py:606
 #, python-format
 msgid "Error in root putloop \"%(mpath)s\"."
 msgstr ""
 
-#: node.py:714
+#: node.py:715
 #, python-format
 msgid "Parameter mpath must be tuple: %(mpaths)s"
 msgstr ""
 
-#: node.py:719
+#: node.py:720
 #, python-format
 msgid "Parameter mpath must be dicts in a tuple: %(mpaths)s"
 msgstr ""
 
-#: node.py:723
+#: node.py:724
 #, python-format
 msgid "\"BOTSID\" is required in mpath: %(mpaths)s"
 msgstr ""
 
-#: node.py:728
+#: node.py:729
 #, python-format
 msgid "Keys must be strings in mpath: %(mpaths)s"
 msgstr ""
 
-#: node.py:732
+#: node.py:733
 #, python-format
 msgid "Values must be strings in mpath: getrecord(%(mpaths)s)"
 msgstr ""
 
-#: node.py:790
+#: node.py:791
 #, python-format
 msgid "Parameter mpath is not valid according to grammar: %(mpaths)s"
 msgstr ""
@@ -3502,27 +3500,27 @@ msgid ""
 "%(txt)s"
 msgstr ""
 
-#: router.py:41
+#: router.py:42
 msgid "Nothing to do in run."
 msgstr "Rien à faire pour cette exécution."
 
-#: router.py:106
+#: router.py:107
 #, python-format
 msgid "Running route %(idroute)s %(seq)s"
 msgstr "démarage route %(idroute)s %(seq)s"
 
-#: router.py:113
+#: router.py:114
 #, python-format
 msgid "There is no (active) route \"%(route)s\"."
 msgstr "Pas de route (active) \"%(route)s\"."
 
-#: router.py:140
+#: router.py:141
 #, python-format
 msgid "Route \"%(idroute)s\" is empty: no routescript, not enough parameters."
 msgstr ""
 "Route \"%(idroute)s\" est vide: pas de routescript, manque de paramètres."
 
-#: router.py:356
+#: router.py:357
 msgid "Error in automatic maintenance."
 msgstr "Erreur lors de la maintenance automatique."
 
@@ -3534,7 +3532,7 @@ msgstr "Page non trouvé"
 msgid "We're sorry, but the requested page could not be found."
 msgstr "Désolé, la page demandé est introuvable."
 
-#: templates/500.html:4 templates/bots/menu.html:7 templates/bots/menu.html:9
+#: templates/500.html:4 templates/bots/menu.html:6 templates/bots/menu.html:8
 msgid "Home"
 msgstr "Accueil"
 
@@ -3814,25 +3812,19 @@ msgstr "Admin traducteur"
 msgid "Admin"
 msgstr ""
 
-#: templates/bots/menu.html:10
+#: templates/bots/menu.html:9
 msgid "Help"
 msgstr "Aide"
 
-#: templates/bots/menu.html:11
+#: templates/bots/menu.html:10
 msgid "Change password"
 msgstr "Changer de mot de passe"
 
-#: templates/bots/menu.html:12
+#: templates/bots/menu.html:11
 msgid "Log out"
 msgstr "Déconnexion"
 
 #: templates/bots/menu.html:22
-msgid "*****Javascript is not enabled. Bots works better with javascript*****"
-msgstr ""
-"*****Javascript n'est pas activé sur votre navigateur.  Activez Javascript "
-"pour de meilleurs performances.*****"
-
-#: templates/bots/menu.html:24
 msgid "Log in"
 msgstr "Connexion"
 
@@ -4243,7 +4235,7 @@ msgstr ""
 msgid "Envelope"
 msgstr "Enveloppe"
 
-#: transform.py:95
+#: transform.py:96
 #, python-format
 msgid ""
 "File size of %(filesize)s is too big; option \"maxfilesizeincoming\" in bots."
@@ -4252,7 +4244,7 @@ msgstr ""
 "Taille du fichier \"%(filesize)s\"; \" taille maximum des fichiers entrants"
 "\" paramétré à \"%(maxfilesizeincoming)s\""
 
-#: transform.py:107
+#: transform.py:108
 #, python-format
 msgid ""
 "Start translating file \"%(filename)s\" editype \"%(editype)s\" messagetype "
@@ -4261,7 +4253,7 @@ msgstr ""
 "Début traduction du fichier \"%(filename)s\" editype \"%(editype)s\" "
 "messagetype \"%(messagetype)s\"."
 
-#: transform.py:178
+#: transform.py:179
 #, python-format
 msgid ""
 "Translation not found for editype \"%(editype)s\", messagetype "
@@ -4269,7 +4261,7 @@ msgid ""
 "\"%(topartner)s\", alt \"%(alt)s\"."
 msgstr ""
 
-#: transform.py:206
+#: transform.py:207
 #, python-format
 msgid ""
 "Mappingscript \"%(tscript)s\" translates messagetype \"%(messagetype)s\" to "
@@ -4278,21 +4270,21 @@ msgstr ""
 "Traducteur \"%(tscript)s\"  traduit du format \"%(messagetype)s\" au format "
 "\"%(tomessagetype)s\"."
 
-#: transform.py:340
+#: transform.py:341
 #, python-format
 msgid "Parse & passthrough for input file \"%(filename)s\"."
 msgstr "Annalyse & passe-plat du fichier entrant \"%(filename)s\"."
 
-#: transform.py:360
+#: transform.py:361
 #, python-format
 msgid "Translated input file \"%(filename)s\"."
 msgstr "Fichier entrant traduit \"%(filename)s\"."
 
-#: transform.py:369
+#: transform.py:370
 msgid "No output file because mappingscript explicitly indicated this."
 msgstr "Pas de fichier en sortie car le traducteur à renvoyé ceci."
 
-#: transform.py:375
+#: transform.py:376
 #, python-format
 msgid ""
 "Start writing output file editype \"%(editype)s\" messagetype "
@@ -4301,7 +4293,7 @@ msgstr ""
 "Début d'écriture du fichier au format \"%(editype)s\" messagetype "
 "\"%(messagetype)s\"."
 
-#: transform.py:408
+#: transform.py:409
 #, python-format
 msgid ""
 "Failed to add for domein \"%(domein)s\", botskey \"%(botskey)s\", value "
@@ -4310,34 +4302,34 @@ msgstr ""
 "Echec lors de l'ajout du domaine \"%(domein)s\", clef \"%(botskey)s\", "
 "valeur \"%(value)s\"."
 
-#: transform.py:483 transform.py:507
+#: transform.py:484 transform.py:508
 #, python-format
 msgid "Value \"%(value)s\" not in code-conversion, user table \"%(table)s\"."
 msgstr ""
 
-#: transform.py:546
+#: transform.py:547
 #, python-format
 msgid "GTIN \"%(ean)s\" should be string with only numericals."
 msgstr "GTIN \"%(ean)s\" ne doit contenir que des valeurs numériques."
 
-#: transform.py:550
+#: transform.py:551
 #, python-format
 msgid "GTIN \"%(ean)s\" should be string, but is a \"%(type)s\"."
 msgstr ""
 "GTIN \"%(ean)s\" doit être de type string, or sont type est \"%(type)s\"."
 
-#: transform.py:628
+#: transform.py:629
 #, python-format
 msgid "No valid edifact date format for \"%(date)s\"."
 msgstr "Format de date edifact incorrect pour \"%(date)s\"."
 
-#: transform.py:655
+#: transform.py:656
 #, python-format
 msgid ""
 "Error in function datamask(\"%(value)s\", \"%(frommask)s\", \"%(tomask)s\")."
 msgstr ""
 
-#: transform.py:703
+#: transform.py:704
 #, python-format
 msgid ""
 "No result found for partner lookup; either partner \"%(idpartner)s\" does "
@@ -4570,27 +4562,26 @@ msgstr ""
 msgid "Sending test mail succeeded."
 msgstr "Envoie de l'email de test réussi."
 
-#: webserver.py:71
+#: webserver.py:75
 #, python-format
 msgid "Invalid STATIC_ROOT: %s"
 msgstr ""
 
-#: webserver.py:102
-#, python-format
-msgid "Bots %s started."
-msgstr "Bots %s démarré."
+#: webserver.py:115
+msgid "using ssl (https)."
+msgstr "utilisation ssl (https)."
 
-#: webserver.py:111
-#, python-format
-msgid "Bots %(PROCESS_NAME)s serving at port: \"%(port)s\"."
-msgstr "Bots %(PROCESS_NAME)s démarré sur le port: \"%(port)s\"."
+#: webserver.py:117
+msgid "using plain http (no ssl)."
+msgstr "protocole http (sans ssl)."
 
-#: webserver.py:123
+#: webserver.py:119
 #, python-format
-msgid "Bots %(PROCESS_NAME)s uses ssl (https)."
-msgstr "Bots %(PROCESS_NAME)s utilise ssl (https)."
+msgid "Serving at port: \"%(port)s\"."
+msgstr "Démarré sur le port: \"%(port)s\"."
 
-#: webserver.py:128
-#, python-format
-msgid "Bots %(PROCESS_NAME)s uses plain http (no ssl)."
-msgstr "Bots %(PROCESS_NAME)s utilise http (pas https)."
+#~ msgid ""
+#~ "*****Javascript is not enabled. Bots works better with javascript*****"
+#~ msgstr ""
+#~ "*****Javascript n'est pas activé sur votre navigateur.  Activez "
+#~ "Javascript pour de meilleurs performances.*****"
