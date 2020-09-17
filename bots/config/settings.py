@@ -3,21 +3,24 @@
 from __future__ import unicode_literals
 
 import os
-import platform
+
 import bots
+from bots.botsinit import BotsConfig
 
 
-PROJECT_PATH = os.path.abspath(os.path.dirname(bots.__file__))
+BOTS_PATH = bots.__path__[0]
+BOTS_CONFIG_DIR = os.path.abspath(os.path.dirname(__file__))
 
-BOTSENV = os.getenv('BOTSENV')
-if BOTSENV:
-    BOTSSYS = 'botssys_%s' % BOTSENV
-else:
-    BOTSENV = 'bots'
-    BOTSSYS = 'botssys'
-BOTSSYS_PATH = os.path.join(PROJECT_PATH, BOTSSYS)
+# BOTSSYS
+config = BotsConfig()
+config.read(os.path.join(BOTS_CONFIG_DIR, 'bots.ini'))
+BOTSSYS = config.get('directories', 'botssys', 'botssys')
+BOTSSYS_PATH = BOTSSYS if os.path.sep in BOTSSYS else os.path.join(BOTS_PATH, BOTSSYS)
 
-HOSTNAME = platform.node()
+# BOTSENV
+BOTSENV = config.get('webserver', 'environment_text', os.getlogin())
+
+HOSTNAME = os.uname()[1]
 
 # *******settings for sending bots error reports via email**********************************
 MANAGERS = (    # bots will send error reports to the MANAGERS
@@ -75,7 +78,7 @@ DATABASES = {
 # although not all choices may be available on all operating systems.
 # If running in a Windows environment this must be set to the same as your
 # system time zone.
-TIME_ZONE = 'Europe/Amsterdam'
+TIME_ZONE = 'Europe/Paris'
 
 # ******language code/internationalization*************************
 # Language code for this installation. All choices can be found here:
@@ -114,7 +117,7 @@ SECRET_KEY = 'm@-u37qiujmeqfbu$daaaaz)sp^7an4u@h=wfx9dd$$$zl2i*x9#awojdc'
 
 # *******includes for django*************************************************************************
 LOCALE_PATHS = (
-    os.path.join(PROJECT_PATH, 'locale'),
+    os.path.join(BOTS_PATH, 'locale'),
 )
 
 # save uploaded file (=plugin) always to file. no path for temp storage is used, so system default is used.
@@ -146,7 +149,7 @@ TEMPLATES = [
     {
         'BACKEND': 'django.template.backends.django.DjangoTemplates',
         'DIRS': [
-            os.path.join(PROJECT_PATH, 'templates'),
+            os.path.join(BOTS_PATH, 'templates'),
         ],
         'APP_DIRS': True,
         'OPTIONS': {
