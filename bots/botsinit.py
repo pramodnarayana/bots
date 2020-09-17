@@ -24,7 +24,8 @@ class BotsConfig(configparser.RawConfigParser):
 
     def get(self, section, option, default='', **kwargs):
         if self.has_option(section, option):
-            return configparser.RawConfigParser.get(self, section, option)
+            result = super(BotsConfig, self).get(section, option)
+            return result or default
         if default == '':
             raise botslib.BotsError(
                 'No entry "%(option)s" in section "%(section)s" in "bots.ini".', {
