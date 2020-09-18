@@ -35,7 +35,7 @@ def logging_exit():
             botsglobal.logger.handlers[0].baseFilename,
             os.path.join(
                 botsglobal.ini.get('directories', 'logging'),
-                botsglobal.logger.name,
+                botsglobal.logger.name.replace('%s.' % __package__, ''),
                 str(botsglobal.currentrun.minta4query)
             )
         )
