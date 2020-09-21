@@ -2,6 +2,14 @@ Changelog
 =========
 
 
+3.4.3 (2020-09-21)
+------------------
+- Fix services launch by systemd in settings.py
+- Fix bug with engine log file introduce logging name change in 3.4.2
+- Change/Fix botsinit.BotsConfig().get()
+- Update config/settings.py install/settings.py
+
+
 3.4.2 (2020-09-09)
 ------------------
 - Cleaning logging: logger.name = __name__
