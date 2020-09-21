@@ -18,7 +18,7 @@ BOTSSYS = config.get('directories', 'botssys', 'botssys')
 BOTSSYS_PATH = BOTSSYS if os.path.sep in BOTSSYS else os.path.join(BOTS_PATH, BOTSSYS)
 
 # BOTSENV
-BOTSENV = config.get('webserver', 'environment_text', os.getlogin())
+BOTSENV = config.get('webserver', 'environment_text', 'bots')
 
 HOSTNAME = os.uname()[1]
 
