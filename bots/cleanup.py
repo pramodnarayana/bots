@@ -194,7 +194,7 @@ def _deletereport(sql, data):
 
     """
     rows = botslib.query("""SELECT idta FROM report %s""" % sql, data)
-    reports = [str(row['idta']) for row in rows]
+    reports = [str(row[str('idta')]) for row in rows]
     if not reports:
         return
     reportids = '(%s)' % ', '.join(reports)

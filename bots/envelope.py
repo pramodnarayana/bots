@@ -203,7 +203,7 @@ def envelope(ta_info, ta_list):
     env.run()
 
 
-class Envelope:
+class Envelope(object):
     """Base Class for enveloping; use subclasses."""
 
     def __init__(self, ta_info, ta_list, userscript, scriptname):

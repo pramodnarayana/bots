@@ -19,7 +19,7 @@ else:
     import ConfigParser as configparser
 
 
-class BotsConfig(configparser.RawConfigParser):
+class BotsConfig(configparser.RawConfigParser, object):
     """As ConfigParser, but with defaults."""
 
     def get(self, section, option, default='', **kwargs):

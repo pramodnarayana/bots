@@ -138,7 +138,7 @@ def run(idchannel, command, idroute, rootidta=None):
         )
 
 
-class _comsession:
+class _comsession(object):
     """
     Abstract class for communication-session. Use only subclasses.
     Subclasses are called by dispatcher function 'run'

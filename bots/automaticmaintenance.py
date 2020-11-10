@@ -198,7 +198,7 @@ def email_error_report(rootidtaofrun):
     return int(results[str('status')])
 
 
-class Trace:
+class Trace(object):
     """
     trace for one incoming file.
     each step in the processing is represented by a ta-object.

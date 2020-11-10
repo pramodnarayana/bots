@@ -115,7 +115,7 @@ def grammarread(editype, grammarname, typeofgrammarfile):
     return messagegrammar
 
 
-class Grammar:
+class Grammar(object):
     """
     Class for translation grammar.
     A grammar contains the description of an edi-file;

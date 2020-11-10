@@ -30,7 +30,7 @@ if sys.version_info[0] > 2:
     basestring = unicode = str
 
 
-class Message:
+class Message(object):
     """
     abstract class; represents a edi message.
     is subclassed as outmessage or inmessage object.

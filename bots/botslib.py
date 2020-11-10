@@ -43,7 +43,7 @@ def getrouteid():
 # **********************************************************/**
 # ***************** class  Transaction *********************/**
 # **********************************************************/**
-class _Transaction:
+class _Transaction(object):
     """
     abstract class for db-ta.
     This class is used for communication with db-ta.
@@ -1011,7 +1011,7 @@ def lookup_translation(frommessagetype, fromeditype, alt, frompartner, topartner
 
 def botsinfo():
     return [
-        (_('served at port'), botsglobal.ini.getint('webserver', 'port', 8080)),
+        (_('webserver port'), botsglobal.ini.getint('webserver', 'port', 8080)),
         (_('platform'), platform.platform()),
         (_('machine'), platform.machine()),
         (_('python version'), platform.python_version()),
@@ -1099,7 +1099,7 @@ def indent_xml(node, level=0, indentstring='    '):
             node.tail = text2indent
 
 
-class Uri:
+class Uri(object):
     """
     generate uri from parts/components
     - different forms of uri (eg with/without password)

@@ -44,7 +44,7 @@ def rundispatcher(command, routestorun):
     return 0
 
 
-class new:
+class new(object):
     """ """
     def __init__(self, command, routestorun):
         self.routestorun = routestorun

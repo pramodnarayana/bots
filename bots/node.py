@@ -19,7 +19,7 @@ if sys.version_info[0] > 2:
     basestring = unicode = str
 
 
-class Node:
+class Node(object):
     """Node class for building trees in inmessage and outmessage"""
 
     # slots: python optimalisation to preserve memory. Disadv.: no dynamic attr in this class
