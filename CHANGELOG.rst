@@ -2,6 +2,12 @@ Changelog
 =========
 
 
+3.4.4 (2020-11-10)
+------------------
+- Update bots environment infos display by engine log
+- Fixes for Py2, super() call in class need class xxx(object)
+
+
 3.4.3 (2020-09-21)
 ------------------
 - Fix services launch by systemd in settings.py
