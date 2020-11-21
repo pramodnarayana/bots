@@ -1,26 +1,23 @@
-{% load i18n %}
-<nav id="bots-menu">
+{% load i18n static %}
+<link rel="stylesheet" type="text/css" href="{% static "css/bots-nav.css" %}">
+<nav id="bots-nav">
 <ul>
-{% block bots-menu %}
-{% if user.is_authenticated %}
+{% if not user.is_authenticated %}
+    <li><a href="{% url 'login' %}">{% trans 'Log in' %}</a></li>
+{% else %}
 <li><a{% if not bots_touchscreen %} href="{% url 'bots:home' %}"{% endif %}>{% trans 'Home' %}</a>
     <ul>
+        {% block user-nav %}
         <li><a href="{% url 'bots:home' %}">{% trans 'Home' %}{% if not bots_touchscreen %} *{% endif %}</a></li>
         <li><a href="https://bots.readthedocs.io/en/latest/guide-for-botsmonitor/">{% trans 'Help' %}</a></li>
         <li><a href="{% url 'password_change' %}">{% trans 'Change password' %}</a></li>
         <li><a href="{% url 'logout' %}">{% trans 'Log out' %}</a></li>
+        {% endblock %}
     </ul>
 </li>
-{% include 'bots/menu/incoming.html' %}
-{% include 'bots/menu/outgoing.html' %}
-{% include 'bots/menu/allruns.html' %}
-{% include 'bots/menu/config.html' %}
-{% include 'bots/menu/systasks.html' %}
-{% include 'bots/menu/run.html' %}
-{% include 'bots/menu/custom.html' %}
-{% else %}
-    <li><a href="{% url 'login' %}">{% trans 'Log in' %}</a></li>
-{% endif %}
+{% block bots-nav %}
+{% include 'bots/nav/index.html' %}
 {% endblock %}
+{% endif %}
 </ul>
 </nav>

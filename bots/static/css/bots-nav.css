@@ -1,5 +1,5 @@
-/** Bots Menu Nav Bar **/
-#bots-menu {
+/** Bots Nav Bar **/
+#bots-nav {
     margin: 15px 0;
     position: absolute;
     left: 1em;
@@ -9,22 +9,22 @@
     font-size: 14px;
     z-index: 99;
 }
-#bots-menu hr {
+#bots-nav hr {
     height: 1px;
     width: 100%;
     background-color: #999;
 }
-#bots-menu ul {
+#bots-nav ul {
     padding: 0;
     margin: 0;
     list-style: none;
     position: relative;
 }
-#bots-menu ul li {
+#bots-nav ul li {
     display:inline-block;
     list-style-type: none;
 }
-#bots-menu a {
+#bots-nav a {
     display: block;
     padding: 0 8px;
     color: #FFF;
@@ -32,36 +32,36 @@
     line-height: 24px;
     text-decoration: none;
 }
-#bots-menu ul ul a {
+#bots-nav ul ul a {
     color: #333 !important;
 }
-#bots-menu li:hover > a,
-#bots-menu a:hover {
+#bots-nav li:hover > a,
+#bots-nav a:hover {
     color: #fff !important;
     background-color: #103f56;
 }
-#bots-menu ul ul {
+#bots-nav ul ul {
     display: none;
-    position: absolute; 
+    position: absolute;
     top: 24px;
     border: 1px solid #999;
 }
 
-#bots-menu ul li:hover > ul {
+#bots-nav ul li:hover > ul {
     display: inherit;
 }
 
-#bots-menu ul ul li {
+#bots-nav ul ul li {
     width: 220px;
     float: none;
     display: list-item;
     position: relative;
     background-color: #bbb;
 }
-#bots-menu ul ul ul {
+#bots-nav ul ul ul {
     border: 0px;
 }
-#bots-menu ul ul ul li {
+#bots-nav ul ul ul li {
     position: relative;
     top: -24px;
     left: 220px;
