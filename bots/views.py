@@ -18,6 +18,7 @@ from django.db import connection, transaction
 from django.db.models import Min
 from django.shortcuts import get_object_or_404, Http404
 from django.utils.translation import gettext as _
+from django.views.decorators.csrf import requires_csrf_token
 
 from . import (
     botsglobal,
@@ -29,7 +30,6 @@ from . import (
     py2html,
     viewlib,
 )
-
 from .botsconfig import (
     ERROR,
     EXTERNIN,
@@ -42,12 +42,17 @@ from .botsconfig import (
     SPLITUP,
     TRANSLATED,
 )
+from .bots_context import set_context
 
 if sys.version_info[0] > 2:
     basestring = unicode = str
 
 
-def server_error(request, template_name='500.html'):
+ERROR_500_TEMPLATE_NAME = '500.html'
+
+
+@requires_csrf_token
+def server_error(request, template_name=ERROR_500_TEMPLATE_NAME):
     """
     The 500 error handler.
     Templates: `500.html`
@@ -55,10 +60,20 @@ def server_error(request, template_name='500.html'):
     """
     exc_info = traceback.format_exc(None)
     botsglobal.logger.error(_('Ran into server error: "%(error)s"'), {'error': exc_info})
-    temp = django.template.loader.get_template(template_name)
-    if not botsglobal.settings.DEBUG:
-        exc_info = None
-    return django.http.HttpResponseServerError(temp.render({'exc_info': exc_info}))
+    try:
+        template = django.template.loader.get_template(template_name)
+    except django.template.exceptions.TemplateDoesNotExist:
+        if template_name != ERROR_500_TEMPLATE_NAME:
+            # Reraise if it's a missing custom template.
+            raise
+        return django.http.HttpResponseServerError(
+            '<h1>Server Error (500)</h1>', content_type='text/html')
+
+    context = {}
+    if botsglobal.ini.get('webserver', 'debug', False) == 'True':
+        context['exc_info'] = exc_info
+    context.update(set_context(request))
+    return django.http.HttpResponseServerError(template.render(context))
 
 
 def index(request):
@@ -72,6 +87,7 @@ def index(request):
 
 @login_required
 def home(request):
+    """Display bots environment infos"""
     return django.shortcuts.render(request, 'bots/about.html', {'botsinfo': botslib.botsinfo()})
 
 
