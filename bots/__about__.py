@@ -13,7 +13,7 @@ __title__ = 'bots-ediint'
 __version_info__ = (3, 4, 4)
 __version__ = '.'.join(map(str, __version_info__))
 
-__summary__ = """Bots open source edi translator"""
+__summary__ = """Bots EDI Translator"""
 
 __license__ = "GNU General Public License (GPL v3.0)"
 
