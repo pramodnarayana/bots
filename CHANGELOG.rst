@@ -2,6 +2,14 @@ Changelog
 =========
 
 
+3.4.5 (2020-11-26)
+------------------
+- Add bots.apps for django apps config
+- Fix/update bots.views.server_error()
+- Update for django.setup() in botsinit.generalinit()
+- Update bots-menu with bots-nav templates
+
+
 3.4.4 (2020-11-10)
 ------------------
 - Update bots environment infos display by engine log
