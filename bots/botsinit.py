@@ -7,6 +7,8 @@ import logging.handlers
 import os
 import sys
 
+import django
+
 # bots-modules
 from . import botsglobal
 from . import botslib
@@ -50,19 +52,18 @@ def generalinit(configdir=None):
     # Configdir: settings.py & bots.ini #######################################
     # Configdir MUST be importable. So configdir is relative to PYTHONPATH.
     # Try several options for this import.
-    if not configdir:
-        configdir = os.path.normpath(os.environ.get('BOTS_CONFIG_DIR', 'config'))
+    configdir = configdir or os.path.normpath(os.environ.get('BOTS_CONFIG_DIR', 'config'))
     botsglobal.configdir = configdir = configdir.rstrip(os.path.sep)
     try:
         # first check if is configdir outside bots-directory: import configdir.settings.py
-        importnameforsettings = os.path.normpath(
+        os.environ['DJANGO_SETTINGS_MODULE'] = importnameforsettings = os.path.normpath(
             os.path.join(configdir, 'settings')
         ).replace(os.sep, '.')
         settings = botslib.botsbaseimport(importnameforsettings)
     except ImportError:
         # normal: configdir is in bots directory: import bots.configdir.settings.py
         try:
-            importnameforsettings = os.path.normpath(
+            os.environ['DJANGO_SETTINGS_MODULE'] = importnameforsettings = os.path.normpath(
                 os.path.join('bots', configdir, 'settings')
             ).replace(os.sep, '.')
             settings = botslib.botsbaseimport(importnameforsettings)
@@ -80,6 +81,7 @@ def generalinit(configdir=None):
             if addtopythonpath not in sys.path:
                 sys.path.append(addtopythonpath)
             importnameforsettings = '.'.join((moduletoimport, 'settings'))
+            os.environ['DJANGO_SETTINGS_MODULE'] = importnameforsettings
             settings = botslib.botsbaseimport(importnameforsettings)
             if configdir not in settings.__file__:
                 raise botslib.PanicError(
@@ -175,15 +177,11 @@ def generalinit(configdir=None):
 
     ############################################################################
     # Init django ##############################################################
-    os.environ['DJANGO_SETTINGS_MODULE'] = importnameforsettings
-    import django
-
-    if hasattr(django, 'setup'):
+    if not django.conf.settings.configured:
         django.setup()
-    from django.conf import settings
 
     # settings are accessed using botsglobal
-    botsglobal.settings = settings
+    botsglobal.settings = django.conf.settings
 
 
 # **********************************************************************************
