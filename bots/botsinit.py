@@ -267,11 +267,7 @@ def connect():
         )
         botsglobal.db.set_client_encoding('UNICODE')
     else:
-        raise botslib.PanicError(
-            'Unknown database engine "%(engine)s".', {
-                'engine': botsglobal.settings.DATABASES['default']['ENGINE'],
-            }
-        )
+        raise botslib.PanicError('Unknown database engine "%s".' % db_engine)
 
 
 # *******************************************************************
@@ -292,7 +288,6 @@ def initenginelogging(logname):
     """initialise engine logging: create engine logger."""
     logger = logging.getLogger(logname)
     proc_name = logname.replace('%s.' % __package__, '')
-    loglevel = LOG_LEVELS[botsglobal.ini.get('settings', 'log_file_level', 'INFO')]
     logdir = os.path.join(botsglobal.ini.get('directories', 'logging'), proc_name)
     botslib.dirshouldbethere(logdir)
     log_file_number = botsglobal.ini.get('settings', 'log_file_number', None)
@@ -310,15 +305,15 @@ def initenginelogging(logname):
     else:
         handler = logging.handlers.RotatingFileHandler(
             os.path.join(logdir, proc_name + '.log'),
-            backupCount=botsglobal.ini.getint('settings', 'log_file_number', 10),
+            backupCount=log_file_number,
         )
         # each run a new log file is used; old one is rotated for old behaviour
         handler.doRollover()
     fileformat = logging.Formatter(
-        '%(asctime)s %(levelname)-8s [%(name)s]: %(message)s', '%Y%m%d %H:%M:%S'
+        '%(asctime)s %(levelname)-8s [%(name)s] %(message)s', '%Y%m%d %H:%M:%S'
     )
     handler.setFormatter(fileformat)
-    handler.setLevel(loglevel)
+    handler.setLevel(botsglobal.ini.get('settings', 'log_file_level', 'INFO'))
     logger.addHandler(handler)
 
     # initialise file logging: logger for trace of mapping;
@@ -332,18 +327,22 @@ def initenginelogging(logname):
     # initialise console/screen logging
     if botsglobal.ini.getboolean('settings', 'log_console', True):
         console = logging.StreamHandler()
-        consolelevel = LOG_LEVELS[botsglobal.ini.get('settings', 'log_console_level', 'INFO')]
-        console.setLevel(consolelevel)
         consoleformat = logging.Formatter(
             '[%(name)s] %(asctime)s %(levelname)-9s: %(message)s', '%Y%m%d %H:%M:%S'
         )
         # add formatter to console
         console.setFormatter(consoleformat)
+        # Set console log level
+        console.setLevel(botsglobal.ini.get('settings', 'log_console_level', 'INFO'))
         # add console to logger
         logger.addHandler(console)
-        if consolelevel < loglevel:
-            loglevel = consolelevel
-    logger.setLevel(loglevel)
+
+    # Global Bots LOG LEVEL: bots.engine, bots.engine2
+    logger.setLevel(botsglobal.ini.get('settings', 'log_level', 'INFO'))
+    if not botsglobal.ini.get('settings', 'log_level', None):
+        for handler in logger.handlers:
+            if handler.level < logger.level:
+                logger.setLevel(handler.level)
     return logger
 
 
@@ -351,7 +350,6 @@ def initserverlogging(logname):
     """initialise file logging"""
     logger = logging.getLogger(logname)
     proc_name = logname.replace('%s.' % __package__, '').replace('jobqueueserver', 'jobqueue')
-    loglevel = LOG_LEVELS[botsglobal.ini.get(proc_name, 'log_file_level', 'STARTINFO')]
     logdir = os.path.join(botsglobal.ini.get('directories', 'logging'), proc_name)
     botslib.dirshouldbethere(logdir)
     handler = logging.handlers.TimedRotatingFileHandler(
@@ -359,26 +357,30 @@ def initserverlogging(logname):
         when='midnight',
         backupCount=10,
     )
-    handler.setLevel(loglevel)
     fileformat = logging.Formatter(
-        '%(asctime)s %(levelname)-9s [%(name)s]: %(message)s', '%Y%m%d %H:%M:%S'
+        '%(asctime)s %(levelname)-9s [%(name)s] %(message)s', '%Y%m%d %H:%M:%S'
     )
     handler.setFormatter(fileformat)
+    handler.setLevel(botsglobal.ini.get(proc_name, 'log_file_level', 'INFO'))
     logger.addHandler(handler)
 
     # initialise console/screen logging
     if botsglobal.ini.getboolean(proc_name, 'log_console', True):
         console = logging.StreamHandler()
-        consolelevel = LOG_LEVELS[botsglobal.ini.get(proc_name, 'log_console_level', 'STARTINFO')]
-        console.setLevel(consolelevel)
         consoleformat = logging.Formatter(
             '[%(name)s] %(asctime)s %(levelname)-9s: %(message)s', '%Y%m%d %H:%M:%S'
         )
         # add formatter to console
         console.setFormatter(consoleformat)
+        # Set console log level
+        console.setLevel(botsglobal.ini.get(proc_name, 'log_console_level', 'STARTINFO'))
         # add console to logger
         logger.addHandler(console)
-        if consolelevel < loglevel:
-            loglevel = consolelevel
-    logger.setLevel(loglevel)
+
+    # Bots server(s) LOG LEVEL: bots.jobqueue, bots.dirmonitor, bots.webserver
+    logger.setLevel(botsglobal.ini.get(proc_name, 'log_level', 'INFO'))
+    if not botsglobal.ini.get(proc_name, 'log_level', None):
+        for handler in logger.handlers:
+            if handler.level < logger.level:
+                logger.setLevel(handler.level)
     return logger
