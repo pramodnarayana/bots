@@ -13,6 +13,7 @@ from django.utils.translation import gettext as _
 from . import botsglobal
 from . import models
 from .models import reverse_lazy
+from .forms import ChannelForm
 
 
 def get_admin_url(obj, action='change'):
@@ -129,6 +130,7 @@ class ChannelAdmin(BotsAdmin):
     secret_.allow_tags = True
     secret_.short_description = _('Password')
 
+    form = ChannelForm
     list_display = (
         'idchannel',
         'inorout',

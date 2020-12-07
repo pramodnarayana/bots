@@ -554,3 +554,19 @@ class DeleteForm(django.forms.Form):
         initial=False,
         help_text=_('Delete the persist information.'),
     )
+
+
+# ADMIN FORMS
+class ChannelForm(django.forms.ModelForm):
+
+    class Meta:
+        model = models.channel
+        exclude = []
+
+    def clean_host(self):
+        # If http auth is set and credentials are missing raise error
+        if not self.cleaned_data.get('type') in ['file', 'mimefile', 'trash', 'communicationscript']:
+            if not self.cleaned_data.get('host'):
+                raise django.forms.ValidationError(
+                    _('HOST field is mandatory for %s channel') % self.cleaned_data.get('type'))
+        return self.cleaned_data.get('host')
