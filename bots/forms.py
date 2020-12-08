@@ -62,6 +62,8 @@ class BotsForm(django.forms.Form):
     limit = django.forms.ChoiceField(required=False, choices=limits, initial=limit)
     refresh = django.forms.ChoiceField(required=False, choices=refreshs, initial=0)
     selection = django.forms.ChoiceField(choices=[], required=False, initial='')
+    _popup = django.forms.CharField(
+        required=False, initial='', label=_('Display menu'), widget=HIDDENINPUT())
 
     idta.widget.attrs.update(
         title=idta.label, placeholder=idta.label,
@@ -96,9 +98,10 @@ class Select(BotsForm):
         super(Select, self).__init__(*args, **kwargs)
         for field in ['page', 'limit', 'refresh']:
             self.fields[field].widget = HIDDENINPUT()
+        self.fields['_popup'].widget = django.forms.RadioSelect(
+            choices=(('', _('Yes')), ('1', _('No'))))
         self.fields['selection'].widget.attrs.update(
-            onchange="document.location.href='%s?select&selection=' + this.value;" % self.action,
-        )
+            onchange="document.location.href='%s?select&selection=' + this.value;" % self.action)
 
     def clean_selection_name(self):
         """Clean invalid characters"""
@@ -116,8 +119,7 @@ class View(BotsForm):
         for field in ['page', 'limit', 'refresh', 'idta']:
             self.fields[field].widget.attrs.update(onchange='this.form.submit();')
         self.fields['selection'].widget.attrs.update(
-            onchange="document.location.href='%s?selection=' + this.value;" % self.action,
-        )
+            onchange="document.location.href='%s?selection=' + this.value;" % self.action)
 
 
 class ReportsForm(BotsForm):

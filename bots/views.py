@@ -12,6 +12,7 @@ import traceback
 
 import django
 from django.contrib import messages
+from django.contrib.admin.options import IS_POPUP_VAR
 from django.contrib.auth.decorators import login_required, permission_required, user_passes_test
 from django.core.mail import mail_managers
 from django.db import connection, transaction
@@ -96,8 +97,12 @@ def home(request):
 def reports(request):
     context = {'title': _('Reports')}
     if request.method == 'GET':
+        if request.GET.get(IS_POPUP_VAR) == '1':
+            context['is_popup'] = True
         cleaned_data = viewlib.load_selection(request, forms.SelectReports)
         if cleaned_data:
+            if cleaned_data.get(IS_POPUP_VAR) == '1':
+                context['is_popup'] = True
             context['form'] = formin = forms.SelectReports(cleaned_data, request=request)
             if 'select' in request.GET or not formin.is_valid():
                 return django.shortcuts.render(request, formin.template, context)
@@ -118,9 +123,13 @@ def reports(request):
                     'idta': formin.cleaned_data['idta'],
                     'datefrom': '', 'dateuntil': '',
                 })
+        if request.GET.get(IS_POPUP_VAR) == '1':
+            cleaned_data[IS_POPUP_VAR] = '1'
         # go to default report-query
     else:
         # request.method == 'POST'
+        if request.POST.get(IS_POPUP_VAR) == '1':
+            context['is_popup'] = True
         if 'report2incoming' in request.POST:
             # from ViewReports form using star view incoming
             request.POST = viewlib.preparereport2view(
@@ -197,8 +206,12 @@ def reports(request):
 def incoming(request):
     context = {'title': _('Incoming')}
     if request.method == 'GET':
+        if request.GET.get(IS_POPUP_VAR) == '1':
+            context['is_popup'] = True
         cleaned_data = viewlib.load_selection(request, forms.SelectIncoming)
         if cleaned_data:
+            if cleaned_data.get(IS_POPUP_VAR) == '1':
+                context['is_popup'] = True
             context['form'] = formin = forms.SelectIncoming(cleaned_data, request=request)
             if 'select' in request.GET or not formin.is_valid():
                 return django.shortcuts.render(request, formin.template, context)
@@ -210,7 +223,7 @@ def incoming(request):
             return django.shortcuts.render(request, form.template, context)
         else:
             # from menu:run->incoming
-            context['form'] = formin = forms.ViewOutgoing(request.GET, request=request)
+            context['form'] = formin = forms.ViewIncoming(request.GET, request=request)
             if not formin.is_valid():
                 return django.shortcuts.render(request, formin.template, context)
             cleaned_data = {'page': 1, 'sortedby': 'idta', 'sortedasc': False}
@@ -224,9 +237,13 @@ def incoming(request):
                     'lastrun': bool(viewlib.safe_int(request.GET.get('lastrun', 0))),
                     'idroute': request.GET.get('idroute'),
                 })
+        if request.GET.get(IS_POPUP_VAR) == '1':
+            cleaned_data[IS_POPUP_VAR] = '1'
         # go to default incoming-query using these default parameters
     else:
         # request.method == 'POST'
+        if request.POST.get(IS_POPUP_VAR) == '1':
+            context['is_popup'] = True
         if '2outgoing' in request.POST:
             # from ViewIncoming form, using button 'outgoing (same selection)'
             request.POST = viewlib.changepostparameters(request.POST, soort='in2out')
@@ -320,8 +337,12 @@ def incoming(request):
 def outgoing(request):
     context = {'title': _('Outgoing')}
     if request.method == 'GET':
+        if request.GET.get(IS_POPUP_VAR) == '1':
+            context['is_popup'] = True
         cleaned_data = viewlib.load_selection(request, forms.SelectOutgoing)
         if cleaned_data:
+            if cleaned_data.get(IS_POPUP_VAR) == '1':
+                context['is_popup'] = True
             context['form'] = formin = forms.SelectOutgoing(cleaned_data, request=request)
             if 'select' in request.GET or not formin.is_valid():
                 return django.shortcuts.render(request, formin.template, context)
@@ -345,9 +366,13 @@ def outgoing(request):
                 cleaned_data.update({
                     'lastrun': bool(viewlib.safe_int(request.GET.get('lastrun', 0))),
                 })
+        if request.GET.get(IS_POPUP_VAR) == '1':
+            cleaned_data[IS_POPUP_VAR] = '1'
         # go to default outgoing-query using these default parameters
     else:
         # request.method == 'POST'
+        if request.POST.get(IS_POPUP_VAR) == '1':
+            context['is_popup'] = True
         if '2incoming' in request.POST:
             # from ViewOutgoing form, using button 'incoming (same selection)'
             request.POST = viewlib.changepostparameters(request.POST, soort='out2in')
@@ -429,10 +454,13 @@ def outgoing(request):
 @permission_required('bots.view_ta', login_url='/')
 def document(request):
     context = {'title': _('Documents')}
-    # context['is_popup'] = cleaned_data['is_popup']
     if request.method == 'GET':
+        if request.GET.get(IS_POPUP_VAR) == '1':
+            context['is_popup'] = True
         cleaned_data = viewlib.load_selection(request, forms.SelectDocument)
         if cleaned_data:
+            if cleaned_data.get(IS_POPUP_VAR) == '1':
+                context['is_popup'] = True
             context['form'] = formin = forms.SelectDocument(cleaned_data, request=request)
             if 'select' in request.GET or not formin.is_valid():
                 return django.shortcuts.render(request, formin.template, context)
@@ -456,9 +484,13 @@ def document(request):
                     'lastrun': bool(viewlib.safe_int(request.GET.get('lastrun', 0))),
                     'status': viewlib.safe_int(request.GET.get('status', '')),
                 })
+        if request.GET.get(IS_POPUP_VAR) == '1':
+            cleaned_data[IS_POPUP_VAR] = '1'
         # go to default document-query using these default parameters
     else:
         # request.method == 'POST'
+        if request.POST.get(IS_POPUP_VAR) == '1':
+            context['is_popup'] = True
         if 'selection_name' in request.POST:
             # from SelectDocument form
             formin = forms.SelectDocument(request.POST, request=request)
@@ -519,8 +551,12 @@ def document(request):
 def process(request):
     context = {'title': _('Process')}
     if request.method == 'GET':
+        if request.GET.get('_popup'):
+            context['is_popup'] = True
         cleaned_data = viewlib.load_selection(request, forms.SelectProcess)
         if cleaned_data:
+            if cleaned_data.get(IS_POPUP_VAR) == '1':
+                context['is_popup'] = True
             context['form'] = formin = forms.SelectProcess(cleaned_data, request=request)
             if 'select' in request.GET or not formin.is_valid():
                 return django.shortcuts.render(request, formin.template, context)
@@ -544,9 +580,13 @@ def process(request):
                 cleaned_data.update({
                     'lastrun': bool(viewlib.safe_int(request.GET.get('lastrun', 0))),
                 })
+        if request.GET.get(IS_POPUP_VAR) == '1':
+            cleaned_data[IS_POPUP_VAR] = '1'
         # go to default process-query using these default parameters
     else:
         # request.method == 'POST'
+        if request.POST.get(IS_POPUP_VAR) == '1':
+            context['is_popup'] = True
         if '2incoming' in request.POST:
             # coming from ViewProcess, go to incoming form using same criteria
             request.POST = viewlib.changepostparameters(request.POST, soort='fromprocess')
@@ -626,7 +666,7 @@ def detail(request):
             'rootta': rootta,
             'title': _('Details') + ' %s' % rootta.idta,
         }
-        if request.GET.get('_popup'):
+        if request.GET.get(IS_POPUP_VAR) == '1':
             context['is_popup'] = True
         return django.shortcuts.render(request, 'bots/detail.html', context)
 
@@ -636,8 +676,12 @@ def detail(request):
 def confirm(request):
     context = {'title': _('Confirmations')}
     if request.method == 'GET':
+        if request.GET.get(IS_POPUP_VAR) == '1':
+            context['is_popup'] = True
         cleaned_data = viewlib.load_selection(request, forms.SelectConfirm)
         if cleaned_data:
+            if cleaned_data.get(IS_POPUP_VAR) == '1':
+                context['is_popup'] = True
             context['form'] = formin = forms.SelectConfirm(cleaned_data, request=request)
             if 'select' in request.GET or not formin.is_valid():
                 return django.shortcuts.render(request, formin.template, context)
@@ -658,9 +702,13 @@ def confirm(request):
                     'idta': formin.cleaned_data['idta'],
                     'datefrom': '', 'dateuntil': '', 'confirmed': '',
                 })
+        if request.GET.get(IS_POPUP_VAR) == '1':
+            cleaned_data[IS_POPUP_VAR] = '1'
         # go to default confirm-query using these default parameters
     else:
         # request.method == 'POST'
+        if request.POST.get(IS_POPUP_VAR) == '1':
+            context['is_popup'] = True
         if '2incoming' in request.POST:
             # coming from ViewConfirm, go to incoming form using same criteria
             request.POST = viewlib.changepostparameters(request.POST, soort='confirm2in')

@@ -442,7 +442,7 @@ def filterquery(query, org_cleaned_data, incoming=False, paginate=True):
         'limit',
         botsglobal.ini.getint('settings', 'limit', 30),
     ) or botsglobal.ini.getint('settings', 'limit', 30)
-    for key in ['refresh', 'selection', 'selection_name']:
+    for key in ['refresh', 'selection', 'selection_name', '_popup']:
         cleaned_data.pop(key, None)
     if cleaned_data.get('dateuntil'):
         query = query.filter(ts__lt=cleaned_data.pop('dateuntil'))
