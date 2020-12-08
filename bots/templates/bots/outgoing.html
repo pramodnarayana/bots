@@ -115,6 +115,28 @@
                 <td>{{ row.contenttype }}</td>
                 <td>{{ row.testindicator }}</td>
             </tr>
+            {% if row.errortext %}
+            <tr class="{% cycle 'row1' 'row2' %} botstrstatus{{ row.statust }}" id="tr{{ row.idta }}">
+                <td></td>
+                <td align="left">{% include "bots/row_errortext.html" %}</td>
+                {% if perms.bots.change_mutex %}
+                    <td></td>
+                    <td></td>
+                    <td></td>
+                    <td></td>
+                    <td></td>
+                {% endif %}
+                <td></td>
+                <td></td>
+                <td></td>
+                <td></td>
+                <td></td>
+                <td></td>
+                <td></td>
+                <td></td>
+                <td></td>
+            </tr>
+        {% endif %}
         {% endfor %}
         </tbody>
     </table>
