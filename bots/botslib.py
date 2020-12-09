@@ -83,10 +83,12 @@ class _Transaction(object):
         'envelope',
         'botskey',
         'cc',
-        'rsrv1',
         'filesize',
         'numberofresends',
+        'rsrv1',
+        'rsrv2',
         'rsrv3',
+        'rsrv4',
         'rsrv5',
     )
     # stack for bots-processes. last one is the current process; starts with 1 element in list: root
