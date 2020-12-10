@@ -1,6 +1,7 @@
 from __future__ import unicode_literals
 from __future__ import print_function
 
+import base64
 import datetime
 import email
 import email.encoders
@@ -1012,7 +1013,7 @@ class _comsession(object):
         codec_in = codec_in.lower().replace('_', '-')
         return convertdict.get(codec_in, codec_in)
 
-    def filename_formatter(self, filename_mask, ta):
+    def filename_formatter(self, filename_mask, ta, runuserscript=True):
         """
         Output filename generation from template filename configured in the channel
         Basically python's string.Formatter is used; see http://docs.python.org/library/string.html
@@ -1079,10 +1080,9 @@ class _comsession(object):
             else:
                 ta.infilename = ''
         if '{datetime' in tofilename:
+            ta.datetime = datetime.datetime.now()
             if botsglobal.ini.getboolean('acceptance', 'runacceptancetest', False):
                 ta.datetime = datetime.datetime.strptime('2013-01-23 01:23:45', '%Y-%m-%d %H:%M:%S')
-            else:
-                ta.datetime = datetime.datetime.now()
         try:
             # do the actual formatting
             tofilename = tofilename.format(**ta.__dict__)
@@ -1092,7 +1092,7 @@ class _comsession(object):
                 _('Error in formatting outgoing filename "%(filename)s". Error: "%(error)s".'),
                 {'filename': tofilename, 'error': txt},
             )
-        if self.userscript and hasattr(self.userscript, 'filename'):
+        if runuserscript and self.userscript and hasattr(self.userscript, 'filename'):
             return botslib.runscript(
                 self.userscript,
                 self.scriptname,
@@ -2697,14 +2697,17 @@ class http(_comsession):
 
     # A dictionary with header params
     # used if specified; eg {'content-type': 'application/json'},
-    headers = None
+    headers = {}
 
     # used if specified; eg {'key1':'value1','key2':'value2'}
     # -> http://server.com/path?key2=value2&key1=value1
-    params = None
+    params = {}
 
     # True, False or name of CA-file
     verify = False
+
+    auth = None
+    cert = None
 
     def connect(self):
         try:
@@ -2718,16 +2721,35 @@ class http(_comsession):
             )
         if self.channeldict['username'] and self.channeldict['secret']:
             self.auth = (self.channeldict['username'], self.channeldict['secret'])
-        else:
-            self.auth = None
-        self.cert = None
         self.url = botslib.Uri(
             scheme=self.scheme,
             hostname=self.channeldict['host'],
             port=self.channeldict['port'],
             path=self.channeldict['path'],
-            filename=self.channeldict['filename'],
         )
+        self.get_params()
+
+    def get_params(self, ta_from=None):
+        """Set self.params from self.channeldict['parameters']"""
+        parameters = self.channeldict['parameters'].strip('?')
+        if parameters:
+            if ta_from:
+                parameters = self.filename_formatter(parameters, ta_from, runuserscript=False)
+            sep = None
+            if '&' in parameters:
+                sep = '&'
+            elif ' ' in parameters:
+                sep = ' '
+            elif ',' in parameters:
+                sep = ','
+            elif ';' in parameters:
+                sep = ';'
+            if sep:
+                parameters = parameters.split(sep)
+                for param in parameters:
+                    if '=' in param:
+                        param = param.split('=')
+                        self.params[param[0]] = param[1]
 
     @botslib.log_session
     def incommunicate(self):
@@ -2792,6 +2814,9 @@ class http(_comsession):
         not used now:
         if send as 'body':
             outResponse = requests.post(url, ..., data = filedata)
+        elif send as 'attachment':
+            # Use channeldict['filename'] is specified in headers not to format url
+            outResponse = requests.post(url, ..., data = filedata)
         elif send as 'multipart':
             outResponse = requests.post(url, ..., files={'file': filedata})
         """
@@ -2812,8 +2837,29 @@ class http(_comsession):
             try:
                 ta_from = botslib.OldTransaction(row[str('idta')])
                 ta_to = ta_from.copyta(status=EXTERNOUT)
-                with botslib.opendata_bin(row[str('filename')], 'rb') as fromfile:
+                filename = row[str('filename')]
+                with botslib.opendata_bin(filename, 'rb') as fromfile:
                     content = fromfile.read()
+
+                filename = self.filename_formatter(self.channeldict['filename'], ta_from)
+                disposition = self.channeldict['sendmdn']
+                if disposition != 'attachment':
+                    disposition = 'inline'
+                self.headers['Content-Disposition'] = '%s; filename=%s' % (disposition, filename)
+                if ta_from.contenttype:
+                    self.headers['Content-Type'] = ta_from.contenttype.lower()
+                charset = self.convertcodecformime(ta_from.charset) if ta_from.charset else None
+                if charset:
+                    self.headers['Content-Type'] += '; charset=%s' % charset
+
+                encoding = self.channeldict['askmdn']
+                if encoding == 'always' or (encoding == 'ascii' and charset != 'us-ascii'):
+                    self.headers['Content-Transfer-Encoding'] = 'base64'
+                    content = base64.b64encode(content)
+
+                self.get_params(ta_from)
+                botsglobal.logger.debug("http post to '%s' with params: %s", self.url.uri(), self.params)
+                botsglobal.logger.debug('http post headers: %s', self.headers)
                 # communicate via requests library
                 outResponse = self.requests.post(
                     self.url.uri(),
@@ -2834,13 +2880,13 @@ class http(_comsession):
                 ta_to.update(
                     statust=ERROR,
                     errortext=txt,
-                    filename=self.url.uri(filename=row[str('filename')]),
+                    filename=self.url.uri(filename=filename),
                     numberofresends=row[str('numberofresends')] + 1,
                 )
             else:
                 ta_to.update(
                     statust=DONE,
-                    filename=self.url.uri(filename=row[str('filename')]),
+                    filename=self.url.uri(filename=filename),
                     numberofresends=row[str('numberofresends')] + 1,
                 )
             finally:
@@ -2878,5 +2924,3 @@ class https(http):
             os.environ['REQUESTS_CA_BUNDLE'] = self.caCert
         if self.channeldict['certfile'] and self.channeldict['keyfile']:
             self.cert = (self.channeldict['certfile'], self.channeldict['keyfile'])
-        else:
-            self.cert = None

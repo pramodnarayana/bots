@@ -1146,9 +1146,9 @@ class Uri(object):
         if path or self._uri['filename']:
             if path:
                 terug = '/'.join([authority, path.lstrip('/')]) if authority else path
-            if terug:
-                terug += '/'
             if self._uri['filename']:
+                terug = terug.rstrip('/')
+                terug += '/'
                 terug += self._uri['filename']
         return scheme + terug
 
