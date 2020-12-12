@@ -19,6 +19,11 @@ from django.utils.translation import gettext as _
 
 from . import botsglobal
 from . import validate_email
+from .botsconfig import (
+    OPEN, ERROR, OK ,DONE, RESEND, NO_RETRY,
+    EXTERNIN, FILEIN, PARSED, SPLITUP, TRANSLATED, MERGED, FILEOUT, EXTERNOUT,
+    PROCESS, DISCARD,
+)
 
 if sys.version_info[0] > 2:
     basestring = unicode = str
@@ -35,33 +40,34 @@ else:
 STATIC_URL = getattr(botsglobal.settings, 'STATIC_URL', '/static/')
 # ***Declare constants, mostly codelists.**********************************************
 DEFAULT_ENTRY = ('', '---------')
+
 STATUST = [
-    (0, _('Open')),
-    (1, _('Error')),
-    (2, _('Stuck')),
-    (3, _('Done')),
-    (4, _('Resend')),
-    (5, _('No retry')),
+    (OPEN, _('Open')),
+    (ERROR, _('Error')),
+    (OK, _('Stuck')),
+    (DONE, _('Done')),
+    (RESEND, _('Resend')),
+    (NO_RETRY, _('No retry')),
 ]
 STATUST_ICONS = (
-    (0, 'admin/img/icon-viewlink.svg'),
-    (1, 'admin/img/icon-no.svg'),
-    (2, 'admin/img/icon-alert.svg'),
-    (3, 'admin/img/icon-yes.svg'),
-    (4, 'images/icon-pass.gif'),
-    (5, 'images/icon-pass_parse.gif'),
+    (OPEN, 'admin/img/icon-viewlink.svg'),
+    (ERROR, 'admin/img/icon-no.svg'),
+    (OK, 'admin/img/icon-alert.svg'),
+    (DONE, 'admin/img/icon-yes.svg'),
+    (RESEND, 'images/icon-pass.gif'),
+    (NO_RETRY, 'images/icon-pass_parse.gif'),
 )
 STATUS = [
-    (1, _('Process')),
-    (3, _('Discarded')),
-    (200, _('Received')),
-    (220, _('Infile')),
-    (310, _('Parsed')),
-    (320, _('Document-in')),
-    (330, _('Document-out')),
-    (400, _('Merged')),
-    (500, _('Outfile')),
-    (520, _('Send')),
+    (PROCESS, _('Process')),
+    (DISCARD, _('Discarded')),
+    (EXTERNIN, _('Received')),
+    (FILEIN, _('Infile')),
+    (PARSED, _('Parsed')),
+    (SPLITUP, _('Document-in')),
+    (TRANSLATED, _('Document-out')),
+    (MERGED, _('Merged')),
+    (FILEOUT, _('Outfile')),
+    (EXTERNOUT, _('Send')),
 ]
 EDITYPES = [
     # DEFAULT_ENTRY,
@@ -433,7 +439,8 @@ class channel(models.Model):
         blank=True,
         verbose_name=_('Tmp-part file name'),
         help_text=_(
-            'Write file than rename. Bots renames to filename without this tmp-part.<br>Eg first write "myfile.edi.tmp", tmp-part is ".tmp", rename to "myfile.edi".'
+            'Write file than rename. Bots renames to filename without this tmp-part.<br>'
+            'Eg first write "myfile.edi.tmp", tmp-part is ".tmp", rename to "myfile.edi".'
         ),
     )  # 20140113:use as tmp part of file name
     archivepath = StripCharField(
@@ -451,7 +458,8 @@ class channel(models.Model):
         null=True,
         verbose_name=_('Max failures'),
         help_text=_(
-            'Max number of connection failures of incommunication before this is reported as a processerror (default: direct report).'
+            'Max number of connection failures of incommunication before this is reported '
+            'as a processerror (default: direct report).'
         ),
     )  # added 20100501 #20140315: used as max_com
     rsrv2 = models.IntegerField(
@@ -459,7 +467,8 @@ class channel(models.Model):
         blank=True,
         verbose_name=_('Max seconds'),
         help_text=_(
-            'Max seconds for in-communication channel to run. Purpose: limit incoming edi files; for large volumes it is better read more often than all files in one time.'
+            'Max seconds for in-communication channel to run. Purpose: limit incoming edi files; '
+            'for large volumes it is better read more often than all files in one time.'
         ),
     )  # added 20100501. 20110906: max communication time.
     rsrv3 = models.IntegerField(
@@ -1079,7 +1088,7 @@ class ta(models.Model):
     rsrv2 = models.IntegerField(null=True)             # added 20100501
     rsrv3 = StripCharField(max_length=35, null=True)   # added 20100501; 20131231: envelopeID to explicitly control enveloping (enveloping criterium)
     rsrv4 = models.IntegerField(null=True)             # added 20100501
-    rsrv5 = StripCharField(max_length=35, null=True)   # added 20121030
+    rsrv5 = StripCharField(max_length=35, null=True)   # added 20121030 # email attachment filename
     filesize = models.IntegerField(null=True)          # added 20121030
     numberofresends = models.IntegerField(null=True)   # added 20121030; if all OK (no resend) this is 0
 
