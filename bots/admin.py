@@ -13,7 +13,6 @@ from django.utils.translation import gettext as _
 from . import botsglobal
 from . import models
 from .models import reverse_lazy
-from .forms import ChannelForm
 
 
 def get_admin_url(obj, action='change'):
@@ -24,8 +23,12 @@ def get_admin_url(obj, action='change'):
 
 def admin_link(obj):
     return mark_safe(
-        '<a href="%s" onclick="return popup(this, 820, 600, \'?_popup=1\');">%s</a>' % (
-        get_admin_url(obj), obj))
+        """<a class="button nowrap" href="%(href)s" name="%(name)s" onclick="window.open(this.href, this.name, 'width=920, height=600'); return false;" title="%(title)s">%(text)s</a>""" % {
+            'href': get_admin_url(obj) + '?_popup=1',
+            'title': _('View %s %s') % (obj._meta.model_name, obj),
+            'name': '%s_%s_%s' % (obj._meta.app_label, obj._meta.model_name, obj.pk),
+            'text': obj,
+        })
 
 
 class BotsAdmin(admin.ModelAdmin):
@@ -120,6 +123,21 @@ class CcodeAdmin(BotsAdmin):
         return super(CcodeAdmin, self).lookup_allowed(lookup, *args, **kwargs)
 
 
+class ChannelAdminForm(forms.ModelForm):
+
+    class Meta:
+        model = models.channel
+        exclude = []
+
+    def clean_host(self):
+        # If http auth is set and credentials are missing raise error
+        if not self.cleaned_data.get('type') in ['file', 'mimefile', 'trash', 'communicationscript']:
+            if not self.cleaned_data.get('host'):
+                raise django.forms.ValidationError(
+                    _('HOST field is mandatory for %s channel') % self.cleaned_data.get('type'))
+        return self.cleaned_data.get('host')
+
+
 @admin.register(models.channel)
 class ChannelAdmin(BotsAdmin):
 
@@ -130,7 +148,7 @@ class ChannelAdmin(BotsAdmin):
     secret_.allow_tags = True
     secret_.short_description = _('Password')
 
-    form = ChannelForm
+    form = ChannelAdminForm
     list_display = (
         'idchannel',
         'inorout',
@@ -207,7 +225,7 @@ class ChannelAdmin(BotsAdmin):
     )
 
 
-class MyConfirmruleAdminForm(forms.ModelForm):
+class ConfirmruleAdminForm(forms.ModelForm):
     """customs form for route for additional checks"""
 
     class Meta:
@@ -216,7 +234,7 @@ class MyConfirmruleAdminForm(forms.ModelForm):
         fields = ['idroute']
 
     def clean(self):
-        super(MyConfirmruleAdminForm, self).clean()
+        super(ConfirmruleAdminForm, self).clean()
         ruletype = self.cleaned_data.get('ruletype')
         if ruletype == 'route':
             if not self.cleaned_data.get('idroute'):
@@ -249,7 +267,7 @@ class MyConfirmruleAdminForm(forms.ModelForm):
 @admin.register(models.confirmrule)
 class ConfirmruleAdmin(BotsAdmin):
     actions = ('activate',)
-    form = MyConfirmruleAdminForm
+    form = ConfirmruleAdminForm
     list_display = (
         'active',
         'negativerule',
@@ -414,7 +432,7 @@ class PartnerGroepAdmin(BotsAdmin):
     )
 
 
-class MyRouteAdminForm(forms.ModelForm):
+class RouteAdminForm(forms.ModelForm):
     """customs form for route for additional checks"""
 
     class Meta:
@@ -422,7 +440,7 @@ class MyRouteAdminForm(forms.ModelForm):
         exclude = ['']
 
     def clean(self):
-        super(MyRouteAdminForm, self).clean()
+        super(RouteAdminForm, self).clean()
         if self.cleaned_data.get('fromchannel') and self.cleaned_data.get('translateind') != 2 \
             and (not self.cleaned_data.get('fromeditype') or not self.cleaned_data.get('frommessagetype')):
             raise django_forms_util.ValidationError(
@@ -434,7 +452,7 @@ class MyRouteAdminForm(forms.ModelForm):
 @admin.register(models.routes)
 class RoutesAdmin(BotsAdmin):
     actions = ('activate',)
-    form = MyRouteAdminForm
+    form = RouteAdminForm
     list_display = (
         'active',
         'notindefaultrun',
@@ -540,7 +558,7 @@ class RoutesAdmin(BotsAdmin):
     topartner_.allow_tags = True
 
 
-class MyTranslateAdminForm(forms.ModelForm):
+class TranslateAdminForm(forms.ModelForm):
     """
     customs form for translations to check if entry exists
     (unique_together not validated right (because of null values in partner fields))
@@ -551,7 +569,7 @@ class MyTranslateAdminForm(forms.ModelForm):
         exclude = ['']
 
     def clean(self):
-        super(MyTranslateAdminForm, self).clean()
+        super(TranslateAdminForm, self).clean()
         blub = models.translate.objects.filter(
             fromeditype=self.cleaned_data.get('fromeditype'),
             frommessagetype=self.cleaned_data.get('frommessagetype'),
@@ -569,7 +587,7 @@ class MyTranslateAdminForm(forms.ModelForm):
 @admin.register(models.translate)
 class TranslateAdmin(BotsAdmin):
     actions = ('activate',)
-    form = MyTranslateAdminForm
+    form = TranslateAdminForm
     list_display = (
         'active',
         'fromeditype',
