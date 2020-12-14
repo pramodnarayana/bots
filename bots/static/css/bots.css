@@ -270,8 +270,7 @@ input.filteredfield:hover {
 .botsstatus0,
 .botsstatus1,
 .botsstatus2,
-.botsstatus3,
-.botsstatus4 {
+.botsstatus3 {
     color: #fff;
 }
 .botsstatus0,
@@ -295,7 +294,11 @@ input.filteredfield:hover {
 }
 .botsstatus4,
 .botstrstatus4 {
-    background: #1919EB !important;
+    background: #fcff44 !important;
+}
+.botsstatus5,
+.botstrstatus5 {
+    background: #8e8e8e !important;
 }
 
 /* Django admin */
