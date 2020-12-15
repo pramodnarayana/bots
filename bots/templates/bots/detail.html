@@ -43,16 +43,15 @@
             <th><button class="botsheader" >{% trans 'Test' %}</button></th>
         </tr>
     </thead>
-    <tbody>
-    {% for row in detaillist %}
+    <tbody>{% for row in detaillist %}
         <tr class="{% cycle 'row1' 'row2' %} botstrstatus{{ row.statust }}" id="tr{{ row.idta }}">
             <td class="nowrap">{{ row.ind }}</td>
             <td class="nowrap phase">
             <div class="info dropright">{% include 'bots/ta_detail.html' with ta=row %}</div>
             {% if row.status == 320 or row.status == 330 %}
-                <a href="{% url 'bots:document' %}/?idta={{ row.idta }}" onclick="return popup(this, 1200, 600, '&_popup=1')" title="{% trans 'View document' %}: {{ row.idta }}" class="button pad4">{{ row.get_status_display }}</a>
+                <a href="{% url 'bots:document' %}/?idta={{ row.idta }}" name="bots_document_{{ row.idta }}" onclick="return popup(this, 1200, 600, '&_popup=1')" title="Bots {% trans 'document' %}: {{ row.idta }}" class="button pad4">{{ row.get_status_display }}</a>
             {% else %}{{ row.get_status_display }}{% endif %}<br />
-            {% if row.confirmasked %}<a href="{% url 'bots:confirm' %}/?idta={{ row.idta }}" onclick="return popup(this, 1200, 600, '&_popup=1')" title="{% trans 'View confirmation' %}: {{ row.idta }}"><button class="pad4 botsheader">{% trans 'Confirmation' %}</button></a> {{ row.confirmtype }}<br />{% endif %}
+            {% if row.confirmasked %}<a href="{% url 'bots:confirm' %}/?idta={{ row.idta }}" name="bots_confirm_{{ row.idta }}" onclick="return popup(this, 1200, 600, '&_popup=1')" title="Bots {% trans 'confirmation' %}: {{ row.idta }}"><button class="pad4 botsheader">{% trans 'Confirmation' %}</button></a> {{ row.confirmtype }}<br />{% endif %}
             {% if row.confirmed %}<b>{% trans 'Confirmed' %}</b>{% endif %}
             {% if row.confirmidta > 0 %}{% include 'bots/link/filer.html' with idta=row.confirmidta %}
             {% elif row.confirmidta %}{% trans 'Manual confirm' %}{% endif %}
@@ -78,7 +77,7 @@
             <td class="nowrap">{% include 'bots/link/change_channel.html' with channel=row.channel %}</td>
             <td class="nowrap"{% if row.frommail %} title="{% trans 'From' %}: {{ row.frommail }}"{% endif %}>{% include 'bots/link/change_partner.html' with idpartner=row.frompartner as_link=True %}</td>
             <td class="nowrap"{% if row.tomail %} title="{% trans 'To' %}: {{ row.tomail }}"{% endif %}>{% include 'bots/link/change_partner.html' with idpartner=row.topartner as_link=True %}</td>
-            <td>{{ row.reference }}</td>
+            <td>{% include 'bots/link/reference.html' with ta=row %}</td>
             <td class="nowrap">{% if row.filesize %}{{ row.filesize|filesizeformat }}{% endif %}</td>
             <td>{{ row.charset }}</td>
             <td>{{ row.contenttype }}</td>
@@ -87,8 +86,7 @@
             {% if row.status == 320 and perms.bots.change_mutex %}{% include 'bots/link/translate.html' with messagetype=row.messagetype tscript=row.divtext tscript_link=True admin_link=True %}</td>
             {% else %}{{ row.divtext }}{% endif %}</td>
             <td>{{ row.testindicator }}</td>
-        </tr>
-    {% endfor %}
+        </tr>{% endfor %}
     </tbody>
 </table>
 {% endblock %}

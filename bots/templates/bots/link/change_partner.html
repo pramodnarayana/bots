@@ -1,2 +1,2 @@
 {% load i18n botsfilters %}
-{% if idpartner %}{% if perms.bots.change_partner %}<a href="{% url 'admin:bots_partner_change' idpartner %}" title="{% trans 'partner'|capfirst %}: {{ idpartner }}" onclick="return popup(this, 820, 600, '?_popup=1');" class="{% if not as_link %}button pad3 {% endif %}botsheader">{{ idpartner }}</a>{% else %}{{ idpartner }}{% endif %}{% endif %}
+{% if idpartner %}{% if perms.bots.change_partner %}<a href="{% url 'admin:bots_partner_change' idpartner %}" name="bots_partner_{{ idpartner }}" title="Bots {% trans 'partner'|capfirst %}: {{ idpartner }}" onclick="return popup(this, 820, 600, '?_popup=1');" class="{% if not as_link %}button pad3 {% endif %}botsheader">{{ idpartner }}</a>{% else %}{{ idpartner }}{% endif %}{% endif %}

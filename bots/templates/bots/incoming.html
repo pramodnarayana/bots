@@ -95,7 +95,7 @@
         <tr class="{% cycle 'row1' 'row2' %} botstrstatus{{ row.statust }}">
             <td>
                 <div class="dropdown">
-                    {% if perms.bots.view_ta %}<a href="{% url 'bots:detail' %}/?inidta={{ row.idta }}" onclick="return popup(this, 1200, 600, '&_popup=1')" title="{% trans 'View details' %}: {{ row.idta }}"><input type="button" value="{{ row.idta }}" class="pad10" /></a>{% else %}<input type="button" value="{{ row.idta }}" class="pad10" />{% endif %}
+                    {% if perms.bots.view_ta %}<a href="{% url 'bots:detail' %}/?inidta={{ row.idta }}" name="bots_detail_{{ row.idta }}" onclick="return popup(this, 1200, 600, '&_popup=1')" title="Bots {% trans 'details' %}: {{ row.idta }}"><input type="button" value="{{ row.idta }}" class="pad10"></a>{% else %}<input type="button" value="{{ row.idta }}" class="pad10">{% endif %}
                     <ul>
                     {% if perms.bots.change_mutex %}
                         <li><button class="botsheader" type="submit" name="retransmit" value="{{ row.idta }}">{% trans 'Rereceive' %}</button></li>

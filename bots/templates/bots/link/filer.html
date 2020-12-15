@@ -1,4 +1,4 @@
 {% load i18n botsfilters %}
 {% if perms.bots.view_ta %}
-<a href="{% url 'bots:filer' %}/?action=this&amp;idta={{ idta }}" target="_blank" {% if popup != False %}onclick="return popup(this, 1200, 600)" {% endif %}class="botslink {{ class }}" title="{% trans 'View' %} {{ filename|default:idta }}">{{ content|default:filename|shortpath|default:idta }}</a>
+<a href="{% url 'bots:filer' %}/?action=this&amp;idta={{ idta }}" target="_blank"{% if popup != False %} name="bots_filer_{{ idta }}" onclick="return popup(this, 1200, 600)"{% endif %} class="botslink {{ class }}" title="{% trans 'View' %} {{ filename|default:idta }}">{{ content|default:filename|shortpath|default:idta }}</a>
 {% else %}{{ content|default:filename|shortpath|default:idta }}{% endif %}
