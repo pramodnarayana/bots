@@ -285,11 +285,16 @@ class OutgoingForm(BotsForm):
     editype = django.forms.ChoiceField(choices=models.EDITYPESLIST, required=False)
     messagetype = django.forms.ChoiceField(required=False)
     filename = django.forms.CharField(required=False, label=_('OutFile'), max_length=256)
+    reference = django.forms.CharField(required=False, label=_('Reference'), max_length=70)
     errortext = django.forms.CharField(required=False, label=_('Error'), max_length=70)
     lastrun = django.forms.BooleanField(required=False, initial=False)
 
     filename.widget.attrs.update(
         placeholder=_('Enter filename'), size='15',
+        onkeydown="if (event.keyCode == 13) { this.form.submit(); return false; }",
+    )
+    reference.widget.attrs.update(
+        placeholder=_('Enter reference'), size='15',
         onkeydown="if (event.keyCode == 13) { this.form.submit(); return false; }",
     )
     errortext.widget.attrs.update(

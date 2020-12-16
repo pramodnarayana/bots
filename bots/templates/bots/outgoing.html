@@ -53,6 +53,7 @@
                 {% endif %}
                 {% include 'bots/botstable/thead_field.html' with field=form.frompartner %}
                 {% include 'bots/botstable/thead_field.html' with field=form.topartner %}
+                <th id="th_reference"><button class="botsheader" type="submit" name="order" value="reference">{% trans 'Reference' %}</button></th>
                 <th id="th_charset"><button class="botsheader" type="submit" name="order" value="charset">{% trans 'Charset' %}</button></th>
                 <th id="th_contenttype"><button class="botsheader" type="submit" name="order" value="contenttype">{% trans 'Contenttype' %}</button></th>
                 <th id="th_testindicator"><button class="botsheader" type="submit" name="order" value="testindicator">{% trans 'Test' %}</button></th>
@@ -73,6 +74,7 @@
                 {% endif %}
                 {% include 'bots/botstable/thead_filtered.html' with field=form.frompartner %}
                 {% include 'bots/botstable/thead_filtered.html' with field=form.topartner %}
+                {% include 'bots/botstable/thead_textfield.html' with field=form.reference %}
                 <th></th>
                 <th></th>
                 <th></th>
@@ -113,6 +115,7 @@
                 {% endif %}
                 <td class="nowrap">{{ row.frompartner }}</td>
                 <td class="nowrap">{{ row.topartner }}</td>
+                <td>{% include 'bots/link/reference.html' with ta=row %}</td>
                 <td>{{ row.charset }}</td>
                 <td>{{ row.contenttype }}</td>
                 <td>{{ row.testindicator }}</td>
