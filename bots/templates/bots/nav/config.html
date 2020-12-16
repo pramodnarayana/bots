@@ -7,24 +7,18 @@
     {% if perms.bots.change_routes %}<li class="m-routes"><a href="{% url 'admin:bots_routes_changelist' %}">{% trans 'Routes' %}</a>
     <ul>
     <li><a>{% trans 'Incoming channel' %}</a>
-        <ul>
-        {% for channeltype, channeltype_title in channeltypes %}
-            <li title="{{ channeltype_title }}"><a href="{% url 'admin:bots_routes_changelist' %}?fromchannel__type__exact={{ channeltype }}">{{ channeltype_title }}</a></li>
-        {% endfor %}
+        <ul>{% for channeltype, channeltype_title in channeltypes %}
+            <li title="{{ channeltype_title }}"><a href="{% url 'admin:bots_routes_changelist' %}?fromchannel__type__exact={{ channeltype }}">{{ channeltype_title }}</a></li>{% endfor %}
         </ul>
         </li>
         <li><a>{% trans 'Outgoing channel' %}</a>
-        <ul>
-        {% for channeltype, channeltype_title in channeltypes %}
-            <li title="{{ channeltype_title }}"><a href="{% url 'admin:bots_routes_changelist' %}?tochannel__type__exact={{ channeltype }}">{{ channeltype_title }}</a></li>
-        {% endfor %}
+        <ul>{% for channeltype, channeltype_title in channeltypes %}
+            <li title="{{ channeltype_title }}"><a href="{% url 'admin:bots_routes_changelist' %}?tochannel__type__exact={{ channeltype }}">{{ channeltype_title }}</a></li>{% endfor %}
         </ul>
         </li>
         <li><a>{% trans 'From editype' %}</a>
-        <ul>
-        {% for editype, editype_title in editypes %}
-            <li title="{{ editype_title }}"><a href="{% url 'admin:bots_routes_changelist' %}?fromeditype__exact={{ editype }}">{{ editype_title|truncatechars:22 }}</a></li>
-        {% endfor %}
+        <ul>{% for editype, editype_title in editypes %}
+            <li title="{{ editype_title }}"><a href="{% url 'admin:bots_routes_changelist' %}?fromeditype__exact={{ editype }}">{{ editype_title|truncatechars:22 }}</a></li>{% endfor %}
         </ul>
         </li>
         <li><a href="{% url 'admin:bots_routes_changelist' %}?notindefaultrun__exact=0">{% trans 'Default run' %}</a></li>
@@ -41,24 +35,18 @@
     {% if perms.bots.change_channel %}<li class="m-channels"><a href="{% url 'admin:bots_channel_changelist' %}">{% trans 'Channels' %}</a>
     <ul>
         <li class="m-chan-in"><a href="{% url 'admin:bots_channel_changelist' %}?inorout__exact=in" >{% trans 'Incoming' %}</a>
-        <ul>
-        {% for channeltype, channeltype_title in channeltypes %}
-            <li title="{{ channeltype_title }}"><a href="{% url 'admin:bots_channel_changelist' %}?inorout__exact=in&type__exact={{ channeltype }}" >{{ channeltype_title }}</a></li>
-        {% endfor %}
+        <ul>{% for channeltype, channeltype_title in channeltypes %}
+            <li title="{{ channeltype_title }}"><a href="{% url 'admin:bots_channel_changelist' %}?inorout__exact=in&type__exact={{ channeltype }}" >{{ channeltype_title }}</a></li>{% endfor %}
         </ul>
         </li>
         <li class="m-chan-out"><a href="{% url 'admin:bots_channel_changelist' %}?inorout__exact=out" >{% trans 'Outgoing' %}</a>
-        <ul>
-        {% for channeltype, channeltype_title in channeltypes %}
-            <li title="{{ channeltype_title }}"><a href="{% url 'admin:bots_channel_changelist' %}?inorout__exact=out&type__exact={{ channeltype }}">{{ channeltype_title }}</a></li>
-        {% endfor %}
+        <ul>{% for channeltype, channeltype_title in channeltypes %}
+            <li title="{{ channeltype_title }}"><a href="{% url 'admin:bots_channel_changelist' %}?inorout__exact=out&type__exact={{ channeltype }}">{{ channeltype_title }}</a></li>{% endfor %}
         </ul>
         </li>
         <li><a>{% trans 'Type' %}</a>
-        <ul>
-        {% for channeltype, channeltype_title in channeltypes %}
-            <li title="{{ channeltype_title }}"><a href="{% url 'admin:bots_channel_changelist' %}?type__exact={{ channeltype }}">{{ channeltype_title }}</a></li>
-        {% endfor %}
+        <ul>{% for channeltype, channeltype_title in channeltypes %}
+            <li title="{{ channeltype_title }}"><a href="{% url 'admin:bots_channel_changelist' %}?type__exact={{ channeltype }}">{{ channeltype_title }}</a></li>{% endfor %}
         </ul>
         </li>
         {% if perms.bots.add_channel %}
@@ -71,17 +59,13 @@
     {% if perms.bots.change_translate %}<li class="m-translations"><a href="{% url 'admin:bots_translate_changelist' %}">{% trans 'Translations' %}</a>
     <ul>
         <li class="m-chan-in"><a href="{% url 'admin:bots_translate_changelist' %}?o=2">{% trans 'Incoming' %}</a>
-        <ul>
-        {% for editype, editype_title in editypes %}
-            <li title="{{ editype_title }}"><a href="{% url 'admin:bots_translate_changelist' %}?fromeditype__exact={{ editype }}">{{ editype_title|truncatechars:22 }}</a></li>
-        {% endfor %}
+        <ul>{% for editype, editype_title in editypes %}
+            <li title="{{ editype_title }}"><a href="{% url 'admin:bots_translate_changelist' %}?fromeditype__exact={{ editype }}">{{ editype_title|truncatechars:22 }}</a></li>{% endfor %}
         </ul>
         </li>
         <li class="m-chan-out"><a href="{% url 'admin:bots_translate_changelist' %}?o=8">{% trans 'Outgoing' %}</a>
-        <ul>
-        {% for editype, editype_title in editypes %}
-            <li title="{{ editype_title }}"><a href="{% url 'admin:bots_translate_changelist' %}?toeditype__exact={{ editype }}">{{ editype_title|truncatechars:22 }}</a></li>
-        {% endfor %}
+        <ul>{% for editype, editype_title in editypes %}
+            <li title="{{ editype_title }}"><a href="{% url 'admin:bots_translate_changelist' %}?toeditype__exact={{ editype }}">{{ editype_title|truncatechars:22 }}</a></li>{% endfor %}
         </ul>
         </li>
         <li><a href="{% url 'admin:bots_translate_changelist' %}?active__exact=1">{% trans 'Actives' %}</a></li>
