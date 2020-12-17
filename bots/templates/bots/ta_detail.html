@@ -2,7 +2,7 @@
 <table>
     <tr><td><b>{{ ta.get_status_display }}</b></td><td>{{ ta.get_statust_display }}</td></tr>
     <tr><td>{% trans 'Date/time' %}</td><td>{{ ta.ts|date:"Y-m-d H:i:s" }}</td></tr>
-    <tr><td>{% trans 'Index' %}</td><td>{{ ta.idta }}</td></tr>
+    <tr><td>{% trans 'Index' %}</td><td>{% if ta.status == 200 %}{% include 'bots/link/incoming.html' with idta=ta.idta %}{% elif ta.status == 520 %}{% include 'bots/link/outgoing.html' with idta=ta.idta %}{% else %}{{ ta.idta }}{% endif %}</td></tr>
     {% if ta.frommail %}<tr><td><b>{% trans 'From' %}</b></td><td>{{ ta.frommail }}</td></tr>{% endif %}
     {% if ta.tomail %}<tr><td><b>{% trans 'To' %}</b></td><td>{{ ta.tomail }}</td></tr>{% endif %}
     {% if ta.rsrv1 %}<tr><td><b>{% trans 'Subject' %}</b></td><td>{{ ta.rsrv1 }}</td></tr>{% endif %}
