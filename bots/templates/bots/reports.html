@@ -34,7 +34,7 @@
             </tr>
             <tr class="nowrap">
                 <th></th>
-                {% include 'bots/botstable/thead_filtered.html' with field=form.status get_field_display=True %}
+                {% include 'bots/botstable/thead_filtered.html' with field=form.status get_field_display=True numeric_choices=True %}
                 {% include 'bots/botstable/thead_datefields.html' %}
                 <th></th>
                 <th></th>

@@ -5,7 +5,10 @@ import django
 from django.core.validators import validate_unicode_slug
 from django.utils.translation import gettext as _
 
-from .botsconfig import SPLITUP, TRANSLATED
+from .botsconfig import (
+    ERROR, DONE, RESEND, NO_RETRY,
+    SPLITUP, TRANSLATED,
+)
 from . import botsglobal
 from . import models
 from .models import reverse_lazy
@@ -47,7 +50,7 @@ refreshs = (
 )
 
 statust_choices = [('', _('Status')),] + models.STATUST
-report_status = [('', _('Status')), ('1', _('Error')), ('0', _('Done'))]
+report_status = [('', _('Status')), (ERROR, _('Error')), (0, _('Done'))]
 
 
 class BotsForm(django.forms.Form):
@@ -273,7 +276,11 @@ class OutgoingForm(BotsForm):
     related_view = 'outgoing'
 
     statust = django.forms.ChoiceField(
-        choices=[models.DEFAULT_ENTRY, ('1', _('Error')), ('3', _('Done')), ('4', _('Resend'))],
+        choices=[
+            ('', _('Status')),
+            (ERROR, _('Error')), (DONE, _('Done')),
+            (RESEND, _('Resend')), (NO_RETRY, _('No retry')),
+        ],
         required=False,
         initial='',
         label=_('Status'),

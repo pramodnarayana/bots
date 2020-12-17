@@ -4,7 +4,7 @@
 
 {% block extrahead %}{{ block.super }}
 {% include "bots/timepicker.html" %}
-<script type="text/javascript" src="{% static 'js/bots.js' %}"></script>
+<script type="text/javascript" src="{% static "js/bots.js" %}"></script>
 <script type="text/javascript">window.onload = add_class_sortedby;</script>
 {% endblock %}
 
@@ -60,7 +60,7 @@
             </tr>
             <tr class="nowrap">
                 {% include 'bots/botstable/thead_filtered.html' with field=form.idta %}
-                {% include 'bots/botstable/thead_filtered.html' with field=form.statust get_field_display=True class='center' %}
+                {% include 'bots/botstable/thead_filtered.html' with field=form.statust get_field_display=True numeric_choices=True class='center' %}
                 {% if perms.bots.change_mutex %}<th></th>{% endif %}
                 {% include 'bots/botstable/thead_datefields.html' %}
                 <th></th>
@@ -128,9 +128,10 @@
                     <td></td>
                     <td></td>
                     <td></td>
-                    <td></td>
-                    <td></td>
                 {% endif %}
+                <td></td>
+                <td></td>
+                <td></td>
                 <td></td>
                 <td></td>
                 <td></td>
