@@ -429,6 +429,26 @@ def getidtalastrun():
         django.db.models.Max('reportidta'))['reportidta__max']
 
 
+def filterquery_contains(query, cleaned_data, field):
+    """
+    filter a query with field__contains = value(s) in cleaned_data[field]
+    Could specify several values and negative rules with minus sign to exclude someting.
+
+    ex: cleaned_data['reference'] = '-xxxx1 -xxxx2'
+
+    Or several values:
+        cleaned_data['reference'] = '123 xx1 xx2 -xx3 ...'
+    """
+    for val in cleaned_data.pop(field).split(' '):
+        query_filter = query.filter
+        if val[0] == '-' and val[1:]:
+            val = val[1:]
+            query_filter = query.exclude
+        query = query_filter(**{'%s__contains' % field: val})
+
+    return query
+
+
 def filterquery(query, org_cleaned_data, incoming=False, paginate=True):
     """
     filter query using the data of the form (mostly in hidden fields).
@@ -465,18 +485,13 @@ def filterquery(query, org_cleaned_data, incoming=False, paginate=True):
         query = frompartnerquery(query, cleaned_data.pop('frompartner'))
     if cleaned_data.get('topartner'):
         query = topartnerquery(query, cleaned_data.pop('topartner'))
-    if cleaned_data.get('infilename'):
-        query = query.filter(infilename__contains=cleaned_data.pop('infilename'))
-    if cleaned_data.get('outfilename'):
-        query = query.filter(outfilename__contains=cleaned_data.pop('outfilename'))
-    if cleaned_data.get('filename'):
-        query = query.filter(filename__contains=cleaned_data.pop('filename'))
-    if cleaned_data.get('reference'):
-        query = query.filter(reference__contains=cleaned_data.pop('reference'))
-    if cleaned_data.get('errortext'):
-        query = query.filter(errortext__contains=cleaned_data.pop('errortext'))
-    if cleaned_data.get('contenttype'):
-        query = query.filter(contenttype__contains=cleaned_data.pop('contenttype'))
+    for field in ['infilename', 'outfilename', 'filename', 'reference', 'errortext', 'contenttype']:
+        if cleaned_data.get(field):
+            query = filterquery_contains(query, cleaned_data, field)
+    for rsrv in range(1, 5):
+        rsrv = 'rsrv%s' % rsrv
+        if cleaned_data.get(rsrv):
+            query = filterquery_contains(query, cleaned_data, rsrv)
     for key, value in list(cleaned_data.items()):
         if not value:
             del cleaned_data[key]

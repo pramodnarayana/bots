@@ -135,6 +135,22 @@ class ReportsForm(BotsForm):
         initial='',
         label=_('State'),
     )
+    rsrv1 = django.forms.CharField(
+        required=False, label=_('Commandline'), max_length=256,
+        widget=django.forms.Textarea(),
+    )
+    acceptance = django.forms.ChoiceField(
+        choices=[('', 'False'), (1, _('True'))],
+        required=False,
+        initial='',
+        label=_('Acceptance'),
+    )
+
+    rsrv1.widget.attrs.update(
+        placeholder=_('Commandline'),
+        rows=1, cols=25,
+        onkeydown="if (event.keyCode == 13) { this.form.submit(); return false; }",
+    )
 
 
 class SelectReports(Select, ReportsForm):
@@ -147,6 +163,7 @@ class ViewReports(View, ReportsForm):
     def __init__(self, *args, **kwargs):
         super(ViewReports, self).__init__(*args, **kwargs)
         self.fields['status'].widget.attrs = {'onchange': 'this.form.submit();'}
+        self.fields['acceptance'].widget.attrs = {'onchange': 'this.form.submit();'}
 
 
 class IncomingForm(BotsForm):
@@ -168,22 +185,34 @@ class IncomingForm(BotsForm):
     inmessagetype = django.forms.ChoiceField(choices=[], required=False)
     outeditype = django.forms.ChoiceField(choices=models.EDITYPESLIST, required=False)
     outmessagetype = django.forms.ChoiceField(choices=[], required=False)
-    infilename = django.forms.CharField(required=False, label=_('InFile'), max_length=256)
-    outfilename = django.forms.CharField(required=False, label=_('OutFile'), max_length=256)
-    errortext = django.forms.CharField(required=False, label=_('Error'), max_length=70)
+    infilename = django.forms.CharField(
+        required=False, label=_('InFile'), max_length=256,
+        widget=django.forms.Textarea(),
+    )
+    outfilename = django.forms.CharField(
+        required=False, label=_('OutFile'), max_length=256,
+        widget=django.forms.Textarea(),
+    )
+    errortext = django.forms.CharField(
+        required=False, label=_('Error'), max_length=70,
+        widget=django.forms.Textarea(),
+    )
     lastrun = django.forms.BooleanField(required=False, initial=False)
 
     infilename.widget.attrs.update(
-        placeholder=_('Incoming filename'), size='15',
+        placeholder=_('Incoming filename'),
+        rows=1, cols=15,
         onkeydown="if (event.keyCode == 13) { this.form.submit(); return false; }",
         # autofocus=True,
     )
     outfilename.widget.attrs.update(
-        placeholder=_('Outgoing filename'), size='15',
+        placeholder=_('Outgoing filename'),
+        rows=1, cols=15,
         onkeydown="if (event.keyCode == 13) { this.form.submit(); return false; }",
     )
     errortext.widget.attrs.update(
-        placeholder=_('Error text'), size='15',
+        placeholder=_('Error text'),
+        rows=1, cols=15,
         title=_('Search error'),
         onkeydown="if (event.keyCode == 13) { this.form.submit(); return false; }",
     )
@@ -234,7 +263,10 @@ class DocumentForm(BotsForm):
         choices=models.CONFIRMTYPELIST, required=False, initial=''
     )
     contenttype = django.forms.CharField(required=False, label=_('Content-Type'), max_length=35)
-    reference = django.forms.CharField(required=False, label=_('Reference'), max_length=70)
+    reference = django.forms.CharField(
+        required=False, label=_('Reference'), max_length=70,
+        widget=django.forms.Textarea(),
+    )
     lastrun = django.forms.BooleanField(required=False, initial=False)
 
     contenttype.widget.attrs.update(
@@ -242,7 +274,8 @@ class DocumentForm(BotsForm):
         onkeydown="if (event.keyCode == 13) { this.form.submit(); return false; }",
     )
     reference.widget.attrs.update(
-        placeholder=_('Enter reference'), size='15',
+        placeholder=_('Enter reference'),
+        rows=1, cols=20,
         onkeydown="if (event.keyCode == 13) { this.form.submit(); return false; }",
     )
 
@@ -291,21 +324,33 @@ class OutgoingForm(BotsForm):
     topartner = django.forms.ChoiceField(choices=[], required=False, label=_('To partner'))
     editype = django.forms.ChoiceField(choices=models.EDITYPESLIST, required=False)
     messagetype = django.forms.ChoiceField(required=False)
-    filename = django.forms.CharField(required=False, label=_('OutFile'), max_length=256)
-    reference = django.forms.CharField(required=False, label=_('Reference'), max_length=70)
-    errortext = django.forms.CharField(required=False, label=_('Error'), max_length=70)
+    filename = django.forms.CharField(
+        required=False, label=_('OutFile'), max_length=256,
+        widget=django.forms.Textarea(),
+    )
+    reference = django.forms.CharField(
+        required=False, label=_('Reference'), max_length=70,
+        widget=django.forms.Textarea(),
+    )
+    errortext = django.forms.CharField(
+        required=False, label=_('Error'), max_length=70,
+        widget=django.forms.Textarea(),
+    )
     lastrun = django.forms.BooleanField(required=False, initial=False)
 
     filename.widget.attrs.update(
-        placeholder=_('Enter filename'), size='15',
+        placeholder=_('Enter filename'),
+        rows=1, cols=15,
         onkeydown="if (event.keyCode == 13) { this.form.submit(); return false; }",
     )
     reference.widget.attrs.update(
-        placeholder=_('Enter reference'), size='15',
+        placeholder=_('Enter reference'),
+        rows=1, cols=20,
         onkeydown="if (event.keyCode == 13) { this.form.submit(); return false; }",
     )
     errortext.widget.attrs.update(
-        placeholder=_('Error text'), size='15',
+        placeholder=_('Error text'),
+        rows=1, cols=20,
         title=_('Search error'),
         onkeydown="if (event.keyCode == 13) { this.form.submit(); return false; }",
     )
@@ -341,11 +386,15 @@ class ProcessForm(BotsForm):
     idroute = django.forms.ChoiceField(choices=[], required=False, initial='', label=_('Route'))
     fromchannel = django.forms.ChoiceField(choices=[], required=False, label=_('From channel'))
     tochannel = django.forms.ChoiceField(choices=[], required=False, label=_('To channel'))
-    errortext = django.forms.CharField(required=False, label=_('Error'), max_length=70)
+    errortext = django.forms.CharField(
+        required=False, label=_('Error'), max_length=70,
+        widget=django.forms.Textarea(),
+    )
     lastrun = django.forms.BooleanField(required=False, initial=False)
 
     errortext.widget.attrs.update(
-        placeholder=_('Error'), size='15',
+        placeholder=_('Error'),
+        rows=1, cols=20,
         title=_('Search process error'),
         onkeydown="if (event.keyCode == 13) { this.form.submit(); return false; }",
     )
@@ -391,15 +440,23 @@ class ConfirmForm(BotsForm):
     topartner = django.forms.ChoiceField(choices=[], required=False, label=_('To partner'))
     fromchannel = django.forms.ChoiceField(choices=[], required=False, label=_('From channel'))
     tochannel = django.forms.ChoiceField(choices=[], required=False, label=_('To channel'))
-    filename = django.forms.CharField(required=False, label=_('File'), max_length=256)
-    reference = django.forms.CharField(required=False, label=_('Reference'), max_length=70)
+    filename = django.forms.CharField(
+        required=False, label=_('File'), max_length=256,
+        widget=django.forms.Textarea(),
+    )
+    reference = django.forms.CharField(
+        required=False, label=_('Reference'), max_length=70,
+        widget=django.forms.Textarea(),
+    )
 
     filename.widget.attrs.update(
-        placeholder=_('File'), size='10',
+        placeholder=_('File'),
+        rows=1, cols=10,
         onkeydown="if (event.keyCode == 13) { this.form.submit(); return false; }",
     )
     reference.widget.attrs.update(
-        placeholder=_('Enter reference'), size='12',
+        placeholder=_('Enter reference'),
+        rows=1, cols=12,
         onkeydown="if (event.keyCode == 13) { this.form.submit(); return false; }",
     )
 

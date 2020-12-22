@@ -30,7 +30,7 @@
                 <th id="th_filesize"><button class="botsheader" type="submit" name="order" value="filesize">{% trans 'Size' %}</button></th>
                 <th><button class="botsheader">{% trans 'Error' %}</button></th>
                 <th><button class="botsheader">{% trans 'Commandline' %}</button></th>
-                <th><button class="botsheader">{% trans 'Acceptance' %}</button></th>
+                {% include 'bots/botstable/thead_field.html' with field=form.acceptance %}
             </tr>
             <tr class="nowrap">
                 <th></th>
@@ -41,8 +41,8 @@
                 <th></th>
                 <th></th>
                 <th></th>
-                <th></th>
-                <th></th>
+                {% include 'bots/botstable/thead_textfield.html' with field=form.rsrv1 %}
+                {% include 'bots/botstable/thead_filtered.html' with field=form.acceptance get_field_display=True numeric_choices=True %}
             </tr>
         </thead>
         <tbody>
@@ -98,8 +98,7 @@
                     {% endif %}
                 </td>
                 <td>{{ row.rsrv1 }}</td>
-                <td>{% if row.acceptance %}True{% else %}False{% endif %}
-                </td>
+                <td>{% if row.acceptance %}True{% else %}False{% endif %}</td>
             </tr>
         {% endfor %}
         </tbody>
