@@ -36,7 +36,7 @@ class BotsAdmin(admin.ModelAdmin):
     list_per_page = 30
     if hasattr(botsglobal.ini, 'getint'):
         list_per_page = botsglobal.ini.getint(
-            'settings', 'adminlimit', botsglobal.ini.getint('settings', 'limit', 30)
+            'settings', 'adminlimit', botsglobal.ini.getint('settings', 'limit', list_per_page)
         )
     save_as = True
     save_on_top = True

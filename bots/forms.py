@@ -17,10 +17,10 @@ from . import viewlib
 
 HIDDENINPUT = django.forms.widgets.HiddenInput
 
+
+limit = 15
 if botsglobal.ini:
-    limit = botsglobal.ini.getint('settings', 'limit', 10)
-else:
-    limit = 10
+    limit = botsglobal.ini.getint('settings', 'limit', limit)
 
 limits = (
     (10, '10'),
