@@ -8,6 +8,7 @@ import os
 import sys
 
 import django
+import django.conf
 
 # bots-modules
 from . import botsglobal
