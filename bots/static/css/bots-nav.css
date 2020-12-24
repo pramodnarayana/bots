@@ -24,6 +24,8 @@
     display:inline-block;
     list-style-type: none;
 }
+#bots-nav a:link,
+#bots-nav a:visited,
 #bots-nav a {
     display: block;
     padding: 0 8px;
@@ -32,12 +34,16 @@
     line-height: 24px;
     text-decoration: none;
 }
+#bots-nav ul ul a:link,
+#bots-nav ul ul a:visited,
 #bots-nav ul ul a {
-    color: #333 !important;
+    color: #333;
 }
+#bots-nav ul ul li:hover > a,
+#bots-nav ul ul a:hover,
 #bots-nav li:hover > a,
 #bots-nav a:hover {
-    color: #fff !important;
+    color: #fff;
     background-color: #103f56;
 }
 #bots-nav ul ul {
@@ -50,7 +56,6 @@
 #bots-nav ul li:hover > ul {
     display: inherit;
 }
-
 #bots-nav ul ul li {
     width: 220px;
     float: none;
