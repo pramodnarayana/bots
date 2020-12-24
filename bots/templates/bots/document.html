@@ -86,8 +86,8 @@
                 <td class="nowrap">{{ row.editype }}</td>
                 <td class="nowrap">{{ row.messagetype }}</td>
                 {% if perms.bots.change_mutex %}
-                    <td class="nowrap">{{ row.idroute }}</td>
-                    <td class="nowrap">{{ row.fromchannel }}</td>
+                    <td class="nowrap">{% include 'bots/link/change_route.html' with idroute=row.idroute %}</td>
+                    <td class="nowrap">{% include 'bots/link/change_channel.html' with channel=row.fromchannel %}</td>
                 {% endif %}
                 <td class="nowrap">{% if row.confirmtype %}{{ row.confirmtype }}{% else %}{{ row.confirmtext }}{% endif %}</td>
                 <td class="nowrap">
