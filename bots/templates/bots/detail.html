@@ -48,10 +48,8 @@
             <td class="nowrap">{{ row.ind }}</td>
             <td class="nowrap phase">
             <div class="info dropright">{% include 'bots/ta_detail.html' with ta=row %}</div>
-            {% if row.status == 320 or row.status == 330 %}
-                <a href="{% url 'bots:document' %}/?idta={{ row.idta }}" name="bots_document_{{ row.idta }}" onclick="return popup(this, 1200, 600, '&_popup=1')" title="Bots {% trans 'document' %}: {{ row.idta }}" class="button pad4">{{ row.get_status_display }}</a>
-            {% else %}{{ row.get_status_display }}{% endif %}<br />
-            {% if row.confirmasked %}<a href="{% url 'bots:confirm' %}/?idta={{ row.idta }}" name="bots_confirm_{{ row.idta }}" onclick="return popup(this, 1200, 600, '&_popup=1')" title="Bots {% trans 'confirmation' %}: {{ row.idta }}"><button class="pad4 botsheader">{% trans 'Confirmation' %}</button></a> {{ row.confirmtype }}<br />{% endif %}
+            {% include 'bots/link/inorout.html' with ta=row %}<br />
+            {% include 'bots/link/confirmation.html' with ta=row %}
             {% if row.confirmed %}<b>{% trans 'Confirmed' %}</b>{% endif %}
             {% if row.confirmidta > 0 %}{% include 'bots/link/filer.html' with idta=row.confirmidta %}
             {% elif row.confirmidta %}{% trans 'Manual confirm' %}{% endif %}

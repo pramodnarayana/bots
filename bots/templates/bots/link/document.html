@@ -1,0 +1,3 @@
+{% load i18n %}{% if perms.bots.view_ta and idta %}
+<a href="{% url 'bots:document' %}/?idta={{ idta }}" name="bots_document_{{ idta }}" onclick="return popup(this, 1200, 600, '&_popup=1')" title="Bots {% trans 'document' %}: {{ idta }}" class="button pad2{{ class }}">{{ text|default:idta }}</a>
+{% else %}{{ text|default:idta }}{% endif %}

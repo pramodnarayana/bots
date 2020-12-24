@@ -1,0 +1,3 @@
+{% load i18n %}{% if ta.confirmasked %}{% if perms.bots.view_ta and ta %}
+<a href="{% url 'bots:confirm' %}/?idta={{ ta.idta }}" name="bots_confirm_{{ ta.idta }}" onclick="return popup(this, 1200, 600, '&_popup=1')" title="Bots {% trans 'confirmation' %}: {{ ta.idta }}"><button class="pad4 botsheader">{% trans 'Confirmation' %}</button></a>{% else %}{% trans 'Confirmation' %}{% endif %} {{ ta.confirmtype }}<br />{% endif %}
+
