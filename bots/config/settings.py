@@ -3,6 +3,7 @@
 from __future__ import unicode_literals
 
 import os
+import platform
 
 import bots
 from bots.botsinit import BotsConfig
@@ -20,7 +21,7 @@ BOTSSYS_PATH = BOTSSYS if os.path.sep in BOTSSYS else os.path.join(BOTS_PATH, BO
 # BOTSENV
 BOTSENV = config.get('webserver', 'environment_text', 'bots')
 
-HOSTNAME = os.uname()[1]
+HOSTNAME = platform.node()
 
 # *******settings for sending bots error reports via email**********************************
 MANAGERS = (    # bots will send error reports to the MANAGERS
