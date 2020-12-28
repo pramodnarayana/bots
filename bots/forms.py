@@ -66,7 +66,7 @@ class BotsForm(django.forms.Form):
     refresh = django.forms.ChoiceField(required=False, choices=refreshs, initial=0)
     selection = django.forms.ChoiceField(choices=[], required=False, initial='')
     _popup = django.forms.CharField(
-        required=False, initial='', label=_('Display menu'), widget=HIDDENINPUT())
+        required=False, initial='', label=_('Menu display'), widget=HIDDENINPUT())
 
     idta.widget.attrs.update(
         title=idta.label, placeholder=idta.label,
