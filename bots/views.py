@@ -974,7 +974,6 @@ def plugin(request):
         return django.shortcuts.render(request, 'bots/plugin.html', {'form': form})
 
     if 'submit' in request.POST:
-        # coming from ViewIncoming, go to outgoing form using same criteria
         form = forms.UploadFileForm(request.POST, request.FILES)
         if form.is_valid():
             # write backup plugin first
@@ -1007,7 +1006,6 @@ def plugin_index(request):
         return django.shortcuts.render(request, 'bots/plugin_index.html')
 
     if 'submit' in request.POST:
-        # coming from ViewIncoming, go to outgoing form using same criteria
         # write backup plugin first
         plugout_backup_core(request)
         # read the plugin
