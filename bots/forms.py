@@ -52,6 +52,9 @@ refreshs = (
 statust_choices = [('', _('Status')),] + models.STATUST
 report_status = [('', _('Status')), (ERROR, _('Error')), (0, _('Done'))]
 
+filename_widget_title = _('Enter filename(s): (several values possible: myfile.xml -myfile_xxx.xml ...)')
+reference_widget_title = _('Enter reference(s): (several values possible: 123456 -12345678 ...)')
+
 
 class BotsForm(django.forms.Form):
     idta = django.forms.IntegerField(required=False, label=_('Index'))
@@ -149,6 +152,7 @@ class ReportsForm(BotsForm):
     rsrv1.widget.attrs.update(
         placeholder=_('Commandline'),
         rows=1, cols=25,
+        title=_('Enter command line: (several value possible: myroute -myroute_test ...)'),
         onkeydown="if (event.keyCode == 13) { this.form.submit(); return false; }",
     )
 
@@ -202,12 +206,14 @@ class IncomingForm(BotsForm):
     infilename.widget.attrs.update(
         placeholder=_('Incoming filename'),
         rows=1, cols=15,
+        title=filename_widget_title,
         onkeydown="if (event.keyCode == 13) { this.form.submit(); return false; }",
         # autofocus=True,
     )
     outfilename.widget.attrs.update(
         placeholder=_('Outgoing filename'),
         rows=1, cols=15,
+        title=filename_widget_title,
         onkeydown="if (event.keyCode == 13) { this.form.submit(); return false; }",
     )
     errortext.widget.attrs.update(
@@ -276,6 +282,7 @@ class DocumentForm(BotsForm):
     reference.widget.attrs.update(
         placeholder=_('Enter reference'),
         rows=1, cols=20,
+        title=reference_widget_title,
         onkeydown="if (event.keyCode == 13) { this.form.submit(); return false; }",
     )
 
@@ -341,11 +348,13 @@ class OutgoingForm(BotsForm):
     filename.widget.attrs.update(
         placeholder=_('Enter filename'),
         rows=1, cols=15,
+        title=filename_widget_title,
         onkeydown="if (event.keyCode == 13) { this.form.submit(); return false; }",
     )
     reference.widget.attrs.update(
         placeholder=_('Enter reference'),
         rows=1, cols=20,
+        title=reference_widget_title,
         onkeydown="if (event.keyCode == 13) { this.form.submit(); return false; }",
     )
     errortext.widget.attrs.update(
@@ -452,11 +461,13 @@ class ConfirmForm(BotsForm):
     filename.widget.attrs.update(
         placeholder=_('File'),
         rows=1, cols=10,
+        title=filename_widget_title,
         onkeydown="if (event.keyCode == 13) { this.form.submit(); return false; }",
     )
     reference.widget.attrs.update(
         placeholder=_('Enter reference'),
         rows=1, cols=12,
+        title=reference_widget_title,
         onkeydown="if (event.keyCode == 13) { this.form.submit(); return false; }",
     )
 
