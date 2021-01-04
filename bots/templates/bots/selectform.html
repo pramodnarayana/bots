@@ -14,11 +14,7 @@ th, td {
 {% block content %}
 <h1>{{ form.title }}</h1>
 <form action="{{ form.action }}" method="post">{% csrf_token %}
-    {{ form.selection }}{% if form.selection.value %} <button type="submit" name="deleteselection" class="botsheader middle" title="{% trans 'Delete selection' %}: {{ form.selection.value }}" value="{{ form.selection.value }}" style="font-size: 1.4em;" onclick="return confirm('{% trans 'Confirm delete filter' %} \'{{ form.selection.value }}\' ?');" />🗑</button>{% endif %}
-    {{ form.selection_name }}<input type="submit" name="save" value="{% trans 'Save' %}" class="pad7" title="{% trans 'Save selection' %}" />
-
-    <input type="submit" name="fromselect" value="{% trans 'Show selection' %}" />
-    <br />{{ form.selection.errors }}{{ form.selection_name.errors }}
+    {% include 'bots/selection.html' %}
     <h3>{% trans 'Parameters' %}:</h3>
     <table>
     {% for field in form %}
@@ -27,6 +23,6 @@ th, td {
     {% endfor %}
     </table>
     <br />
-    <input type="submit" name="fromselect" value="{% trans 'Show selection' %}" />
+    <input type="submit" name="fromselect" value="{% trans 'Show selection' %}">
 </form>
 {% endblock %}

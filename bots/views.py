@@ -128,8 +128,6 @@ def reports(request):
         # go to default report-query
     else:
         # request.method == 'POST'
-        if request.POST.get(IS_POPUP_VAR) == '1':
-            context['is_popup'] = True
         if 'report2incoming' in request.POST:
             # from ViewReports form using star view incoming
             request.POST = viewlib.preparereport2view(
@@ -164,33 +162,37 @@ def reports(request):
             newpost['statust'] = ERROR
             request.POST = newpost
             return outgoing(request)
-        if 'selection_name' in request.POST:
+        # is_popup
+        if request.POST.get(IS_POPUP_VAR) == '1':
+            context['is_popup'] = True
+        # selection
+        if request.POST.get('selection_name') \
+                or 'saveselection' in request.POST \
+                or 'deleteselection' in request.POST:
             # from SelectReports form
             context['form'] = formin = forms.SelectReports(request.POST, request=request)
             if not formin.is_valid():
                 return django.shortcuts.render(request, formin.template, context)
-            if 'save' in request.POST or request.POST.get('selection_name') \
-                    or 'deleteselection' in request.POST:
-                if 'deleteselection' in request.POST:
-                    # delete selection
-                    viewlib.delete_selection(formin)
-                elif 'save' in request.POST or request.POST.get('selection_name'):
-                    # Save selection
-                    viewlib.save_selection(formin)
+            if 'deleteselection' in request.POST:
+                # delete selection
+                viewlib.delete_selection(formin)
+            else:
+                # Save selection
+                viewlib.save_selection(formin)
+            if not 'fromselect' in request.POST:
                 context['form'] = form = forms.SelectReports(formin.cleaned_data, request=request)
                 return django.shortcuts.render(request, form.template, context)
-            # go to default report-query using parameters from select screen
         else:
             # from ViewReports form
             context['form'] = formin = forms.ViewReports(request.POST, request=request)
-            if not formin.is_valid():
-                return django.shortcuts.render(request, formin.template, context)
-            if '2select' in request.POST:
-                # from ViewReports form using button change selection
-                context['form'] = form = forms.SelectReports(formin.cleaned_data, request=request)
-                return django.shortcuts.render(request, form.template, context)
-            # from ViewReports, next page etc
-            viewlib.handlepagination(request.POST, formin.cleaned_data)
+        if not formin.is_valid():
+            return django.shortcuts.render(request, formin.template, context)
+        if '2select' in request.POST:
+            # from ViewReports form using button change selection
+            context['form'] = form = forms.SelectReports(formin.cleaned_data, request=request)
+            return django.shortcuts.render(request, form.template, context)
+        # from ViewReports, next page etc
+        viewlib.handlepagination(request.POST, formin.cleaned_data)
         cleaned_data = formin.cleaned_data
     # normal report-query with parameters
     query = models.report.objects.all()
@@ -242,8 +244,6 @@ def incoming(request):
         # go to default incoming-query using these default parameters
     else:
         # request.method == 'POST'
-        if request.POST.get(IS_POPUP_VAR) == '1':
-            context['is_popup'] = True
         if '2outgoing' in request.POST:
             # from ViewIncoming form, using button 'outgoing (same selection)'
             request.POST = viewlib.changepostparameters(request.POST, soort='in2out')
@@ -256,68 +256,72 @@ def incoming(request):
             # from ViewIncoming form, using button 'confirm (same selection)'
             request.POST = viewlib.changepostparameters(request.POST, soort='in2confirm')
             return confirm(request)
-        if 'selection_name' in request.POST:
+        # is_popup
+        if request.POST.get(IS_POPUP_VAR) == '1':
+            context['is_popup'] = True
+        # selection
+        if request.POST.get('selection_name') \
+                or 'saveselection' in request.POST \
+                or 'deleteselection' in request.POST:
             # from SelectIncoming form
             context['form'] = formin = forms.SelectIncoming(request.POST, request=request)
             if not formin.is_valid():
                 return django.shortcuts.render(request, formin.template, context)
-            if 'save' in request.POST or request.POST.get('selection_name') \
-                    or 'deleteselection' in request.POST:
-                if 'deleteselection' in request.POST:
-                    # delete selection
-                    viewlib.delete_selection(formin)
-                else:
-                    # Save selection
-                    viewlib.save_selection(formin)
+            if 'deleteselection' in request.POST:
+                # delete selection
+                viewlib.delete_selection(formin)
+            else:
+                # Save selection
+                viewlib.save_selection(formin)
+            if not 'fromselect' in request.POST:
                 context['form'] = form = forms.SelectIncoming(formin.cleaned_data, request=request)
                 return django.shortcuts.render(request, form.template, context)
-            # go to default query using parameters from select screen
         else:
             # from ViewIncoming form, check this form first
             context['form'] = formin = forms.ViewIncoming(request.POST, request=request)
-            if not formin.is_valid():
-                return django.shortcuts.render(request, formin.template, context)
-            if '2select' in request.POST:
-                # from ViewIncoming form using button change selection
-                context['form'] = form = forms.SelectIncoming(formin.cleaned_data, request=request)
-                return django.shortcuts.render(request, form.template, context)
-            if request.POST.get('delete'):
-                # from ViewIncoming form using star delete
-                if request.user.has_perm('bots.delete_filereport'):
-                    idta = viewlib.safe_int(request.POST['delete'])
-                    # delete from filereport
-                    models.filereport.objects.filter(idta=idta).delete()
-                    # get ta_object
-                    ta_object = models.ta.objects.get(idta=idta)
-                    # delete as much as possible in ta table
-                    viewlib.delete_from_ta(ta_object)
-                else:
-                    notification = _('No rights for this operation.')
-                    botsglobal.logger.info(notification)
-                    messages.add_message(request, messages.ERROR, notification)
-            elif 'retransmit' in request.POST:
-                # from ViewIncoming form using star rereceive
-                idta = request.POST['retransmit']
-                filereport = models.filereport.objects.get(idta=viewlib.safe_int(idta))
-                if filereport.fromchannel:
-                    # for resend files fromchannel has no value.
-                    # (do not rereceive resend items)
-                    filereport.retransmit = not filereport.retransmit
-                    filereport.save()
-            elif 'rereceiveall' in request.POST and request.user.has_perm('bots.change_mutex'):
-                # from ViewIncoming form using button 'rereceive all'
-                # select all objects with parameters and set retransmit
-                query = models.filereport.objects.all()
-                incomingfiles = viewlib.filterquery(query, formin.cleaned_data, paginate=False)
+        if not formin.is_valid():
+            return django.shortcuts.render(request, formin.template, context)
+        if '2select' in request.POST:
+            # from ViewIncoming form using button change selection
+            context['form'] = form = forms.SelectIncoming(formin.cleaned_data, request=request)
+            return django.shortcuts.render(request, form.template, context)
+        if request.POST.get('delete'):
+            # from ViewIncoming form using star delete
+            if request.user.has_perm('bots.delete_filereport'):
+                idta = viewlib.safe_int(request.POST['delete'])
+                # delete from filereport
+                models.filereport.objects.filter(idta=idta).delete()
+                # get ta_object
+                ta_object = models.ta.objects.get(idta=idta)
+                # delete as much as possible in ta table
+                viewlib.delete_from_ta(ta_object)
+            else:
+                notification = _('No rights for this operation.')
+                botsglobal.logger.info(notification)
+                messages.add_message(request, messages.ERROR, notification)
+        elif 'retransmit' in request.POST:
+            # from ViewIncoming form using star rereceive
+            idta = request.POST['retransmit']
+            filereport = models.filereport.objects.get(idta=viewlib.safe_int(idta))
+            if filereport.fromchannel:
                 # for resend files fromchannel has no value.
                 # (do not rereceive resend items)
-                for incomingfile in incomingfiles:
-                    if incomingfile.fromchannel:
-                        incomingfile.retransmit = not incomingfile.retransmit
-                        incomingfile.save()
-            else:
-                # from ViewIncoming, next page etc
-                viewlib.handlepagination(request.POST, formin.cleaned_data)
+                filereport.retransmit = not filereport.retransmit
+                filereport.save()
+        elif 'rereceiveall' in request.POST and request.user.has_perm('bots.change_mutex'):
+            # from ViewIncoming form using button 'rereceive all'
+            # select all objects with parameters and set retransmit
+            query = models.filereport.objects.all()
+            incomingfiles = viewlib.filterquery(query, formin.cleaned_data, paginate=False)
+            # for resend files fromchannel has no value.
+            # (do not rereceive resend items)
+            for incomingfile in incomingfiles:
+                if incomingfile.fromchannel:
+                    incomingfile.retransmit = not incomingfile.retransmit
+                    incomingfile.save()
+        else:
+            # from ViewIncoming, next page etc
+            viewlib.handlepagination(request.POST, formin.cleaned_data)
         cleaned_data = formin.cleaned_data
     # normal incoming-query with parameters
     query = models.filereport.objects.all()
@@ -371,8 +375,6 @@ def outgoing(request):
         # go to default outgoing-query using these default parameters
     else:
         # request.method == 'POST'
-        if request.POST.get(IS_POPUP_VAR) == '1':
-            context['is_popup'] = True
         if '2incoming' in request.POST:
             # from ViewOutgoing form, using button 'incoming (same selection)'
             request.POST = viewlib.changepostparameters(request.POST, soort='out2in')
@@ -385,59 +387,63 @@ def outgoing(request):
             # from ViewOutgoing form, using button 'confirm (same selection)'
             request.POST = viewlib.changepostparameters(request.POST, soort='out2confirm')
             return confirm(request)
-        if 'selection_name' in request.POST:
+        # is_popup
+        if request.POST.get(IS_POPUP_VAR) == '1':
+            context['is_popup'] = True
+        # selection
+        if request.POST.get('selection_name') \
+                or 'saveselection' in request.POST \
+                or 'deleteselection' in request.POST:
             # from SelectOutgoing form
             context['form'] = formin = forms.SelectOutgoing(request.POST, request=request)
             if not formin.is_valid():
                 return django.shortcuts.render(request, formin.template, context)
-            if 'save' in request.POST or request.POST.get('selection_name') \
-                    or 'deleteselection' in request.POST:
-                if 'deleteselection' in request.POST:
-                    # delete selection
-                    viewlib.delete_selection(formin)
-                else:
-                    # Save selection
-                    viewlib.save_selection(formin)
+            if 'deleteselection' in request.POST:
+                # delete selection
+                viewlib.delete_selection(formin)
+            else:
+                # Save selection
+                viewlib.save_selection(formin)
+            if not 'fromselect' in request.POST:
                 context['form'] = form = forms.SelectOutgoing(formin.cleaned_data, request=request)
                 return django.shortcuts.render(request, form.template, context)
-            # go to default outgoing-query using parameters from select screen
         else:
             # from ViewOutgoing form, check this form first
             context['form'] = formin = forms.ViewOutgoing(request.POST, request=request)
-            if not formin.is_valid():
-                return django.shortcuts.render(request, formin.template, context)
-            if '2select' in request.POST:
-                # from ViewOutgoing form using button change selection
-                context['form'] = form = forms.SelectOutgoing(formin.cleaned_data, request=request)
-                return django.shortcuts.render(request, form.template, context)
-            if 'retransmit' in request.POST and request.user.has_perm('bots.change_mutex'):
-                # from ViewOutgoing form using star resend
-                ta_object = models.ta.objects.get(idta=viewlib.safe_int(request.POST['retransmit']))
-                if ta_object.statust != RESEND:
-                    # can only resend last file
-                    ta_object.retransmit = not ta_object.retransmit
-                    ta_object.save()
-            elif 'resendall' in request.POST and request.user.has_perm('bots.change_mutex'):
-                # from ViewOutgoing form using button 'resend all'
-                # select all objects with parameters and set retransmit
-                query = models.ta.objects.filter(status=EXTERNOUT)
-                outgoingfiles = viewlib.filterquery(query, formin.cleaned_data, paginate=False)
-                for outgoingfile in outgoingfiles:
-                    # can only resend last file
-                    if outgoingfile.statust != RESEND:
-                        outgoingfile.retransmit = not outgoingfile.retransmit
-                        outgoingfile.save()
-            elif 'noautomaticretry' in request.POST and request.user.has_perm('bots.change_mutex'):
-                # from ViewOutgoing form using star 'no automaticretry'
-                ta_object = models.ta.objects.get(
-                    idta=viewlib.safe_int(request.POST['noautomaticretry'])
-                )
-                if ta_object.statust == ERROR:
-                    ta_object.statust = NO_RETRY
-                    ta_object.save()
-            else:
-                # from ViewIncoming, next page etc
-                viewlib.handlepagination(request.POST, formin.cleaned_data)
+        if not formin.is_valid():
+            return django.shortcuts.render(request, formin.template, context)
+        if '2select' in request.POST:
+            # from ViewOutgoing form using button change selection
+            context['form'] = form = forms.SelectOutgoing(formin.cleaned_data, request=request)
+            return django.shortcuts.render(request, form.template, context)
+        if 'retransmit' in request.POST and request.user.has_perm('bots.change_mutex'):
+            # from ViewOutgoing form using star resend
+            ta_object = models.ta.objects.get(idta=viewlib.safe_int(request.POST['retransmit']))
+            if ta_object.statust != RESEND:
+                # can only resend last file
+                ta_object.retransmit = not ta_object.retransmit
+                ta_object.save()
+        elif 'resendall' in request.POST and request.user.has_perm('bots.change_mutex'):
+            # from ViewOutgoing form using button 'resend all'
+            # select all objects with parameters and set retransmit
+            query = models.ta.objects.filter(status=EXTERNOUT)
+            outgoingfiles = viewlib.filterquery(query, formin.cleaned_data, paginate=False)
+            for outgoingfile in outgoingfiles:
+                # can only resend last file
+                if outgoingfile.statust != RESEND:
+                    outgoingfile.retransmit = not outgoingfile.retransmit
+                    outgoingfile.save()
+        elif 'noautomaticretry' in request.POST and request.user.has_perm('bots.change_mutex'):
+            # from ViewOutgoing form using star 'no automaticretry'
+            ta_object = models.ta.objects.get(
+                idta=viewlib.safe_int(request.POST['noautomaticretry'])
+            )
+            if ta_object.statust == ERROR:
+                ta_object.statust = NO_RETRY
+                ta_object.save()
+        else:
+            # from ViewIncoming, next page etc
+            viewlib.handlepagination(request.POST, formin.cleaned_data)
         cleaned_data = formin.cleaned_data
     # normal outgoing-query with parameters
     query = models.ta.objects.filter(status=EXTERNOUT)
@@ -489,43 +495,45 @@ def document(request):
         # go to default document-query using these default parameters
     else:
         # request.method == 'POST'
+        # is_popup
         if request.POST.get(IS_POPUP_VAR) == '1':
             context['is_popup'] = True
-        if 'selection_name' in request.POST:
+        # selection
+        if request.POST.get('selection_name') \
+                or 'saveselection' in request.POST \
+                or 'deleteselection' in request.POST:
             # from SelectDocument form
             formin = forms.SelectDocument(request.POST, request=request)
             if not formin.is_valid():
                 context['form'] = formin
                 return django.shortcuts.render(request, formin.template, context)
-            if 'save' in request.POST or request.POST.get('selection_name') \
-                    or 'deleteselection' in request.POST:
-                if 'deleteselection' in request.POST:
-                    # delete selection
-                    viewlib.delete_selection(formin)
-                else:
-                    # Save selection
-                    viewlib.save_selection(formin)
-                context['form'] = form = forms.SelectDocument(formin.cleaned_data, request=request)
-                return django.shortcuts.render(request, form.template, context)
-            # go to default document-query using parameters from select screen
-        else:
-            formin = forms.ViewDocument(request.POST, request=request)
-            if not formin.is_valid():
-                context['form'] = formin
-                return django.shortcuts.render(request, formin.template, context)
-            if '2select' in request.POST:
-                # coming from ViewDocument, change the selection criteria, go to select form
-                context['form'] = form = forms.SelectDocument(formin.cleaned_data, request=request)
-                return django.shortcuts.render(request, form.template, context)
-            if 'retransmit' in request.POST and request.user.has_perm('bots.change_mutex'):
-                # coming from ViewDocument, no reportidta
-                idta = request.POST['retransmit']
-                filereport = models.filereport.objects.get(idta=viewlib.safe_int(idta))
-                filereport.retransmit = not filereport.retransmit
-                filereport.save()
+            if 'deleteselection' in request.POST:
+                # delete selection
+                viewlib.delete_selection(formin)
             else:
-                # coming from ViewDocument, next page etc
-                viewlib.handlepagination(request.POST, formin.cleaned_data)
+                # Save selection
+                viewlib.save_selection(formin)
+            if not 'fromselect' in request.POST:
+                context['form'] = form = forms.SelectDocument(formin.cleaned_data, request=request)
+                return django.shortcuts.render(request, form.template, context)
+        else:
+            # from ViewDocument form, check this form first
+            context['form'] = formin = forms.ViewDocument(request.POST, request=request)
+        if not formin.is_valid():
+            return django.shortcuts.render(request, formin.template, context)
+        if '2select' in request.POST:
+            # coming from ViewDocument, change the selection criteria, go to select form
+            context['form'] = form = forms.SelectDocument(formin.cleaned_data, request=request)
+            return django.shortcuts.render(request, form.template, context)
+        if 'retransmit' in request.POST and request.user.has_perm('bots.change_mutex'):
+            # coming from ViewDocument, no reportidta
+            idta = request.POST['retransmit']
+            filereport = models.filereport.objects.get(idta=viewlib.safe_int(idta))
+            filereport.retransmit = not filereport.retransmit
+            filereport.save()
+        else:
+            # coming from ViewDocument, next page etc
+            viewlib.handlepagination(request.POST, formin.cleaned_data)
         cleaned_data = formin.cleaned_data
 
     # normal document-query with parameters
@@ -585,8 +593,6 @@ def process(request):
         # go to default process-query using these default parameters
     else:
         # request.method == 'POST'
-        if request.POST.get(IS_POPUP_VAR) == '1':
-            context['is_popup'] = True
         if '2incoming' in request.POST:
             # coming from ViewProcess, go to incoming form using same criteria
             request.POST = viewlib.changepostparameters(request.POST, soort='fromprocess')
@@ -595,32 +601,37 @@ def process(request):
             # coming from ViewProcess, go to outgoing form using same criteria
             request.POST = viewlib.changepostparameters(request.POST, soort='fromprocess')
             return outgoing(request)
-        if 'selection_name' in request.POST:
+        # is_popup
+        if request.POST.get(IS_POPUP_VAR) == '1':
+            context['is_popup'] = True
+        # selection
+        if request.POST.get('selection_name') \
+                or 'saveselection' in request.POST \
+                or 'deleteselection' in request.POST:
             # from SelectProcess form
             context['form'] = formin = forms.SelectProcess(request.POST, request=request)
             if not formin.is_valid():
                 return django.shortcuts.render(request, formin.template, context)
-            if 'save' in request.POST or request.POST.get('selection_name') \
-                    or 'deleteselection' in request.POST:
-                if 'deleteselection' in request.POST:
-                    # delete selection
-                    viewlib.delete_selection(formin)
-                else:
-                    # Save selection
-                    viewlib.save_selection(formin)
+            if 'deleteselection' in request.POST:
+                # delete selection
+                viewlib.delete_selection(formin)
+            else:
+                # Save selection
+                viewlib.save_selection(formin)
+            if not 'fromselect' in request.POST:
                 context['form'] = form = forms.SelectProcess(formin.cleaned_data, request=request)
                 return django.shortcuts.render(request, form.template, context)
-            # go to default document-query using parameters
         else:
+            # from ViewProcess form, check this form first
             context['form'] = formin = forms.ViewProcess(request.POST, request=request)
-            if not formin.is_valid():
-                return django.shortcuts.render(request, formin.template, context)
-            if '2select' in request.POST:
-                # coming from ViewProcess, change the selection criteria, go to select form
-                context['form'] = form = forms.SelectProcess(formin.cleaned_data, request=request)
-                return django.shortcuts.render(request, form.template, context)
-            # coming from ViewProcess
-            viewlib.handlepagination(request.POST, formin.cleaned_data)
+        if not formin.is_valid():
+            return django.shortcuts.render(request, formin.template, context)
+        if '2select' in request.POST:
+            # coming from ViewProcess, change the selection criteria, go to select form
+            context['form'] = form = forms.SelectProcess(formin.cleaned_data, request=request)
+            return django.shortcuts.render(request, form.template, context)
+        # coming from ViewProcess
+        viewlib.handlepagination(request.POST, formin.cleaned_data)
         cleaned_data = formin.cleaned_data
     # normal process-query with parameters
     query = models.ta.objects.filter(status=PROCESS, statust=ERROR)
@@ -707,8 +718,6 @@ def confirm(request):
         # go to default confirm-query using these default parameters
     else:
         # request.method == 'POST'
-        if request.POST.get(IS_POPUP_VAR) == '1':
-            context['is_popup'] = True
         if '2incoming' in request.POST:
             # coming from ViewConfirm, go to incoming form using same criteria
             request.POST = viewlib.changepostparameters(request.POST, soort='confirm2in')
@@ -717,23 +726,32 @@ def confirm(request):
             # coming from ViewConfirm, go to outgoing form using same criteria
             request.POST = viewlib.changepostparameters(request.POST, soort='confirm2out')
             return outgoing(request)
-        if 'selection_name' in request.POST:
+        # is_popup
+        if request.POST.get(IS_POPUP_VAR) == '1':
+            context['is_popup'] = True
+        # save/delete selection
+        if request.POST.get('selection_name') \
+                or 'saveselection' in request.POST \
+                or 'deleteselection' in request.POST:
             # from SelectConfirm form
             context['form'] = formin = forms.SelectConfirm(request.POST, request=request)
             if not formin.is_valid():
                 return django.shortcuts.render(request, formin.template, context)
-            if 'save' in request.POST or request.POST.get('selection_name') \
-                    or 'deleteselection' in request.POST:
-                if 'deleteselection' in request.POST:
-                    # delete selection
-                    viewlib.delete_selection(formin)
-                else:
-                    # Save selection
-                    viewlib.save_selection(formin)
+            if 'deleteselection' in request.POST:
+                # delete selection
+                viewlib.delete_selection(formin)
+            else:
+                # Save selection
+                viewlib.save_selection(formin)
+            if not 'fromselect' in request.POST:
                 context['form'] = form = forms.SelectConfirm(formin.cleaned_data, request=request)
                 return django.shortcuts.render(request, form.template, context)
-            # go to default document-query using parameters
-        elif 'confirm' in request.POST:
+        else:
+            context['form'] = formin = forms.ViewConfirm(request.POST, request=request)
+        if not formin.is_valid():
+            return django.shortcuts.render(request, formin.template, context)
+        # from ViewConfirm form, check this form first
+        if 'confirm' in request.POST:
             # coming ViewConfirm, using star 'Manual confirm'
             ta_object = models.ta.objects.get(idta=viewlib.safe_int(request.POST['confirm']))
             if not ta_object.confirmed and ta_object.confirmtype.startswith('ask'):
@@ -744,20 +762,12 @@ def confirm(request):
                 messages.add_message(request, messages.INFO, _('Manual confirmed.'))
             else:
                 messages.add_message(request, messages.ERROR, _('Manual confirm not possible.'))
-            # then just refresh the current view
-            context['form'] = formin = forms.ViewConfirm(request.POST, request=request)
-            if not formin.is_valid():
-                return django.shortcuts.render(request, formin.template, context)
-        else:
-            context['form'] = formin = forms.ViewConfirm(request.POST, request=request)
-            if not formin.is_valid():
-                return django.shortcuts.render(request, formin.template, context)
-            if '2select' in request.POST:
-                # coming from ViewConfirm, change the selection criteria, go to select form
-                context['form'] = form = forms.SelectConfirm(formin.cleaned_data, request=request)
-                return django.shortcuts.render(request, form.template, context)
-            # coming from ViewConfirm, next page etc
-            viewlib.handlepagination(request.POST, formin.cleaned_data)
+        if '2select' in request.POST:
+            # coming from ViewConfirm, change the selection criteria, go to select form
+            context['form'] = form = forms.SelectConfirm(formin.cleaned_data, request=request)
+            return django.shortcuts.render(request, form.template, context)
+        # coming from ViewConfirm, next page etc
+        viewlib.handlepagination(request.POST, formin.cleaned_data)
         cleaned_data = formin.cleaned_data
     # normal confirm-query with parameters
     query = models.ta.objects.filter(confirmasked=True)
