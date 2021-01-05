@@ -77,18 +77,16 @@
                 </td>
                 {% include 'bots/botstable/td_ts.html' %}
                 <td>{% include 'bots/link/filer.html' with idta=row.idta filename=row.filename %}</td>
-                <td class="nowrap">{{ row.reference }}</td>
+                <td>{% include 'bots/link/reference.html' with ta=row %}</td>
 		<td>{% if row.confirmed %}{% trans 'Confirmed' %}{% else %}{% trans 'Pending ...' %}{% endif %}</td>
                 <td>{{ row.confirmtype }}</td>
-                <td>{% if row.confirmidta > 0 %}{% include 'bots/link/filer.html' with idta=row.confirmidta %}
-                    {% elif row.confirmidta %}{% trans 'Manual confirm' %}{% endif %}
-                </td>
+                <td>{% include 'bots/link/confirmation.html' with ta=row %}</td>
                 <td class="nowrap">{{ row.editype }}</td>
                 <td class="nowrap">{{ row.messagetype }}</td>
                 {% if perms.bots.change_mutex %}
-                    <td class="nowrap">{{ row.idroute }}</td>
-                    <td class="nowrap">{{ row.fromchannel }}</td>
-                    <td class="nowrap">{{ row.tochannel }}</td>
+                    <td class="nowrap">{% include 'bots/link/change_route.html' with idroute=row.idroute %}</td>
+                    <td class="nowrap">{% include 'bots/link/change_channel.html' with channel=row.fromchannel %}</td>
+                    <td class="nowrap">{% include 'bots/link/change_channel.html' with channel=row.tochannel %}</td>
                 {% endif %}
                 <td class="nowrap">{{ row.frompartner }}</td>
                 <td class="nowrap">{{ row.topartner }}</td>

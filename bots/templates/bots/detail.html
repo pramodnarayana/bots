@@ -49,10 +49,9 @@
             <td class="nowrap phase">
             <div class="info dropright">{% include 'bots/ta_detail.html' with ta=row %}</div>
             {% include 'bots/link/inorout.html' with ta=row %}<br />
-            {% include 'bots/link/confirmation.html' with ta=row %}
+            {% include 'bots/link/confirm.html' with ta=row %}
             {% if row.confirmed %}<b>{% trans 'Confirmed' %}</b>{% endif %}
-            {% if row.confirmidta > 0 %}{% include 'bots/link/filer.html' with idta=row.confirmidta %}
-            {% elif row.confirmidta %}{% trans 'Manual confirm' %}{% endif %}
+            {% include 'bots/link/confirmation.html' with ta=row %}
             </td>
             {% if row.errortext %}<td class="nowrap{% if row.statust == 1 %} botsstatus{{ row.statust }}{% endif %}">{{ row.statust_icon }} {{ row.get_statust_display }}
             <div style="position: absolute; white-space: pre-wrap;"{% if row.statust == 1 %} class="botstrstatus{{ row.statust }}"{% endif %} id="err{{ row.idta }}">
