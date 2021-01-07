@@ -506,6 +506,9 @@ class UploadFileForm(django.forms.Form):
 
 
 class PlugoutForm(django.forms.Form):
+    action = reverse_lazy('bots:plugout')
+    template = 'bots/plugout.html'
+
     databaseconfiguration = django.forms.BooleanField(
         required=False,
         initial=True,
@@ -586,6 +589,9 @@ class PlugoutForm(django.forms.Form):
 
 
 class DeleteForm(django.forms.Form):
+    action = reverse_lazy('bots:delete')
+    template = 'bots/delete.html'
+
     delacceptance = django.forms.BooleanField(
         required=False,
         label=_('Delete transactions in acceptance testing'),

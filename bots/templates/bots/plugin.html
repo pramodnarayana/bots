@@ -6,12 +6,12 @@
 <h1>{% trans 'Read a plugin' %}</h1>
 <p>&nbsp;{% trans 'Select a plugin from your file system' %}:</p>
 <br/>
-<form action="/plugin" method="POST" enctype="multipart/form-data">{% csrf_token %}
+<form action="{% url 'bots:plugin' %}" method="POST" enctype="multipart/form-data">{% csrf_token %}
     <table>
         {{ form }}
     </table>
     <br/>&nbsp;
-    <input type="submit" name="cancel" value="{% trans 'Cancel' %}" />
-    <input type="submit" name="submit" value="{% trans 'Read' %}" />
+    {% include 'bots/button_cancel_close.html' %}
+    <input type="submit" name="submit" value="{% trans 'Read' %}">
 </form>
 {% endblock %}

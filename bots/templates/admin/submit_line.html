@@ -3,6 +3,6 @@
 
 {% block submit-row %}
 {# put buttons in reverse order that you want them to appear #}
-<input type="button" class="default" value={% if is_popup %}"{% trans 'Close' %}" onClick="window.close()"{% else %}"{% trans 'Cancel' %}" onClick="history.back()"{% endif %}>
+{% include 'bots/button_cancel_close.html' %}
 {{ block.super }}
 {% endblock %}

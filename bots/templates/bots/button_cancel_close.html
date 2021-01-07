@@ -1,0 +1,2 @@
+{% load i18n %}
+<input type="button" class="default" value={% if is_popup %}"{% trans 'Close' %}" onClick="window.close()"{% else %}"{% trans 'Cancel' %}" onClick="history.back()"{% endif %}>

@@ -964,7 +964,7 @@ def logfiler(request):
                         with open(logf) as f:
                             logdata = f.read()
                     except:
-                        logdata = _('Error reading file %s' % logf)
+                        logdata = _('Error reading file %s') % logf
                 context['logdata'] = logdata
 
             if request.GET.get('action') == 'download':
@@ -979,13 +979,14 @@ def logfiler(request):
 @login_required
 @user_passes_test(lambda u: u.is_superuser, login_url='/')
 def plugin(request):
+    """Load bots plugin"""
     if request.method == 'GET':
         form = forms.UploadFileForm()
         return django.shortcuts.render(request, 'bots/plugin.html', {'form': form})
 
     if 'submit' in request.POST:
-        form = forms.UploadFileForm(request.POST, request.FILES)
-        if form.is_valid():
+        formin = forms.UploadFileForm(request.POST, request.FILES)
+        if formin.is_valid():
             # write backup plugin first
             plugout_backup_core(request)
             # read the plugin
@@ -993,9 +994,12 @@ def plugin(request):
                 if pluglib.read_plugin(request.FILES['file'].temporary_file_path()):
                     messages.add_message(request, messages.INFO, _('Overwritten existing files.'))
             except Exception as exc:
-                notification = _('Error reading plugin: "%s".') % unicode(exc)
+                notification = _('Error reading plugin "%s": %s') % (
+                    request.FILES['file'].name, exc)
                 botsglobal.logger.error(notification)
                 messages.add_message(request, messages.ERROR, notification)
+                request.FILES['file'].close()
+                return django.shortcuts.render(request, 'bots/plugin.html', {'form': formin})
             else:
                 notification = _('Plugin "%s" is read successful.') % request.FILES['file'].name
                 botsglobal.logger.info(notification)
@@ -1099,22 +1103,23 @@ def plugout_backup_core(request):
 @login_required
 @user_passes_test(lambda u: u.is_superuser, login_url='/')
 def plugout(request):
+    """Create bots plugins."""
+    context = {}
     if request.method == 'GET':
-        form = forms.PlugoutForm()
-        return django.shortcuts.render(request, 'bots/plugout.html', {'form': form})
+        context['form'] = form = forms.PlugoutForm()
+        return django.shortcuts.render(request, form.template, context)
 
     if 'submit' in request.POST:
-        form = forms.PlugoutForm(request.POST)
-        if form.is_valid():
-            filename = botslib.join(
-                botsglobal.ini.get('directories', 'botssys'), 'plugin_temp.zip'
-            )
+        formin = forms.PlugoutForm(request.POST)
+        if formin.is_valid():
+            filename = 'plugin_bots_%s.zip' % time.strftime('%Y%m%d%H%M%S')
+            filename = botslib.join(botsglobal.ini.get('directories', 'botssys'), filename)
             botsglobal.logger.info(_('Start writing plugin "%(file)s".'), {'file': filename})
             try:
-                pluglib.make_plugin(form.cleaned_data, filename)
+                pluglib.make_plugin(formin.cleaned_data, filename)
             except botslib.PluginError as exc:
-                botsglobal.logger.error(unicode(exc))
-                messages.add_message(request, messages.ERROR, unicode(exc))
+                botsglobal.logger.error(exc)
+                messages.add_message(request, messages.ERROR, exc)
             else:
                 botsglobal.logger.info(
                     _('Plugin "%(file)s" created successful.'), {'file': filename}
@@ -1123,9 +1128,9 @@ def plugout(request):
                     open(filename, 'rb').read(), content_type='application/zip'
                 )
                 # response['Content-Length'] = os.path.getsize(filename)
-                response['Content-Disposition'] = (
-                    'attachment; filename=' + 'plugin' + time.strftime('_%Y%m%d') + '.zip'
-                )
+                response['Content-Disposition'] = 'attachment; filename=%s'
+                response['Content-Disposition'] %= os.path.basename(filename)
+                os.remove(filename)
                 return response
     return django.shortcuts.redirect('bots:home')
 

@@ -7,11 +7,11 @@
 <p>&nbsp;{% trans 'The plugin that is made will be offered to you as a download.' %}</p>
 <p>&nbsp;{% trans 'Select what you need in the plugin' %}:</p>
 <br/>
-<form action="/plugout" method="POST" enctype="multipart/form-data">{% csrf_token %}
+<form action="{{ form.action }}" method="POST" enctype="multipart/form-data">{% csrf_token %}
     <table>
         {{ form }}
     </table>
     <br/>&nbsp;
-    <input type="submit" name="submit" value="{% trans 'Make plugin' %}" />
+    <input type="submit" name="submit" value="{% trans 'Make plugin' %}">
 </form>
 {% endblock %}
