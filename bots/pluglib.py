@@ -148,9 +148,8 @@ def read_plugin(pathzipfile):
                     except:
                         pass
                 source = myzip.read(zipfileobject.filename)
-                target = open(targetpath, 'wb')
-                target.write(source)
-                target.close()
+                with open(targetpath, 'wb') as target:
+                    target.write(source)
                 botsglobal.logger.info(
                     _('        File written: "%(targetpath)s".'), {'targetpath': targetpath}
                 )
@@ -385,15 +384,15 @@ def make_index(cleaned_data, filename):
     """
     plugs = all_database2plug(cleaned_data)
     plugsasstring = make_plugs2string(plugs)
-    filehandler = codecs.open(filename, 'w', 'utf-8')
-    filehandler.write(plugsasstring)
-    filehandler.close()
+    with codecs.open(filename, 'w', 'utf-8') as filehandler:
+        filehandler.write(plugsasstring)
 
 
-def make_plugin(cleaned_data, filename):
+def make_plugin(cleaned_data, filename, plugs=None):
     pluginzipfilehandler = zipfile.ZipFile(filename, 'w', zipfile.ZIP_DEFLATED)
 
-    plugs = all_database2plug(cleaned_data)
+    if not plugs:
+        plugs = all_database2plug(cleaned_data)
     plugsasstring = make_plugs2string(plugs)
     # write index file to pluginfile
     pluginzipfilehandler.writestr('botsindex.py', plugsasstring.encode('utf-8'))
@@ -435,7 +434,12 @@ def all_database2plug(cleaned_data):
 
 def database2plug(db_table):
     """serialize database objects"""
-    plugs = serializers.serialize('python', db_table.objects.all())
+    return queryset2plug(db_table.objects.all())
+
+
+def queryset2plug(queryset):
+    """serialize django queryset"""
+    plugs = serializers.serialize('python', queryset)
     if plugs:
         app, tablename = plugs[0]['model'].split('.', 1)
         table = django.apps.apps.get_model(app, tablename)
@@ -495,7 +499,7 @@ def plugout_files(cleaned_data):
     files2return = []
     usersys = unicode(botsglobal.ini.get('directories', 'usersysabs'))
     botssys = unicode(botsglobal.ini.get('directories', 'botssys'))
-    if cleaned_data['fileconfiguration']:
+    if cleaned_data.get('fileconfiguration'):
         # gather from usersys
         files2return.extend(plugout_files_bydir(usersys, 'usersys'))
         if not cleaned_data['charset']:
@@ -508,25 +512,25 @@ def plugout_files(cleaned_data):
                 except ValueError:
                     pass
     else:
-        if cleaned_data['charset']:
+        if cleaned_data.get('charset'):
             # if edifact charsets are not needed:
             # remove them (are included in default bots installation).
             files2return.extend(
                 plugout_files_bydir(os.path.join(usersys, 'charsets'), 'usersys/charsets')
             )
-    if cleaned_data['config']:
+    if cleaned_data.get('config'):
         config = botsglobal.ini.get('directories', 'config')
         files2return.extend(plugout_files_bydir(config, 'config'))
-    if cleaned_data['data']:
+    if cleaned_data.get('data'):
         data = botsglobal.ini.get('directories', 'data')
         files2return.extend(plugout_files_bydir(data, 'botssys/data'))
-    if cleaned_data['database']:
+    if cleaned_data.get('database'):
         files2return.extend(
             plugout_files_bydir(os.path.join(botssys, 'sqlitedb'), 'botssys/sqlitedb.copy')
         )  # yeah...readign a plugin with a new database will cause a crash...do this manually...
-    if cleaned_data['infiles']:
+    if cleaned_data.get('infiles'):
         files2return.extend(plugout_files_bydir(os.path.join(botssys, 'infile'), 'botssys/infile'))
-    if cleaned_data['logfiles']:
+    if cleaned_data.get('logfiles'):
         log_file = botsglobal.ini.get('directories', 'logging')
         files2return.extend(plugout_files_bydir(log_file, 'botssys/logging'))
     return files2return

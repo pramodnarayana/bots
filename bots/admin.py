@@ -1,17 +1,23 @@
 """Bots configuration for django's admin site."""
 from __future__ import unicode_literals
 
+import os
+import time
+
 from django.contrib import admin
 from django.contrib.auth.admin import UserAdmin
 from django.contrib.auth.models import User
+from django.contrib import messages
 from django import forms
-from django.forms import utils as django_forms_util
+import django.forms.utils
 from django.utils.safestring import mark_safe
 from django.utils.translation import gettext as _
 
 # bots-modules
 from . import botsglobal
+from . import botslib
 from . import models
+from . import pluglib
 from .models import reverse_lazy
 
 
@@ -31,6 +37,35 @@ def admin_link(obj):
         })
 
 
+def make_plugin(cls, request, queryset):
+    """Make a Bots plugin with selected entries."""
+    obj = queryset.first()
+    filename = 'plugin_%s_%s_%s.zip' % (
+        obj._meta.app_label, obj._meta.model_name, time.strftime('%Y%m%d%H%M%S'))
+    filename = botslib.join(botsglobal.ini.get('directories', 'botssys'), filename)
+    botsglobal.logger.info(_('Start writing plugin "%(file)s".'), {'file': filename})
+    try:
+        pluglib.make_plugin({}, filename, pluglib.queryset2plug(queryset))
+    except botslib.PluginError as exc:
+        botsglobal.logger.error(exc)
+        messages.add_message(request, messages.ERROR, exc)
+    else:
+        botsglobal.logger.info(
+            _('Plugin "%(file)s" created successful.'), {'file': filename}
+        )
+        response = django.http.HttpResponse(
+            open(filename, 'rb').read(), content_type='application/zip'
+        )
+        # response['Content-Length'] = os.path.getsize(filename)
+        response['Content-Disposition'] = 'attachment; filename=%s' % os.path.basename(filename)
+        os.remove(filename)
+        return response
+
+
+make_plugin.short_description = _('Make bots plugin with selected entries')
+make_plugin.allowed_permissions = ('make_plugin',)
+
+
 class BotsAdmin(admin.ModelAdmin):
     """all classes in this module are sub-classed from BotsAdmin."""
     list_per_page = 30
@@ -44,7 +79,7 @@ class BotsAdmin(admin.ModelAdmin):
     class Media:
         js = ('js/bots.js',)
 
-    def activate(self, request, queryset):
+    def activate(self, cls, request, queryset, *args, **kwargs):
         """handles the admin 'activate' action."""
         # much faster: queryset.update(active=not F('active'))
         # but negation of F() object is not yet supported in django (20140307)
@@ -53,6 +88,18 @@ class BotsAdmin(admin.ModelAdmin):
             obj.save()
 
     activate.short_description = _('activate/de-activate')
+
+    def has_make_plugin_permission(self, request):
+        return request.user.is_superuser
+
+    def get_actions(self, request):
+        actions = super().get_actions(request)
+        if request.user.is_superuser:
+            actions['make_plugin'] = (make_plugin, 'make_plugin', make_plugin.short_description)
+        if 'active' in self.list_display:
+            actions['activate'] = (self.activate, 'activate', self.activate.short_description)
+        # messages.add_message(request, messages.DEBUG, 'actions: %s' % actions)
+        return actions
 
 
 # *************************************************************************************************
@@ -238,27 +285,27 @@ class ConfirmruleAdminForm(forms.ModelForm):
         ruletype = self.cleaned_data.get('ruletype')
         if ruletype == 'route':
             if not self.cleaned_data.get('idroute'):
-                raise django_forms_util.ValidationError(
+                raise django.forms.utils.ValidationError(
                     _('For ruletype "route" it is required to indicate a route.')
                 )
         elif ruletype == 'channel':
             if not self.cleaned_data.get('idchannel'):
-                raise django_forms_util.ValidationError(
+                raise django.forms.utils.ValidationError(
                     _('For ruletype "channel" it is required to indicate a channel.')
                 )
         elif ruletype == 'frompartner':
             if not self.cleaned_data.get('frompartner'):
-                raise django_forms_util.ValidationError(
+                raise django.forms.utils.ValidationError(
                     _('For ruletype "frompartner" it is required to indicate a frompartner.')
                 )
         elif ruletype == 'topartner':
             if not self.cleaned_data.get('topartner'):
-                raise django_forms_util.ValidationError(
+                raise django.forms.utils.ValidationError(
                     _('For ruletype "topartner" it is required to indicate a topartner.')
                 )
         elif ruletype == 'messagetype':
             if not self.cleaned_data.get('messagetype'):
-                raise django_forms_util.ValidationError(
+                raise django.forms.utils.ValidationError(
                     _('For ruletype "messagetype" it is required to indicate a messagetype.')
                 )
         return self.cleaned_data
@@ -266,7 +313,6 @@ class ConfirmruleAdminForm(forms.ModelForm):
 
 @admin.register(models.confirmrule)
 class ConfirmruleAdmin(BotsAdmin):
-    actions = ('activate',)
     form = ConfirmruleAdminForm
     list_display = (
         'active',
@@ -323,7 +369,6 @@ class MailInline(admin.TabularInline):
 
 @admin.register(models.partner)
 class PartnerAdmin(BotsAdmin):
-    actions = ('activate',)
     filter_horizontal = ('group',)
     inlines = (MailInline,)
     list_display = (
@@ -416,7 +461,6 @@ class PartnerAdmin(BotsAdmin):
 
 @admin.register(models.partnergroep)
 class PartnerGroepAdmin(BotsAdmin):
-    actions = ('activate',)
     # inlines = [PartnerInline,]
     # exclude = ('group',)
     list_display = ('active', 'idpartner', 'name', 'startdate', 'enddate')
@@ -443,7 +487,7 @@ class RouteAdminForm(forms.ModelForm):
         super(RouteAdminForm, self).clean()
         if self.cleaned_data.get('fromchannel') and self.cleaned_data.get('translateind') != 2 \
             and (not self.cleaned_data.get('fromeditype') or not self.cleaned_data.get('frommessagetype')):
-            raise django_forms_util.ValidationError(
+            raise django.forms.utils.ValidationError(
                 _('When using an inchannel and not pass-through, both "fromeditype" and "frommessagetype" are required.')
             )
         return self.cleaned_data
@@ -451,7 +495,6 @@ class RouteAdminForm(forms.ModelForm):
 
 @admin.register(models.routes)
 class RoutesAdmin(BotsAdmin):
-    actions = ('activate',)
     form = RouteAdminForm
     list_display = (
         'active',
@@ -578,7 +621,7 @@ class TranslateAdminForm(forms.ModelForm):
             topartner=self.cleaned_data.get('topartner'),
         )
         if blub and (self.instance.pk is None or self.instance.pk != blub[0].id):
-            raise django_forms_util.ValidationError(
+            raise django.forms.utils.ValidationError(
                 _('Combination of fromeditype, frommessagetype, alt, frompartner, topartner already exists.')
             )
         return self.cleaned_data
@@ -586,7 +629,6 @@ class TranslateAdminForm(forms.ModelForm):
 
 @admin.register(models.translate)
 class TranslateAdmin(BotsAdmin):
-    actions = ('activate',)
     form = TranslateAdminForm
     list_display = (
         'active',
