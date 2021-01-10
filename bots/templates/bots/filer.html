@@ -56,9 +56,8 @@ pre {
     <tr>
     <td><input type="button" class="pad8" onclick="window.close();" title="{% trans 'Close window' %}" value="{% trans 'Close' %}"></td>
     <td  width="30px" align="center">{% if ta.has_previous %}<a class="button pad8 padnav" href="{% url 'bots:filer' %}/?action=previous{% if display %}&amp;display={{ display }}{% endif %}&amp;idta={{ ta.idta }}" title="{% trans 'Previous' %}">&lt;</a>{% endif %}</td>
-    <td width="125px" align="center" class="botsstatus{{ ta.statust }} phase">
+    <td width="125px" align="center" class="botsstatus{{ ta.statust }}">
         {% include 'bots/link/inorout.html' with class=" pad8" %}
-	<div class="info" align="center">{% include 'bots/ta_detail.html' %}</div>
     </td>
     <td width="30px" align="center">{% if ta.has_next %}<a class="button pad8 padnav" href="{% url 'bots:filer' %}/?action=next{% if display %}&amp;display={{ display }}{% endif %}&amp;idta={{ ta.idta }}" title="{% trans 'Next' %}">&gt;</a>{% endif %}</td>
     <td title="Content-Type: {{ ta.contenttype }}">{% if ta.contenttype == 'text/html' %}
@@ -67,7 +66,10 @@ pre {
     {% endif %}
     {% else %}{{ ta.contenttype }}{% endif %}
     </td>
-    {% if perms.bots.view_ta %}<td>{% include 'bots/link/detail.html' %}</td>{% endif %}
+    {% if perms.bots.view_ta %}<td class="phase">
+        {% include 'bots/link/detail.html' %}
+        <div class="info" align="center">{% include 'bots/ta_detail.html' %}</div>
+    </td>{% endif %}
     {% if ta.has_file %}<td align="center"><a class="button pad8" href="{% url 'bots:filer' %}/?action=downl&amp;idta={{ ta.idta }}">{% trans 'Download' %}</a></td>{% endif %}
     {% if ta.reference %}<td title="{% trans 'reference' %}: {{ ta.reference }}">{% include 'bots/link/reference.html' %}</td>{% endif %}
     </tr>
