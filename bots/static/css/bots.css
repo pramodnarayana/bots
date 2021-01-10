@@ -235,8 +235,8 @@ div.fielddown:hover,
 input.filteredfield {
     font-size: 12px;
     padding: 6px;
-    background-color: rgba(0,0,0,0.6);
-    color: #fff;
+    background-color: rgba(0,0,0,0.6) !important;
+    color: #fff !important;
 }
 input.filteredfield:hover {
     background-color: rgba(180,180,180,0.6);

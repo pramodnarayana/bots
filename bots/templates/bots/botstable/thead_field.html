@@ -1,7 +1,7 @@
 {% load i18n %}
 <th id="th_{{ field.name }}" class="pad0">
     {% if show_field != False %}<div class="fielddown pad5">{% endif %}
-    <button class="botsheader" type="submit" name="order" value="{{ field.name }}" title="{% trans 'Sort by' %} {{ field.name }}">{{ field.label }}</button>
+    <button class="botsheader" type="submit" name="order" value="{{ field.name }}" title="{% trans 'Sort by' %} {{ field.label|default:field.name }}">{{ field.label|default:field.name }}</button>
     {% if show_field != False %}<ul>
         <li>{{ field }}</li>
     </ul>
