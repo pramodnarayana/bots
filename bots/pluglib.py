@@ -388,11 +388,9 @@ def make_index(cleaned_data, filename):
         filehandler.write(plugsasstring)
 
 
-def make_plugin(cleaned_data, filename, plugs=None):
+def make_plugin(cleaned_data, filename):
     pluginzipfilehandler = zipfile.ZipFile(filename, 'w', zipfile.ZIP_DEFLATED)
-
-    if not plugs:
-        plugs = all_database2plug(cleaned_data)
+    plugs = all_database2plug(cleaned_data)
     plugsasstring = make_plugs2string(plugs)
     # write index file to pluginfile
     pluginzipfilehandler.writestr('botsindex.py', plugsasstring.encode('utf-8'))
@@ -409,7 +407,9 @@ def make_plugin(cleaned_data, filename, plugs=None):
 def all_database2plug(cleaned_data):
     """get all database objects, serialize these (to dict), adapt."""
     plugs = []
-    if cleaned_data['databaseconfiguration']:
+    if cleaned_data.get('queryset'):
+        plugs += queryset2plug(cleaned_data['queryset'])
+    if cleaned_data.get('databaseconfiguration'):
         plugs += (
             database2plug(models.channel)
             + database2plug(models.partner)
@@ -418,9 +418,9 @@ def all_database2plug(cleaned_data):
             + database2plug(models.routes)
             + database2plug(models.confirmrule)
         )
-    if cleaned_data['umlists']:
+    if cleaned_data.get('umlists'):
         plugs += database2plug(models.ccodetrigger) + database2plug(models.ccode)
-    if cleaned_data['databasetransactions']:
+    if cleaned_data.get('databasetransactions'):
         # list(models.persist.objects.all()) + \  # should persist object alos be included?
         plugs += (
             database2plug(models.uniek)
@@ -502,7 +502,7 @@ def plugout_files(cleaned_data):
     if cleaned_data.get('fileconfiguration'):
         # gather from usersys
         files2return.extend(plugout_files_bydir(usersys, 'usersys'))
-        if not cleaned_data['charset']:
+        if not cleaned_data.get('charset'):
             # if edifact charsets are not needed: remove them (are included in default bots installation).
             charsetdirs = plugout_files_bydir(os.path.join(usersys, 'charsets'), 'usersys/charsets')
             for charset in charsetdirs:

@@ -45,7 +45,7 @@ def make_plugin(cls, request, queryset):
     filename = botslib.join(botsglobal.ini.get('directories', 'botssys'), filename)
     botsglobal.logger.info(_('Start writing plugin "%(file)s".'), {'file': filename})
     try:
-        pluglib.make_plugin({}, filename, pluglib.queryset2plug(queryset))
+        pluglib.make_plugin({'queryset': queryset}, filename)
     except botslib.PluginError as exc:
         botsglobal.logger.error(exc)
         messages.add_message(request, messages.ERROR, exc)
