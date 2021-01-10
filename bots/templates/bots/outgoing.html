@@ -20,17 +20,18 @@
     {% if perms.bots.change_mutex %}
         <input type="submit" name="resendall" value="{% trans 'Resend All' %}" />
     {% endif %}
-    {{ form.lastrun }} {{ form.lastrun.label }}
+    <span{% if form.lastrun.value %} class="filteredfield"{% endif %}>{{ form.lastrun }} {{ form.lastrun.label }}</span>
     {% for hidden in form.hidden_fields %}
         {{ hidden }}
     {% endfor %}
     {% if perms.bots.change_mutex %}
         <span{% if form.errortext.value %} class="filteredfield"{% endif %}>{{ form.errortext }}
-        <input type="submit" class="pad6" value="▸" />{% include 'bots/botstable/clear_field.html' with field=form.errortext %}</span>
+        <input type="submit" class="pad6" value="▸">{% include 'bots/botstable/clear_field.html' with field=form.errortext %}</span>
     {% else %}
         {% include 'bots/botstable/hidden_field.html' with field=form.errortext %}
         {% include 'bots/botstable/hidden_field.html' with field=form.idroute %}
         {% include 'bots/botstable/hidden_field.html' with field=form.tochannel %}
+        {% include 'bots/botstable/hidden_field.html' with field=form.retransmit %}
     {% endif %}
     {{ form.errors }}
     <table id="botstable">
@@ -39,11 +40,11 @@
                 {% include 'bots/botstable/thead_field.html' with field=form.idta %}
                 {% include 'bots/botstable/thead_field.html' with field=form.statust %}
                 {% if perms.bots.change_mutex %}
-                    <th id="th_retransmit"><button class="botsheader" type="submit" name="order" value="retransmit" title="{% trans 'Resend' %}">Re*</button></th>
+                    <th id="th_retransmit"><button class="botsheader" type="submit" name="order" value="retransmit" title="{% trans 'Sort by' %} {{ form.retransmit.label }}">Re*</button></th>
                 {% endif %}
-                <th id="th_ts"><button class="botsheader" type="submit" name="order" value="ts">{% trans 'Date/time' %}</button></th>
+		<th id="th_ts"><button class="botsheader" type="submit" name="order" value="ts" title="{% trans 'Sort by' %} {% trans 'Date/time' %}">{% trans 'Date/time' %}</button></th>
                 <th id="th_numberofresends"><button class="botsheader" type="submit" name="order" value="numberofresends">{% trans '#send' %}</button></th>
-                <th id="th_filename"><button class="botsheader" type="submit" name="order" value="filename">{% trans 'OutFile' %}</button></th>
+                <th id="th_filename"><button class="botsheader" type="submit" name="order" value="filename" title="{% trans 'Sort by' %} {% trans 'OutFile' %}">{% trans 'OutFile' %}</button></th>
                 <th id="th_nrmessages"><button class="botsheader" type="submit" name="order" value="nrmessages">{% trans '#mes' %}</button></th>
                 {% include 'bots/botstable/thead_field.html' with field=form.editype %}
                 {% include 'bots/botstable/thead_field.html' with field=form.messagetype %}
@@ -53,7 +54,7 @@
                 {% endif %}
                 {% include 'bots/botstable/thead_field.html' with field=form.frompartner %}
                 {% include 'bots/botstable/thead_field.html' with field=form.topartner %}
-                <th id="th_reference"><button class="botsheader" type="submit" name="order" value="reference">{% trans 'Reference' %}</button></th>
+                <th id="th_reference"><button class="botsheader" type="submit" name="order" value="reference" title="{% trans 'Sort by' %} {% trans 'Reference' %}">{% trans 'Reference' %}</button></th>
                 <th id="th_charset"><button class="botsheader" type="submit" name="order" value="charset">{% trans 'Charset' %}</button></th>
                 <th id="th_contenttype"><button class="botsheader" type="submit" name="order" value="contenttype">{% trans 'Contenttype' %}</button></th>
                 <th id="th_testindicator"><button class="botsheader" type="submit" name="order" value="testindicator">{% trans 'Test' %}</button></th>
@@ -61,7 +62,7 @@
             <tr class="nowrap">
                 {% include 'bots/botstable/thead_filtered.html' with field=form.idta %}
                 {% include 'bots/botstable/thead_filtered.html' with field=form.statust get_field_display=True numeric_choices=True class='center' %}
-                {% if perms.bots.change_mutex %}<th></th>{% endif %}
+                {% if perms.bots.change_mutex %}{% include 'bots/botstable/thead_checkbox.html' with field=form.retransmit %}{% endif %}
                 {% include 'bots/botstable/thead_datefields.html' %}
                 <th></th>
                 {% include 'bots/botstable/thead_textfield.html' with field=form.filename %}
@@ -88,7 +89,7 @@
                     {% if perms.bots.view_ta %}<a href="{% url 'bots:detail' %}/?outidta={{ row.idta }}" name="bots_detail_{{ row.idta }}" onclick="return popup(this, 1200, 600, '&_popup=1')" title="Bots {% trans 'details' %}: {{ row.idta }}"><input type="button" value="{{ row.idta }}" class="pad10"></a>{% else %}<input type="button" value="{{ row.idta }}" class="pad10">{% endif %}
                     <ul>
                     {% if perms.bots.change_mutex %}
-                        <li><button class="botsheader" type="submit" name="retransmit" value="{{ row.idta }}">{% trans 'Resend' %}</button></li>
+                        <li><button class="botsheader" type="submit" name="resend" value="{{ row.idta }}">{% trans 'Resend' %}</button></li>
                         {% if row.statust == 1 %}<li><button class="botsheader" type="submit" name="noautomaticretry" value="{{ row.idta }}" >{% trans 'No automatic retry' %}</button></li>{% endif %}
                     {% endif %}
 		    {% comment %}{# Delete only incoming filereport, not outgoing ta here #}

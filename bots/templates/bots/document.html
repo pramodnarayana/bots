@@ -14,7 +14,7 @@
     {% include 'bots/button_back_close.html' %}
     {% include "bots/selector.html" %}
     <input type="submit" name="2select" value="{% trans 'Change selection' %}" />
-    {{ form.lastrun }} {{ form.lastrun.label }}
+    <span{% if form.lastrun.value %} class="filteredfield"{% endif %}>{{ form.lastrun }} {{ form.lastrun.label }}</span>
     {% for hidden in form.hidden_fields %}
         {{ hidden }}
     {% endfor %}
@@ -73,7 +73,7 @@
 		      {% else %}<input type="button" value="{{ row.get_status_display }}" class="pad4">{% endif %}
                         <ul>
                             {% if row.status == 320 and perms.bots.change_mutex %}{# document-in #}
-                                <li><button class="botsheader" type="submit" name="retransmit" value="{{ row.idta }}" >{% trans 'Rereceive' %}</button></li>
+                                <li><button class="botsheader" type="submit" name="rereceive" value="{{ row.idta }}" >{% trans 'Rereceive' %}</button></li>
                             {% elif row.status == 330 %}{# document-out #}
                             {% endif %}
                         </ul>

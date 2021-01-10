@@ -202,6 +202,7 @@ class IncomingForm(BotsForm):
         widget=django.forms.Textarea(),
     )
     lastrun = django.forms.BooleanField(required=False, initial=False)
+    retransmit = django.forms.BooleanField(required=False, initial=False, label=_('ReReceive'))
 
     infilename.widget.attrs.update(
         placeholder=_('Incoming filename'),
@@ -245,7 +246,8 @@ class ViewIncoming(View, IncomingForm):
         super(ViewIncoming, self).__init__(*args, **kwargs)
         for field in [
                 'statust', 'idroute', 'fromchannel', 'tochannel', 'frompartner', 'topartner',
-                'ineditype', 'inmessagetype', 'outeditype', 'outmessagetype', 'lastrun']:
+                'ineditype', 'inmessagetype', 'outeditype', 'outmessagetype',
+                'retransmit', 'lastrun']:
             self.fields[field].widget.attrs = {'onchange': 'this.form.submit();'}
 
 
@@ -344,6 +346,7 @@ class OutgoingForm(BotsForm):
         widget=django.forms.Textarea(),
     )
     lastrun = django.forms.BooleanField(required=False, initial=False)
+    retransmit = django.forms.BooleanField(required=False, initial=False, label=_('Resend'))
 
     filename.widget.attrs.update(
         placeholder=_('Enter filename'),
@@ -384,7 +387,7 @@ class ViewOutgoing(View, OutgoingForm):
         super(ViewOutgoing, self).__init__(*args, **kwargs)
         for field in [
                 'statust', 'idroute', 'tochannel', 'frompartner', 'topartner',
-                'editype', 'messagetype', 'lastrun']:
+                'editype', 'messagetype', 'retransmit', 'lastrun']:
             self.fields[field].widget.attrs = {'onchange': 'this.form.submit();'}
 
 

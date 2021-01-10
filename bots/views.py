@@ -290,19 +290,19 @@ def incoming(request):
             if request.user.has_perm('bots.delete_filereport'):
                 idta = viewlib.safe_int(request.POST['delete'])
                 # delete from filereport
-                models.filereport.objects.filter(idta=idta).delete()
+                get_object_or_404(models.filereport, idta=idta).delete()
                 # get ta_object
-                ta_object = models.ta.objects.get(idta=idta)
+                ta_object = get_object_or_404(models.ta, idta=idta)
                 # delete as much as possible in ta table
                 viewlib.delete_from_ta(ta_object)
             else:
                 notification = _('No rights for this operation.')
                 botsglobal.logger.info(notification)
                 messages.add_message(request, messages.ERROR, notification)
-        elif 'retransmit' in request.POST:
+        elif 'rereceive' in request.POST and request.user.has_perm('bots.change_mutex'):
             # from ViewIncoming form using star rereceive
-            idta = request.POST['retransmit']
-            filereport = models.filereport.objects.get(idta=viewlib.safe_int(idta))
+            idta = request.POST['rereceive']
+            filereport = get_object_or_404(models.filereport, idta=viewlib.safe_int(idta))
             if filereport.fromchannel:
                 # for resend files fromchannel has no value.
                 # (do not rereceive resend items)
@@ -416,9 +416,9 @@ def outgoing(request):
             # from ViewOutgoing form using button change selection
             context['form'] = form = forms.SelectOutgoing(formin.cleaned_data, request=request)
             return django.shortcuts.render(request, form.template, context)
-        if 'retransmit' in request.POST and request.user.has_perm('bots.change_mutex'):
+        if 'resend' in request.POST and request.user.has_perm('bots.change_mutex'):
             # from ViewOutgoing form using star resend
-            ta_object = models.ta.objects.get(idta=viewlib.safe_int(request.POST['retransmit']))
+            ta_object = get_object_or_404(models.ta, idta=viewlib.safe_int(request.POST['resend']))
             if ta_object.statust != RESEND:
                 # can only resend last file
                 ta_object.retransmit = not ta_object.retransmit
@@ -435,9 +435,7 @@ def outgoing(request):
                     outgoingfile.save()
         elif 'noautomaticretry' in request.POST and request.user.has_perm('bots.change_mutex'):
             # from ViewOutgoing form using star 'no automaticretry'
-            ta_object = models.ta.objects.get(
-                idta=viewlib.safe_int(request.POST['noautomaticretry'])
-            )
+            ta_object = get_object_or_404(models.ta, idta=viewlib.safe_int(request.POST['noautomaticretry']))
             if ta_object.statust == ERROR:
                 ta_object.statust = NO_RETRY
                 ta_object.save()
@@ -525,12 +523,14 @@ def document(request):
             # coming from ViewDocument, change the selection criteria, go to select form
             context['form'] = form = forms.SelectDocument(formin.cleaned_data, request=request)
             return django.shortcuts.render(request, form.template, context)
-        if 'retransmit' in request.POST and request.user.has_perm('bots.change_mutex'):
+        if 'rereceive' in request.POST and request.user.has_perm('bots.change_mutex'):
             # coming from ViewDocument, no reportidta
-            idta = request.POST['retransmit']
-            filereport = models.filereport.objects.get(idta=viewlib.safe_int(idta))
-            filereport.retransmit = not filereport.retransmit
-            filereport.save()
+            idta = request.POST['rereceive']
+            rootta = viewlib.django_trace_origin(viewlib.safe_int(idta), {'status': EXTERNIN})
+            if rootta:
+                filereport = get_object_or_404(models.filereport, idta=rootta[0].idta)
+                filereport.retransmit = not filereport.retransmit
+                filereport.save()
         else:
             # coming from ViewDocument, next page etc
             viewlib.handlepagination(request.POST, formin.cleaned_data)
@@ -753,7 +753,7 @@ def confirm(request):
         # from ViewConfirm form, check this form first
         if 'confirm' in request.POST:
             # coming ViewConfirm, using star 'Manual confirm'
-            ta_object = models.ta.objects.get(idta=viewlib.safe_int(request.POST['confirm']))
+            ta_object = get_object_or_404(models.ta, idta=viewlib.safe_int(request.POST['confirm']))
             if not ta_object.confirmed and ta_object.confirmtype.startswith('ask'):
                 ta_object.confirmed = True
                 # to indicate a manual confirmation

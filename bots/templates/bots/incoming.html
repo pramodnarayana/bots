@@ -20,7 +20,7 @@
     {% if perms.bots.change_mutex %}
         <input type="submit" name="rereceiveall" value="{% trans 'Rereceive All' %}" />
     {% endif %}
-    {{ form.lastrun }} {{ form.lastrun.label }}
+    <span{% if form.lastrun.value %} class="filteredfield"{% endif %}>{{ form.lastrun }} {{ form.lastrun.label }}</span>
     {% for hidden in form.hidden_fields %}
         {{ hidden }}
     {% endfor %}
@@ -32,6 +32,7 @@
         {% include 'bots/botstable/hidden_field.html' with field=form.idroute %}
         {% include 'bots/botstable/hidden_field.html' with field=form.fromchannel %}
         {% include 'bots/botstable/hidden_field.html' with field=form.tochannel %}
+        {% include 'bots/botstable/hidden_field.html' with field=form.retransmit %}
     {% endif %}
     {{ form.errors }}
     <div>
@@ -41,9 +42,9 @@
                 {% include 'bots/botstable/thead_field.html' with field=form.idta %}
                 {% include 'bots/botstable/thead_field.html' with field=form.statust %}
                 {% if perms.bots.change_mutex %}
-                    <th id="th_retransmit"><button class="botsheader" type="submit" name="order" value="retransmit" title="{% trans 'ReReceive' %}">Re*</button></th>
+                <th id="th_retransmit"><button class="botsheader" type="submit" name="order" value="retransmit" title="{% trans 'Sort by' %} {{ form.retransmit.label }}">Re*</button></th>
                 {% endif %}
-                <th id="th_ts"><button class="botsheader" type="submit" name="order" value="ts">{% trans 'Date/time' %}</button></th>
+                <th id="th_ts"><button class="botsheader" type="submit" name="order" value="ts" title="{% trans 'Sort by' %} {% trans 'Date/time' %}">{% trans 'Date/time' %}</button></th>
                 {% if perms.bots.change_mutex %}
                     {% include 'bots/botstable/thead_field.html' with field=form.idroute %}
                     {% include 'bots/botstable/thead_field.html' with field=form.fromchannel %}
@@ -54,7 +55,7 @@
                 {% include 'bots/botstable/thead_field.html' with field=form.frompartner %}
                 <th id="th_nrmessages"><button class="botsheader" type="submit" name="order" value="nrmessages">{% trans '#mes' %}</button></th>
                 <th id="th_filesize"><button class="botsheader" type="submit" name="order" value="filesize">{% trans 'Size' %}</button></th>
-                {% if perms.change_mutex %}
+                {% if perms.bots.change_mutex %}
                     {% include 'bots/botstable/thead_field.html' with field=form.tochannel %}
                 {% endif %}
                 <th id="th_outfilename"><button class="botsheader" type="submit" name="order" value="outfilename">{% trans 'OutFile' %}</button></th>
@@ -68,7 +69,7 @@
             <tr class="nowrap">
                 {% include 'bots/botstable/thead_filtered.html' with field=form.idta %}
                 {% include 'bots/botstable/thead_filtered.html' with field=form.statust get_field_display=True numeric_choices=True class='center' %}
-                {% if perms.bots.change_mutex %}<th></th>{% endif %}
+                {% if perms.bots.change_mutex %}{% include 'bots/botstable/thead_checkbox.html' with field=form.retransmit %}{% endif %}
                 {% include 'bots/botstable/thead_datefields.html' %}
                 {% if perms.bots.change_mutex %}
                     {% include 'bots/botstable/thead_filtered.html' with field=form.idroute %}
@@ -98,7 +99,7 @@
                     {% if perms.bots.view_ta %}<a href="{% url 'bots:detail' %}/?inidta={{ row.idta }}" name="bots_detail_{{ row.idta }}" onclick="return popup(this, 1200, 600, '&_popup=1')" title="Bots {% trans 'details' %}: {{ row.idta }}"><input type="button" value="{{ row.idta }}" class="pad10"></a>{% else %}<input type="button" value="{{ row.idta }}" class="pad10">{% endif %}
                     <ul>
                     {% if perms.bots.change_mutex %}
-                        <li><button class="botsheader" type="submit" name="retransmit" value="{{ row.idta }}">{% trans 'Rereceive' %}</button></li>
+                        <li><button class="botsheader" type="submit" name="rereceive" value="{{ row.idta }}">{% trans 'Rereceive' %}</button></li>
                     {% endif %}
                     {% if perms.bots.delete_filereport %}
                         <li class="p0"><button class="botsheader" type="submit" name="delete" value="{{ row.idta }}">{% trans 'Delete file' %}</button></li>
