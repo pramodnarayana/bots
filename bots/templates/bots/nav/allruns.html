@@ -5,6 +5,7 @@
     <li><a href="{% url 'bots:reports' %}/?lastrun=0">{% trans 'Report (per run)' %}{% if not bots_touchscreen %} *{% endif %}</a></li>
     <li><a href="{% url 'bots:reports' %}/?select">{% trans 'Select report' %}</a></li>
 {% else %}<a>{% trans 'All runs' %}</a>
+<ul>
 {% endif %}
     <li><hr/></li>
     <li><a href="{% url 'bots:confirm' %}">{% trans 'Confirmations' %}</a></li>
