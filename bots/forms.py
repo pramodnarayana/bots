@@ -129,7 +129,6 @@ class View(BotsForm):
 
 
 class ReportsForm(BotsForm):
-    related_view = 'reports'
     action = reverse_lazy('bots:reports')
 
     status = django.forms.ChoiceField(
@@ -171,7 +170,6 @@ class ViewReports(View, ReportsForm):
 
 
 class IncomingForm(BotsForm):
-    related_view = 'incoming'
     action = reverse_lazy('bots:incoming')
 
     statust = django.forms.ChoiceField(
@@ -252,7 +250,6 @@ class ViewIncoming(View, IncomingForm):
 
 
 class DocumentForm(BotsForm):
-    related_view = 'document'
     action = reverse_lazy('bots:document')
 
     status = django.forms.TypedChoiceField(
@@ -315,7 +312,6 @@ class ViewDocument(View, DocumentForm):
 
 class OutgoingForm(BotsForm):
     action = reverse_lazy('bots:outgoing')
-    related_view = 'outgoing'
 
     statust = django.forms.ChoiceField(
         choices=[
@@ -392,7 +388,6 @@ class ViewOutgoing(View, OutgoingForm):
 
 
 class ProcessForm(BotsForm):
-    related_view = 'process'
     action = reverse_lazy('bots:process')
 
     idroute = django.forms.ChoiceField(choices=[], required=False, initial='', label=_('Route'))
@@ -432,7 +427,6 @@ class ViewProcess(View, ProcessForm):
 
 
 class ConfirmForm(BotsForm):
-    related_view = 'confirm'
     action = reverse_lazy('bots:confirm')
 
     confirmtype = django.forms.ChoiceField(

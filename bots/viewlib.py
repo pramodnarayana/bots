@@ -25,7 +25,7 @@ def get_selection_dir(form):
     return os.path.join(
         botsglobal.ini.get('directories', 'selections'),
         str(form.request.user.id),
-        form.related_view,
+        form.action.split('/')[-1],
     )
 
 
@@ -78,7 +78,7 @@ def load_selection(request, form, selection='default'):
         selection_path = os.path.join(
             botsglobal.ini.get('directories', 'selections'),
             str(request.user.id),
-            form.related_view,
+            form.action.split('/')[-1],
             selection,
         )
         if os.path.isfile(selection_path):
