@@ -283,7 +283,7 @@ def read_index2database(orgpluglist):
         for key in list(plug.keys()):
             try:
                 table._meta.get_field(key)
-            except django.db.models.fields.FieldDoesNotExist:
+            except django.core.exceptions.FieldDoesNotExist:
                 del plug[key]
 
         # get key(s), put in dict 'sleutel'
@@ -404,11 +404,208 @@ def make_plugin(cleaned_data, filename):
     pluginzipfilehandler.close()
 
 
+def file4plugout(filename, plugdir, files2return=[]):
+    if not os.path.isfile(filename):
+        return
+    file2add = [filename, os.path.join(plugdir, os.path.basename(filename))]
+    if file2add not in files2return:
+        files2return.append(file2add)
+        return file2add
+
+
+def get_imported_files(pyfile):
+    """return list of local python files imported"""
+    imported_files = []
+    with open(pyfile, 'r') as pyfil:
+        for line in pyfil.readlines():
+            module = None
+            if 'from .' in line:
+                module = line.split('from .')[1].split(' ')[0].split('.')[0]
+            elif 'import .' in line:
+                module = line.split('import .')[1].split(' ')[0].split('.')[0]
+            if module:
+                modulefile = os.path.join(os.path.dirname(pyfile), '%s.py' % module)
+                if os.path.isfile(modulefile):
+                    imported_files.append(modulefile)
+                    imported_files.extend(get_imported_files(modulefile))
+    return imported_files
+
+
+def add_translate_grammarsfiles(translate, files2return=[]):
+    """Return list of grammars files"""
+    usersys = botsglobal.ini.get('directories', 'usersysabs')
+    # Grammar files
+    if translate.fromeditype not in ['edifact', 'x12']:
+        # Find incoming grammar file
+        grammarin = os.path.join(
+            usersys, 'grammars', translate.fromeditype,
+            '%s.py' % translate.frommessagetype)
+        if os.path.isfile(grammarin):
+            plugdir = 'usersys/grammars/%s' % translate.fromeditype
+            file4plugout(grammarin, plugdir, files2return)
+            for filename in get_imported_files(grammarin):
+                file4plugout(filename, plugdir, files2return)
+
+    if translate.toeditype not in ['edifact', 'x12']:
+        # Find outgoing grammar file
+        grammarout = os.path.join(
+            usersys, 'grammars', translate.toeditype,
+            '%s.py' % translate.tomessagetype)
+        if os.path.isfile(grammarout):
+            plugdir = 'usersys/grammars/%s' % translate.toeditype
+            file4plugout(grammarout, plugdir, files2return)
+            for filename in get_imported_files(grammarout):
+                file4plugout(filename, plugdir, files2return)
+
+    return files2return
+
+
 def all_database2plug(cleaned_data):
     """get all database objects, serialize these (to dict), adapt."""
     plugs = []
+    channels = []
+    partners = []
+    translates = []
+    files2return = cleaned_data.setdefault('files2return', [])
+    usersys = botsglobal.ini.get('directories', 'usersysabs')
+
+    def find_alt_translation(translate):
+        # Find mapping script
+        tscript = os.path.join(
+            usersys,
+            'mappings', translate.fromeditype, '%s.py' % translate.tscript)
+        if not os.path.isfile(tscript):
+            return False
+        # Find alternative translation with 'out_as_inn' and 'alt' return in mapping script
+        alt = None
+        with open(tscript, 'r') as tscriptf:
+            for line in tscriptf.readlines():
+                if 'out_as_inn' in line \
+                        and 'return' in line and 'alt' in line:
+                    # {'alt': 'my_next_translation'}
+                    tscriptreturn = eval(line.split('return ')[1])
+                    alt = tscriptreturn.get('alt')
+                    break
+
+        alttranslate = models.translate.objects.filter(
+            fromeditype=translate.toeditype,
+            frommessagetype=translate.tomessagetype,
+            alt=alt,
+        ).first() if alt else None
+        if alttranslate and alttranslate.pk not in translates:
+            add_translate(alttranslate)
+
+    def add_translate(translate):
+        if translate.frompartner_id and translate.frompartner_id not in partners:
+            partners.append(translate.frompartner_id)
+        if translate.topartner_id and translate.topartner_id not in partners:
+            partners.append(translate.topartner_id)
+        if translate.pk not in translates:
+            translates.append(translate.pk)
+            # Add grammars files
+            add_translate_grammarsfiles(translate, files2return)
+
+            # Find mapping script
+            tscript = os.path.join(
+                usersys,
+                'mappings', translate.fromeditype, '%s.py' % translate.tscript)
+            if os.path.isfile(tscript):
+                plugdir = 'usersys/mappings/%s' % translate.fromeditype
+                # Add local import files
+                for filename in get_imported_files(tscript):
+                    file4plugout(filename, plugdir, files2return)
+                # Add mapping script file
+                file4plugout(tscript, plugdir, files2return)
+                find_alt_translation(translate)
+
+    def add_translates(translateq):
+        for translate in translateq:
+            add_translate(translate)
+
+    def add_channel(channel):
+        # Channels
+        if channel and channel.pk not in channels:
+            channels.append(channel.pk)
+            # fromchannel script
+            channel_script = os.path.join(
+                usersys, 'communicationscripts', '%s.py' % channel.pk)
+            file4plugout(channel_script, 'usersys/communicationscripts', files2return)
+
+    def add_channels(queryset):
+        for channel in queryset:
+            add_channel(channel)
+
     if cleaned_data.get('queryset'):
-        plugs += queryset2plug(cleaned_data['queryset'])
+        queryset = cleaned_data['queryset']
+
+        if queryset.first()._meta.model == models.channel:
+            add_channels(queryset)
+
+        elif queryset.first()._meta.model == models.translate:
+            add_translates(queryset)
+
+        elif queryset.first()._meta.model == models.ccode:
+            ccodeids = []
+            for ccode in queryset:
+                if ccode.ccodeid_id not in ccodeids:
+                    ccodeids.append(ccode.ccodeid_id)
+            # Add ccode type
+            plugs += queryset2plug(models.ccodetrigger.objects.filter(pk__in=ccodeids))
+            # Add ccodes
+            plugs += queryset2plug(queryset)
+
+        elif queryset.first()._meta.model == models.ccodetrigger:
+            plugs += queryset2plug(queryset)
+            for ccodeid in queryset:
+                # Add ccodes
+                plugs += queryset2plug(models.ccode.objects.filter(ccodeid=ccodeid))
+
+        elif queryset.first()._meta.model == models.routes:
+            plugs += queryset2plug(queryset)
+            for route in queryset:
+                # Route script
+                routescript = os.path.join(usersys, 'routescripts', '%s.py' % route.idroute)
+                file4plugout(routescript, 'usersys/routescripts', files2return)
+
+                # Channels
+                add_channel(route.fromchannel)
+                add_channel(route.tochannel)
+
+                # Partners
+                for attr in [
+                        'frompartner', 'topartner',
+                        'frompartner_tochannel', 'topartner_tochannel']:
+                    partner = getattr(route, attr, None)
+                    if partner and partner.pk not in partners:
+                        partners.append(partner.pk)
+
+                # Translates entry except for normalized edifact/x12
+                if route.translateind == 1:
+                    translateq = models.translate.objects.filter(
+                        fromeditype=route.fromeditype,
+                        alt=route.alt,
+                    )
+                    if route.fromeditype not in ['edifact', 'x12']:
+                        translateq = translateq.filter(frommessagetype=route.frommessagetype)
+                    elif len(translateq) > 1:
+                        continue
+                    add_translates(translateq)
+        else:
+            plugs += queryset2plug(queryset)
+
+        if channels:
+            plugs += queryset2plug(models.channel.objects.filter(pk__in=channels))
+        if translates:
+            plugs += queryset2plug(models.translate.objects.filter(pk__in=translates))
+        if partners:
+            plugs += queryset2plug(models.partner.objects.filter(pk__in=partners))
+            # Add usersys/partners/*/idpartner.py
+            partners_dir = os.path.join(usersys, 'partners')
+            for pscript in plugout_files_bydir(partners_dir, 'usersys/partners'):
+                for idpartner in partners:
+                    if pscript[0].endswith('%s.py' % idpartner):
+                        files2return.append(pscript)
+
     if cleaned_data.get('databaseconfiguration'):
         plugs += (
             database2plug(models.channel)
@@ -496,7 +693,7 @@ def plug2string(plugdict):
 
 def plugout_files(cleaned_data):
     """gather list of files for the plugin that is generated."""
-    files2return = []
+    files2return = cleaned_data.setdefault('files2return', [])
     usersys = unicode(botsglobal.ini.get('directories', 'usersysabs'))
     botssys = unicode(botsglobal.ini.get('directories', 'botssys'))
     if cleaned_data.get('fileconfiguration'):

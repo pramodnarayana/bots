@@ -40,8 +40,11 @@ def admin_link(obj):
 def make_plugin(cls, request, queryset):
     """Make a Bots plugin with selected entries."""
     obj = queryset.first()
+    name = obj._meta.model_name
+    if len(queryset) == 1:
+        name += '_%s' % obj.__str__().replace(' ', '_')
     filename = 'plugin_%s_%s_%s.zip' % (
-        obj._meta.app_label, obj._meta.model_name, time.strftime('%Y%m%d%H%M%S'))
+        obj._meta.app_label, name, time.strftime('%Y%m%d%H%M%S'))
     filename = botslib.join(botsglobal.ini.get('directories', 'botssys'), filename)
     botsglobal.logger.info(_('Start writing plugin "%(file)s".'), {'file': filename})
     try:
@@ -94,7 +97,7 @@ class BotsAdmin(admin.ModelAdmin):
 
     def get_actions(self, request):
         actions = super().get_actions(request)
-        if request.user.is_superuser:
+        if request.user.is_superuser and not 'domein' in self.list_display:
             actions['make_plugin'] = (make_plugin, 'make_plugin', make_plugin.short_description)
         if 'active' in self.list_display:
             actions['activate'] = (self.activate, 'activate', self.activate.short_description)
