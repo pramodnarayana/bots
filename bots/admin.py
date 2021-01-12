@@ -103,7 +103,6 @@ class BotsAdmin(admin.ModelAdmin):
             actions['make_plugin'] = (make_plugin, 'make_plugin', make_plugin.short_description)
         if 'active' in self.list_display:
             actions['activate'] = (self.activate, 'activate', self.activate.short_description)
-        # messages.add_message(request, messages.DEBUG, 'actions: %s' % actions)
         return actions
 
 
