@@ -50,6 +50,8 @@ def make_plugin(cls, request, queryset):
     try:
         pluglib.make_plugin({'queryset': queryset}, filename)
     except botslib.PluginError as exc:
+        if os.path.exist(filename):
+            os.remove(filename)
         botsglobal.logger.error(exc)
         messages.add_message(request, messages.ERROR, exc)
     else:
