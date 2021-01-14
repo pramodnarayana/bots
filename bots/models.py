@@ -699,7 +699,8 @@ class translate(models.Model):
     frommessagetype_link.short_description = 'Frommessagetype'
 
     def tomessagetype_link(self):
-        if self.toeditype in ('db', 'raw'):  # db and raw have no grammar, this is not an error!
+        if self.toeditype in ('db', 'raw'):
+            # db and raw have no grammar, this is not an error!
             return self.tomessagetype
         return script_link1(
             os.path.join(
@@ -741,7 +742,8 @@ class routes(models.Model):
         max_length=35,
         db_index=True,
         help_text=_(
-            'Identification of route; a composite route consists of multiple parts having the same "idroute".'
+            'Identification of route; '
+            'a composite route consists of multiple parts having the same "idroute".'
         ),
     )
     seq = models.PositiveIntegerField(
@@ -772,7 +774,8 @@ class routes(models.Model):
         max_length=35,
         blank=True,
         help_text=_(
-            'Messagetype of incoming edi files. For edifact: messagetype=edifact; for x12: messagetype=x12.'
+            'Messagetype of incoming edi files. '
+            'For edifact: messagetype=edifact; for x12: messagetype=x12.'
         ),
     )
     tochannel = models.ForeignKey(
@@ -855,7 +858,8 @@ class routes(models.Model):
         blank=True,
         verbose_name=_('Not in default run'),
         help_text=_(
-            'Do not use this route in a normal run. Advanced, related to scheduling specific routes or not.'
+            'Do not use this route in a normal run. Advanced, '
+            'related to scheduling specific routes or not.'
         ),
     )
     desc = models.TextField(max_length=256, null=True, blank=True, verbose_name=_('Description'))
@@ -866,7 +870,8 @@ class routes(models.Model):
         blank=True,
         verbose_name=_('Defer'),
         help_text=_(
-            'Set ready for communication, defer actual communication. Communication is done later in another route(-part).'
+            'Set ready for communication, defer actual communication. '
+            'Communication is done later in another route(-part).'
         ),
     )  # added 20100601
     zip_incoming = models.IntegerField(

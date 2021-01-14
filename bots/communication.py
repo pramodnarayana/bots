@@ -850,7 +850,7 @@ class _comsession(object):
                         msg.get_all('cc', [])
                     )
                 ]
-                # in cc feild geos complete list of addresses.
+                # in cc field goes complete list of addresses.
                 cc_content = ','.join(address for address in list_to_address + list_cc_address)
                 if not self.channeldict['apop']:
                     # authorise topartner or skip authorisation. 'apop' in channeldict is:
