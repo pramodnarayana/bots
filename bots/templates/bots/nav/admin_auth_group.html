@@ -1,5 +1,5 @@
 {% load i18n %}
-{% if perms.auth.view_group %}
+{% if perms.auth.view_group or perms.change_group %}
 <li><a href="{% url 'admin:auth_group_changelist' %}">{% trans 'UserGroups' %}</a>
 {% if perms.auth.add_group %}
 <ul>

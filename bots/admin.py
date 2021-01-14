@@ -93,6 +93,7 @@ class BotsAdmin(admin.ModelAdmin):
             obj.save()
 
     activate.short_description = _('activate/de-activate')
+    activate.allowed_permissions = ('change',)
 
     def has_make_plugin_permission(self, request):
         return request.user.is_superuser
@@ -101,7 +102,7 @@ class BotsAdmin(admin.ModelAdmin):
         actions = super().get_actions(request)
         if request.user.is_superuser and not 'domein' in self.list_display:
             actions['make_plugin'] = (make_plugin, 'make_plugin', make_plugin.short_description)
-        if 'active' in self.list_display:
+        if 'active' in self.list_display and self.has_change_permission(request):
             actions['activate'] = (self.activate, 'activate', self.activate.short_description)
         return actions
 

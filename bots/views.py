@@ -683,7 +683,7 @@ def detail(request):
 
 
 @login_required
-@permission_required('bots.view_filereport', login_url='/')
+@permission_required('bots.view_ta', login_url='/')
 def confirm(request):
     context = {'title': _('Confirmations')}
     if request.method == 'GET':
@@ -900,7 +900,7 @@ def filer(request):
 
 
 @login_required
-@user_passes_test(lambda u: u.is_staff, login_url='/')
+@permission_required('bots.change_translate', login_url='/')
 def srcfiler(request):
     """handles bots source file viewer. display grammar, mapping, userscript etc."""
     if request.method == 'GET':
@@ -927,7 +927,7 @@ def srcfiler(request):
 
 
 @login_required
-@user_passes_test(lambda u: u.is_staff, login_url='/')
+@permission_required('bots.view_report', login_url='/')
 def logfiler(request):
     """handles bots log file viewer. display/download any file in logging directory."""
     if request.method == 'GET':

@@ -1,10 +1,9 @@
 {% load i18n %}
-{% if user.is_staff %}
-<li>{% if user.is_superuser %}<a href="{% url 'admin:app_list' 'bots' %}">{% trans 'Configuration' %}</a>
-{% else %}{% trans 'Configuration' %}{% endif %}
+{% if user.is_staff and perms.bots %}
+<li><a href="{% url 'admin:app_list' 'bots' %}">{% trans 'Configuration' %}</a>
 <ul>
     {# ROUTES #}
-    {% if perms.bots.change_routes %}<li class="m-routes"><a href="{% url 'admin:bots_routes_changelist' %}">{% trans 'Routes' %}</a>
+    {% if perms.bots.view_routes or perms.bots.change_routes %}<li class="m-routes"><a href="{% url 'admin:bots_routes_changelist' %}">{% trans 'Routes' %}</a>
     <ul>
     <li><a>{% trans 'Incoming channel' %}</a>
         <ul>{% for channeltype, channeltype_title in channeltypes %}
@@ -32,7 +31,7 @@
     </li>{% endif %}
 
     {# CHANNELS #}
-    {% if perms.bots.change_channel %}<li class="m-channels"><a href="{% url 'admin:bots_channel_changelist' %}">{% trans 'Channels' %}</a>
+    {% if perms.bots.view_channel or perms.bots.change_channel %}<li class="m-channels"><a href="{% url 'admin:bots_channel_changelist' %}">{% trans 'Channels' %}</a>
     <ul>
         <li class="m-chan-in"><a href="{% url 'admin:bots_channel_changelist' %}?inorout__exact=in" >{% trans 'Incoming' %}</a>
         <ul>{% for channeltype, channeltype_title in channeltypes %}
@@ -56,7 +55,7 @@
     </li>{% endif %}
 
     {# TRANSLATE #}
-    {% if perms.bots.change_translate %}<li class="m-translations"><a href="{% url 'admin:bots_translate_changelist' %}">{% trans 'Translations' %}</a>
+    {% if perms.bots.view_translate or perms.bots.change_translate %}<li class="m-translations"><a href="{% url 'admin:bots_translate_changelist' %}">{% trans 'Translations' %}</a>
     <ul>
         <li class="m-chan-in"><a href="{% url 'admin:bots_translate_changelist' %}?o=2">{% trans 'Incoming' %}</a>
         <ul>{% for editype, editype_title in editypes %}
@@ -77,7 +76,7 @@
     </li>{% endif %}
 
     {# PARTNER #}
-    {% if perms.bots.change_partner %}
+    {% if perms.bots.view_partner or perms.bots.change_partner %}
     <li><hr/></li>
     <li class="m-partners"><a href="{% url 'admin:bots_partner_changelist' %}">{% trans 'Partners' %}</a>
     <ul>
@@ -89,7 +88,7 @@
     </ul>
     </li>{% endif %}
 
-    {% if perms.bots.change_partnergroep %}
+    {% if perms.bots.view_partnergroep or perms.bots.change_partnergroep %}
     <li><a href="{% url 'admin:bots_partnergroep_changelist' %}">{% trans 'Partnergroups' %}</a>
     <ul>
         <li><a href="{% url 'admin:bots_partnergroep_changelist' %}?active__exact=1">{% trans 'Actives' %}</a></li>
@@ -101,7 +100,7 @@
     </li>{% endif %}
 
     {# CONFIRMRULE #}
-    {% if perms.bots.change_confirmrule %}
+    {% if perms.bots.view_confirmrule or perms.bots.change_confirmrule %}
     <li><hr/></li>
     <li><a href="{% url 'admin:bots_confirmrule_changelist' %}">{% trans 'Confirmrules' %}</a>
     <ul>
@@ -114,7 +113,7 @@
     {% endif %}
 
     {# CCODE #}
-    {% if perms.bots.change_ccode %}
+    {% if perms.bots.view_ccode or perms.bots.change_ccode %}
     <li><hr/></li>
     <li><a href="{% url 'admin:bots_ccode_changelist' %}">{% trans 'User Codes list' %}</a>
     {% if perms.bots.add_ccode %}
@@ -125,7 +124,7 @@
     </li>{% endif %}
 
     {# CCODETRIGGER #}
-    {% if perms.bots.change_ccodetrigger %}
+    {% if perms.bots.view_ccodetrigger or perms.bots.change_ccodetrigger %}
     <li><a href="{% url 'admin:bots_ccodetrigger_changelist' %}">{% trans 'User Code types' %}</a>
     {% if perms.bots.add_ccodetrigger %}
     <ul>

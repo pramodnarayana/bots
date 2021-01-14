@@ -1,5 +1,5 @@
 {% load i18n %}
-{% if perms.bots.view_filereport %}
+{% if perms.bots.view_filereport or perms.change_filereport %}
 <li>{% if perms.bots.view_report %}<a {% if not bots_touchscreen %}href="{% url 'bots:reports' %}"{% endif %}>{% trans 'All runs' %}</a>
 <ul>
     <li><a href="{% url 'bots:reports' %}/?lastrun=0">{% trans 'Report (per run)' %}{% if not bots_touchscreen %} *{% endif %}</a></li>
