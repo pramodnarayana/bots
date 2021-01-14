@@ -1,5 +1,23 @@
-Changelog
+CHANGELOG
 =========
+
+
+3.4.6 (2021-01-14)
+------------------
+- Update/fixes permissions: admin, views, bots/nav/*.html
+- New: make plugin from admin selection: ccodes, channel, routes,...
+- make_plugin with queryset include all related entries and files:
+   - routes: add related channels + scripts, partners + scripts
+   - translate with mappings and grammars except for edifact/x12 without route.alt set
+- Fix pluglib.read_index2database:
+      django.db.models.fields.FieldDoesNotExist > django.core.exceptions.FieldDoesNotExist
+- Fixes plugins*/plugout* views: form.action for delete
+- Filters selections with several values and negative filtering rule
+- Lots of fixes and update on ui
+- Update boslib.Uri() and comunication.http path and filename
+- Add missing fields (rsrv2, rsrv4) to filterlist in botslib._Transaction
+- Add popup to all views: add _popup field in BotsForm
+- Fix & Update logger.level
 
 
 3.4.5 (2020-11-26)
