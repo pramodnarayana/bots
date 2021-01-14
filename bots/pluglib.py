@@ -414,20 +414,52 @@ def file4plugout(filename, plugdir, files2return=[]):
 
 
 def get_imported_files(pyfile):
-    """return list of local python files imported"""
+    """return list of local python files imported in a python file."""
     imported_files = []
-    with open(pyfile, 'r') as pyfil:
-        for line in pyfil.readlines():
-            module = None
-            if 'from .' in line:
-                module = line.split('from .')[1].split(' ')[0].split('.')[0]
-            elif 'import .' in line:
-                module = line.split('import .')[1].split(' ')[0].split('.')[0]
-            if module:
-                modulefile = os.path.join(os.path.dirname(pyfile), '%s.py' % module)
-                if os.path.isfile(modulefile):
-                    imported_files.append(modulefile)
-                    imported_files.extend(get_imported_files(modulefile))
+    modules = []
+    multi_lines = False
+    parent_import = False
+    for line in open(pyfile, 'r'):
+        if line.lstrip(' ').startswith('#'):
+            continue
+        if 'from .. import ' in line:
+            imports = line.split('from .. import ')[1].strip('\n').strip('\r')
+            if '(' in imports and not ')' in imports:
+                multi_lines = parent_import = True
+            for module in imports.strip('(').strip(')').strip(' ').split(','):
+                if module:
+                    modules.append('..%s' % module)
+        elif 'from ..' in line:
+            modules.append('..%s' % line.split('from ..')[1].split(' ')[0].split('.')[0])
+        elif 'from . import ' in line:
+            imports = line.split('from . import ')[1].strip('\n').strip('\r')
+            if '(' in imports and not ')' in imports:
+                multi_lines = True
+            for module in imports.strip('(').strip(')').strip(' ').split(','):
+                if module:
+                    modules.append(module)
+        elif 'from .' in line:
+            modules.append(line.split('from .')[1].split(' ')[0].split('.')[0])
+        elif multi_lines:
+            for module in line.strip(')').strip(' ').split(','):
+                if module:
+                    if parent_import:
+                        module = '..%s' % module
+                    modules.append(module)
+            if ')' in line:
+                multi_lines = parent_import = False
+
+    currentdir = os.path.dirname(pyfile)
+    for module in modules:
+        moduledir = currentdir
+        if module.startswith('..'):
+            moduledir = os.path.dirname(moduledir)
+            module = module[2:]
+        modulefile = os.path.join(moduledir, '%s.py' % module)
+        if os.path.isfile(modulefile):
+            imported_files.append(modulefile)
+            imported_files.extend(get_imported_files(modulefile))
+
     return imported_files
 
 
@@ -478,14 +510,15 @@ def all_database2plug(cleaned_data):
             return False
         # Find alternative translation with 'out_as_inn' and 'alt' return in mapping script
         alt = None
-        with open(tscript, 'r') as tscriptf:
-            for line in tscriptf.readlines():
-                if 'out_as_inn' in line \
-                        and 'return' in line and 'alt' in line:
-                    # {'alt': 'my_next_translation'}
-                    tscriptreturn = eval(line.split('return ')[1])
-                    alt = tscriptreturn.get('alt')
-                    break
+        for line in open(tscript, 'r'):
+            if line.lstrip(' ').startswith('#'):
+                continue
+            if 'out_as_inn' in line \
+                    and 'return' in line and 'alt' in line:
+                # {'type': 'out_as_inn', 'alt': 'my_next_translation'}
+                tscriptreturn = eval(line.split('return ')[1])
+                alt = tscriptreturn.get('alt')
+                break
 
         alttranslate = models.translate.objects.filter(
             fromeditype=translate.toeditype,
