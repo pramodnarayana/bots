@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 """
-Base library for bots. Botslib should not import code from other Bots-modules.
+Base library for bots.
+Botslib should not import code from other Bots-modules.
 """
 from __future__ import unicode_literals
 
@@ -30,7 +31,7 @@ if sys.version_info[0] > 2:
 
 MAXINT = (2 ** 31) - 1
 # **********************************************************/**
-# **************getters/setters for some globals***********************/**
+# ************* getters/setters for some globals ***********/**
 # **********************************************************/**
 def setrouteid(routeid):
     botsglobal.routeid = routeid
@@ -212,7 +213,7 @@ class NewProcess(NewTransaction):
 
 
 # **********************************************************/**
-# *************************Database***********************/**
+# ************************ Database ************************/**
 # **********************************************************/**
 def addinfocore(change, where, wherestring):
     """core function for add/changes information in db-ta's."""
@@ -409,7 +410,7 @@ def checkunique(domein, receivednumber):
 
 
 # **********************************************************/**
-# *************************Logging, Error handling********************/**
+# ************** Logging, Error handling *******************/**
 # **********************************************************/**
 def sendbotserrorreport(subject, reporttext):
     """
@@ -571,7 +572,7 @@ class ErrorProcess(NewTransaction):
 
 
 # **********************************************************/**
-# *************************import ***********************/**
+# ************************ import **************************/**
 # **********************************************************/**
 def botsbaseimport(modulename):
     """
@@ -634,7 +635,7 @@ def botsimport(*args):
 
 
 # **********************************************************/**
-# *************************File handling os.path etc***********************/**
+# ************** File handling os.path etc *****************/**
 # **********************************************************/**
 def join(*paths):
     """
@@ -732,7 +733,7 @@ def writedata_pickled(filename, content):
 
 
 # **********************************************************/**
-# *************************calling modules, programs***********************/**
+# ***************** calling modules, programs **************/**
 # **********************************************************/**
 def runscript(module, modulefile, functioninscript, **argv):
     """
