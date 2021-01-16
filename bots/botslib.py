@@ -1013,7 +1013,7 @@ def lookup_translation(frommessagetype, fromeditype, alt, frompartner, topartner
 
 
 def botsinfo():
-    return [
+    infos = [
         (_('webserver port'), botsglobal.ini.getint('webserver', 'port', 8080)),
         (_('platform'), platform.platform()),
         (_('machine'), platform.machine()),
@@ -1026,11 +1026,16 @@ def botsinfo():
         (_('usersys path'), botsglobal.ini.get('directories', 'usersysabs')),
         ('DATABASE_ENGINE', botsglobal.settings.DATABASES['default']['ENGINE']),
         ('DATABASE_NAME', botsglobal.settings.DATABASES['default']['NAME']),
-        ('DATABASE_USER', botsglobal.settings.DATABASES['default']['USER']),
-        ('DATABASE_HOST', botsglobal.settings.DATABASES['default']['HOST']),
-        ('DATABASE_PORT', botsglobal.settings.DATABASES['default']['PORT']),
-        ('DATABASE_OPTIONS', botsglobal.settings.DATABASES['default']['OPTIONS']),
     ]
+    if botsglobal.settings.DATABASES['default'].get('USER'):
+        infos.append(('DATABASE_USER', botsglobal.settings.DATABASES['default']['USER']))
+    if botsglobal.settings.DATABASES['default'].get('HOST'):
+        infos.append(('DATABASE_HOST', botsglobal.settings.DATABASES['default']['HOST']))
+    if botsglobal.settings.DATABASES['default'].get('PORT'):
+        infos.append(('DATABASE_PORT', botsglobal.settings.DATABASES['default']['PORT']))
+    if botsglobal.settings.DATABASES['default'].get('OPTIONS'):
+        infos.append(('DATABASE_OPTIONS', botsglobal.settings.DATABASES['default']['OPTIONS']))
+    return infos
 
 
 def datetime():
