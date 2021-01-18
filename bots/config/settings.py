@@ -16,10 +16,11 @@ BOTS_CONFIG_DIR = os.path.abspath(os.path.dirname(__file__))
 config = BotsConfig()
 config.read(os.path.join(BOTS_CONFIG_DIR, 'bots.ini'))
 BOTSSYS = config.get('directories', 'botssys', 'botssys')
-BOTSSYS_PATH = BOTSSYS if os.path.sep in BOTSSYS else os.path.join(BOTS_PATH, BOTSSYS)
+# Abs botssys path
+BOTSSYS = BOTSSYS if os.path.sep in BOTSSYS else os.path.join(BOTS_PATH, BOTSSYS)
 
 # BOTSENV
-BOTSENV = config.get('webserver', 'environment_text', 'bots')
+BOTSENV = config.get('webserver', 'environment_text', 'default')
 
 HOSTNAME = platform.node()
 
@@ -40,7 +41,7 @@ SERVER_EMAIL = '%s@%s' % (BOTSENV, HOSTNAME)           # Sender of bots error re
 DATABASES = {
     'default': {
         'ENGINE': 'django.db.backends.sqlite3',
-        'NAME': os.path.join(BOTSSYS_PATH, 'sqlitedb', 'botsdb'),
+        'NAME': os.path.join(BOTSSYS, 'sqlitedb', 'botsdb'),
         'USER': '',         #not needed for SQLite
         'PASSWORD': '',     #not needed for SQLite
         'HOST': '',         #not needed for SQLite
@@ -96,7 +97,7 @@ USE_I18N = True
 
 # *********path settings*************************
 STATIC_URL = '/static/'
-STATIC_ROOT = os.path.join(BOTSSYS_PATH, 'static')
+STATIC_ROOT = os.path.join(BOTSSYS, 'static')
 ROOT_URLCONF = 'bots.urls'
 LOGIN_URL = '/login/'
 LOGIN_REDIRECT_URL = '/bots/home'
