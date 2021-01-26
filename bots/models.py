@@ -20,7 +20,7 @@ from django.utils.translation import gettext as _
 from . import botsglobal
 from . import validate_email
 from .botsconfig import (
-    OPEN, ERROR, OK ,DONE, RESEND, NO_RETRY,
+    OPEN, ERROR, OK, DONE, RESEND, NO_RETRY,
     EXTERNIN, FILEIN, PARSED, SPLITUP, TRANSLATED, MERGED, FILEOUT, EXTERNOUT,
     PROCESS, DISCARD,
 )
@@ -218,11 +218,15 @@ def script_link1(script, linktext):
     used in translate (all scripts should exist, missing script is an error).
     """
     if os.path.exists(script):
+        script = script.split(
+            botsglobal.ini.get('directories', 'usersysabs'))[1].lstrip(os.path.sep)
         return (
             '<a href="%s/?src=%s" target="_blank" title="%s"'
             ' onclick="window.open(this.href, this.title, \'width=1200, height=600\')">%s</a>'
-            % (reverse_lazy('bots:srcfiler'), urllib_quote(script.encode("utf-8")), linktext, linktext)
-        )
+            % (
+                reverse_lazy('bots:srcfiler'),
+                urllib_quote(script.encode("utf-8")),
+                linktext, linktext))
     return '<img src="%sadmin/img/icon-no.svg" /> %s' % (STATIC_URL, linktext)
 
 
@@ -233,12 +237,16 @@ def script_link2(script):
     used in routes, channels (scripts are optional)
     """
     if os.path.exists(script):
+        script = script.split(
+            botsglobal.ini.get('directories', 'usersysabs'))[1].lstrip(os.path.sep)
         return (
             '<a href="%s/?src=%s" target="_blank" class="nowrap" title="%s"'
             ' onclick="window.open(this.href, this.title, \'width=1200, height=600\')">'
             '<img src="%sadmin/img/icon-yes.svg"/> view</a>'
-            % (reverse_lazy('bots:srcfiler'), urllib_quote(script.encode("utf-8")), script, STATIC_URL)
-        )
+            % (
+                reverse_lazy('bots:srcfiler'),
+                urllib_quote(script.encode("utf-8")),
+                script, STATIC_URL))
     return '<img src="%sadmin/img/icon-no.svg" />' % STATIC_URL
 
 
@@ -501,17 +509,17 @@ class channel(models.Model):
             ' <a target="_blank" href="https://bots.readthedocs.io/en/latest/deployment/change-management/#isolated-acceptance-testing">wiki</a>.',
     )  # added 20120111
 
+    @property
     def communicationscript(self):
-        return script_link2(
-            os.path.join(
-                botsglobal.ini.get('directories', 'usersysabs'),
-                'communicationscripts',
-                self.idchannel + '.py',
-            )
-        )
+        return os.path.join(
+            botsglobal.ini.get('directories', 'usersysabs'),
+            'communicationscripts', self.idchannel + '.py')
 
-    communicationscript.allow_tags = True
-    communicationscript.short_description = _('User script')
+    def comscript_link(self):
+        return script_link2(self.communicationscript)
+
+    comscript_link.allow_tags = True
+    comscript_link.short_description = _('User script')
 
     class Meta:
         ordering = ['idchannel']
@@ -667,50 +675,48 @@ class translate(models.Model):
     rsrv1 = StripCharField(max_length=35, blank=True, null=True)  # added 20100501
     rsrv2 = models.IntegerField(null=True)  # added 20100501
 
+    @property
+    def mappingscript(self):
+        return os.path.join(
+            botsglobal.ini.get('directories', 'usersysabs'),
+            'mappings', self.fromeditype, self.tscript + '.py') if self.tscript else None
+
     def tscript_link(self):
-        return script_link1(
-            os.path.join(
-                botsglobal.ini.get('directories', 'usersysabs'),
-                'mappings',
-                self.fromeditype,
-                self.tscript + '.py',
-            ),
-            self.tscript,
-        )
+        return script_link1(self.mappingscript, self.tscript)
 
     tscript_link.allow_tags = True
     tscript_link.short_description = 'Mapping Script'
+
+    @property
+    def fromgrammar_file(self):
+        return os.path.join(
+            botsglobal.ini.get('directories', 'usersysabs'),
+            'grammars',
+            self.fromeditype,
+            self.frommessagetype + '.py')
 
     def frommessagetype_link(self):
         # db and raw have no grammar, this is not an error!
         if self.fromeditype in ('db', 'raw'):
             return self.frommessagetype
-        return script_link1(
-            os.path.join(
-                botsglobal.ini.get('directories', 'usersysabs'),
-                'grammars',
-                self.fromeditype,
-                self.frommessagetype + '.py',
-            ),
-            self.frommessagetype,
-        )
+        return script_link1(self.fromgrammar_file, self.frommessagetype)
 
     frommessagetype_link.allow_tags = True
     frommessagetype_link.short_description = 'Frommessagetype'
+
+    @property
+    def togrammar_file(self):
+        return os.path.join(
+            botsglobal.ini.get('directories', 'usersysabs'),
+            'grammars',
+            self.toeditype,
+            self.tomessagetype + '.py')
 
     def tomessagetype_link(self):
         if self.toeditype in ('db', 'raw'):
             # db and raw have no grammar, this is not an error!
             return self.tomessagetype
-        return script_link1(
-            os.path.join(
-                botsglobal.ini.get('directories', 'usersysabs'),
-                'grammars',
-                self.toeditype,
-                self.tomessagetype + '.py',
-            ),
-            self.tomessagetype,
-        )
+        return script_link1(self.togrammar_file, self.tomessagetype)
 
     tomessagetype_link.allow_tags = True
     tomessagetype_link.short_description = 'Tomessagetype'
@@ -889,17 +895,17 @@ class routes(models.Model):
         help_text=_('Send files as zip-files.'),
     )  # added 20100501
 
+    @property
     def routescript(self):
-        return script_link2(
-            os.path.join(
-                botsglobal.ini.get('directories', 'usersysabs'),
-                'routescripts',
-                self.idroute + '.py',
-            )
-        )
+        return os.path.join(
+            botsglobal.ini.get('directories', 'usersysabs'),
+            'routescripts', self.idroute + '.py')
 
-    routescript.allow_tags = True
-    routescript.short_description = 'Script'
+    def routescript_link(self):
+        return script_link2(self.routescript)
+
+    routescript_link.allow_tags = True
+    routescript_link.short_description = 'Script'
 
     def indefaultrun(self):
         return not self.notindefaultrun

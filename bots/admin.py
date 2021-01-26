@@ -205,7 +205,7 @@ class ChannelAdmin(BotsAdmin):
         'idchannel',
         'inorout',
         'type',
-        'communicationscript',
+        'comscript_link',
         'remove',
         'host',
         'port',
@@ -230,7 +230,7 @@ class ChannelAdmin(BotsAdmin):
     )
     list_filter = ('inorout', 'type')
     ordering = ('idchannel',)
-    readonly_fields = ('communicationscript',)
+    readonly_fields = ('comscript_link',)
     search_fields = (
         'idchannel',
         'inorout',
@@ -247,7 +247,7 @@ class ChannelAdmin(BotsAdmin):
             'fields': (
                 ('idchannel', 'inorout', 'type'),
                 'remove',
-                'communicationscript',
+                'comscript_link',
                 ('host', 'port'),
                 ('username', 'secret'),
                 ('path', 'filename'),
@@ -506,7 +506,7 @@ class RoutesAdmin(BotsAdmin):
         'notindefaultrun',
         'idroute',
         'seq',
-        'routescript',
+        'routescript_link',
         'fromchannel_',
         'fromeditype',
         'frommessagetype',
@@ -530,7 +530,7 @@ class RoutesAdmin(BotsAdmin):
         'active', 'notindefaultrun', 'idroute', 'fromeditype', 'fromchannel', 'fromchannel__type', 'tochannel', 'tochannel__type',
     )
     ordering = ('idroute', 'seq')
-    readonly_fields = ('routescript',)
+    readonly_fields = ('routescript_link',)
     search_fields = (
         'idroute',
         'fromchannel__idchannel',
@@ -546,7 +546,7 @@ class RoutesAdmin(BotsAdmin):
         (None, {
             'fields': (
                 ('active', 'notindefaultrun'),
-                'routescript',
+                'routescript_link',
                 ('idroute', 'seq'),
                 'fromchannel',
                 ('fromeditype', 'frommessagetype'),

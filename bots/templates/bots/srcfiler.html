@@ -17,13 +17,12 @@
 </head>
 {% load i18n %}
 <body>
-    {% if error_content %} 
-        {{ error_content }} 
-    {% else %}
-        <h3>{{ src }}</h3>
-        <pre>{{ html_source|safe }}</pre>
-        <hr/>
-    {% endif %}
+{% if error_content %}
+    {{ error_content }}
+{% else %}
+    <h3>{{ src }}</h3>
+    <pre>{{ html_source|safe }}</pre>
+    <hr/>
+{% endif %}
 </body>
 </html>
- 

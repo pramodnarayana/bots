@@ -559,10 +559,8 @@ def all_database2plug(cleaned_data):
         # Channels
         if channel and channel.pk not in channels:
             channels.append(channel.pk)
-            # fromchannel script
-            channel_script = os.path.join(
-                usersys, 'communicationscripts', '%s.py' % channel.pk)
-            file4plugout(channel_script, 'usersys/communicationscripts', files2return)
+            # Add fromchannel script
+            file4plugout(channel.communicationscript, 'usersys/communicationscripts', files2return)
 
     def add_channels(queryset):
         for channel in queryset:

@@ -905,11 +905,24 @@ def srcfiler(request):
     """handles bots source file viewer. display grammar, mapping, userscript etc."""
     if request.method == 'GET':
         try:
-            src = request.GET['src']
-            # only python source in usersys!
-            if botsglobal.ini.get('directories', 'usersys') in src and src.endswith('.py'):
-                with open(src) as f:
-                    source = f.read()
+            src = request.GET.get('src')
+            if not src:
+                raise Http404()
+            srcfile = os.path.abspath(
+                os.path.join(botsglobal.ini.get('directories', 'usersysabs'), src))
+            # Get only python files in usersys !
+            if not srcfile.startswith(botsglobal.ini.get('directories', 'usersysabs')):
+                botsglobal.logger.error('Invalid source file requested: %s', src)
+                raise Http404()
+            if srcfile.endswith('.py') and os.path.isfile(srcfile):
+                max_size = botsglobal.ini.getint('webserver', 'max_src_size', 5000000)
+                if os.stat(srcfile).st_size > max_size:
+                    err = _('File too big exceed %s: %s') % (max_size, src)
+                    botsglobal.logger.error(err)
+                    return django.shortcuts.render(
+                        request, 'bots/srcfiler.html', {'error_content': err}
+                    )
+                source = open(srcfile).read()
                 classified_text = py2html.analyze_python(source)
                 html_source = py2html.html_highlight(classified_text)
                 return django.shortcuts.render(
@@ -918,7 +931,7 @@ def srcfiler(request):
             return django.shortcuts.render(
                 request,
                 'bots/srcfiler.html',
-                {'error_content': _('File %s not allowed.' % src)},
+                {'error_content': _('File not found: %s') % src},
             )
         except:
             return django.shortcuts.render(
