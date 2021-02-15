@@ -29,14 +29,13 @@ RFC 2822 - style email validation for Python
 (c) 2012 Syrus Akbary <me@syrusakbary.com>
 Extended from (c) 2011 Noel Bush <noel@aitools.org>
 for support of mx and user check
+This code is made available to you under the GNU LGPL v3.
 
 changed hje 20140624:
 - only do matching with regular expressions
 - do not use assert statement
-
-This code is made available to you under the GNU LGPL v3.
 """
-from __future__ import unicode_literals
+from __future__ import unicode_literals, print_function
 
 import re
 
@@ -86,6 +85,9 @@ def validate_email_address(email_address):
         return False
     return True
 
+
+if __name__ == '__main__':
 # usage:
-# print(validate_email_address('"/C=NL/A=400NET/P=XXXXXX/O=XXXXXXXXXXXXXXXXXXXX XXXXXXXX/S=XXXXXXXXXXX XXXXXXXX/"@xgateprod.400net.nl'))
-# print(validate_email_address('/C=NL/A=400NET/P=XXXXX/O=XXXXXXXXXX XXXXXXXXXXXXXXXXXX/S=XXXXXXXXXXX XXXXXXXX/@xgateprod.400net.nl'))
+    print(validate_email_address('"/C=NL/A=400NET/P=XXXXXX/O=XXXXXXXXXXXXXXXXXXXX XXXXXXXX/S=XXXXXXXXXXX XXXXXXXX/"@xgateprod.400net.nl'))
+    print(validate_email_address('/C=NL/A=400NET/P=XXXXX/O=XXXXXXXXXX XXXXXXXXXXXXXXXXXX/S=XXXXXXXXXXX XXXXXXXX/@xgateprod.400net.nl'))
+    print(validate_email_address('test@test'))
