@@ -159,7 +159,7 @@ def generalinit(configdir=None):
     botsglobal.ini.set('directories', 'botssys', botslib.join(botssys))
     botsglobal.ini.set('directories', 'data', botslib.join(botssys, 'data'))
     botsglobal.ini.set('directories', 'logging', botslib.join(botssys, 'logging'))
-    botsglobal.ini.set('directories', 'selections', botslib.join(botssys, '.selections'))
+    botsglobal.ini.set('directories', 'users', botslib.join(botssys, '.users'))
 
     ############################################################################
     # other inits ##############################################################

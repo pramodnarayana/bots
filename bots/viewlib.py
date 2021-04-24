@@ -23,13 +23,14 @@ DT_FORMAT = '%Y-%m-%d %H:%M:%S'
 
 def get_selection_dir(form):
     return os.path.join(
-        botsglobal.ini.get('directories', 'selections'),
+        botsglobal.ini.get('directories', 'users'),
         str(form.request.user.id),
+        'selections',
         form.action.split('/')[-1],
     )
 
 
-def get_selection_path(form, selection):
+def get_selection_file(form, selection):
     """Return selection file path"""
     return os.path.join(get_selection_dir(form), selection)
 
@@ -49,18 +50,18 @@ def save_selection(form):
     selection = cleaned_data.pop('selection_name', None) or cleaned_data.pop('selection', None)
     if not selection:
         selection = 'default'
-        if os.path.isfile(get_selection_path(form, selection)) or cleaned_data.get('datefrom') \
+        if os.path.isfile(get_selection_file(form, selection)) or cleaned_data.get('datefrom') \
                 or cleaned_data.get('dateuntil'):
             selection = datetime.datetime.now().strftime('%Y%m%d_%H%M%S')
     cleaned_data['selection'] = selection
-    selection_path = get_selection_path(form, selection)
-    botslib.dirshouldbethere(os.path.dirname(selection_path))
+    selection_file = get_selection_file(form, selection)
+    botslib.dirshouldbethere(os.path.dirname(selection_file))
     cleaned_data = cleaned_data.copy()
     cleaned_data['datefrom'] = str(cleaned_data.get('datefrom', '') or '')
     cleaned_data['dateuntil'] = str(cleaned_data.get('dateuntil', '') or '')
-    with open(selection_path, 'w') as selectionf:
+    with open(selection_file, 'w') as selectionf:
         json.dump(cleaned_data, selectionf)
-    botsglobal.logger.info('User selection saved: %s', selection_path)
+    botsglobal.logger.info('User selection saved: %s', selection_file)
     messages.add_message(
         form.request, messages.INFO, _("Selection '%s' saved.") % selection)
 
@@ -75,14 +76,15 @@ def load_selection(request, form, selection='default'):
         return None
     selection = request.GET.get('selection', selection)
     if selection:
-        selection_path = os.path.join(
-            botsglobal.ini.get('directories', 'selections'),
+        selection_file = os.path.join(
+            botsglobal.ini.get('directories', 'users'),
             str(request.user.id),
+            'selections',
             form.action.split('/')[-1],
             selection,
         )
-        if os.path.isfile(selection_path):
-            with open(selection_path, 'r') as selectionf:
+        if os.path.isfile(selection_file):
+            with open(selection_file, 'r') as selectionf:
                 return json.load(selectionf)
     return None
 
@@ -90,11 +92,11 @@ def load_selection(request, form, selection='default'):
 def delete_selection(form):
     """Delete selection file"""
     selection = form.cleaned_data['selection']
-    selection_path = get_selection_path(form, selection)
-    if os.path.isfile(selection_path) and os.access(selection_path, os.W_OK):
+    selection_file = get_selection_file(form, selection)
+    if os.path.isfile(selection_file) and os.access(selection_file, os.W_OK):
         try:
-            os.remove(selection_path)
-            botsglobal.logger.info('User selection deleted: %s', selection_path)
+            os.remove(selection_file)
+            botsglobal.logger.info('User selection deleted: %s', selection_file)
             messages.add_message(
                 form.request, messages.INFO, _("Selection '%s' deleted.") % selection)
             form.cleaned_data['selection'] = ''
