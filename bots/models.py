@@ -18,12 +18,13 @@ from django.utils.timezone import now
 from django.utils.translation import gettext as _
 
 from . import botsglobal
-from . import validate_email
 from .botsconfig import (
     OPEN, ERROR, OK, DONE, RESEND, NO_RETRY,
     EXTERNIN, FILEIN, PARSED, SPLITUP, TRANSLATED, MERGED, FILEOUT, EXTERNOUT,
     PROCESS, DISCARD,
 )
+from .grammar import grammarread
+from . import validate_email
 
 if sys.version_info[0] > 2:
     basestring = unicode = str
@@ -217,12 +218,13 @@ def script_link1(script, linktext):
     if script exists return a plain text name as link; else return "no" icon, plain text name
     used in translate (all scripts should exist, missing script is an error).
     """
-    if os.path.exists(script):
+    if script and os.path.exists(script):
         script = script.split(
             botsglobal.ini.get('directories', 'usersysabs'))[1].lstrip(os.path.sep)
         return (
             '<a href="%s/?src=%s" target="_blank" title="%s"'
-            ' onclick="window.open(this.href, this.title, \'width=1200, height=600\')">%s</a>'
+            ' onclick="return window.open(this.href, this.title, \'width=1200, height=600\')">'
+            '%s</a>'
             % (
                 reverse_lazy('bots:srcfiler'),
                 urllib_quote(script.encode("utf-8")),
@@ -236,12 +238,12 @@ def script_link2(script):
     if script exists return "yes" icon + view link; else return "no" icon
     used in routes, channels (scripts are optional)
     """
-    if os.path.exists(script):
+    if script and os.path.exists(script):
         script = script.split(
             botsglobal.ini.get('directories', 'usersysabs'))[1].lstrip(os.path.sep)
         return (
             '<a href="%s/?src=%s" target="_blank" class="nowrap" title="%s"'
-            ' onclick="window.open(this.href, this.title, \'width=1200, height=600\')">'
+            ' onclick="return window.open(this.href, this.title, \'width=1200, height=600\')">'
             '<img src="%sadmin/img/icon-yes.svg"/> view</a>'
             % (
                 reverse_lazy('bots:srcfiler'),
@@ -688,6 +690,11 @@ class translate(models.Model):
     tscript_link.short_description = 'Mapping Script'
 
     @property
+    def fromgrammar(self):
+        if self.fromgrammar_file:
+            return grammarread(self.fromeditype, self.frommessagetype, 'grammars')
+
+    @property
     def fromgrammar_file(self):
         return os.path.join(
             botsglobal.ini.get('directories', 'usersysabs'),
@@ -703,6 +710,11 @@ class translate(models.Model):
 
     frommessagetype_link.allow_tags = True
     frommessagetype_link.short_description = 'Frommessagetype'
+
+    @property
+    def togrammar(self):
+        if self.togrammar_file:
+            return grammarread(self.toeditype, self.tomessagetype, 'grammars')
 
     @property
     def togrammar_file(self):
