@@ -464,7 +464,7 @@ def log_session(func):
             terug = func(*args, **argv)
         except:
             txt = txtexc()
-            botsglobal.logger.debug('Error in process: %(txt)s', {'txt': txt})
+            botsglobal.logger.error('Error in process: %(txt)s', {'txt': txt})
             ta_process.update(statust=ERROR, errortext=txt)
         else:
             ta_process.update(statust=DONE)
