@@ -248,7 +248,7 @@ def _translate_one_file(row, routedict, endstatus, userscript, scriptname):
                         handle_out_message(out_translated, ta_translated)
                         # break out of while loop
                         break
-                    elif isinstance(doalttranslation, dict):
+                    if isinstance(doalttranslation, dict):
                         # some extended cases; a dict is returned that contains 'instructions'
                         # for some type of chained translations
                         if 'type' not in doalttranslation or 'alt' not in doalttranslation:
