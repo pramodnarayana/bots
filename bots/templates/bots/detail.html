@@ -55,7 +55,7 @@
             </td>
             {% if row.errortext %}<td class="nowrap{% if row.statust == 1 %} botsstatus{{ row.statust }}{% endif %}">{{ row.statust_icon }} {{ row.get_statust_display }}
             <div style="position: absolute; white-space: pre-wrap;"{% if row.statust == 1 %} class="botstrstatus{{ row.statust }}"{% endif %} id="err{{ row.idta }}">
-                {{ row.errortext|cut:'\n\n'|linebreaks|cut:'<p></p>' }}
+                {{ row.errortext|truncatechars:4096|cut:'\n\n'|linebreaks|cut:'<p></p>' }}
             </div>
             <script>
             (function() {
