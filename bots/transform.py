@@ -342,7 +342,7 @@ def _translate_one_file(row, routedict, endstatus, userscript, scriptname):
     except botslib.FileTooLargeError as exc:
         ta_parsed.update(statust=ERROR, errortext=unicode(exc))
         ta_parsed.deletechildren()
-        botsglobal.logger.debug(
+        botsglobal.logger.error(
             'Error in translating input file "%(filename)s":\n%(exc)s',
             {'filename': row['filename'], 'exc': exc},
         )
@@ -351,7 +351,7 @@ def _translate_one_file(row, routedict, endstatus, userscript, scriptname):
         ta_parsed.update(statust=ERROR, errortext=txt, **edifile.ta_info)
         ta_parsed.deletechildren()
         edifile.handleconfirm(ta_fromfile, routedict, error=True)
-        botsglobal.logger.debug(
+        botsglobal.logger.error(
             'Error in translating input file "%(filename)s":\n%(exc)s',
             {'filename': row['filename'], 'exc': txt},
         )
