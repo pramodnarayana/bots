@@ -223,7 +223,7 @@ def script_link1(script, linktext):
             botsglobal.ini.get('directories', 'usersysabs'))[1].lstrip(os.path.sep)
         return (
             '<a href="%s/?src=%s" target="_blank" title="%s"'
-            ' onclick="return window.open(this.href, this.title, \'width=1200, height=600\')">'
+            ' onclick="window.open(this.href, this.title, \'width=1200, height=600\'); return false;">'
             '%s</a>'
             % (
                 reverse_lazy('bots:srcfiler'),
@@ -243,7 +243,7 @@ def script_link2(script):
             botsglobal.ini.get('directories', 'usersysabs'))[1].lstrip(os.path.sep)
         return (
             '<a href="%s/?src=%s" target="_blank" class="nowrap" title="%s"'
-            ' onclick="return window.open(this.href, this.title, \'width=1200, height=600\')">'
+            ' onclick="window.open(this.href, this.title, \'width=1200, height=600\'); return false;">'
             '<img src="%sadmin/img/icon-yes.svg"/> view</a>'
             % (
                 reverse_lazy('bots:srcfiler'),
