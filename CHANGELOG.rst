@@ -2,6 +2,16 @@ CHANGELOG
 =========
 
 
+3.4.7 (2021-05-17)
+------------------
+- Fixes & update models.scripts_link*, add scriptname in srcfiler.html title
+- Better error display
+- exceptions log level raise to ERROR in transform.py
+- log level for exception up to ERROR for botslib.log_session
+- Fix security in views.srfiler()
+- Fix botslib.botsinfo() with sqlite db settings without user, host
+
+
 3.4.6 (2021-01-14)
 ------------------
 - Update/fixes permissions: admin, views, bots/nav/*.html
