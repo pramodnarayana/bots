@@ -19,7 +19,7 @@ superuser_required = user_passes_test(lambda u: u.is_superuser)
 run_permission = user_passes_test(lambda u: u.has_perm('bots.change_mutex'))
 
 
-bots_patterns = [
+bots_paths = [
     # login required
     re_path(r'^home.*', login_required(views.home), name='home'),
     re_path(r'^incoming.*', login_required(views.incoming), name='incoming'),
@@ -47,7 +47,7 @@ bots_patterns = [
 ]
 
 if django.get_version() > '2':
-    auth_patterns = [
+    auth_paths = [
         # Auth
         re_path(r'^login.*', auth_views.LoginView.as_view(
             template_name='admin/login.html'),
@@ -63,7 +63,7 @@ if django.get_version() > '2':
                 name='password_change_done'),
     ]
 else:
-    auth_patterns = [
+    auth_paths = [
         # Auth
         re_path(
             r'^login.*', auth_views.login,
@@ -82,7 +82,7 @@ else:
     ]
 
 
-urlpatterns = auth_patterns + [
+urlpatterns = auth_paths + [
     # only staff
     # do not show django admin root page
     # re_path(r'^admin/$', login_required(views.home)),
@@ -90,7 +90,7 @@ urlpatterns = auth_patterns + [
     # re_path(r'^admin/bots/$', login_required(views.home)),
     re_path(r'^admin/', admin.site.urls),
     # Bots urls
-    re_path('bots/', include((bots_patterns, 'bots'), namespace='bots')),
+    re_path('bots/', include((bots_paths, 'bots'), namespace='bots')),
     re_path(r'^.*', views.index),
 ]
 
