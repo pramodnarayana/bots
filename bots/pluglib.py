@@ -535,21 +535,23 @@ def all_database2plug(cleaned_data):
             partners.append(translate.topartner_id)
         if translate.pk not in translates:
             translates.append(translate.pk)
-            # Add grammars files
-            add_translate_grammarsfiles(translate, files2return)
+            if not cleaned_data.get('nogrammar'):
+                # Add grammars files
+                add_translate_grammarsfiles(translate, files2return)
 
-            # Find mapping script
-            tscript = os.path.join(
-                usersys,
-                'mappings', translate.fromeditype, '%s.py' % translate.tscript)
-            if os.path.isfile(tscript):
-                plugdir = 'usersys/mappings/%s' % translate.fromeditype
-                # Add local import files
-                for filename in get_imported_files(tscript):
-                    file4plugout(filename, plugdir, files2return)
-                # Add mapping script file
-                file4plugout(tscript, plugdir, files2return)
-                find_alt_translation(translate)
+            if not cleaned_data.get('grammaronly'):
+                # Find mapping script
+                tscript = os.path.join(
+                    usersys,
+                    'mappings', translate.fromeditype, '%s.py' % translate.tscript)
+                if os.path.isfile(tscript):
+                    plugdir = 'usersys/mappings/%s' % translate.fromeditype
+                    # Add local import files
+                    for filename in get_imported_files(tscript):
+                        file4plugout(filename, plugdir, files2return)
+                    # Add mapping script file
+                    file4plugout(tscript, plugdir, files2return)
+                    find_alt_translation(translate)
 
     def add_translates(translateq):
         for translate in translateq:
@@ -574,6 +576,8 @@ def all_database2plug(cleaned_data):
 
         elif queryset.first()._meta.model == models.translate:
             add_translates(queryset)
+            if cleaned_data.get('grammaronly'):
+                translates = []
 
         elif queryset.first()._meta.model == models.ccode:
             ccodeids = []
@@ -611,7 +615,7 @@ def all_database2plug(cleaned_data):
                         partners.append(partner.pk)
 
                 # Translates entry except for normalized edifact/x12
-                if route.translateind == 1:
+                if route.translateind == 1 and not cleaned_data.get('notranslate'):
                     translateq = models.translate.objects.filter(
                         fromeditype=route.fromeditype,
                         alt=route.alt,

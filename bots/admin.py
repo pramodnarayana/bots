@@ -37,7 +37,7 @@ def admin_link(obj):
         })
 
 
-def make_plugin(cls, request, queryset):
+def make_plugin(cls, request, queryset, cleaned_data=None):
     """Make a Bots plugin with selected entries."""
     obj = queryset.first()
     name = obj._meta.model_name
@@ -47,8 +47,11 @@ def make_plugin(cls, request, queryset):
         obj._meta.app_label, name, time.strftime('%Y%m%d%H%M%S'))
     filename = botslib.join(botsglobal.ini.get('directories', 'botssys'), filename)
     botsglobal.logger.info(_('Start writing plugin "%(file)s".'), {'file': filename})
+    if not isinstance(cleaned_data, dict):
+        cleaned_data = {}
+    cleaned_data['queryset'] = queryset
     try:
-        pluglib.make_plugin({'queryset': queryset}, filename)
+        pluglib.make_plugin(cleaned_data, filename)
     except botslib.PluginError as exc:
         if os.path.exist(filename):
             os.remove(filename)
@@ -66,9 +69,35 @@ def make_plugin(cls, request, queryset):
         os.remove(filename)
         return response
 
-
 make_plugin.short_description = _('Make bots plugin with selected entries')
 make_plugin.allowed_permissions = ('make_plugin',)
+
+
+def make_plugin_notranslate(cls, request, queryset):
+    """Make a Bots plugin with selected entries without translate entries, mappings and grammars"""
+    return make_plugin(cls, request, queryset, {'notranslate': True})
+
+make_plugin_notranslate.short_description = _(
+    'Make bots plugin, skip translate (grammars, mappings)')
+make_plugin_notranslate.allowed_permissions = ('make_plugin',)
+
+
+def make_grammar_plugin(cls, request, queryset):
+    """Make a Bots grammar plugin with selected translate entries, skip entries and mappings"""
+    return make_plugin(cls, request, queryset, {'grammaronly': True})
+
+make_grammar_plugin.short_description = _(
+    'Make bots grammar plugin (grammars only)')
+make_grammar_plugin.allowed_permissions = ('make_plugin',)
+
+
+def make_plugin_nogrammar(cls, request, queryset):
+    """Make a Bots translate plugin with selected entries, skip grammars files."""
+    return make_plugin(cls, request, queryset, {'nogrammar': True})
+
+make_plugin_nogrammar.short_description = _(
+    'Make bots translate plugin (no grammar)')
+make_plugin_nogrammar.allowed_permissions = ('make_plugin',)
 
 
 class BotsAdmin(admin.ModelAdmin):
@@ -100,8 +129,23 @@ class BotsAdmin(admin.ModelAdmin):
 
     def get_actions(self, request):
         actions = super().get_actions(request)
-        if request.user.is_superuser and not 'domein' in self.list_display:
-            actions['make_plugin'] = (make_plugin, 'make_plugin', make_plugin.short_description)
+        if request.user.is_superuser:
+            if not 'domein' in self.list_display:
+                actions['make_plugin'] = (make_plugin, 'make_plugin', make_plugin.short_description)
+            if 'idroute' in self.list_display:
+                actions['make_plugin_notranslate'] = (
+                    make_plugin_notranslate,
+                    'make_plugin_notranslate',
+                    make_plugin_notranslate.short_description)
+            elif 'tscript_link' in self.list_display:
+                actions['make_plugin_nogrammar'] = (
+                    make_plugin_nogrammar,
+                    'make_plugin_nogrammar',
+                    make_plugin_nogrammar.short_description)
+                actions['make_grammar_plugin'] = (
+                    make_grammar_plugin,
+                    'make_grammar_plugin',
+                    make_grammar_plugin.short_description)
         if 'active' in self.list_display and self.has_change_permission(request):
             actions['activate'] = (self.activate, 'activate', self.activate.short_description)
         return actions
