@@ -2,6 +2,14 @@ CHANGELOG
 =========
 
 
+3.4.8 (2021-05-23)
+------------------
+- Add make bots plugin admin actions:
+   - route without translate
+   - grammar plugin
+   - translate plugin without grammar (entries and mappings scripts only)
+
+
 3.4.7 (2021-05-17)
 ------------------
 - Fixes & update models.scripts_link*, add scriptname in srcfiler.html title
