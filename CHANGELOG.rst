@@ -2,6 +2,14 @@ CHANGELOG
 =========
 
 
+3.4.9 (2021-06-21)
+------------------
+- Add admin filters for routes, translate, partner:
+   - Partner admin view can be filtered by partnergroup
+   - Add from/to partner filters in routes and translate admin view
+   - add from/to messagetype, tscript, alt filters to translate admin view
+
+
 3.4.8 (2021-05-23)
 ------------------
 - Add make bots plugin admin actions:
