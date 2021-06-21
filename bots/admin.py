@@ -442,7 +442,7 @@ class PartnerAdmin(BotsAdmin):
         'attr5',
     )
     list_display_links = ('idpartner',)
-    list_filter = ('active',)
+    list_filter = ('active', 'group')
     ordering = ('idpartner',)
     search_fields = (
         'idpartner',
@@ -535,10 +535,11 @@ class RouteAdminForm(forms.ModelForm):
     def clean(self):
         super(RouteAdminForm, self).clean()
         if self.cleaned_data.get('fromchannel') and self.cleaned_data.get('translateind') != 2 \
-            and (not self.cleaned_data.get('fromeditype') or not self.cleaned_data.get('frommessagetype')):
-            raise django.forms.utils.ValidationError(
-                _('When using an inchannel and not pass-through, both "fromeditype" and "frommessagetype" are required.')
-            )
+                and (not self.cleaned_data.get('fromeditype') \
+                or not self.cleaned_data.get('frommessagetype')):
+            raise django.forms.utils.ValidationError(_(
+                'When using an inchannel and not pass-through, '
+                'both "fromeditype" and "frommessagetype" are required.'))
         return self.cleaned_data
 
 
@@ -571,7 +572,9 @@ class RoutesAdmin(BotsAdmin):
     )
     list_display_links = ('idroute',)
     list_filter = (
-        'active', 'notindefaultrun', 'idroute', 'fromeditype', 'fromchannel', 'fromchannel__type', 'tochannel', 'tochannel__type',
+        'active', 'notindefaultrun', 'idroute', 'frompartner', 'topartner',
+        'fromeditype', 'fromchannel', 'fromchannel__type',
+        'tochannel', 'tochannel__type',
     )
     ordering = ('idroute', 'seq')
     readonly_fields = ('routescript_link',)
@@ -670,9 +673,9 @@ class TranslateAdminForm(forms.ModelForm):
             topartner=self.cleaned_data.get('topartner'),
         )
         if blub and (self.instance.pk is None or self.instance.pk != blub[0].id):
-            raise django.forms.utils.ValidationError(
-                _('Combination of fromeditype, frommessagetype, alt, frompartner, topartner already exists.')
-            )
+            raise django.forms.utils.ValidationError(_(
+                'Combination of fromeditype, frommessagetype, alt, frompartner, topartner '
+                'already exists.'))
         return self.cleaned_data
 
 
@@ -691,7 +694,13 @@ class TranslateAdmin(BotsAdmin):
         'tomessagetype_link',
     )
     list_display_links = ('fromeditype',)
-    list_filter = ('active', 'fromeditype', 'toeditype')
+    list_filter = (
+        'active', 'frompartner', 'topartner',
+        'fromeditype', 'frommessagetype',
+        'tscript',
+        'toeditype', 'tomessagetype',
+        'alt',
+    )
     ordering = ('fromeditype', 'frommessagetype')
     search_fields = (
         'fromeditype',
