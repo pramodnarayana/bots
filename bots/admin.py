@@ -575,6 +575,7 @@ class RoutesAdmin(BotsAdmin):
         'active', 'notindefaultrun', 'idroute', 'frompartner', 'topartner',
         'fromeditype', 'fromchannel', 'fromchannel__type',
         'tochannel', 'tochannel__type',
+        'frompartner_tochannel', 'topartner_tochannel',
     )
     ordering = ('idroute', 'seq')
     readonly_fields = ('routescript_link',)
