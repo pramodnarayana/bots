@@ -4,6 +4,7 @@
 <ul>
     <li><a href="{% url 'bots:incoming' %}/?lastrun=0" >{% trans 'Incoming' %}{% if not bots_touchscreen %} *{% endif %}</a></li>
     <li><a href="{% url 'bots:incoming' %}/?lastrun=1" >{% trans 'Last incoming' %}</a></li>
+    <li><a href="{% url 'bots:incoming' %}/?statust=1" >{% trans 'Incoming errors' %}</a></li>
     <li><a href="{% url 'bots:incoming' %}/?select">{% trans 'Select incoming' %}</a></li>
 {% if perms.bots.view_ta %}
     <li><hr/></li>

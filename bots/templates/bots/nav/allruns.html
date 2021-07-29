@@ -3,6 +3,7 @@
 <li>{% if perms.bots.view_report %}<a {% if not bots_touchscreen %}href="{% url 'bots:reports' %}"{% endif %}>{% trans 'All runs' %}</a>
 <ul>
     <li><a href="{% url 'bots:reports' %}/?lastrun=0">{% trans 'Report (per run)' %}{% if not bots_touchscreen %} *{% endif %}</a></li>
+    <li><a href="{% url 'bots:reports' %}/?status=1">{% trans 'Report errors' %}</a></li>
     <li><a href="{% url 'bots:reports' %}/?select">{% trans 'Select report' %}</a></li>
 {% else %}<a>{% trans 'All runs' %}</a>
 <ul>
