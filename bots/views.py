@@ -123,6 +123,8 @@ def reports(request):
                     'idta': formin.cleaned_data['idta'],
                     'datefrom': '', 'dateuntil': '',
                 })
+            else:
+                cleaned_data.update(formin.cleaned_data)
         if request.GET.get(IS_POPUP_VAR) == '1':
             cleaned_data[IS_POPUP_VAR] = '1'
         # go to default report-query
@@ -187,6 +189,9 @@ def reports(request):
             context['form'] = formin = forms.ViewReports(request.POST, request=request)
         if not formin.is_valid():
             return django.shortcuts.render(request, formin.template, context)
+        if request.POST.get('permlink'):
+            # Redirect to permanent url
+            return django.shortcuts.redirect(viewlib.get_selection_url(formin))
         if '2select' in request.POST:
             # from ViewReports form using button change selection
             context['form'] = form = forms.SelectReports(formin.cleaned_data, request=request)
@@ -235,9 +240,9 @@ def incoming(request):
                     'datefrom': '', 'dateuntil': '',
                 })
             else:
+                cleaned_data.update(formin.cleaned_data)
                 cleaned_data.update({
                     'lastrun': bool(viewlib.safe_int(request.GET.get('lastrun', 0))),
-                    'idroute': request.GET.get('idroute'),
                 })
         if request.GET.get(IS_POPUP_VAR) == '1':
             cleaned_data[IS_POPUP_VAR] = '1'
@@ -281,6 +286,9 @@ def incoming(request):
             context['form'] = formin = forms.ViewIncoming(request.POST, request=request)
         if not formin.is_valid():
             return django.shortcuts.render(request, formin.template, context)
+        if request.POST.get('permlink'):
+            # get selection permanent url
+            return django.shortcuts.redirect(viewlib.get_selection_url(formin))
         if '2select' in request.POST:
             # from ViewIncoming form using button change selection
             context['form'] = form = forms.SelectIncoming(formin.cleaned_data, request=request)
@@ -367,6 +375,7 @@ def outgoing(request):
                     'datefrom': '', 'dateuntil': '',
                 })
             else:
+                cleaned_data.update(formin.cleaned_data)
                 cleaned_data.update({
                     'lastrun': bool(viewlib.safe_int(request.GET.get('lastrun', 0))),
                 })
@@ -412,6 +421,9 @@ def outgoing(request):
             context['form'] = formin = forms.ViewOutgoing(request.POST, request=request)
         if not formin.is_valid():
             return django.shortcuts.render(request, formin.template, context)
+        if request.POST.get('permlink'):
+            # Redirect to permanent url
+            return django.shortcuts.redirect(viewlib.get_selection_url(formin))
         if '2select' in request.POST:
             # from ViewOutgoing form using button change selection
             context['form'] = form = forms.SelectOutgoing(formin.cleaned_data, request=request)
@@ -484,6 +496,7 @@ def document(request):
                     'datefrom': '', 'dateuntil': '',
                 })
             else:
+                cleaned_data.update(formin.cleaned_data)
                 cleaned_data.update({
                     'lastrun': bool(viewlib.safe_int(request.GET.get('lastrun', 0))),
                     'status': viewlib.safe_int(request.GET.get('status', '')),
@@ -519,6 +532,9 @@ def document(request):
             context['form'] = formin = forms.ViewDocument(request.POST, request=request)
         if not formin.is_valid():
             return django.shortcuts.render(request, formin.template, context)
+        if request.POST.get('permlink'):
+            # Redirect to permanent url
+            return django.shortcuts.redirect(viewlib.get_selection_url(formin))
         if '2select' in request.POST:
             # coming from ViewDocument, change the selection criteria, go to select form
             context['form'] = form = forms.SelectDocument(formin.cleaned_data, request=request)
@@ -585,6 +601,7 @@ def process(request):
                     'datefrom': '', 'dateuntil': '',
                 })
             else:
+                cleaned_data.update(formin.cleaned_data)
                 cleaned_data.update({
                     'lastrun': bool(viewlib.safe_int(request.GET.get('lastrun', 0))),
                 })
@@ -626,6 +643,9 @@ def process(request):
             context['form'] = formin = forms.ViewProcess(request.POST, request=request)
         if not formin.is_valid():
             return django.shortcuts.render(request, formin.template, context)
+        if request.POST.get('permlink'):
+            # Redirect to permanent url
+            return django.shortcuts.redirect(viewlib.get_selection_url(formin))
         if '2select' in request.POST:
             # coming from ViewProcess, change the selection criteria, go to select form
             context['form'] = form = forms.SelectProcess(formin.cleaned_data, request=request)
@@ -707,12 +727,14 @@ def confirm(request):
             if not formin.is_valid():
                 return django.shortcuts.render(request, formin.template, context)
             cleaned_data = {'page': 1, 'sortedby': 'idta', 'sortedasc': False}
-            cleaned_data['confirmed'] = formin.cleaned_data['confirmed'] or ''
             if formin.cleaned_data.get('idta'):
                 cleaned_data.update({
                     'idta': formin.cleaned_data['idta'],
                     'datefrom': '', 'dateuntil': '', 'confirmed': '',
                 })
+            else:
+                cleaned_data.update(formin.cleaned_data)
+            cleaned_data['confirmed'] = formin.cleaned_data['confirmed'] or ''
         if request.GET.get(IS_POPUP_VAR) == '1':
             cleaned_data[IS_POPUP_VAR] = '1'
         # go to default confirm-query using these default parameters
@@ -750,6 +772,9 @@ def confirm(request):
             context['form'] = formin = forms.ViewConfirm(request.POST, request=request)
         if not formin.is_valid():
             return django.shortcuts.render(request, formin.template, context)
+        if request.POST.get('permlink'):
+            # Redirect to permanent url
+            return django.shortcuts.redirect(viewlib.get_selection_url(formin))
         # from ViewConfirm form, check this form first
         if 'confirm' in request.POST:
             # coming ViewConfirm, using star 'Manual confirm'

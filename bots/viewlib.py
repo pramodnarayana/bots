@@ -72,7 +72,7 @@ def load_selection(request, form, selection='default'):
 
     :return: dict
     """
-    if not request.GET.get('selection') and request.GET:
+    if request.GET and not request.GET.get('selection'):
         return None
     selection = request.GET.get('selection', selection)
     if selection:
@@ -104,6 +104,16 @@ def delete_selection(form):
         except:
             pass
     return False
+
+
+def get_selection_url(form):
+    """Return permanent url of selection"""
+    url = form.action
+    for field in form.cleaned_data:
+        if form.cleaned_data.get(field) and not field == 'selection':
+            sep = '&' if '?' in url else '?'
+            url += '%s%s=%s' % (sep, field, form.cleaned_data.get(field))
+    return url
 
 
 def safe_int(value):
