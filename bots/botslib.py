@@ -478,8 +478,10 @@ def txtexc():
     Process last exception, get an errortext.
     Errortext should be valid unicode.
     """
+    terug = safe_unicode(traceback.format_exc(limit=None))
+    botsglobal.logger.error(terug)
     if botsglobal.ini and botsglobal.ini.getboolean('settings', 'debug', False):
-        return safe_unicode(traceback.format_exc(limit=None))
+        return terug
     terug = safe_unicode(traceback.format_exc(limit=0))
     terug = terug.replace('Traceback (most recent call last):\n', '')
     terug = terug.replace('bots.botslib.', '')
