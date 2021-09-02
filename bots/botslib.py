@@ -473,16 +473,16 @@ def log_session(func):
     return wrapper
 
 
-def txtexc():
+def txtexc(limit=0):
     """
     Process last exception, get an errortext.
     Errortext should be valid unicode.
     """
     terug = safe_unicode(traceback.format_exc(limit=None))
     botsglobal.logger.error(terug)
-    if botsglobal.ini and botsglobal.ini.getboolean('settings', 'debug', False):
+    if limit is None or botsglobal.ini and botsglobal.ini.getboolean('settings', 'debug', False):
         return terug
-    terug = safe_unicode(traceback.format_exc(limit=0))
+    terug = safe_unicode(traceback.format_exc(limit=limit))
     terug = terug.replace('Traceback (most recent call last):\n', '')
     terug = terug.replace('bots.botslib.', '')
     return terug
