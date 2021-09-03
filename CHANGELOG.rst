@@ -2,6 +2,16 @@ CHANGELOG
 =========
 
 
+3.5.0 (2021-09-03)
+------------------
+- views.py: Updates & fixes GET request?* & ?select&*
+- botslib.txtexc(limit=0): Parametize limit of traceback.format_exc(limit=limit)
+- botslib.txtexc(): Log all calls: botsglobal.logger.error(terug)
+- Add errors links in in/out/allrun nav
+- Add GET request with fields value & permanent link on all views
+- Add (from/to)partner_tochannel routes admin filters
+
+
 3.4.9 (2021-06-21)
 ------------------
 - Add admin filters for routes, translate, partner:
