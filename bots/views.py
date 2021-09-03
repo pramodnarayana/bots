@@ -109,22 +109,29 @@ def reports(request):
             cleaned_data = formin.cleaned_data
         elif 'select' in request.GET:
             # from menu:select->reports
-            context['form'] = form = forms.SelectReports(request=request)
+            if len(request.GET) == 1:
+                context['form'] = form = forms.SelectReports(request=request)
+            else:
+                context['form'] = form = forms.SelectReports(request.GET, request=request)
             # go to the SelectReports form
             return django.shortcuts.render(request, form.template, context)
         else:
             # from menu:run->report
-            context['form'] = formin = forms.ViewReports(request.GET, request=request)
-            if not formin.is_valid():
-                return django.shortcuts.render(request, formin.template, context)
             cleaned_data = {'page': 1, 'sortedby': 'idta', 'sortedasc': False}
-            if formin.cleaned_data.get('idta'):
-                cleaned_data.update({
-                    'idta': formin.cleaned_data['idta'],
-                    'datefrom': '', 'dateuntil': '',
-                })
+            if len(request.GET) == 0 or request.GET.get('selection') == '':
+                context['form'] = formin = forms.ViewReports(request=request)
+                cleaned_data.update(formin.initial)
             else:
-                cleaned_data.update(formin.cleaned_data)
+                context['form'] = formin = forms.ViewReports(request.GET, request=request)
+                if not formin.is_valid():
+                    return django.shortcuts.render(request, formin.template, context)
+                if formin.cleaned_data.get('idta'):
+                    cleaned_data.update({
+                        'idta': formin.cleaned_data['idta'],
+                        'datefrom': '', 'dateuntil': '',
+                    })
+                else:
+                    cleaned_data.update(formin.cleaned_data)
         if request.GET.get(IS_POPUP_VAR) == '1':
             cleaned_data[IS_POPUP_VAR] = '1'
         # go to default report-query
@@ -225,22 +232,30 @@ def incoming(request):
             cleaned_data = formin.cleaned_data
         elif 'select' in request.GET:
             # from menu:select->incoming
-            context['form'] = form = forms.SelectIncoming(request=request)
+            if len(request.GET) == 1:
+                context['form'] = form = forms.SelectIncoming(request=request)
+            else:
+                context['form'] = form = forms.SelectIncoming(request.GET, request=request)
             # go to the SelectIncoming form
             return django.shortcuts.render(request, form.template, context)
         else:
             # from menu:run->incoming
-            context['form'] = formin = forms.ViewIncoming(request.GET, request=request)
-            if not formin.is_valid():
-                return django.shortcuts.render(request, formin.template, context)
             cleaned_data = {'page': 1, 'sortedby': 'idta', 'sortedasc': False}
-            if formin.cleaned_data.get('idta'):
-                cleaned_data.update({
-                    'idta': formin.cleaned_data['idta'],
-                    'datefrom': '', 'dateuntil': '',
-                })
+            if len(request.GET) == 0 or request.GET.get('selection') == '':
+                context['form'] = formin = forms.ViewIncoming(request=request)
+                cleaned_data.update(formin.initial)
             else:
-                cleaned_data.update(formin.cleaned_data)
+                context['form'] = formin = forms.ViewIncoming(request.GET, request=request)
+                if not formin.is_valid():
+                    messages.add_message(request, messages.ERROR, 'Invalid value received: %s' % formin.errors)
+                    return django.shortcuts.render(request, formin.template, context)
+                if formin.cleaned_data.get('idta'):
+                    cleaned_data.update({
+                        'idta': formin.cleaned_data['idta'],
+                        'datefrom': '', 'dateuntil': '',
+                    })
+                else:
+                    cleaned_data.update(formin.cleaned_data)
                 cleaned_data.update({
                     'lastrun': bool(viewlib.safe_int(request.GET.get('lastrun', 0))),
                 })
@@ -361,21 +376,28 @@ def outgoing(request):
             cleaned_data = formin.cleaned_data
         elif 'select' in request.GET:
             # from menu:select->outgoing
-            context['form'] = form = forms.SelectOutgoing(request=request)
+            if len(request.GET) == 1:
+                context['form'] = form = forms.SelectOutgoing(request=request)
+            else:
+                context['form'] = form = forms.SelectOutgoing(request.GET, request=request)
             return django.shortcuts.render(request, form.template, context)
         else:
             # from menu:run->outgoing
-            context['form'] = formin = forms.ViewOutgoing(request.GET, request=request)
-            if not formin.is_valid():
-                return django.shortcuts.render(request, formin.template, context)
             cleaned_data = {'page': 1, 'sortedby': 'idta', 'sortedasc': False}
-            if formin.cleaned_data.get('idta'):
-                cleaned_data.update({
-                    'idta': formin.cleaned_data['idta'],
-                    'datefrom': '', 'dateuntil': '',
-                })
+            if len(request.GET) == 0 or request.GET.get('selection') == '':
+                context['form'] = formin = forms.ViewOutgoing(request=request)
+                cleaned_data.update(formin.initial)
             else:
-                cleaned_data.update(formin.cleaned_data)
+                context['form'] = formin = forms.ViewOutgoing(request.GET, request=request)
+                if not formin.is_valid():
+                    return django.shortcuts.render(request, formin.template, context)
+                if formin.cleaned_data.get('idta'):
+                    cleaned_data.update({
+                        'idta': formin.cleaned_data['idta'],
+                        'datefrom': '', 'dateuntil': '',
+                    })
+                else:
+                    cleaned_data.update(formin.cleaned_data)
                 cleaned_data.update({
                     'lastrun': bool(viewlib.safe_int(request.GET.get('lastrun', 0))),
                 })
@@ -483,23 +505,29 @@ def document(request):
             cleaned_data = formin.cleaned_data
         elif 'select' in request.GET:
             # from menu:select->document
-            context['form'] = form = forms.SelectDocument(request=request)
+            if len(request.GET) == 1:
+                context['form'] = form = forms.SelectDocument(request=request)
+            else:
+                context['form'] = form = forms.SelectDocument(request.GET, request=request)
             return django.shortcuts.render(request, form.template, context)
         else:
-            context['form'] = formin = forms.ViewDocument(request.GET, request=request)
-            if not formin.is_valid():
-                return django.shortcuts.render(request, formin.template, context)
             cleaned_data = {'page': 1, 'sortedby': 'idta', 'sortedasc': False}
-            if formin.cleaned_data.get('idta'):
-                cleaned_data.update({
-                    'idta': formin.cleaned_data['idta'],
-                    'datefrom': '', 'dateuntil': '',
-                })
+            if len(request.GET) == 0 or request.GET.get('selection') == '':
+                context['form'] = formin = forms.ViewDocument(request=request)
+                cleaned_data.update(formin.initial)
             else:
-                cleaned_data.update(formin.cleaned_data)
+                context['form'] = formin = forms.ViewDocument(request.GET, request=request)
+                if not formin.is_valid():
+                    return django.shortcuts.render(request, formin.template, context)
+                if formin.cleaned_data.get('idta'):
+                    cleaned_data.update({
+                        'idta': formin.cleaned_data['idta'],
+                        'datefrom': '', 'dateuntil': '',
+                    })
+                else:
+                    cleaned_data.update(formin.cleaned_data)
                 cleaned_data.update({
                     'lastrun': bool(viewlib.safe_int(request.GET.get('lastrun', 0))),
-                    'status': viewlib.safe_int(request.GET.get('status', '')),
                 })
         if request.GET.get(IS_POPUP_VAR) == '1':
             cleaned_data[IS_POPUP_VAR] = '1'
@@ -587,21 +615,28 @@ def process(request):
             cleaned_data = formin.cleaned_data
         elif 'select' in request.GET:
             # from menu:select->process
-            context['form'] = form = forms.SelectProcess(request=request)
+            if len(request.GET) == 1:
+                context['form'] = form = forms.SelectProcess(request=request)
+            else:
+                context['form'] = form = forms.SelectProcess(request.GET, request=request)
             return django.shortcuts.render(request, form.template, context)
         else:
             # from menu:all process->Errors
-            context['form'] = formin = forms.ViewProcess(request.GET, request=request)
-            if not formin.is_valid():
-                return django.shortcuts.render(request, formin.template, context)
             cleaned_data = {'page': 1, 'sortedby': 'idta', 'sortedasc': False}
-            if formin.cleaned_data.get('idta'):
-                cleaned_data.update({
-                    'idta': formin.cleaned_data['idta'],
-                    'datefrom': '', 'dateuntil': '',
-                })
+            if len(request.GET) == 0 or request.GET.get('selection') == '':
+                context['form'] = formin = forms.ViewProcess(request=request)
+                cleaned_data.update(formin.initial)
             else:
-                cleaned_data.update(formin.cleaned_data)
+                context['form'] = formin = forms.ViewProcess(request.GET, request=request)
+                if not formin.is_valid():
+                    return django.shortcuts.render(request, formin.template, context)
+                if formin.cleaned_data.get('idta'):
+                    cleaned_data.update({
+                        'idta': formin.cleaned_data['idta'],
+                        'datefrom': '', 'dateuntil': '',
+                    })
+                else:
+                    cleaned_data.update(formin.cleaned_data)
                 cleaned_data.update({
                     'lastrun': bool(viewlib.safe_int(request.GET.get('lastrun', 0))),
                 })
@@ -719,22 +754,29 @@ def confirm(request):
             cleaned_data = formin.cleaned_data
         elif 'select' in request.GET:
             # from menu:select->confirm
-            context['form'] = form = forms.SelectConfirm(request=request)
+            if len(request.GET) == 1:
+                context['form'] = form = forms.SelectConfirm(request=request)
+            else:
+                context['form'] = form = forms.SelectConfirm(request.GET, request=request)
             return django.shortcuts.render(request, form.template, context)
         else:
             # from menu:run->confirm
-            context['form'] = formin = forms.ViewConfirm(request.GET, request=request)
-            if not formin.is_valid():
-                return django.shortcuts.render(request, formin.template, context)
             cleaned_data = {'page': 1, 'sortedby': 'idta', 'sortedasc': False}
-            if formin.cleaned_data.get('idta'):
-                cleaned_data.update({
-                    'idta': formin.cleaned_data['idta'],
-                    'datefrom': '', 'dateuntil': '', 'confirmed': '',
-                })
+            if len(request.GET) == 0 or request.GET.get('selection') == '':
+                context['form'] = formin = forms.ViewConfirm(request=request)
+                cleaned_data.update(formin.initial)
             else:
-                cleaned_data.update(formin.cleaned_data)
-            cleaned_data['confirmed'] = formin.cleaned_data['confirmed'] or ''
+                context['form'] = formin = forms.ViewConfirm(request.GET, request=request)
+                if not formin.is_valid():
+                    return django.shortcuts.render(request, formin.template, context)
+                if formin.cleaned_data.get('idta'):
+                    cleaned_data.update({
+                        'idta': formin.cleaned_data['idta'],
+                        'datefrom': '', 'dateuntil': '', 'confirmed': '',
+                    })
+                else:
+                    cleaned_data.update(formin.cleaned_data)
+                cleaned_data['confirmed'] = formin.cleaned_data['confirmed'] or ''
         if request.GET.get(IS_POPUP_VAR) == '1':
             cleaned_data[IS_POPUP_VAR] = '1'
         # go to default confirm-query using these default parameters
