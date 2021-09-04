@@ -150,6 +150,12 @@ class BotsAdmin(admin.ModelAdmin):
             actions['activate'] = (self.activate, 'activate', self.activate.short_description)
         return actions
 
+    def changelist_view(self, request, extra_context={}):
+        """Set title with bots model._meta.verbose_name_plural"""
+        model = getattr(models, self.__class__.__name__.split('Admin')[0].lower())
+        extra_context['title'] = 'Bots %s' % model._meta.verbose_name_plural.title()
+        return super().changelist_view(request, extra_context=extra_context)
+
 
 # *************************************************************************************************
 @admin.register(models.ccodetrigger)
