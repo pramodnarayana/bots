@@ -2,6 +2,11 @@ CHANGELOG
 =========
 
 
+3.5.2 (2021-09-05)
+------------------
+- change_form: Update for Django > 3.2 with new subtitle block
+
+
 3.5.1 (2021-09-05)
 ------------------
 - change_form: Better title with app name, model.verbose_name and entry name
