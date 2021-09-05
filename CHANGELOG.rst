@@ -2,6 +2,12 @@ CHANGELOG
 =========
 
 
+3.5.1 (2021-09-05)
+------------------
+- change_form: Better title with app name, model.verbose_name and entry name
+- change_list: Better title with app_name and model._meta.verbose_name_plural
+
+
 3.5.0 (2021-09-03)
 ------------------
 - views.py: Updates & fixes GET request?* & ?select&*
