@@ -57,9 +57,9 @@ if django.get_version() > '2':
             next_page='/'),
             name='logout',
         ),
-        re_path(r'^password_change/$', auth_views.PasswordResetView.as_view(),
+        re_path(r'^password_change/$', auth_views.PasswordChangeView.as_view(),
                 name='password_change'),
-        re_path(r'^password_change/done/$', auth_views.PasswordResetDoneView.as_view(),
+        re_path(r'^password_change/done/$', auth_views.PasswordChangeDoneView.as_view(),
                 name='password_change_done'),
     ]
 else:
