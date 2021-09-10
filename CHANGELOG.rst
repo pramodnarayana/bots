@@ -2,6 +2,12 @@ CHANGELOG
 =========
 
 
+3.5.3 (2021-09-10)
+------------------
+- Update usertools and userlinks blocks in templates/
+- Fix password_change
+
+
 3.5.2 (2021-09-05)
 ------------------
 - change_form: Update for Django > 3.2 with new subtitle block
