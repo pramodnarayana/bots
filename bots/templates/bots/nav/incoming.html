@@ -8,9 +8,9 @@
     <li><a href="{% url 'bots:incoming' %}/?select">{% trans 'Select incoming' %}</a></li>
 {% if perms.bots.view_ta %}
     <li><hr/></li>
-    <li><a href="{% url 'bots:document' %}/?lastrun=0;status=320" >{% trans 'Document-in' %}</a></li>
-    <li><a href="{% url 'bots:document' %}/?lastrun=1;status=320" >{% trans 'Last document-in' %}</a></li>
-    <li><a href="{% url 'bots:document' %}/?select;status=320">{% trans 'Select document' %}</a></li>
+    <li><a href="{% url 'bots:document' %}/?lastrun=0&status=320" >{% trans 'Document-in' %}</a></li>
+    <li><a href="{% url 'bots:document' %}/?lastrun=1&status=320" >{% trans 'Last document-in' %}</a></li>
+    <li><a href="{% url 'bots:document' %}/?select&status=320">{% trans 'Select document' %}</a></li>
 {% endif %}
 </ul>
 </li>
