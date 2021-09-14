@@ -1,8 +1,10 @@
 <!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
+{% load i18n static %}
 <html xmlns="http://www.w3.org/1999/xhtml">
 <head>
     <title>Bots Source: {{ src }}</title>
     <META Http-Equiv="Pragma" Content="no-cache" />
+    <link rel="icon" type="image/png" href="{% static "images/favicon.ico" %}">
     <style type="text/css">
         .linenum {color: lightgray;}
         .defname {color: black;}
@@ -15,7 +17,6 @@
         .docstring {color: forestgreen; font-style:italic;}
     </style>
 </head>
-{% load i18n %}
 <body>
 {% if error_content %}
     {{ error_content }}
