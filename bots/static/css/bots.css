@@ -29,6 +29,17 @@ div#header {
     color: #555;
     padding: 10px 10px;
 }
+#user-tools a:link,
+#user-tools a:visited {
+    color: #555;
+}
+#user-tools a {
+    border-bottom: 1px solid rgb(0 0 0 / 25%);
+}
+#user-tools a:focus, #user-tools a:hover {
+    border-bottom-color: #000;
+    color: #000;
+}
 #changelist #toolbar {
     margin-bottom: 0;
 }
