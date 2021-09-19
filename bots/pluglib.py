@@ -370,6 +370,7 @@ def read_index2database(orgpluglist):
             else:
                 setattr(dbobject, key, value)
         # save the updated object.
+        botsglobal.logger.debug('Saving Bots db obj: %s', dbobject)
         dbobject.save()
         botsglobal.logger.info(_('        Write to database is OK.'))
 
