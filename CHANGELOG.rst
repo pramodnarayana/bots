@@ -2,6 +2,15 @@ CHANGELOG
 =========
 
 
+3.5.4 (2021-09-17)
+------------------
+- bots.css: Fix user-tools links color
+- Add favicon in srcfiler.html
+- Add favicon in logfiler.html
+- Fix arg sep link (; > &) in nav/(in-out)xoming.html,
+  Django doen't support ';' arg request separator anymore.
+
+
 3.5.3 (2021-09-10)
 ------------------
 - Update usertools and userlinks blocks in templates/
