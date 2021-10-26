@@ -1,6 +1,7 @@
 """Bots configuration for django's admin site."""
 from __future__ import unicode_literals
 
+import copy
 import os
 import time
 
@@ -35,6 +36,15 @@ def admin_link(obj):
             'name': '%s_%s_%s' % (obj._meta.app_label, obj._meta.model_name, obj.pk),
             'text': obj,
         })
+
+
+@mark_safe
+def script_icon(script):
+    if script and os.path.isfile(script):
+        return '<img src="%sadmin/img/icon-yes.svg" title="%s" />' % (
+            models.STATIC_URL,
+            script.split(botsglobal.ini.get('directories', 'usersysabs'))[1].lstrip(os.path.sep))
+    return '<img src="%sadmin/img/icon-no.svg" />' % models.STATIC_URL
 
 
 def make_plugin(cls, request, queryset, cleaned_data=None):
@@ -251,11 +261,11 @@ class ChannelAdmin(BotsAdmin):
     secret_.short_description = _('Password')
 
     form = ChannelAdminForm
-    list_display = (
+    list_display = [
         'idchannel',
         'inorout',
         'type',
-        'comscript_link',
+        'comscript_',
         'remove',
         'host',
         'port',
@@ -277,10 +287,18 @@ class ChannelAdmin(BotsAdmin):
         'sendmdn',
         'ftpactive',
         'ftpbinary',
-    )
+    ]
+
+    def get_list_display(self, request, **kwargs):
+        if request.user.has_perm('bots.change_translate'):
+            list_display = self.list_display[:]
+            list_display[list_display.index('comscript_')] = 'comscript_link'
+            return list_display
+        return self.list_display
+
     list_filter = ('inorout', 'type')
     ordering = ('idchannel',)
-    readonly_fields = ('comscript_link',)
+    readonly_fields = ('comscript_', 'comscript_link',)
     search_fields = (
         'idchannel',
         'inorout',
@@ -294,16 +312,16 @@ class ChannelAdmin(BotsAdmin):
     )
     fieldsets = (
         (None, {
-            'fields': (
+            'fields': [
                 ('idchannel', 'inorout', 'type'),
                 'remove',
-                'comscript_link',
+                'comscript_',
                 ('host', 'port'),
                 ('username', 'secret'),
                 ('path', 'filename'),
                 ('archivepath', 'rsrv3'),
                 'desc',
-            ),
+            ],
             'classes': ('wide extrapretty',),
         }),
         (_('Email specific'), {
@@ -325,6 +343,20 @@ class ChannelAdmin(BotsAdmin):
             'classes': ('collapse wide extrapretty',),
         }),
     )
+
+    def get_fieldsets(self, request, obj):
+        if request.user.has_perm('bots.change_translate'):
+            fieldsets = copy.deepcopy(self.fieldsets)
+            fieldsets[0][1]['fields'][fieldsets[0][1]['fields'].index('comscript_')] = 'comscript_link'
+            return fieldsets
+        return self.fieldsets
+
+    def comscript_(self, obj):
+        return script_icon(obj.communicationscript)
+
+    comscript_.allow_tags = True
+    comscript_.short_description = _('Script')
+
 
 
 class ConfirmruleAdminForm(forms.ModelForm):
@@ -552,12 +584,12 @@ class RouteAdminForm(forms.ModelForm):
 @admin.register(models.routes)
 class RoutesAdmin(BotsAdmin):
     form = RouteAdminForm
-    list_display = (
+    list_display = [
         'active',
         'notindefaultrun',
         'idroute',
         'seq',
-        'routescript_link',
+        'routescript_',
         'fromchannel_',
         'fromeditype',
         'frommessagetype',
@@ -575,7 +607,15 @@ class RoutesAdmin(BotsAdmin):
         'testindicator',
         'zip_incoming',
         'zip_outgoing',
-    )
+    ]
+
+    def get_list_display(self, request, **kwargs):
+        if request.user.has_perm('bots.change_translate'):
+            list_display = self.list_display[:]
+            list_display[list_display.index('routescript_')] = 'routescript_link'
+            return list_display
+        return self.list_display
+
     list_display_links = ('idroute',)
     list_filter = (
         'active', 'notindefaultrun', 'idroute', 'frompartner', 'topartner',
@@ -584,7 +624,7 @@ class RoutesAdmin(BotsAdmin):
         'frompartner_tochannel', 'topartner_tochannel',
     )
     ordering = ('idroute', 'seq')
-    readonly_fields = ('routescript_link',)
+    readonly_fields = ('routescript_', 'routescript_link',)
     search_fields = (
         'idroute',
         'fromchannel__idchannel',
@@ -598,16 +638,16 @@ class RoutesAdmin(BotsAdmin):
     )
     fieldsets = (
         (None, {
-            'fields': (
+            'fields': [
                 ('active', 'notindefaultrun'),
-                'routescript_link',
+                'routescript_',
                 ('idroute', 'seq'),
                 'fromchannel',
                 ('fromeditype', 'frommessagetype'),
                 'translateind',
                 'tochannel',
                 'desc',
-            ),
+            ],
             'classes': ('wide extrapretty',),
         }),
         (_('Filtering for outchannel'), {
@@ -632,6 +672,19 @@ class RoutesAdmin(BotsAdmin):
             'classes': ('collapse wide extrapretty',),
         }),
     )
+
+    def get_fieldsets(self, request, obj):
+        if request.user.has_perm('bots.change_translate'):
+            fieldsets = copy.deepcopy(self.fieldsets)
+            fieldsets[0][1]['fields'][fieldsets[0][1]['fields'].index('routescript_')] = 'routescript_link'
+            return fieldsets
+        return self.fieldsets
+
+    def routescript_(self, obj):
+        return script_icon(obj.routescript)
+
+    routescript_.allow_tags = True
+    routescript_.short_description = _('Script')
 
     def fromchannel_(self, obj):
         if obj.fromchannel:
@@ -689,17 +742,31 @@ class TranslateAdminForm(forms.ModelForm):
 @admin.register(models.translate)
 class TranslateAdmin(BotsAdmin):
     form = TranslateAdminForm
-    list_display = (
-        'active',
-        'fromeditype',
-        'frommessagetype_link',
-        'alt',
-        'frompartner',
-        'topartner',
-        'tscript_link',
-        'toeditype',
-        'tomessagetype_link',
-    )
+
+    def get_list_display(self, request, **kwargs):
+        if request.user.has_perm('bots.change_translate'):
+            return [
+                'active',
+                'fromeditype',
+                'frommessagetype_link',
+                'alt',
+                'frompartner',
+                'topartner',
+                'tscript_link',
+                'toeditype',
+                'tomessagetype_link',
+            ]
+        return [
+            'active',
+            'fromeditype',
+            'frommessagetype',
+            'alt',
+            'frompartner',
+            'topartner',
+            'tscript',
+            'toeditype',
+            'tomessagetype',
+        ]
     list_display_links = ('fromeditype',)
     list_filter = (
         'active', 'frompartner', 'topartner',
@@ -722,13 +789,13 @@ class TranslateAdmin(BotsAdmin):
     )
     fieldsets = (
         (None, {
-            'fields': (
+            'fields': [
                 'active',
                 ('fromeditype', 'frommessagetype'),
                 'tscript',
                 ('toeditype', 'tomessagetype'),
                 'desc',
-            ),
+            ],
             'classes': ('wide extrapretty',),
         }),
         (_('Multiple translations per editype/messagetype'), {
@@ -766,6 +833,7 @@ class UniekAdmin(BotsAdmin):
     )
 
 # User - change the default display of user screen
+UserAdmin.save_on_top = True
 UserAdmin.list_display = (
     'username',
     'first_name',
