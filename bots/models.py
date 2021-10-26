@@ -244,7 +244,7 @@ def script_link2(script):
         return (
             '<a href="%s/?src=%s" target="_blank" class="nowrap" title="%s"'
             ' onclick="window.open(this.href, this.title, \'width=1200, height=600\'); return false;">'
-            '<img src="%sadmin/img/icon-yes.svg"/> view</a>'
+            '<img src="%sadmin/img/icon-viewlink.svg"/> view</a>'
             % (
                 reverse_lazy('bots:srcfiler'),
                 urllib_quote(script.encode("utf-8")),
