@@ -738,6 +738,21 @@ class TranslateAdminForm(forms.ModelForm):
                 'already exists.'))
         return self.cleaned_data
 
+    def __init__(self, *args, **kwargs):
+        """display_view_* onchange event"""
+        super().__init__(*args, **kwargs)
+        if self.fields.get('fromeditype'):
+            self.fields['fromeditype'].widget.attrs.update(
+                onchange="display_view_frommessagesrc();")
+            self.fields['frommessagetype'].widget.attrs.update(
+                onchange="display_view_frommessagesrc();")
+            self.fields['toeditype'].widget.attrs.update(
+                onchange="display_view_tomessagesrc();")
+            self.fields['tomessagetype'].widget.attrs.update(
+                onchange="display_view_tomessagesrc();")
+            self.fields['tscript'].widget.attrs.update(
+                onchange="display_view_mapping();")
+
 
 @admin.register(models.translate)
 class TranslateAdmin(BotsAdmin):

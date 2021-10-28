@@ -1,0 +1,107 @@
+{% extends "admin/bots/change_form.html" %}
+
+{% block footer %}{{ block.super }}
+{% if perms.bots.change_translate %}
+<script>
+    function insertAfter(refNode, newNode) {
+      refNode.parentNode.insertBefore(newNode, refNode.nextSibling);
+    }
+
+    var span = document.createElement("span");
+    span.id = "view_frommessagesrc";
+    span.innerHTML = ' <a href="#" target="_blank" class="nowrap" title="View frommessageype grammar" onclick="view_frommessagesrc(this); return false;"><img src="/static/admin/img/icon-viewlink.svg"> view</a>';
+    insertAfter(document.getElementById('id_frommessagetype'), span);
+
+    span = document.createElement("span");
+    span.id = "view_mapping";
+    span.innerHTML = ' <a href="#" target="_blank" class="nowrap" title="View mapping" onclick="view_mapping(this); return false;"><img src="/static/admin/img/icon-viewlink.svg"> view</a>';
+    insertAfter(document.getElementById('id_tscript'), span);
+
+    var span = document.createElement("span");
+    span.id = "view_tomessagesrc";
+    span.innerHTML = ' <a href="#" target="_blank" class="nowrap" title="View tomessageype grammar" onclick="view_tomessagesrc(this); return false;"><img src="/static/admin/img/icon-viewlink.svg"> view</a>';
+    insertAfter(document.getElementById('id_tomessagetype'), span);
+
+    function get_messagesrc_url(editype, messagetype) {
+        if (!editype || !messagetype) {
+            return false;
+        }
+        if (['db', 'raw'].indexOf(editype) >= 0) {
+            return false;
+        }
+        return "{% url 'bots:srcfiler' %}?src=grammars/" + editype + '/' + messagetype + '.py';
+    }
+
+    function open_window(href, title) {
+        if (!href) {
+            return false;
+        }
+        return window.open(href, title, 'width=1200, height=600');
+    }
+
+    function get_frommessagesrc_url() {
+        var editype = document.getElementById('id_fromeditype').value;
+        var messagetype = document.getElementById('id_frommessagetype').value;
+        return get_messagesrc_url(editype, messagetype);
+    }
+
+    function get_tomessagesrc_url() {
+        var editype = document.getElementById('id_toeditype').value;
+        var messagetype = document.getElementById('id_tomessagetype').value;
+        return get_messagesrc_url(editype, messagetype);
+    }
+
+    function view_frommessagesrc(elem) {
+        return open_window(get_frommessagesrc_url(), document.getElementById('id_frommessagetype').value);
+    }
+
+    function view_tomessagesrc(elem) {
+        return open_window(get_tomessagesrc_url(), document.getElementById('id_tomessagetype').value);
+    }
+
+    function get_mapping_url(editype, messagetype) {
+        var fromeditype = document.getElementById('id_fromeditype').value;
+        var tscript = document.getElementById('id_tscript').value;
+        if (!fromeditype || !tscript) {
+            return false;
+        }
+        return "{% url 'bots:srcfiler' %}?src=mappings/" + fromeditype + '/' + tscript + '.py';
+    }
+
+    function view_mapping() {
+        return open_window(get_mapping_url(), document.getElementById('id_tscript').value);
+    }
+
+    function display_view_mapping() {
+        var span_view = document.getElementById('view_mapping');
+        if (get_mapping_url()) {
+            span_view.style.display = '';
+        } else {
+            span_view.style.display = 'none';
+        }
+    }
+
+    function display_view_frommessagesrc() {
+        var span_view = document.getElementById('view_frommessagesrc');
+        if (get_frommessagesrc_url()) {
+            span_view.style.display = '';
+        } else {
+            span_view.style.display = 'none';
+        }
+    }
+
+    function display_view_tomessagesrc() {
+        var span_view = document.getElementById('view_tomessagesrc')
+        if (get_tomessagesrc_url()) {
+            span_view.style.display = '';
+        } else {
+            span_view.style.display = 'none';
+        }
+    }
+
+    display_view_frommessagesrc();
+    display_view_mapping();
+    display_view_tomessagesrc();
+</script>
+{% endif %}
+{% endblock %}
