@@ -741,7 +741,7 @@ class TranslateAdminForm(forms.ModelForm):
     def __init__(self, *args, **kwargs):
         """display_view_* onchange event"""
         super().__init__(*args, **kwargs)
-        if self.fields.get('fromeditype'):
+        if self.fields:
             self.fields['fromeditype'].widget.attrs.update(
                 onchange="display_view_frommessagesrc();")
             self.fields['frommessagetype'].widget.attrs.update(
