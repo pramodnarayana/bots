@@ -93,7 +93,7 @@ make_plugin_notranslate.allowed_permissions = ('make_plugin',)
 
 
 def make_grammar_plugin(cls, request, queryset):
-    """Make a Bots grammar plugin with selected translate entries, skip entries and mappings"""
+    """Make a Bots grammars plugin with selected translate(s), skip entries and mappings"""
     return make_plugin(cls, request, queryset, {'grammaronly': True})
 
 make_grammar_plugin.short_description = _(
@@ -102,11 +102,11 @@ make_grammar_plugin.allowed_permissions = ('make_plugin',)
 
 
 def make_plugin_nogrammar(cls, request, queryset):
-    """Make a Bots translate plugin with selected entries, skip grammars files."""
+    """Make a Bots translate plugin with mapping(s), without grammars files."""
     return make_plugin(cls, request, queryset, {'nogrammar': True})
 
 make_plugin_nogrammar.short_description = _(
-    'Make bots translate plugin (no grammar)')
+    'Make bots translate plugin (mapping(s) without grammars)')
 make_plugin_nogrammar.allowed_permissions = ('make_plugin',)
 
 
@@ -147,7 +147,7 @@ class BotsAdmin(admin.ModelAdmin):
                     make_plugin_notranslate,
                     'make_plugin_notranslate',
                     make_plugin_notranslate.short_description)
-            elif 'tscript_link' in self.list_display:
+            elif 'tscript' in self.list_display:
                 actions['make_plugin_nogrammar'] = (
                     make_plugin_nogrammar,
                     'make_plugin_nogrammar',
@@ -758,30 +758,26 @@ class TranslateAdminForm(forms.ModelForm):
 class TranslateAdmin(BotsAdmin):
     form = TranslateAdminForm
 
+    list_display = [
+        'active',
+        'fromeditype',
+        'frommessagetype',
+        'alt',
+        'frompartner',
+        'topartner',
+        'tscript',
+        'toeditype',
+        'tomessagetype',
+    ]
+
     def get_list_display(self, request, **kwargs):
         if request.user.has_perm('bots.change_translate'):
-            return [
-                'active',
-                'fromeditype',
-                'frommessagetype_link',
-                'alt',
-                'frompartner',
-                'topartner',
-                'tscript_link',
-                'toeditype',
-                'tomessagetype_link',
-            ]
-        return [
-            'active',
-            'fromeditype',
-            'frommessagetype',
-            'alt',
-            'frompartner',
-            'topartner',
-            'tscript',
-            'toeditype',
-            'tomessagetype',
-        ]
+            list_display = self.list_display[:]
+            for field in ['frommessagetype', 'tscript', 'tomessagetype']:
+                list_display[list_display.index(field)] = '%s_link' % field
+            return list_display
+        return self.list_display
+
     list_display_links = ('fromeditype',)
     list_filter = (
         'active', 'frompartner', 'topartner',
