@@ -97,7 +97,7 @@ def make_grammar_plugin(cls, request, queryset):
     return make_plugin(cls, request, queryset, {'grammaronly': True})
 
 make_grammar_plugin.short_description = _(
-    'Make bots grammar plugin (grammars only)')
+    'Make grammar plugin (grammars only)')
 make_grammar_plugin.allowed_permissions = ('make_plugin',)
 
 
@@ -106,7 +106,7 @@ def make_plugin_nogrammar(cls, request, queryset):
     return make_plugin(cls, request, queryset, {'nogrammar': True})
 
 make_plugin_nogrammar.short_description = _(
-    'Make bots translate plugin (mapping(s) without grammars)')
+    'Make translate plugin (mapping(s) without grammars)')
 make_plugin_nogrammar.allowed_permissions = ('make_plugin',)
 
 
@@ -743,15 +743,42 @@ class TranslateAdminForm(forms.ModelForm):
         super().__init__(*args, **kwargs)
         if self.fields:
             self.fields['fromeditype'].widget.attrs.update(
-                onchange="display_view_frommessagesrc();")
-            self.fields['frommessagetype'].widget.attrs.update(
-                onchange="display_view_frommessagesrc();")
+                onchange="onchange_editype(this);")
             self.fields['toeditype'].widget.attrs.update(
-                onchange="display_view_tomessagesrc();")
-            self.fields['tomessagetype'].widget.attrs.update(
-                onchange="display_view_tomessagesrc();")
-            self.fields['tscript'].widget.attrs.update(
-                onchange="display_view_mapping();")
+                onchange="onchange_editype(this);")
+
+
+EDI_TYPES = [
+    'csv', 'edifact', 'excel', 'fixed', 'idoc', 'json', 'jsonnocheck',
+    'templatehtml', 'tradacoms', 'xml', 'xmlnocheck', 'x12',
+]
+
+
+def list_userscripts(dirname, editypes):
+    """return: dict of editypes containing list of scripts types found."""
+    scripts = {}
+    for editype in editypes:
+        scripts[editype] = ['']
+        scriptdir = os.path.join(
+            botsglobal.ini.get('directories', 'usersysabs'), dirname, editype)
+        if not os.path.isdir(scriptdir):
+            botsglobal.logger.warning(_('Directory not found: %s'), scriptdir)
+            continue
+        scripts[editype] += [val for val in [
+            os.path.splitext(val)[0]
+            for val in sorted(os.listdir(scriptdir)) if os.path.splitext(val)[1] == '.py'
+            ] if val not in ['__init__', editype]]
+    return scripts
+
+
+def get_grammars():
+    """return: dict of editypes containing list of grammar files found."""
+    return list_userscripts('grammars', EDI_TYPES)
+
+
+def get_mappings():
+    """return: dict of editypes containing list of mapping scripts found."""
+    return list_userscripts('mappings', EDI_TYPES + ['db', 'raw'])
 
 
 @admin.register(models.translate)
@@ -815,6 +842,20 @@ class TranslateAdmin(BotsAdmin):
             }
         )
     )
+
+    def add_view(self, request, form_url='', extra_context=None):
+        extra_context = extra_context or {}
+        if request.user.has_perm('bots.add_translate'):
+            extra_context['message_types'] = repr(get_grammars())
+            extra_context['tscripts'] = repr(get_mappings())
+        return super().add_view(request, form_url, extra_context=extra_context)
+
+    def change_view(self, request, object_id, form_url='', extra_context=None):
+        extra_context = extra_context or {}
+        if request.user.has_perm('bots.change_translate'):
+            extra_context['message_types'] = repr(get_grammars())
+            extra_context['tscripts'] = repr(get_mappings())
+        return super().change_view(request, object_id, form_url, extra_context=extra_context)
 
 
 @admin.register(models.uniek)
