@@ -18,6 +18,7 @@
     </style>
 </head>
 <body>
+{% include "bots/button_close_right.html" with is_popup=True %}
 {% if error_content %}
     {{ error_content }}
 {% else %}
