@@ -1,0 +1,4 @@
+{% load i18n static %}
+{% if perms.bots.change_translate and editype and messagetype %}
+<a href="{% url 'bots:srcfiler' %}/?src=grammars/{{ editype }}/{{ messagetype }}.py" target="_blank" onclick="window.open(this.href, this.href, 'width=820, height=600'); return false;" title="{% trans 'View source' %}: {{ messagetype }} ({{ editype }})" class="{% if not as_link %}button pad2 {% endif %}botslink">{{ messagetype }}</a>
+{% else %}{{ messagetype }}{% endif %}

@@ -9,7 +9,7 @@
     {% if ta.rsrv5 %}<tr><td><b>{% trans 'Filename' %}</b></td><td>{{ ta.rsrv5 }}</td></tr>{% endif %}
     <tr><td>{% trans 'Reference' %}</td><td>{% include 'bots/link/reference.html' %}</td></tr>
     <tr><td>{% trans 'Editype' %}</td><td>{{ ta.editype }}</td></tr>
-    <tr><td>{% trans 'Messagetype' %}</td><td>{{ ta.messagetype }}</td></tr>
+    <tr><td>{% trans 'Messagetype' %}</td><td>{% include 'bots/link/messagetype.html' with editype=ta.editype messagetype=ta.messagetype as_link=True %}</td></tr>
     <tr><td>{% trans 'Route' %}</td><td>{% include 'bots/link/change_route.html' with idroute=ta.idroute as_link=True %}</td></tr>
     <tr><td>{% trans 'FromChannel' %}</td><td>{% include 'bots/link/change_channel.html' with channel=ta.fromchannel as_link=True %}</td></tr>
     <tr><td>{% trans 'ToChannel' %}</td><td>{% include 'bots/link/change_channel.html' with channel=ta.tochannel as_link=True %}</td></tr>

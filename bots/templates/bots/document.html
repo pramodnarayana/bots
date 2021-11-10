@@ -84,7 +84,7 @@
                 <td class="nowrap">{% include 'bots/link/filer.html' with idta=row.idta filename=row.filename %}</td>
                 {% if perms.bots.change_mutex %}<td>{{ row.contenttype }}</td>{% endif %}
                 <td class="nowrap">{{ row.editype }}</td>
-                <td class="nowrap">{{ row.messagetype }}</td>
+                <td class="nowrap">{% include 'bots/link/messagetype.html' with editype=row.editype messagetype=row.messagetype as_link=True %}</td>
                 {% if perms.bots.change_mutex %}
                     <td class="nowrap">{% include 'bots/link/change_route.html' with idroute=row.idroute %}</td>
                     <td class="nowrap">{% include 'bots/link/change_channel.html' with channel=row.fromchannel %}</td>

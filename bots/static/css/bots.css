@@ -191,7 +191,8 @@ a.botslink {
     color: #5b80b2;
 }
 a.botslink:hover {
-    color: #036;
+    background-color: rgba(0,0,0,0.6);
+    color: #fff;
 }
 .nowrap    {
     white-space: nowrap;

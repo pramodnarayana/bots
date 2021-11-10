@@ -119,7 +119,7 @@
 
             <td>{% include 'bots/link/filer.html' with idta=row.idta filename=row.infilename %}</td>
             <td class="nowrap">{{ row.ineditype }}</td>
-            <td class="nowrap">{{ row.inmessagetype }}</td>
+            <td class="nowrap">{% include 'bots/link/messagetype.html' with editype=row.ineditype messagetype=row.inmessagetype as_link=True %}</td>
             <td class="nowrap">{{ row.frompartner }}</td>
             <td class="center">{{ row.nrmessages }}</td>
             <td class="nowrap">{% if row.filesize %}{{ row.filesize|filesizeformat }}{% endif %}</td>
@@ -133,7 +133,7 @@
             {% endif %}
             </td>
             <td class="nowrap">{{ row.outeditype }}</td>
-            <td class="nowrap">{{ row.outmessagetype }}</td>
+            <td class="nowrap">{% include 'bots/link/messagetype.html' with editype=row.outeditype messagetype=row.outmessagetype as_link=True %}</td>
             <td class="nowrap">{{ row.topartner }}</td>
             {% if perms.bots.change_mutex %}
                 <td class="nowrap">{% include 'bots/link/translate.html' with messagetype=row.inmessagetype tscript=row.divtext tscript_link=True admin_link=True %}</td>
