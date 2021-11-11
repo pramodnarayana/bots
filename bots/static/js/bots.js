@@ -20,7 +20,7 @@ function add_class_sortedby() {
 
 
 function popup(elm, width=1200, height=600, args='') {
-    window.open(elm.href + args, elm.name, 'width=' + width + ', height=' + height);
+    window.open(elm.href + args, elm.name||elm.href, 'width=' + width + ', height=' + height);
     return false;
 }
 
