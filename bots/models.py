@@ -213,7 +213,7 @@ def multiple_email_validator(value):
 
 
 @mark_safe
-def script_link1(script, linktext):
+def script_link(script, linktext, **kwargs):
     """
     if script exists return a plain text name as link; else return "no" icon, plain text name
     used in translate (all scripts should exist, missing script is an error).
@@ -221,19 +221,24 @@ def script_link1(script, linktext):
     if script and os.path.exists(script):
         script = script.split(
             botsglobal.ini.get('directories', 'usersysabs'))[1].lstrip(os.path.sep)
+        attrs = ' class="button botslink"'
+        if kwargs.get('as_link'):
+            attrs = ' class="botslink"'
         return (
-            '<a href="%s/?src=%s" target="_blank" title="%s"'
+            '<a href="%(url)s/?src=%(src)s" target="_blank" title="%(text)s"%(attrs)s'
             ' onclick="window.open(this.href, this.href, \'width=1200, height=600\'); return false;">'
-            '%s</a>'
-            % (
-                reverse_lazy('bots:srcfiler'),
-                urllib_quote(script.encode("utf-8")),
-                linktext, linktext))
+            '%(text)s</a>'
+            % {
+                'url': reverse_lazy('bots:srcfiler'),
+                'src': urllib_quote(script.encode("utf-8")),
+                'text': linktext,
+                'attrs': kwargs.get('attrs', attrs)
+            })
     return '<img src="%sadmin/img/icon-no.svg" /> %s' % (STATIC_URL, linktext)
 
 
 @mark_safe
-def script_link2(script):
+def script_viewlink(script, **kwargs):
     """
     if script exists return "yes" icon + view link; else return "no" icon
     used in routes, channels (scripts are optional)
@@ -244,11 +249,11 @@ def script_link2(script):
         return (
             '<a href="%s/?src=%s" target="_blank" class="nowrap" title="%s"'
             ' onclick="window.open(this.href, this.href, \'width=1200, height=600\'); return false;">'
-            '<img src="%sadmin/img/icon-viewlink.svg"/> view</a>'
+            '<img src="%sadmin/img/icon-viewlink.svg"/>%s</a>'
             % (
                 reverse_lazy('bots:srcfiler'),
                 urllib_quote(script.encode("utf-8")),
-                script, STATIC_URL))
+                script, STATIC_URL, kwargs.get('text', ' view')))
     return '<img src="%sadmin/img/icon-no.svg" />' % STATIC_URL
 
 
@@ -518,7 +523,7 @@ class channel(models.Model):
             'communicationscripts', self.idchannel + '.py')
 
     def comscript_link(self):
-        return script_link2(self.communicationscript)
+        return script_viewlink(self.communicationscript)
 
     comscript_link.allow_tags = True
     comscript_link.short_description = _('User script')
@@ -684,7 +689,7 @@ class translate(models.Model):
             'mappings', self.fromeditype, self.tscript + '.py') if self.tscript else None
 
     def tscript_link(self):
-        return script_link1(self.mappingscript, self.tscript)
+        return script_link(self.mappingscript, self.tscript, as_link=True)
 
     tscript_link.allow_tags = True
     tscript_link.short_description = 'Mapping Script'
@@ -706,7 +711,7 @@ class translate(models.Model):
         # db and raw have no grammar, this is not an error!
         if self.fromeditype in ('db', 'raw'):
             return self.frommessagetype
-        return script_link1(self.fromgrammar_file, self.frommessagetype)
+        return script_link(self.fromgrammar_file, self.frommessagetype, as_link=True)
 
     frommessagetype_link.allow_tags = True
     frommessagetype_link.short_description = 'Frommessagetype'
@@ -728,7 +733,7 @@ class translate(models.Model):
         if self.toeditype in ('db', 'raw'):
             # db and raw have no grammar, this is not an error!
             return self.tomessagetype
-        return script_link1(self.togrammar_file, self.tomessagetype)
+        return script_link(self.togrammar_file, self.tomessagetype, as_link=True)
 
     tomessagetype_link.allow_tags = True
     tomessagetype_link.short_description = 'Tomessagetype'
@@ -914,7 +919,7 @@ class routes(models.Model):
             'routescripts', self.idroute + '.py')
 
     def routescript_link(self):
-        return script_link2(self.routescript)
+        return script_viewlink(self.routescript)
 
     routescript_link.allow_tags = True
     routescript_link.short_description = 'Script'
