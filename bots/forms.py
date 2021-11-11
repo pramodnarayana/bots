@@ -436,7 +436,7 @@ class ConfirmForm(BotsForm):
     confirmed = django.forms.ChoiceField(
         choices=[models.DEFAULT_ENTRY, ('0', _('Pending ...')), ('1', _('Confirmed'))],
         required=False,
-        initial='0',
+        initial='',
         label=_('Confirmation'),
     )
     idroute = django.forms.ChoiceField(choices=[], required=False, initial='', label=_('Route'))
