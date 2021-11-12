@@ -7,6 +7,9 @@ function add_class_sortedby() {
     //console.debug('sortedby: ' + sortedby);
     if (sortedby) {
         th_sorted = document.getElementById('th_' + sortedby);
+        if (!th_sorted) {
+            return false;
+        }
         th_sorted.classList.add("sortedby");
         botsheader = th_sorted.getElementsByClassName("botsheader");
         if (document.getElementById('id_sortedasc').value === 'True') {
