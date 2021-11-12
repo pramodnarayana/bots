@@ -3,8 +3,14 @@
 
 {% block title %}Bots {{ bots_environment_text }} {{ title|default:bots_http_path }}{% endblock %}
 
-{% block extrahead %}{{ block.super }}
+
+{% block extrastyle %}{{ block.super }}
+{% block favicon %}
 <link rel="icon" type="image/png" href="{% static "images/favicon.ico" %}">
+{% endblock favicon %}
+{% endblock %}
+
+{% block extrahead %}{{ block.super }}
 <link rel="stylesheet" type="text/css" href="{% static "css/bots.css" %}">
 {% endblock %}
 
