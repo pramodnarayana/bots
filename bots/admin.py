@@ -767,7 +767,7 @@ def list_userscripts(dirname, editypes):
         scripts[editype] += [val for val in [
             os.path.splitext(val)[0]
             for val in sorted(os.listdir(scriptdir)) if os.path.splitext(val)[1] == '.py'
-            ] if val not in ['__init__', editype]]
+            ] if val not in ['__init__']]
     return scripts
 
 
