@@ -185,6 +185,12 @@ def gettochannels():
     return [DEFAULT_ENTRY] + [(l, '%s (%s)' % (l, t)) for (l, t) in channel.objects.values_list('idchannel', 'type').filter(inorout='out')]
 
 
+def get_grammarpath(editype, messagetype):
+    return os.path.join(
+        botsglobal.ini.get('directories', 'usersysabs'),
+        'grammars', editype, messagetype + '.py')
+
+
 # ***Database tables that produced codelists.**********************************************
 class StripCharField(models.CharField):
     """strip values before saving to database. this is not default in django #%^&*"""
@@ -212,6 +218,10 @@ def multiple_email_validator(value):
                 )
 
 
+ICON_YES = '<img src="%sadmin/img/icon-yes.svg" />' % STATIC_URL
+ICON_NO = '<img src="%sadmin/img/icon-no.svg" />' % STATIC_URL
+
+
 @mark_safe
 def script_link(script, linktext, **kwargs):
     """
@@ -234,7 +244,7 @@ def script_link(script, linktext, **kwargs):
                 'text': linktext,
                 'attrs': kwargs.get('attrs', attrs)
             })
-    return '<img src="%sadmin/img/icon-no.svg" /> %s' % (STATIC_URL, linktext)
+    return '%s %s' % (ICON_NO, linktext)
 
 
 @mark_safe
@@ -254,7 +264,7 @@ def script_viewlink(script, **kwargs):
                 reverse_lazy('bots:srcfiler'),
                 urllib_quote(script.encode("utf-8")),
                 script, STATIC_URL, kwargs.get('text', ' view')))
-    return '<img src="%sadmin/img/icon-no.svg" />' % STATIC_URL
+    return ICON_NO
 
 
 class MultipleEmailField(models.CharField):
@@ -525,7 +535,6 @@ class channel(models.Model):
     def comscript_link(self):
         return script_viewlink(self.communicationscript)
 
-    comscript_link.allow_tags = True
     comscript_link.short_description = _('User script')
 
     class Meta:
@@ -691,7 +700,6 @@ class translate(models.Model):
     def tscript_link(self):
         return script_link(self.mappingscript, self.tscript, as_link=True)
 
-    tscript_link.allow_tags = True
     tscript_link.short_description = 'Mapping Script'
 
     @property
@@ -701,11 +709,7 @@ class translate(models.Model):
 
     @property
     def fromgrammar_file(self):
-        return os.path.join(
-            botsglobal.ini.get('directories', 'usersysabs'),
-            'grammars',
-            self.fromeditype,
-            self.frommessagetype + '.py')
+        return get_grammarpath(self.fromeditype, self.frommessagetype)
 
     def frommessagetype_link(self):
         # db and raw have no grammar, this is not an error!
@@ -713,7 +717,6 @@ class translate(models.Model):
             return self.frommessagetype
         return script_link(self.fromgrammar_file, self.frommessagetype, as_link=True)
 
-    frommessagetype_link.allow_tags = True
     frommessagetype_link.short_description = 'Frommessagetype'
 
     @property
@@ -723,11 +726,7 @@ class translate(models.Model):
 
     @property
     def togrammar_file(self):
-        return os.path.join(
-            botsglobal.ini.get('directories', 'usersysabs'),
-            'grammars',
-            self.toeditype,
-            self.tomessagetype + '.py')
+        return get_grammarpath(self.toeditype, self.tomessagetype)
 
     def tomessagetype_link(self):
         if self.toeditype in ('db', 'raw'):
@@ -735,7 +734,6 @@ class translate(models.Model):
             return self.tomessagetype
         return script_link(self.togrammar_file, self.tomessagetype, as_link=True)
 
-    tomessagetype_link.allow_tags = True
     tomessagetype_link.short_description = 'Tomessagetype'
 
     class Meta:
@@ -921,8 +919,31 @@ class routes(models.Model):
     def routescript_link(self):
         return script_viewlink(self.routescript)
 
-    routescript_link.allow_tags = True
     routescript_link.short_description = 'Script'
+
+    @property
+    def fromgrammar_file(self):
+        return get_grammarpath(self.fromeditype, self.frommessagetype)
+
+    def frommessagetype_link(self):
+        # db and raw have no grammar, this is not an error!
+        if self.fromeditype in ('db', 'raw'):
+            return self.frommessagetype
+        return script_link(self.fromgrammar_file, self.frommessagetype, as_link=True)
+
+    frommessagetype_link.short_description = 'Frommessagetype'
+
+    @property
+    def togrammar_file(self):
+        return get_grammarpath(self.toeditype, self.tomessagetype)
+
+    def tomessagetype_link(self):
+        # db and raw have no grammar, this is not an error!
+        if self.toeditype in ('db', 'raw'):
+            return self.tomessagetype
+        return script_link(self.togrammar_file, self.tomessagetype, as_link=True)
+
+    tomessagetype_link.short_description = 'Tomessagetype'
 
     def indefaultrun(self):
         return not self.notindefaultrun
@@ -951,7 +972,6 @@ class routes(models.Model):
             )
         return ''
 
-    translt.allow_tags = True
     translt.admin_order_field = 'translateind'
 
 
@@ -1001,8 +1021,6 @@ class filereport(models.Model):
                 'icon': STATUST_ICONS[self.statust][1],
             }
         )
-
-    statust_icon.allow_tags = True
 
 
 class mutex(models.Model):

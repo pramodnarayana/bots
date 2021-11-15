@@ -1,0 +1,37 @@
+{% load static %}
+<script>
+const message_types = {{ message_types|safe|default:'{}' }};
+const tscripts = {{ tscripts|safe|default:'{}' }};
+
+const img_viewlink = '<img src="{% static "admin/img/icon-viewlink.svg" %}">';
+
+const fromeditype = document.getElementById('id_fromeditype');
+const frommessagetype = document.getElementById('id_frommessagetype');
+const toeditype = document.getElementById('id_toeditype');
+const tomessagetype = document.getElementById('id_tomessagetype');
+const tscript = document.getElementById('id_tscript');
+
+
+function get_grammarsrc_url(editype, messagetype) {
+    if (!editype || !messagetype) {
+        return false;
+    }
+    if (!message_types[editype]) {
+        return false;
+    }
+    return "{% url 'bots:srcfiler' %}/?src=grammars/" + editype + '/' + messagetype + '.py';
+}
+
+function get_mapping_url() {
+    if (!fromeditype.value || !tscript.value) {
+        return false;
+    }
+    if (!tscripts[fromeditype.value]) {
+        return false;
+    }
+    if (tscripts[fromeditype.value].indexOf(tscript.value) == -1) {
+        return false;
+    }
+    return "{% url 'bots:srcfiler' %}/?src=mappings/" + fromeditype.value + '/' + tscript.value + '.py';
+}
+</script>

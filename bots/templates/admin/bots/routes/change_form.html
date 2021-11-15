@@ -1,0 +1,21 @@
+{% extends "admin/bots/change_form.html" %}
+{% load static %}
+
+{% block footer %}{{ block.super }}
+{% if perms.bots.change_translate %}
+{% include "admin/bots/js.html" %}
+<script>
+    // Create span
+    create_span(frommessagetype);
+    create_span(tomessagetype);
+
+    // Create select
+    create_select(frommessagetype);
+    create_select(tomessagetype);
+
+    // Update selected values (first load)
+    onchange_editype(fromeditype);
+    onchange_editype(toeditype);
+</script>
+{% endif %}
+{% endblock %}

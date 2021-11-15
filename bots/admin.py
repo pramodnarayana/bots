@@ -38,13 +38,50 @@ def admin_link(obj):
         })
 
 
+GRAMMAR_TYPES = [
+    'csv', 'edifact', 'excel', 'fixed', 'idoc', 'json', 'jsonnocheck',
+    'templatehtml', 'tradacoms', 'xml', 'xmlnocheck', 'x12',
+]
+
+
+def list_userscripts(dirname, editypes):
+    """return: dict of editypes containing list of scripts types found."""
+    scripts = {}
+    for editype in editypes:
+        scripts[editype] = ['']
+        scriptdir = os.path.join(
+            botsglobal.ini.get('directories', 'usersysabs'), dirname, editype)
+        if not os.path.isdir(scriptdir):
+            botsglobal.logger.warning(_('Directory not found: %s'), scriptdir)
+            continue
+        scripts[editype] += [val for val in [
+            os.path.splitext(val)[0]
+            for val in sorted(os.listdir(scriptdir)) if os.path.splitext(val)[1] == '.py'
+            ] if val not in ['__init__']]
+    return scripts
+
+
+def get_grammars(editypes=GRAMMAR_TYPES):
+    """return: dict of editypes containing list of grammar files found."""
+    grammars = list_userscripts('grammars', editypes)
+    for editype in ['edifact', 'x12']:
+        if editype in editypes and not editype in grammars[editype]:
+            grammars[editype].append(editype)
+    return grammars
+
+
+def get_mappings(editypes=GRAMMAR_TYPES):
+    """return: dict of editypes containing list of mapping scripts found."""
+    return list_userscripts('mappings', editypes + ['db', 'raw'])
+
+
 @mark_safe
 def script_icon(script):
     if script and os.path.isfile(script):
         return '<img src="%sadmin/img/icon-yes.svg" title="%s" />' % (
             models.STATIC_URL,
             script.split(botsglobal.ini.get('directories', 'usersysabs'))[1].lstrip(os.path.sep))
-    return '<img src="%sadmin/img/icon-no.svg" />' % models.STATIC_URL
+    return models.ICON_NO
 
 
 def make_plugin(cls, request, queryset, cleaned_data=None):
@@ -580,16 +617,25 @@ class RouteAdminForm(forms.ModelForm):
                 'both "fromeditype" and "frommessagetype" are required.'))
         return self.cleaned_data
 
+    class Media:
+        js = ('admin/js/bots.js',)
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        if self.fields:
+            self.fields['fromeditype'].widget.attrs['onchange'] = "onchange_editype(this);"
+            self.fields['toeditype'].widget.attrs['onchange'] = "onchange_editype(this);"
+
 
 @admin.register(models.routes)
 class RoutesAdmin(BotsAdmin):
     form = RouteAdminForm
     list_display = [
         'active',
-        'notindefaultrun',
+        'indefaultrun',
         'idroute',
         'seq',
-        'routescript_',
+        'routescript_icon',
         'fromchannel_',
         'fromeditype',
         'frommessagetype',
@@ -603,7 +649,6 @@ class RoutesAdmin(BotsAdmin):
         'tomessagetype',
         'frompartner_tochannel',
         'topartner_tochannel',
-        'indefaultrun',
         'testindicator',
         'zip_incoming',
         'zip_outgoing',
@@ -612,19 +657,22 @@ class RoutesAdmin(BotsAdmin):
     def get_list_display(self, request, **kwargs):
         if request.user.has_perm('bots.change_translate'):
             list_display = self.list_display[:]
-            list_display[list_display.index('routescript_')] = 'routescript_link'
+            list_display[list_display.index('routescript_icon')] = 'routescript_link'
+            list_display[list_display.index('frommessagetype')] = 'frommessagetype_link'
+            list_display[list_display.index('tomessagetype')] = 'tomessagetype_link'
             return list_display
         return self.list_display
 
     list_display_links = ('idroute',)
     list_filter = (
         'active', 'notindefaultrun', 'idroute', 'frompartner', 'topartner',
-        'fromeditype', 'fromchannel', 'fromchannel__type',
+        'fromchannel', 'fromchannel__type', 'fromeditype', 'frommessagetype',
         'tochannel', 'tochannel__type',
+        'toeditype', 'tomessagetype',
         'frompartner_tochannel', 'topartner_tochannel',
     )
     ordering = ('idroute', 'seq')
-    readonly_fields = ('routescript_', 'routescript_link',)
+    readonly_fields = ('routescript_icon', 'routescript_link',)
     search_fields = (
         'idroute',
         'fromchannel__idchannel',
@@ -640,7 +688,7 @@ class RoutesAdmin(BotsAdmin):
         (None, {
             'fields': [
                 ('active', 'notindefaultrun'),
-                'routescript_',
+                'routescript_icon',
                 ('idroute', 'seq'),
                 'fromchannel',
                 ('fromeditype', 'frommessagetype'),
@@ -676,15 +724,15 @@ class RoutesAdmin(BotsAdmin):
     def get_fieldsets(self, request, obj):
         if request.user.has_perm('bots.change_translate'):
             fieldsets = copy.deepcopy(self.fieldsets)
-            fieldsets[0][1]['fields'][fieldsets[0][1]['fields'].index('routescript_')] = 'routescript_link'
+            fieldsets[0][1]['fields'][fieldsets[0][1]['fields'].index('routescript_icon')] = 'routescript_link'
             return fieldsets
         return self.fieldsets
 
-    def routescript_(self, obj):
+    def routescript_icon(self, obj):
         return script_icon(obj.routescript)
 
-    routescript_.allow_tags = True
-    routescript_.short_description = _('Script')
+    routescript_icon.allow_tags = True
+    routescript_icon.short_description = _('Script')
 
     def fromchannel_(self, obj):
         if obj.fromchannel:
@@ -712,6 +760,18 @@ class RoutesAdmin(BotsAdmin):
 
     topartner_.allow_tags = True
 
+    def add_view(self, request, form_url='', extra_context=None):
+        extra_context = extra_context or {}
+        if request.user.has_perm('bots.change_translate'):
+            extra_context['message_types'] = repr(get_grammars())
+        return super().add_view(request, form_url, extra_context=extra_context)
+
+    def change_view(self, request, object_id, form_url='', extra_context=None):
+        extra_context = extra_context or {}
+        if request.user.has_perm('bots.change_translate'):
+            extra_context['message_types'] = repr(get_grammars())
+        return super().change_view(request, object_id, form_url, extra_context=extra_context)
+
 
 class TranslateAdminForm(forms.ModelForm):
     """
@@ -738,47 +798,14 @@ class TranslateAdminForm(forms.ModelForm):
                 'already exists.'))
         return self.cleaned_data
 
+    class Media:
+        js = ('admin/js/bots.js',)
+
     def __init__(self, *args, **kwargs):
-        """display_view_* onchange event"""
         super().__init__(*args, **kwargs)
         if self.fields:
-            self.fields['fromeditype'].widget.attrs.update(
-                onchange="onchange_editype(this);")
-            self.fields['toeditype'].widget.attrs.update(
-                onchange="onchange_editype(this);")
-
-
-EDI_TYPES = [
-    'csv', 'edifact', 'excel', 'fixed', 'idoc', 'json', 'jsonnocheck',
-    'templatehtml', 'tradacoms', 'xml', 'xmlnocheck', 'x12',
-]
-
-
-def list_userscripts(dirname, editypes):
-    """return: dict of editypes containing list of scripts types found."""
-    scripts = {}
-    for editype in editypes:
-        scripts[editype] = ['']
-        scriptdir = os.path.join(
-            botsglobal.ini.get('directories', 'usersysabs'), dirname, editype)
-        if not os.path.isdir(scriptdir):
-            botsglobal.logger.warning(_('Directory not found: %s'), scriptdir)
-            continue
-        scripts[editype] += [val for val in [
-            os.path.splitext(val)[0]
-            for val in sorted(os.listdir(scriptdir)) if os.path.splitext(val)[1] == '.py'
-            ] if val not in ['__init__']]
-    return scripts
-
-
-def get_grammars():
-    """return: dict of editypes containing list of grammar files found."""
-    return list_userscripts('grammars', EDI_TYPES)
-
-
-def get_mappings():
-    """return: dict of editypes containing list of mapping scripts found."""
-    return list_userscripts('mappings', EDI_TYPES + ['db', 'raw'])
+            for field in ['fromeditype', 'toeditype']:
+                self.fields[field].widget.attrs['onchange'] = "onchange_editype(this);"
 
 
 @admin.register(models.translate)
@@ -845,7 +872,7 @@ class TranslateAdmin(BotsAdmin):
 
     def add_view(self, request, form_url='', extra_context=None):
         extra_context = extra_context or {}
-        if request.user.has_perm('bots.add_translate'):
+        if request.user.has_perm('bots.change_translate'):
             extra_context['message_types'] = repr(get_grammars())
             extra_context['tscripts'] = repr(get_mappings())
         return super().add_view(request, form_url, extra_context=extra_context)
