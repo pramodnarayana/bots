@@ -37,14 +37,18 @@
 #bots-nav ul ul a:link,
 #bots-nav ul ul a:visited,
 #bots-nav ul ul a {
-    color: #333;
+    color: var(--body-fg);
 }
 #bots-nav ul ul li:hover > a,
 #bots-nav ul ul a:hover,
 #bots-nav li:hover > a,
 #bots-nav a:hover {
-    color: #fff;
-    background-color: #103f56;
+    color: var(--button-fg);
+    background-color: var(--button-bg);
+}
+#bots-nav li:hover > a {
+    background-color: var(--body-bg);
+    color: var(--primary);
 }
 #bots-nav ul ul {
     display: none;

@@ -1,9 +1,15 @@
+:root {
+    --primary: #3188b3;
+    --button-bg: #103f56;
+    --button-hover-bg: #376c87;
+}
 div#logo {
     position: absolute;
-    left: 0%;
-    width: 51em;
+    left: 0;
+    width: 49em;
+    height: 3.7em;
     top: 0em;
-    height: 3.9em;
+    z-index: 100;
 }
 div#logo img {
     position: absolute;
@@ -230,15 +236,6 @@ table thead th .text a {
     padding: 15px 5px 2px 5px;
 }
 
-.button,
-input[type=submit],
-input[type=button],
-.submit-row input,
-a.button {
-    margin: 1px;
-    background: #103f56;
-    color: #eee;
-}
 div.fielddown:hover,
 .sortedby {
     background: #ababab;
@@ -316,4 +313,11 @@ input.filteredfield:hover {
 /* Django admin */
 .object-tools {
     margin-top: -38px;
+}
+fieldset.collapsed h2 {
+    background: var(--primary);
+    color: var(--header-link-color);
+}
+fieldset.collapsed .collapse-toggle {
+    color: var(--accent);
 }
