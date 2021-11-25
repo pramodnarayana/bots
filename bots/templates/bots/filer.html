@@ -6,7 +6,7 @@
 <meta charset="{{ ta.charset }}" />
 {% endwith %}
 <meta Http-Equiv="Pragma" Content="no-cache" />
-<link rel="icon" type="image/png" href="{% static "images/favicon.ico" %}">
+<link rel="icon" type="image/png" href="{% static "images/bots.ico" %}">
 <link rel="stylesheet" type="text/css" href="{% static "admin/css/base.css" %}">
 <link rel="stylesheet" type="text/css" href="{% static "css/bots.css" %}">
 <script type="text/javascript" src="{% static "js/bots.js" %}"></script>
@@ -25,13 +25,13 @@ th, td {
   padding: 3px;
 }
 pre {
-  color: #333;
+  color: var(--body-fg);
   font-size: 14px;
   margin: 4px;
 }
 .navbar {
   width: 100%;
-  background-color: #fff;
+  background-color: var(--body-bg);
 }
 .content {
   padding-top: 50px;
@@ -54,7 +54,7 @@ pre {
 <div id="navbar{{ forloop.counter }}" class="navbar">
     <table border="1" cellpadding="3" cellspacing="0" class="nowrap">
     <tr>
-    <td><input type="button" class="pad8" onclick="window.close();" title="{% trans 'Close window' %}" value="{% trans 'Close' %}"></td>
+    <td><button class="button ico-close pad8" onclick="window.close();" title="{% trans 'Close window' %}">{% trans 'Close' %}</button></td>
     <td  width="30px" align="center">{% if ta.has_previous %}<a class="button pad8 padnav" href="{% url 'bots:filer' %}/?action=previous{% if display %}&amp;display={{ display }}{% endif %}&amp;idta={{ ta.idta }}" title="{% trans 'Previous' %}">&lt;</a>{% endif %}</td>
     <td width="125px" align="center" class="botsstatus{{ ta.statust }}">
         {% include 'bots/link/inorout.html' with class=" pad8" %}
