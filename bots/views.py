@@ -101,6 +101,7 @@ def reports(request):
             context['is_popup'] = True
         cleaned_data = viewlib.load_selection(request, forms.SelectReports)
         if cleaned_data:
+            cleaned_data.update({k: v for k, v in request.GET.items()})
             if cleaned_data.get(IS_POPUP_VAR) == '1':
                 context['is_popup'] = True
             context['form'] = formin = forms.SelectReports(cleaned_data, request=request)
@@ -109,20 +110,22 @@ def reports(request):
             cleaned_data = formin.cleaned_data
         elif 'select' in request.GET:
             # from menu:select->reports
-            if len(request.GET) == 1:
-                context['form'] = form = forms.SelectReports(request=request)
-            else:
-                context['form'] = form = forms.SelectReports(request.GET, request=request)
+            context['form'] = form = forms.SelectReports(request=request)
+            if len(request.GET) > 1:
+                form.initial.update(form.initials)
+                form.initial.update({k: v for k, v in request.GET.items()})
+                context['form'] = form = forms.SelectReports(form.initial, request=request)
+                form.is_valid()
             # go to the SelectReports form
             return django.shortcuts.render(request, form.template, context)
         else:
             # from menu:run->report
-            cleaned_data = {'page': 1, 'sortedby': 'idta', 'sortedasc': False}
-            if len(request.GET) == 0 or request.GET.get('selection') == '':
-                context['form'] = formin = forms.ViewReports(request=request)
-                cleaned_data.update(formin.initial)
-            else:
-                context['form'] = formin = forms.ViewReports(request.GET, request=request)
+            context['form'] = form = forms.ViewReports(request=request)
+            cleaned_data = form.initials
+            if len(request.GET) > 0 or request.GET.get('selection') != '':
+                form.initial.update(form.initials)
+                form.initial.update({k: v for k, v in request.GET.items()})
+                context['form'] = formin = forms.ViewReports(form.initial, request=request)
                 if not formin.is_valid():
                     return django.shortcuts.render(request, formin.template, context)
                 if formin.cleaned_data.get('idta'):
@@ -196,7 +199,7 @@ def reports(request):
             context['form'] = formin = forms.ViewReports(request.POST, request=request)
         if not formin.is_valid():
             return django.shortcuts.render(request, formin.template, context)
-        if request.POST.get('permlink'):
+        if 'permlink' in request.POST:
             # Redirect to permanent url
             return django.shortcuts.redirect(viewlib.get_selection_url(formin))
         if '2select' in request.POST:
@@ -204,7 +207,7 @@ def reports(request):
             context['form'] = form = forms.SelectReports(formin.cleaned_data, request=request)
             return django.shortcuts.render(request, form.template, context)
         # from ViewReports, next page etc
-        viewlib.handlepagination(request.POST, formin.cleaned_data)
+        viewlib.handlepagination(request.POST, formin)
         cleaned_data = formin.cleaned_data
     # normal report-query with parameters
     query = models.report.objects.all()
@@ -224,6 +227,7 @@ def incoming(request):
             context['is_popup'] = True
         cleaned_data = viewlib.load_selection(request, forms.SelectIncoming)
         if cleaned_data:
+            cleaned_data.update({k: v for k, v in request.GET.items()})
             if cleaned_data.get(IS_POPUP_VAR) == '1':
                 context['is_popup'] = True
             context['form'] = formin = forms.SelectIncoming(cleaned_data, request=request)
@@ -232,22 +236,23 @@ def incoming(request):
             cleaned_data = formin.cleaned_data
         elif 'select' in request.GET:
             # from menu:select->incoming
-            if len(request.GET) == 1:
-                context['form'] = form = forms.SelectIncoming(request=request)
-            else:
-                context['form'] = form = forms.SelectIncoming(request.GET, request=request)
+            context['form'] = form = forms.SelectIncoming(request=request)
+            if len(request.GET) > 1:
+                form.initial.update(form.initials)
+                form.initial.update({k: v for k, v in request.GET.items()})
+                context['form'] = form = forms.SelectIncoming(form.initial, request=request)
+                form.is_valid()
             # go to the SelectIncoming form
             return django.shortcuts.render(request, form.template, context)
         else:
             # from menu:run->incoming
-            cleaned_data = {'page': 1, 'sortedby': 'idta', 'sortedasc': False}
-            if len(request.GET) == 0 or request.GET.get('selection') == '':
-                context['form'] = formin = forms.ViewIncoming(request=request)
-                cleaned_data.update(formin.initial)
-            else:
-                context['form'] = formin = forms.ViewIncoming(request.GET, request=request)
+            context['form'] = form = forms.ViewIncoming(request=request)
+            cleaned_data = form.initials
+            if len(request.GET) > 0 or request.GET.get('selection') != '':
+                form.initial.update(form.initials)
+                form.initial.update({k: v for k, v in request.GET.items()})
+                context['form'] = formin = forms.ViewIncoming(form.initial, request=request)
                 if not formin.is_valid():
-                    messages.add_message(request, messages.ERROR, 'Invalid value received: %s' % formin.errors)
                     return django.shortcuts.render(request, formin.template, context)
                 if formin.cleaned_data.get('idta'):
                     cleaned_data.update({
@@ -301,7 +306,7 @@ def incoming(request):
             context['form'] = formin = forms.ViewIncoming(request.POST, request=request)
         if not formin.is_valid():
             return django.shortcuts.render(request, formin.template, context)
-        if request.POST.get('permlink'):
+        if 'permlink' in request.POST:
             # get selection permanent url
             return django.shortcuts.redirect(viewlib.get_selection_url(formin))
         if '2select' in request.POST:
@@ -344,7 +349,7 @@ def incoming(request):
                     incomingfile.save()
         else:
             # from ViewIncoming, next page etc
-            viewlib.handlepagination(request.POST, formin.cleaned_data)
+            viewlib.handlepagination(request.POST, formin)
         cleaned_data = formin.cleaned_data
     # normal incoming-query with parameters
     query = models.filereport.objects.all()
@@ -368,6 +373,7 @@ def outgoing(request):
             context['is_popup'] = True
         cleaned_data = viewlib.load_selection(request, forms.SelectOutgoing)
         if cleaned_data:
+            cleaned_data.update({k: v for k, v in request.GET.items()})
             if cleaned_data.get(IS_POPUP_VAR) == '1':
                 context['is_popup'] = True
             context['form'] = formin = forms.SelectOutgoing(cleaned_data, request=request)
@@ -376,19 +382,21 @@ def outgoing(request):
             cleaned_data = formin.cleaned_data
         elif 'select' in request.GET:
             # from menu:select->outgoing
-            if len(request.GET) == 1:
-                context['form'] = form = forms.SelectOutgoing(request=request)
-            else:
-                context['form'] = form = forms.SelectOutgoing(request.GET, request=request)
+            context['form'] = form = forms.SelectOutgoing(request=request)
+            if len(request.GET) > 1:
+                form.initial.update(form.initials)
+                form.initial.update({k: v for k, v in request.GET.items()})
+                context['form'] = form = forms.SelectOutgoing(form.initial, request=request)
+                form.is_valid()
             return django.shortcuts.render(request, form.template, context)
         else:
             # from menu:run->outgoing
-            cleaned_data = {'page': 1, 'sortedby': 'idta', 'sortedasc': False}
-            if len(request.GET) == 0 or request.GET.get('selection') == '':
-                context['form'] = formin = forms.ViewOutgoing(request=request)
-                cleaned_data.update(formin.initial)
-            else:
-                context['form'] = formin = forms.ViewOutgoing(request.GET, request=request)
+            context['form'] = form = forms.ViewOutgoing(request=request)
+            cleaned_data = form.initials
+            if len(request.GET) > 0 or request.GET.get('selection') != '':
+                form.initial.update(form.initials)
+                form.initial.update({k: v for k, v in request.GET.items()})
+                context['form'] = formin = forms.ViewIncoming(form.initial, request=request)
                 if not formin.is_valid():
                     return django.shortcuts.render(request, formin.template, context)
                 if formin.cleaned_data.get('idta'):
@@ -443,7 +451,7 @@ def outgoing(request):
             context['form'] = formin = forms.ViewOutgoing(request.POST, request=request)
         if not formin.is_valid():
             return django.shortcuts.render(request, formin.template, context)
-        if request.POST.get('permlink'):
+        if 'permlink' in request.POST:
             # Redirect to permanent url
             return django.shortcuts.redirect(viewlib.get_selection_url(formin))
         if '2select' in request.POST:
@@ -475,7 +483,7 @@ def outgoing(request):
                 ta_object.save()
         else:
             # from ViewIncoming, next page etc
-            viewlib.handlepagination(request.POST, formin.cleaned_data)
+            viewlib.handlepagination(request.POST, formin)
         cleaned_data = formin.cleaned_data
     # normal outgoing-query with parameters
     query = models.ta.objects.filter(status=EXTERNOUT)
@@ -497,6 +505,7 @@ def document(request):
             context['is_popup'] = True
         cleaned_data = viewlib.load_selection(request, forms.SelectDocument)
         if cleaned_data:
+            cleaned_data.update({k: v for k, v in request.GET.items()})
             if cleaned_data.get(IS_POPUP_VAR) == '1':
                 context['is_popup'] = True
             context['form'] = formin = forms.SelectDocument(cleaned_data, request=request)
@@ -505,18 +514,20 @@ def document(request):
             cleaned_data = formin.cleaned_data
         elif 'select' in request.GET:
             # from menu:select->document
-            if len(request.GET) == 1:
-                context['form'] = form = forms.SelectDocument(request=request)
-            else:
-                context['form'] = form = forms.SelectDocument(request.GET, request=request)
+            context['form'] = form = forms.SelectDocument(request=request)
+            if len(request.GET) > 1:
+                form.initial.update(form.initials)
+                form.initial.update({k: v for k, v in request.GET.items()})
+                context['form'] = form = forms.SelectDocument(form.initial, request=request)
+                form.is_valid()
             return django.shortcuts.render(request, form.template, context)
         else:
-            cleaned_data = {'page': 1, 'sortedby': 'idta', 'sortedasc': False}
-            if len(request.GET) == 0 or request.GET.get('selection') == '':
-                context['form'] = formin = forms.ViewDocument(request=request)
-                cleaned_data.update(formin.initial)
-            else:
-                context['form'] = formin = forms.ViewDocument(request.GET, request=request)
+            context['form'] = form = forms.ViewDocument(request=request)
+            cleaned_data = form.initials
+            if len(request.GET) > 0 or request.GET.get('selection') != '':
+                form.initial.update(form.initials)
+                form.initial.update({k: v for k, v in request.GET.items()})
+                context['form'] = formin = forms.ViewDocument(form.initial, request=request)
                 if not formin.is_valid():
                     return django.shortcuts.render(request, formin.template, context)
                 if formin.cleaned_data.get('idta'):
@@ -560,7 +571,7 @@ def document(request):
             context['form'] = formin = forms.ViewDocument(request.POST, request=request)
         if not formin.is_valid():
             return django.shortcuts.render(request, formin.template, context)
-        if request.POST.get('permlink'):
+        if 'permlink' in request.POST:
             # Redirect to permanent url
             return django.shortcuts.redirect(viewlib.get_selection_url(formin))
         if '2select' in request.POST:
@@ -577,7 +588,7 @@ def document(request):
                 filereport.save()
         else:
             # coming from ViewDocument, next page etc
-            viewlib.handlepagination(request.POST, formin.cleaned_data)
+            viewlib.handlepagination(request.POST, formin)
         cleaned_data = formin.cleaned_data
 
     # normal document-query with parameters
@@ -607,6 +618,7 @@ def process(request):
             context['is_popup'] = True
         cleaned_data = viewlib.load_selection(request, forms.SelectProcess)
         if cleaned_data:
+            cleaned_data.update({k: v for k, v in request.GET.items()})
             if cleaned_data.get(IS_POPUP_VAR) == '1':
                 context['is_popup'] = True
             context['form'] = formin = forms.SelectProcess(cleaned_data, request=request)
@@ -615,19 +627,21 @@ def process(request):
             cleaned_data = formin.cleaned_data
         elif 'select' in request.GET:
             # from menu:select->process
-            if len(request.GET) == 1:
-                context['form'] = form = forms.SelectProcess(request=request)
-            else:
-                context['form'] = form = forms.SelectProcess(request.GET, request=request)
+            context['form'] = form = forms.SelectProcess(request=request)
+            if len(request.GET) > 1:
+                form.initial.update(form.initials)
+                form.initial.update({k: v for k, v in request.GET.items()})
+                context['form'] = form = forms.SelectProcess(form.initial, request=request)
+                form.is_valid()
             return django.shortcuts.render(request, form.template, context)
         else:
-            # from menu:all process->Errors
-            cleaned_data = {'page': 1, 'sortedby': 'idta', 'sortedasc': False}
-            if len(request.GET) == 0 or request.GET.get('selection') == '':
-                context['form'] = formin = forms.ViewProcess(request=request)
-                cleaned_data.update(formin.initial)
-            else:
-                context['form'] = formin = forms.ViewProcess(request.GET, request=request)
+            # from menu: process->Errors
+            context['form'] = form = forms.ViewProcess(request=request)
+            cleaned_data = form.initials
+            if len(request.GET) > 0 or request.GET.get('selection') != '':
+                form.initial.update(form.initials)
+                form.initial.update({k: v for k, v in request.GET.items()})
+                context['form'] = formin = forms.ViewProcess(form.initial, request=request)
                 if not formin.is_valid():
                     return django.shortcuts.render(request, formin.template, context)
                 if formin.cleaned_data.get('idta'):
@@ -678,7 +692,7 @@ def process(request):
             context['form'] = formin = forms.ViewProcess(request.POST, request=request)
         if not formin.is_valid():
             return django.shortcuts.render(request, formin.template, context)
-        if request.POST.get('permlink'):
+        if 'permlink' in request.POST:
             # Redirect to permanent url
             return django.shortcuts.redirect(viewlib.get_selection_url(formin))
         if '2select' in request.POST:
@@ -686,7 +700,7 @@ def process(request):
             context['form'] = form = forms.SelectProcess(formin.cleaned_data, request=request)
             return django.shortcuts.render(request, form.template, context)
         # coming from ViewProcess
-        viewlib.handlepagination(request.POST, formin.cleaned_data)
+        viewlib.handlepagination(request.POST, formin)
         cleaned_data = formin.cleaned_data
     # normal process-query with parameters
     query = models.ta.objects.filter(status=PROCESS, statust=ERROR)
@@ -746,6 +760,7 @@ def confirm(request):
             context['is_popup'] = True
         cleaned_data = viewlib.load_selection(request, forms.SelectConfirm)
         if cleaned_data:
+            cleaned_data.update({k: v for k, v in request.GET.items()})
             if cleaned_data.get(IS_POPUP_VAR) == '1':
                 context['is_popup'] = True
             context['form'] = formin = forms.SelectConfirm(cleaned_data, request=request)
@@ -754,19 +769,21 @@ def confirm(request):
             cleaned_data = formin.cleaned_data
         elif 'select' in request.GET:
             # from menu:select->confirm
-            if len(request.GET) == 1:
-                context['form'] = form = forms.SelectConfirm(request=request)
-            else:
-                context['form'] = form = forms.SelectConfirm(request.GET, request=request)
+            context['form'] = form = forms.SelectConfirm(request=request)
+            if len(request.GET) > 1:
+                form.initial.update(form.initials)
+                form.initial.update({k: v for k, v in request.GET.items()})
+                context['form'] = form = forms.SelectConfirm(form.initial, request=request)
+                form.is_valid()
             return django.shortcuts.render(request, form.template, context)
         else:
             # from menu:run->confirm
-            cleaned_data = {'page': 1, 'sortedby': 'idta', 'sortedasc': False}
-            if len(request.GET) == 0 or request.GET.get('selection') == '':
-                context['form'] = formin = forms.ViewConfirm(request=request)
-                cleaned_data.update(formin.initial)
-            else:
-                context['form'] = formin = forms.ViewConfirm(request.GET, request=request)
+            context['form'] = form = forms.ViewConfirm(request=request)
+            cleaned_data = form.initials
+            if len(request.GET) > 0 or request.GET.get('selection') != '':
+                form.initial.update(form.initials)
+                form.initial.update({k: v for k, v in request.GET.items()})
+                context['form'] = formin = forms.ViewConfirm(form.initial, request=request)
                 if not formin.is_valid():
                     return django.shortcuts.render(request, formin.template, context)
                 if formin.cleaned_data.get('idta'):
@@ -814,7 +831,7 @@ def confirm(request):
             context['form'] = formin = forms.ViewConfirm(request.POST, request=request)
         if not formin.is_valid():
             return django.shortcuts.render(request, formin.template, context)
-        if request.POST.get('permlink'):
+        if 'permlink' in request.POST:
             # Redirect to permanent url
             return django.shortcuts.redirect(viewlib.get_selection_url(formin))
         # from ViewConfirm form, check this form first
@@ -834,7 +851,7 @@ def confirm(request):
             context['form'] = form = forms.SelectConfirm(formin.cleaned_data, request=request)
             return django.shortcuts.render(request, form.template, context)
         # coming from ViewConfirm, next page etc
-        viewlib.handlepagination(request.POST, formin.cleaned_data)
+        viewlib.handlepagination(request.POST, formin)
         cleaned_data = formin.cleaned_data
     # normal confirm-query with parameters
     query = models.ta.objects.filter(confirmasked=True)

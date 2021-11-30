@@ -109,10 +109,12 @@ def delete_selection(form):
 def get_selection_url(form):
     """Return permanent url of selection"""
     url = form.action
-    for field in form.cleaned_data:
-        if form.cleaned_data.get(field) and not field == 'selection':
+    for key, val in form.cleaned_data.items():
+        if not val and key not in ['datefrom', 'dateuntil']:
+            continue
+        if key != 'selection':
             sep = '&' if '?' in url else '?'
-            url += '%s%s=%s' % (sep, field, form.cleaned_data.get(field))
+            url += '%s%s=%s' % (sep, key, val or '')
     return url
 
 
@@ -413,8 +415,9 @@ def datetimeuntil():
     return terug.strftime('%Y-%m-%d 23:59:59')
 
 
-def handlepagination(requestpost, cleaned_data):
+def handlepagination(requestpost, formin):
     """use requestpost to set criteria for pagination in cleaned_data"""
+    cleaned_data = formin.cleaned_data
     if 'first' in requestpost:
         cleaned_data['page'] = 1
     elif 'previous' in requestpost:
@@ -429,11 +432,13 @@ def handlepagination(requestpost, cleaned_data):
             # sort same row, but desc->asc etc
             cleaned_data['sortedasc'] = not cleaned_data['sortedasc']
         else:
-            cleaned_data['sortedby'] = requestpost['order'].lower()
-            if cleaned_data['sortedby'] == 'ts':
+            order = requestpost['order'].lower()
+            if order in formin.Meta.fields:
+                cleaned_data['sortedby'] = order
+                cleaned_data['sortedasc'] = bool(order != 'ts')
+            elif not order:
+                cleaned_data['sortedby'] = ''
                 cleaned_data['sortedasc'] = False
-            else:
-                cleaned_data['sortedasc'] = True
 
 
 def getidtalastrun():
@@ -481,9 +486,9 @@ def filterquery(query, org_cleaned_data, incoming=False, paginate=True):
     if cleaned_data.get('datefrom'):
         query = query.filter(ts__gte=cleaned_data.pop('datefrom'))
     if cleaned_data.get('sortedby'):
-        query = query.order_by(
-            {True: '', False: '-'}[cleaned_data.pop('sortedasc', False)] + cleaned_data.pop('sortedby')
-        )
+        query = query.order_by('%s%s' % (
+            '' if cleaned_data.pop('sortedasc', False) else '-', cleaned_data.pop('sortedby')))
+    cleaned_data.pop('sortedasc', None)
     if cleaned_data.pop('lastrun', None):
         idtalastrun = getidtalastrun()
         if idtalastrun:

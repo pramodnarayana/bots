@@ -18,11 +18,11 @@ from . import viewlib
 HIDDENINPUT = django.forms.widgets.HiddenInput
 
 
-limit = 15
+LIMIT = 15
 if botsglobal.ini:
-    limit = botsglobal.ini.getint('settings', 'limit', limit)
+    LIMIT = botsglobal.ini.getint('settings', 'limit', LIMIT)
 
-limits = (
+LIMITS = (
     (10, '10'),
     (15, '15'),
     (20, '20'),
@@ -33,11 +33,11 @@ limits = (
     (100, '100'),
     #~ (0, 'ALL'),
 )
-if limit not in [a for a, b in limits]:
-    limits += ((limit, str(limit)),)
-limits = tuple(sorted(limits))
+if LIMIT not in [a for a, b in LIMITS]:
+    LIMITS += ((LIMIT, str(LIMIT)),)
+LIMITS = tuple(sorted(LIMITS))
 
-refreshs = (
+REFRESHS = (
     (0, '---'),
     (60, _('1 min')),
     (120, _('2 mins')),
@@ -49,11 +49,12 @@ refreshs = (
     (3600, _('1 hour')),
 )
 
-statust_choices = [('', _('Status')),] + models.STATUST
-report_status = [('', _('Status')), (ERROR, _('Error')), (0, _('Done'))]
+STATUST_CHOICES = [('', _('Status')),] + models.STATUST
+REPORT_STATUS = [('', _('Status')), (ERROR, _('Error')), (0, _('Done'))]
 
-filename_widget_title = _('Enter filename(s): (several values possible: myfile.xml -myfile_xxx.xml ...)')
-reference_widget_title = _('Enter reference(s): (several values possible: 123456 -12345678 ...)')
+FILENAME_WIDGET_TITLE = _(
+    'Enter filename(s): (several values possible: myfile.xml -myfile_xxx.xml ...)')
+REFERENCE_WIDGET_TITLE = _('Enter reference(s): (several values possible: 123456 -12345678 ...)')
 
 
 class BotsForm(django.forms.Form):
@@ -65,8 +66,8 @@ class BotsForm(django.forms.Form):
     dateuntil = django.forms.DateTimeField(
         required=False, initial=viewlib.datetimeuntil, label=_('Date until'))
     page = django.forms.IntegerField(required=False, initial=1)
-    limit = django.forms.ChoiceField(required=False, choices=limits, initial=limit)
-    refresh = django.forms.ChoiceField(required=False, choices=refreshs, initial=0)
+    limit = django.forms.ChoiceField(required=False, choices=LIMITS, initial=LIMIT)
+    refresh = django.forms.ChoiceField(required=False, choices=REFRESHS, initial=0)
     selection = django.forms.ChoiceField(choices=[], required=False, initial='')
     _popup = django.forms.CharField(
         required=False, initial='', label=_('Menu display'), widget=HIDDENINPUT())
@@ -88,6 +89,17 @@ class BotsForm(django.forms.Form):
         self.request = kwargs.pop('request', None)
         super(BotsForm, self).__init__(*args, **kwargs)
         self.fields['selection'].choices = viewlib.get_user_selections(self)
+        self.initials = {}
+        for key, field in self.fields.items():
+            if field.initial:
+                self.initials[key] = field.initial() if hasattr(
+                    field.initial, '__call__') else field.initial
+
+    def clean_sortedby(self):
+        sortedby = self.cleaned_data.get('sortedby')
+        if sortedby and sortedby not in self.Meta.fields:
+            raise django.forms.ValidationError(_('Invalid sorting field: "%s"') % sortedby)
+        return sortedby
 
 
 class Select(BotsForm):
@@ -131,8 +143,12 @@ class View(BotsForm):
 class ReportsForm(BotsForm):
     action = reverse_lazy('bots:reports')
 
+    class Meta:
+        model = models.report
+        fields = [f.name for f in model._meta.get_fields()]
+
     status = django.forms.ChoiceField(
-        choices=report_status,
+        choices=REPORT_STATUS,
         required=False,
         initial='',
         label=_('State'),
@@ -172,8 +188,12 @@ class ViewReports(View, ReportsForm):
 class IncomingForm(BotsForm):
     action = reverse_lazy('bots:incoming')
 
+    class Meta:
+        model = models.filereport
+        fields = [f.name for f in model._meta.get_fields()]
+
     statust = django.forms.ChoiceField(
-        choices=statust_choices,
+        choices=STATUST_CHOICES,
         required=False,
         initial='',
         label=_('Status'),
@@ -205,14 +225,14 @@ class IncomingForm(BotsForm):
     infilename.widget.attrs.update(
         placeholder=_('Incoming filename'),
         rows=1, cols=15,
-        title=filename_widget_title,
+        title=FILENAME_WIDGET_TITLE,
         onkeydown="if (event.keyCode == 13) { this.form.submit(); return false; }",
         # autofocus=True,
     )
     outfilename.widget.attrs.update(
         placeholder=_('Outgoing filename'),
         rows=1, cols=15,
-        title=filename_widget_title,
+        title=FILENAME_WIDGET_TITLE,
         onkeydown="if (event.keyCode == 13) { this.form.submit(); return false; }",
     )
     errortext.widget.attrs.update(
@@ -252,6 +272,10 @@ class ViewIncoming(View, IncomingForm):
 class DocumentForm(BotsForm):
     action = reverse_lazy('bots:document')
 
+    class Meta:
+        model = models.ta
+        fields = [f.name for f in model._meta.get_fields()]
+
     status = django.forms.TypedChoiceField(
         choices=[models.DEFAULT_ENTRY, (SPLITUP, _('Document-in')), (TRANSLATED, _('Document-out'))],
         required=False,
@@ -281,7 +305,7 @@ class DocumentForm(BotsForm):
     reference.widget.attrs.update(
         placeholder=_('Enter reference'),
         rows=1, cols=20,
-        title=reference_widget_title,
+        title=REFERENCE_WIDGET_TITLE,
         onkeydown="if (event.keyCode == 13) { this.form.submit(); return false; }",
     )
 
@@ -312,6 +336,10 @@ class ViewDocument(View, DocumentForm):
 
 class OutgoingForm(BotsForm):
     action = reverse_lazy('bots:outgoing')
+
+    class Meta:
+        model = models.ta
+        fields = [f.name for f in model._meta.get_fields()]
 
     statust = django.forms.ChoiceField(
         choices=[
@@ -347,13 +375,13 @@ class OutgoingForm(BotsForm):
     filename.widget.attrs.update(
         placeholder=_('Enter filename'),
         rows=1, cols=15,
-        title=filename_widget_title,
+        title=FILENAME_WIDGET_TITLE,
         onkeydown="if (event.keyCode == 13) { this.form.submit(); return false; }",
     )
     reference.widget.attrs.update(
         placeholder=_('Enter reference'),
         rows=1, cols=20,
-        title=reference_widget_title,
+        title=REFERENCE_WIDGET_TITLE,
         onkeydown="if (event.keyCode == 13) { this.form.submit(); return false; }",
     )
     errortext.widget.attrs.update(
@@ -389,6 +417,10 @@ class ViewOutgoing(View, OutgoingForm):
 
 class ProcessForm(BotsForm):
     action = reverse_lazy('bots:process')
+
+    class Meta:
+        model = models.ta
+        fields = [f.name for f in model._meta.get_fields()]
 
     idroute = django.forms.ChoiceField(choices=[], required=False, initial='', label=_('Route'))
     fromchannel = django.forms.ChoiceField(choices=[], required=False, label=_('From channel'))
@@ -429,6 +461,10 @@ class ViewProcess(View, ProcessForm):
 class ConfirmForm(BotsForm):
     action = reverse_lazy('bots:confirm')
 
+    class Meta:
+        model = models.ta
+        fields = [f.name for f in model._meta.get_fields()]
+
     confirmtype = django.forms.ChoiceField(
         choices=models.CONFIRMTYPELIST, required=False, initial='',
         label=_('Confirm Type'),
@@ -458,13 +494,13 @@ class ConfirmForm(BotsForm):
     filename.widget.attrs.update(
         placeholder=_('File'),
         rows=1, cols=10,
-        title=filename_widget_title,
+        title=FILENAME_WIDGET_TITLE,
         onkeydown="if (event.keyCode == 13) { this.form.submit(); return false; }",
     )
     reference.widget.attrs.update(
         placeholder=_('Enter reference'),
         rows=1, cols=12,
-        title=reference_widget_title,
+        title=REFERENCE_WIDGET_TITLE,
         onkeydown="if (event.keyCode == 13) { this.form.submit(); return false; }",
     )
 
