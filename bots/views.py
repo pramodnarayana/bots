@@ -946,7 +946,8 @@ def srcfiler(request):
             if srcfile.endswith('.py') and os.path.isfile(srcfile):
                 max_size = botsglobal.ini.getint('webserver', 'max_src_size', 5000000)
                 if os.stat(srcfile).st_size > max_size:
-                    err = _('File too big exceed %s: %s') % (max_size, src)
+                    err = _('File too big exceed %(max_size)s: %(src)s') % {
+                        'max_size': max_size, 'src': src}
                     botsglobal.logger.error(err)
                     return django.shortcuts.render(
                         request, 'bots/srcfiler.html', {'error_content': err}
@@ -1012,7 +1013,7 @@ def logfiler(request):
                         with open(logf) as f:
                             logdata = f.read()
                     except:
-                        logdata = _('Error reading file %s') % logf
+                        logdata = _('Error occured while reading file %s') % logf
                 context['logdata'] = logdata
 
             if request.GET.get('action') == 'download':
@@ -1042,8 +1043,8 @@ def plugin(request):
                 if pluglib.read_plugin(request.FILES['file'].temporary_file_path()):
                     messages.add_message(request, messages.INFO, _('Overwritten existing files.'))
             except Exception as exc:
-                notification = _('Error reading plugin "%s": %s') % (
-                    request.FILES['file'].name, exc)
+                notification = _('Error occured while reading plugin "%(name)s": %(exc)s') % {
+                    'name': request.FILES['file'].name, 'exc': exc}
                 botsglobal.logger.error(notification)
                 messages.add_message(request, messages.ERROR, notification)
                 request.FILES['file'].close()
@@ -1074,7 +1075,7 @@ def plugin_index(request):
         try:
             pluglib.read_index('index')
         except Exception as exc:
-            notification = _('Error reading configuration index file: "%s".') % unicode(exc)
+            notification = _('Error occured while reading configuration index file: "%s".') % unicode(exc)
             botsglobal.logger.error(notification)
             messages.add_message(request, messages.ERROR, notification)
         else:

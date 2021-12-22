@@ -37,7 +37,7 @@ def admin_link(obj, **kwargs):
         """onclick="window.open(this.href, this.name, 'width=920, height=600'); return false;" """
         """title="%(title)s">%(text)s</a>""" % {
             'href': get_admin_url(obj) + '?_popup=1',
-            'title': _('View %s %s') % (obj._meta.model_name, obj),
+            'title': _('View %(model)s %(obj)s') % {'model': obj._meta.model_name, 'obj': obj},
             'name': '%s_%s_%s' % (obj._meta.app_label, obj._meta.model_name, obj.pk),
             'text': obj,
             'cssclass': cssclass,
