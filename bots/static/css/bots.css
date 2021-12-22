@@ -1,8 +1,39 @@
 :root {
-    --primary: #3188b3;
-    --button-bg: #103f56;
-    --button-hover-bg: #376c87;
+  --primary: #3188b3;
+  --secondary: #417690;
+  --header-bg: #fff;
+  --header-link-color: #fff;
+  --header-hover-bg: rgba(0,0,0, 0.6);
+  --body-quiet-color: #333;
+  --button-bg: #103f56;
+  --button-hover-bg: #376c87;
+  --filteredfield-bg: rgba(60,60,60,0.32);
+  --filteredfield-fg: #000;
+  --filteredfield-hover-bg: rgba(60,60,60,0.9);
+  --filteredfield-hover-fg: #fff;
+  --filteredth-bg: rgb(224 224 224 / 44%);
+  --filteredth-fg: var(--selected-fg);
+/*
+  --filteredth-bg: var(--selected-bg);
+*/
 }
+@media (prefers-color-scheme: dark) {
+  :root {
+    --header-bg: var(--body-bg);
+    --header-hover-bg: rgba(225,255,255, 0.9);
+    --body-quiet-color: inherit;
+    --breadcrumbs-bg: var(--darkened-bg);
+    --header-link-color: var(--primary-fg);
+    --filteredfield-bg: rgba(180,180,180,0.6);
+    --filteredfield-fg: #000;
+    --filteredfield-hover-bg: rgba(255,255,255,0.8);
+    --filteredfield-hover-fg: #000;
+  }
+  div#logo {
+      filter: invert(100%) sepia(0%) saturate(100%) hue-rotate(106deg) brightness(100%) contrast(100%);
+  }
+}
+
 div#logo {
     position: absolute;
     left: 0;
@@ -31,27 +62,20 @@ div#environment>div {
 div#header {
     height: 30px !important;
     line-height: 25px !important;
-    background: #FFF;
-    color: #555;
     padding: 10px 10px;
+    background: var(--header-bg);
+    color: var(--header-fg);
 }
+#user-tools,
 #user-tools a:link,
 #user-tools a:visited {
-    color: #555;
+    color: var(--body-fg);
 }
 #user-tools a {
     border-bottom: 1px solid rgb(0 0 0 / 25%);
 }
-#user-tools a:focus, #user-tools a:hover {
-    border-bottom-color: #000;
-    color: #000;
-}
 #changelist #toolbar {
     margin-bottom: 0;
-}
-div#container {
-    position: absolute;
-    top: 0em;
 }
 div#content {
     margin: 0;
@@ -70,24 +94,41 @@ div#content h1 {
     margin: 0 0 10px !important;
     font-weight: 200;
     font-size: 22px;
-    color: #333;
+    color: var(--body-quiet-color);
 }
 
 /***********************************************************************/
 /**ACTION**************************************************************/
-div.fielddown {
+.fielddown {
     width: 100%;
 }
-div.info,
-div.fielddown,
-div.dropdown {
+.tainfo,
+.fielddown,
+.dropdown {
     position: relative;
     float: left;
+    border-radius: 4px;
 }
-div.dropdown button {
-    color: #666;
+.dropdown {
+    padding: 4px 0 4px 0;
 }
-div.dropdown ul {
+.dropdown ul a,
+.dropdown button {
+    display: block;
+    padding: 5px;
+    width: 100%;
+    text-align: left;
+    border-style: none;
+    margin: 0em;
+    cursor: pointer;
+    white-space: nowrap;
+    color: var(--body-fg);
+    background: none;
+    transition: none;
+    line-height: normal;
+    text-decoration: none;
+}
+.dropdown ul {
     list-style-type: none;
     margin: 0;
     padding: 0;
@@ -95,45 +136,53 @@ div.dropdown ul {
     visibility: hidden;
     left: 99%;
     top: 1px;
-    background: #efefef;
+    background: var(--darkened-bg);
+    border: 1px solid var(--body-fg);
 }
-div.fielddown:hover ul,
-div.dropdown:hover ul {
+.fielddown:hover ul,
+.dropdown:hover ul {
     visibility: visible;
     z-index: 598;
 }
-div.fielddown ul li,
-div.dropdown ul li {
+.fielddown ul li,
+.dropdown ul li {
     list-style: none;
+    padding: 0;
 }
-div.dropdown:hover button {
-    background-color: #efefef;
+.dropdown:hover,
+.dropdown:hover > a,
+.dropdown:hover > span,
+.dropdown ul li:hover {
+    background-color: var(--button-hover-bg) !important;
 }
-div.dropdown:hover >button,
-div.dropdown ul li:hover,
-div.dropdown ul li button:hover {
-    color: #028;
+.dropdown:hover,
+.dropdown:hover > a,
+.dropdown:hover > span,
+.dropdown ul li:hover a,
+.dropdown ul li:hover button,
+.dropdown ul li:hover {
+    color: var(--button-fg) !important;
 }
-div.fielddown ul {
+.fielddown ul {
     list-style-type: none;
     margin: 0;
     padding: 0;
     position: absolute;
     visibility: hidden;
-    background: #efefef;
+    background: var(--darkened-bg);
     top: 100%;
     left: 0;
 }
 /***********************************************************************/
 /**INFO**************************************************************/
-div.info table {
+.tainfo table {
     position: absolute;
     visibility: hidden;
-    background: #efefef;
+    background: var(--darkened-bg);
     white-space: nowrap;
 }
 td.phase:hover table,
-div.info:hover table {
+.tainfo:hover table {
     visibility: visible;
     z-index: 599;
 }
@@ -145,26 +194,98 @@ div.dropright table {
     left: 99%;
     top: 1px;
 }
-div.info table,
+.tainfo table,
 div.dropright table {
-    color: black;
-    border: 1px solid black;
+    color: var(--body-fg);
+    border: 1px solid var(--body-fg);
 }
-/***********************************************************************/
-/**FILTER***************************************************************/
-.change-list .filtered .results, .change-list .filtered .paginator,
-.filtered #toolbar, .filtered div.xfull {
-    margin-right: 0;
-    width: auto;
+.paginatop {
+     margin-top: -.5em;
+     margin-bottom: 0.1em;
 }
-div#changelist-filter h3,
-div#changelist-filter ul {
-    display: none;
+
+/* Sticky elements */
+div#content h1,
+.sticky-title {
+    position: sticky;
+    top: 0;
+    background: var(--body-bg);
+    z-index: 11;
 }
-div#changelist-filter:hover h3,
-div#changelist-filter:hover ul {
-    display: block;
+.paginatop {
+    position: sticky;
+    top: 2.2em;
+    background: var(--body-bg);
+    z-index: 10;
 }
+.object-tools,
+.action-top {
+    position: sticky;
+    top: .5em;
+    z-index: 11;
+}
+.inline-block.action-top {
+    float: right;
+}
+/*
+#changelist-filter {
+    position: sticky !important;
+    top: 2.5em;
+    right: 1em;
+}
+*/
+/* Admin change_form submit line */
+/*
+table#result_list thead tr:first-child th,
+*/
+div#content h1 + h2,
+.change-form div#content h1 + h2 {
+    position: sticky;
+    top: 1.55em;
+    background: var(--body-bg);
+    z-index: 10;
+}
+.change-form .submit-row {
+    position: sticky;
+    top: 2.6em;
+    z-index: 9;
+}
+table#botstable thead tr:first-child th {
+    position: sticky;
+    top: 5.6em;
+    z-index: 11;
+}
+table#botstable thead tr:nth-child(2) th {
+    position: sticky;
+    top: 8em;
+    z-index: 10;
+    background: transparent;
+}
+table#botstable.detail thead th {
+    top: 2em !important;
+}
+
+/*
+#action-bar {
+    position: sticky;
+    top: 3.8em;
+    background: var(--body-bg);
+    z-index: 10;
+}
+table#botstable thead tr:first-child th {
+    top: 8em;
+}
+table#botstable thead tr:nth-child(2) th {
+    top: 10.2em;
+}
+#action-bar button,
+#action-bar input {
+    padding-top: 6px;
+    padding-bottom: 6px;
+}
+*/
+/* End sticky elems part */
+
 /***********************************************************************/
 /**other ***************************************************************/
 .botsheader {
@@ -173,22 +294,22 @@ div#changelist-filter:hover ul {
     padding: 0em;
     cursor: pointer;
     white-space: nowrap;
-    color: #000000;
+    color: var(--body-fg);
     background: transparent;
-    border-radius: 8px;
+    border-radius: 4px;
 }
 .botsheader:hover {
-    background-color: rgba(0,0,0,0.6);
-    color: #fff;
+    background-color: var(--header-hover-bg);
+    color: var(--body-bg);
 }
 p.botsheader2 {
     border-style: none;
     margin: 0em;
     padding: 0em;
     white-space: nowrap;
-    color: #000000;
+    color: var(--body-fg);
     font-weight: normal;
-    background: #FFFFFF;
+    background: var(--body-bg);
 }
 a.botslink {
     cursor: pointer;
@@ -200,30 +321,38 @@ a.botslink:hover {
     background-color: rgba(0,0,0,0.6);
     color: #fff;
 }
-.nowrap    {
-    white-space: nowrap;
-}
 table#botstable {
     border-collapse: collapse;
     border-width: 0;
 }
 table#botstable thead th {
     text-transform: initial;
-    vertical-align: middle;
     padding: 5px 5px;
+    white-space: nowrap;
 }
 table#botstable td {
-    height: 1em;
     padding: 2px;
+    vertical-align: middle;
+    white-space: nowrap;
+}
+
+.tainfo th {
+    padding: 4px;
+}
+.tainfo td {
+    padding: 3px;
+}
+.td-ts {
+    padding-left: 1em !important;
 }
 img.action {
     width: 1em;
 }
 .row1 {
-    background: white;
+    background: var(--body-bg);
 }
 .row2 {
-    background: #f8f8f8;
+    background: var(--darkened-bg);
 }
 /*nicer layout for sort boxes in admin for django1.4*/
 table thead th .text span {
@@ -236,21 +365,111 @@ table thead th .text a {
     padding: 15px 5px 2px 5px;
 }
 
+/* ***** input, button, a, **** */
+table .button {
+    display: inline;
+}
+table#botstable.detail .button,
+.tainfo .button,
+.button {
+    display: inline-block;
+}
+h1 a:focus,
+a.button {
+    text-decoration: none;
+}
+h1 button {
+    vertical-align: top;
+}
+
+.button,
+input[type=submit],
+input[type=button],
+.submit-row input,
+a.button {
+    margin: 1px !important;
+}
+
+.button,
+button.button,
+input[type=submit],
+input[type=button],
+.submit-row input {
+    padding: 8px 14px;
+}
+
+.login .button,
+.login input[type=submit],
+.login input[type=button] {
+    padding: 10px 15px;
+}
+
+table button.button,
+a.button {
+    padding: 4px 5px;
+}
+#botstable .reports a.button {
+    padding: 2px 3px;
+}
+#botstable .documents .dropdown,
+#botstable .reports .dropdown {
+    padding: 2px 0 2px 0;
+}
+#botstable .process td {
+    vertical-align: top;
+}
+#botstable .process td.botsstatus1 {
+    padding-top: 6px;
+}
+
+.reporterrs {
+    padding: 0;
+    margin: 0;
+}
+.reporterrs li {
+    list-style: none;
+    line-height: inherit;
+}
+.reporterrs a.button {
+    padding: 0px 3px !important;
+}
+
+/* Filtered fields */
 div.fielddown:hover,
 .sortedby {
-    background: #ababab;
+    background: var(--selected-bg);
 }
-.filteredfield,
+span.filteredfield,
+td.filteredfield,
+th.filteredfield {
+    background: var(--filteredth-bg) !important;
+    color: var(--filteredth-fg);
+}
+button.filteredfield,
 input.filteredfield {
     font-size: 12px;
     padding: 6px;
-    background-color: rgba(0,0,0,0.6) !important;
-    color: #fff !important;
 }
+div.filteredfield button:hover,
+tr.filteredfield button:hover {
+    background: #000;
+}
+div.filteredfield,
+tr.filteredfield,
+button.filteredfield,
+input.filteredfield {
+    background-color: var(--filteredfield-bg) !important;
+    color: var(--filteredfield-fg) !important;
+}
+button.filteredfield:hover,
 input.filteredfield:hover {
-    background-color: rgba(180,180,180,0.6);
-    color: #333;
+    background-color: var(--filteredfield-hover-bg) !important;
+    color: var(--filteredfield-hover-fg) !important;
 }
+.after:after {
+    content: attr(after);
+}
+
 .pad0 {padding: 0px !important;}
 .pad1 {padding: 1px !important;}
 .pad2 {padding: 2px !important;}
@@ -268,11 +487,31 @@ input.filteredfield:hover {
     width: 20px;
     vertical-align: middle;
 }
-.middle {
+.va-top {
+    vertical-align: top !important;
+}
+.middle,
+.va-middle {
     vertical-align: middle;
+}
+.va-bottom {
+    vertical-align: bottom;
 }
 .center {
     text-align: center;
+}
+.block {
+    display: block;
+}
+.inline-block {
+    display: inline-block;
+}
+.nowrap    {
+    white-space: nowrap;
+}
+.nobg {
+    background-color: #fff6 !important;
+    color: var(--body-fg) !important;
 }
 /************** Status *********************/
 /*** File report Status 0:Open, 1:Error, 2:Stuck, 3:Done, 4:Resend ****/
@@ -309,8 +548,27 @@ input.filteredfield:hover {
 .botstrstatus5 {
     background: #8e8e8e !important;
 }
+.errortext {
+    position: absolute;
+    white-space: pre-wrap;
+}
 
 /* Django admin */
+/***********************************************************************/
+/**FILTER***************************************************************/
+.change-list .filtered .results, .change-list .filtered .paginator,
+.filtered #toolbar, .filtered div.xfull {
+    margin-right: 0;
+    width: auto;
+}
+div#changelist-filter h3,
+div#changelist-filter ul {
+    display: none;
+}
+div#changelist-filter:hover h3,
+div#changelist-filter:hover ul {
+    display: block;
+}
 .object-tools {
     margin-top: -38px;
 }

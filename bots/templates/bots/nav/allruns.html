@@ -1,22 +1,22 @@
 {% load i18n %}
 {% if perms.bots.view_filereport or perms.change_filereport %}
-<li>{% if perms.bots.view_report %}<a {% if not bots_touchscreen %}href="{% url 'bots:reports' %}"{% endif %}>{% trans 'All runs' %}</a>
+<li>{% if perms.bots.view_report %}<a {% if not bots_touchscreen %}href="{% url 'bots:reports' %}"{% endif %} class="ico-reports">{% trans 'All runs' %}</a>
 <ul>
-    <li><a href="{% url 'bots:reports' %}/?lastrun=0">{% trans 'Report (per run)' %}{% if not bots_touchscreen %} *{% endif %}</a></li>
-    <li><a href="{% url 'bots:reports' %}/?status=1">{% trans 'Report errors' %}</a></li>
-    <li><a href="{% url 'bots:reports' %}/?select">{% trans 'Select report' %}</a></li>
+    <li><a href="{% url 'bots:reports' %}/?all" class="ico-reports">{% trans 'Report (per run)' %}{% if not bots_touchscreen %} *{% endif %}</a></li>
+    <li><a href="{% url 'bots:reports' %}/?status=1" class="icon-err">{% trans 'Report errors' %}</a></li>
+    <li><a href="{% url 'bots:reports' %}/?select" class="ico-search">{% trans 'Select report' %}</a></li>
 {% else %}<a>{% trans 'All runs' %}</a>
 <ul>
 {% endif %}
     <li><hr/></li>
-    <li><a href="{% url 'bots:confirm' %}">{% trans 'Confirmations' %}</a></li>
-    <li><a href="{% url 'bots:confirm' %}?confirmed=0">{% trans 'Confirmations' %} {% trans 'Pending ...' %}</a></li>
-    <li><a href="{% url 'bots:confirm' %}?confirmed=1">{% trans 'Confirmations' %} {% trans 'Confirmed' %}</a></li>
-    <li><a href="{% url 'bots:confirm' %}/?select">{% trans 'Select confirmations' %}</a></li>
+    <li><a href="{% url 'bots:confirm' %}" class="ico-confirmrule">{% trans 'Confirmations' %}</a></li>
+    <li><a href="{% url 'bots:confirm' %}?confirmed=0" class="ico-pending">{% trans 'Confirmations' %} {% trans 'Pending ...' %}</a></li>
+    <li><a href="{% url 'bots:confirm' %}?confirmed=1" class="ico-confirmed">{% trans 'Confirmations' %} {% trans 'Confirmed' %}</a></li>
+    <li><a href="{% url 'bots:confirm' %}/?select" class="ico-search">{% trans 'Select confirmations' %}</a></li>
     <li><hr/></li>
-    <li><a href="{% url 'bots:process' %}/?lastrun=0">{% trans 'Process Errors' %}</a></li>
-    <li><a href="{% url 'bots:process' %}/?lastrun=1">{% trans 'Last process errors' %}</a></li>
-    <li><a href="{% url 'bots:process' %}/?select">{% trans 'Select process errors' %}</a></li>
+    <li><a href="{% url 'bots:process' %}/?all" class="icon-err">{% trans 'Process Errors' %}</a></li>
+    <li><a href="{% url 'bots:process' %}/?lastrun=1" class="icon-err">{% trans 'Last process errors' %}</a></li>
+    <li><a href="{% url 'bots:process' %}/?select" class="ico-search">{% trans 'Select process errors' %}</a></li>
 </ul>
 </li>
 {% endif %}

@@ -3,12 +3,12 @@
 
 {% block content %}
 <br/>
-<h1>{% trans 'Confirm reading index file' %}</h1>
-<p>&nbsp;{% trans 'Please confirm reading the default index file bots/usersys/index.py. This might change your configuration !' %}</p>
+<h1 class="ico-plugin">{% trans 'Confirm reading index file' %}</h1>
 <br/>
+<p>{% trans 'Please confirm reading the default index file bots/usersys/index.py. This might change your configuration !' %}</p>
 <form action="{% url 'bots:plugin' %}/index" method="POST" enctype="multipart/form-data">{% csrf_token %}
     <br/>&nbsp;
-    <input type="submit" name="cancel" value="{% trans 'Cancel' %}" />
-    <input type="submit" name="submit" value="{% trans 'Confirm read' %}" />
+    <button type="submit" name="cancel" class="button pad10">{% trans 'Cancel' %}</button>
+    <button type="submit" name="submit" class="ico-read button pad6" onclick="return confirm('{% trans 'Read configuration index ?' %}');">{% trans 'Confirm read' %}</button>
 </form>
 {% endblock %}

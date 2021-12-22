@@ -15,7 +15,10 @@ def shortpath(path):
         terug = os.path.basename(path)
         if terug:
             return terug
-        # for some cases there is no good filename.....
+        # url path
+        if '://' in path:
+            return path
+        # In some cases, there is no good filename.....
         return '(file)'
     return ''
 

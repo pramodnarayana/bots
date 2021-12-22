@@ -1,0 +1,5 @@
+{% load i18n %}
+<td>{% if row.confirmed %}
+  <span class="ico-confirmed">{% trans 'Confirmed' %}</span>{% else %}
+  <span class="ico-pending">{% trans 'Pending ...' %}</span>{% endif %}
+</td>

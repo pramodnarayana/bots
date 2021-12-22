@@ -1,0 +1,10 @@
+{% load i18n %}{% with field=form.divtext %}
+<td>{% if row.divtext %}
+<div class="dropdown">{% if admlink %}{% include 'bots/link/translate.html' with messagetype=row.inmessagetype tscript=row.divtext tscript_link=True %}
+  <ul>
+    {% include "bots/botstable/filters_td.html" %}
+    <li>{% include 'bots/link/translate.html' with messagetype=row.inmessagetype tscript=row.divtext admin_link=True %}</li>
+    {% else %}{{ row.divtext }}<ul>{% include "bots/botstable/filters_td.html" %}{% endif %}
+  </ul>
+</div>{% endif %}
+</td>{% endwith %}

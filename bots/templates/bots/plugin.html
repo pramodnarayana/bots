@@ -3,15 +3,15 @@
 
 {% block content %}
 <br/>
-<h1>{% trans 'Read a plugin' %}</h1>
-<p>&nbsp;{% trans 'Select a plugin from your file system' %}:</p>
+<h1 class="ico-plugin">{% trans 'Read a plugin' %}</h1>
 <br/>
+<p>{% trans 'Select a plugin from your file system' %}:</p>
 <form action="{% url 'bots:plugin' %}" method="POST" enctype="multipart/form-data">{% csrf_token %}
-    <table>
-        {{ form }}
-    </table>
-    <br/>&nbsp;
+    {{ form }}
+    <br/>
+    <br/>
+    <br/>
     {% include 'bots/button_cancel_close.html' %}
-    <input type="submit" name="submit" value="{% trans 'Read' %}">
+    <button type="submit" name="submit" class="ico-read button pad6" onclick="return (document.getElementById('id_file').value && confirm('{% trans 'Read' %}: ' + document.getElementById('id_file').files[0].name + ' ?'));">{% trans 'Read' %}</button>
 </form>
 {% endblock %}

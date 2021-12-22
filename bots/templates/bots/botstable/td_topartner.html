@@ -1,0 +1,8 @@
+{% load i18n %}{% with field=form.topartner %}
+<td{% if row.tomail %} title="{% trans 'To' %}: {{ row.tomail }}"{% endif %}>{% if row.topartner %}
+<div class="dropdown">{% include 'bots/link/change_partner.html' with idpartner=row.topartner fromto="to" %}
+  <ul>
+    {% include "bots/botstable/filters_td.html" %}
+  </ul>
+</div>{% endif %}
+</td>{% endwith %}

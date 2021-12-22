@@ -2,29 +2,17 @@
 {% load i18n static %}
 <html xmlns="http://www.w3.org/1999/xhtml">
 <head>
-    <title>Bots Source: {{ src }}</title>
-    <META Http-Equiv="Pragma" Content="no-cache" />
-    <link rel="icon" type="image/png" href="{% static "images/bots.ico" %}">
-    <style type="text/css">
-        .linenum {color: lightgray;}
-        .defname {color: black;}
-        .definition {color: blue; font-weight:bold;}
-        .keyword {color: blue;}
-        .string {color: magenta;}
-        .builtin {color: olive;}
-        .operator {color: brown;}
-        .comment {color: forestgreen;}
-        .docstring {color: forestgreen; font-style:italic;}
-    </style>
+<title>Bots Source: {{ src }}</title>
+<META Http-Equiv="Pragma" Content="no-cache" />
+<link rel="icon" type="image/png" href="{% static "images/bots.ico" %}">
+<link rel="stylesheet" type="text/css" href="{% static "css/bots.css" %}">
+<link rel="stylesheet" type="text/css" href="{% static "css/bots-srcfiler.css" %}">
 </head>
 <body>
-{% include "bots/button_close_right.html" with is_popup=True %}
-{% if error_content %}
-    {{ error_content }}
-{% else %}
-    <h3>{{ src }}</h3>
-    <pre>{{ html_source|safe }}</pre>
-    <hr/>
+{% if error_content %}{{ error_content }}{% else %}
+<h3 class="sticky-title">{{ src }} {% include "bots/button_close_right.html" with is_popup=True %}</h3>
+<pre>{{ html_source|safe }}</pre>
+<hr/>
 {% endif %}
 </body>
 </html>

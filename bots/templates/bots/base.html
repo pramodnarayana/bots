@@ -1,0 +1,45 @@
+{% extends "admin/base.html" %}
+{% load static %}
+
+{% block extrahead %}{{ block.super }}
+{% include "bots/timepicker.html" %}
+<script type="text/javascript" src="{% static "js/bots.js" %}"></script>
+<script type="text/javascript">window.onload = add_class_sortedby;</script>
+{% endblock %}
+
+{% block content_title %}{% endblock %}
+
+{% block content %}
+<form action="{{ form.action }}" method="post">{% csrf_token %}
+    {% block bots_title %}{% endblock %}
+    {% include "bots/paginator.html" %}
+    {% include 'bots/button_back_close.html' %}
+    {# <div id="bots-submit"> #}
+    {% block bots_submit %}
+    {% if perms.bots.change_mutex and not form.admlink.is_hidden %}<span class="inline-block action-top"> {{ form.admlink }} {{ form.admlink.label }} </span>{% endif %}
+    <span class="inline-block action-top"> {{ form.popup }} {{ form.popup.label }} </span>
+    {% if form.lastrun %}<span class="inline-block action-top{% if form.lastrun.value %} filteredfield{% endif %}"> {{ form.lastrun }} {{ form.lastrun.label }} </span>{% endif %}
+    {#</div>#}
+    {% include 'bots/botstable/hidden_field.html' with field=form.idta %}
+    {% endblock %}
+    {% for hidden in form.hidden_fields %}{{ hidden }}
+    {% endfor %}
+    {{ form.errors }}
+    <div>
+    <table id="botstable">
+    {% block botstable %}
+        <thead>
+        </thead>
+        <tbody>
+        {% for row in queryset.object_list %}
+        <tr class="{% cycle 'row1' 'row2' %} botstrstatus{{ row.statust }}">
+        </tr>
+        {% endfor %}
+        </tbody>
+    {% endblock %}
+    </table>
+    </div>
+<br />
+{# include "bots/paginator.html" with footer=True #}
+</form>
+{% endblock %}

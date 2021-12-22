@@ -5,85 +5,75 @@
 <script type="text/javascript" src="{% static "js/bots.js" %}"></script>
 {% endblock %}
 
+{% block content_title %}<h1 class="ico-detail"><a href="#" title="{% trans 'Back Top' %}">{{ title }}</a> &nbsp;&nbsp;{% include 'bots/button_back_close.html' with cssclass="pad3 va-top" %}</h1>{% endblock %}
+
 {% block content %}
-{% include 'bots/button_back_close.html' %}
 <table>
-    <tr><th>{% trans 'Date/time' %}</th>{% include 'bots/botstable/td_ts.html' with row=rootta display_seconds=True %}</tr>
+    <tr><th class="ico-date">{% trans 'Date' %}</th><td class="nowrap" title="{{ rootta.ts|date:'D d M Y  H:i:s' }}">{{ rootta.ts|date:'D d M Y' }}</td></tr>
+    <tr><th class="ico-time">{% trans 'Time' %}</th><td class="nowrap" title="{{ rootta.ts|date:'D d M Y  H:i:s' }}">{{ rootta.ts|date:'H:i:s' }}</td></tr>
     {% with detaillist|last as lastta %}
     <tr>
-      <th>{% trans 'Status' %}</th>
-        {% if lastta.statust == 3 %}
-          <td>{{ lastta.statust_icon }}</td>
-        {% else %}
-          <td class="botsstatus{{ lastta.statust }}">{{ lastta.statust_icon }} <b>{{ lastta.get_statust_display }}</b></td>
-        {% endif %}
+        <th>{% trans 'Status' %}</th>
+        {% if lastta.statust == 3 %}<td>{{ lastta.statust_icon }}</td>
+        {% else %}<td class="botsstatus{{ lastta.statust }}">{{ lastta.statust_icon }} <b>{{ lastta.get_statust_display }}</b></td>{% endif %}
     </tr>
     {% endwith %}
-    <tr><th>{% trans 'Route' %}</th><th>{% include 'bots/link/change_route.html' with idroute=rootta.idroute %}</th></tr>
+    <tr><th class="ico-idroute">{% trans 'Route' %}</th><th>{% include 'bots/link/change_route.html' with idroute=rootta.idroute %}</th></tr>
 </table>
-<table id="botstable">
+<table id="botstable" class="detail">
     <thead>
         <tr>
             <th></th>
             <th><button class="botsheader">{% trans 'Phase' %}</button></th>
             <th><button class="botsheader">{% trans 'Status' %}</button></th>
-            <th><button class="botsheader">{% trans 'File' %}</button></th>
+            <th><button class="botsheader ico-file">{% trans 'File' %}</button></th>
             <th><button class="botsheader">{% trans '#mes' %}</button></th>
             <th><button class="botsheader">{% trans 'Editype' %}</button></th>
             <th><button class="botsheader">{% trans 'Messagetype' %}</button></th>
-            <th><button class="botsheader">{% trans 'Channel' %}</button></th>
-            <th><button class="botsheader">{% trans 'FromPartner' %}</button></th>
-            <th><button class="botsheader">{% trans 'ToPartner' %}</button></th>
+            <th><button class="botsheader ico-channel">{% trans 'Channel' %}</button></th>
+            <th><button class="botsheader ico-frompartner">{% trans 'FromPartner' %}</button></th>
+            <th><button class="botsheader ico-topartner">{% trans 'ToPartner' %}</button></th>
             <th><button class="botsheader">{% trans 'Reference' %}</button></th>
             <th><button class="botsheader">{% trans 'Size' %}</button></th>
             <th><button class="botsheader">{% trans 'Charset' %}</button></th>
             <th><button class="botsheader">{% trans 'Contenttype' %}</button></th>
             <th><button class="botsheader">{% trans 'Alt' %}</button></th>
-            <th><button class="botsheader">{% trans 'Mapping' %}</button></th>
+            <th><button class="botsheader ico-tscript">{% trans 'Mapping' %}</button></th>
             <th><button class="botsheader">{% trans 'Test' %}</button></th>
         </tr>
-    </thead>
+    </thead>{% with cssclass="pad2" %}
     <tbody>{% for row in detaillist %}
-        <tr class="{% cycle 'row1' 'row2' %} botstrstatus{{ row.statust }}" id="tr{{ row.idta }}">
-            <td class="nowrap">{{ row.ind }}</td>
-            <td class="nowrap phase">
-            <div class="info dropright">{% include 'bots/ta_detail.html' with ta=row %}</div>
-            {% include 'bots/link/inorout.html' with ta=row %}<br />
-            {% include 'bots/link/confirm.html' with ta=row %}
-            {% if row.confirmed %}<b>{% trans 'Confirmed' %}</b>{% endif %}
-            {% include 'bots/link/confirmation.html' with ta=row %}
+        <tr class="{% cycle 'row1' 'row2' %} botstrstatus{{ row.statust }}">
+            <td>{{ row.ind }}</td>
+            <td class="phase"><div class="tainfo dropright">{% include 'bots/ta_info.html' with ta=row admlink=True cssclass="pad1" %}</div>
+              {% include 'bots/link/inorout.html' with ta=row %}<br />
+              {% include 'bots/link/confirm.html' with ta=row %}
+              {% if row.confirmed %}<b>{% trans 'Confirmed' %}</b>{% endif %}
+              {% include 'bots/link/confirmation.html' with ta=row %}
             </td>
-            {% if row.errortext %}<td class="nowrap{% if row.statust == 1 %} botsstatus{{ row.statust }}{% endif %}">{{ row.statust_icon }} {{ row.get_statust_display }}
-            <div style="position: absolute; white-space: pre-wrap;"{% if row.statust == 1 %} class="botstrstatus{{ row.statust }}"{% endif %} id="err{{ row.idta }}">
-                {{ row.errortext|truncatechars:4096|cut:'\n\n'|linebreaks|cut:'<p></p>' }}
-            </div>
-            <script>
-            (function() {
-               var tr_idta = document.getElementById("tr{{ row.idta }}");
-               tr_idta.style.height = (tr_idta.clientHeight + document.getElementById("err{{ row.idta }}").clientHeight + 50) + "px";
-            })();
-            </script>
-            </td>
-            {% else %}
-            <td class="nowrap">{{ row.statust_icon }}{% if row.statust != 3 %} {{ row.get_statust_display }}{% endif %}</td>
-            {% endif %}
+	    <td{% if row.statust == 1 %} class="botsstatus{{ row.statust }}"{% endif %}>{{ row.statust_icon }}{% if row.statust != 3 %} {{ row.get_statust_display }}{% endif %}</td>
             <td>{% include 'bots/link/filer.html' with idta=row.idta filename=row.rsrv5|default:row.filename popup=True %}</td>
             <td>{{ row.nrmessages }}</td>
-            <td class="nowrap">{{ row.editype }}</td>
-            <td class="nowrap">{% include 'bots/link/messagetype.html' with editype=row.editype messagetype=row.messagetype as_link=True %}</td>
-            <td class="nowrap">{% include 'bots/link/change_channel.html' with channel=row.channel %}</td>
-            <td class="nowrap"{% if row.frommail %} title="{% trans 'From' %}: {{ row.frommail }}"{% endif %}>{% include 'bots/link/change_partner.html' with idpartner=row.frompartner as_link=True %}</td>
-            <td class="nowrap"{% if row.tomail %} title="{% trans 'To' %}: {{ row.tomail }}"{% endif %}>{% include 'bots/link/change_partner.html' with idpartner=row.topartner as_link=True %}</td>
+            <td>{{ row.editype }}</td>
+            <td>{% include 'bots/link/messagetype.html' with editype=row.editype messagetype=row.messagetype as_link=True %}</td>
+            <td>{% if row.tochannel %}{% include 'bots/link/change_channel.html' with channel=row.channel fromto="to" %}
+	    {% else %}{% include 'bots/link/change_channel.html' with channel=row.channel fromto="from" %}{% endif %}</td>
+            <td{% if row.frommail %} title="{% trans 'From' %}: {{ row.frommail }}"{% endif %}>{% include 'bots/link/change_partner.html' with idpartner=row.frompartner fromto="from" %}</td>
+            <td{% if row.tomail %} title="{% trans 'To' %}: {{ row.tomail }}"{% endif %}>{% include 'bots/link/change_partner.html' with idpartner=row.topartner fromto="to" %}</td>
             <td>{% include 'bots/link/reference.html' with ta=row %}</td>
-            <td class="nowrap">{% if row.filesize %}{{ row.filesize|filesizeformat }}{% endif %}</td>
+            <td>{% if row.filesize %}{{ row.filesize|filesizeformat }}{% endif %}</td>
             <td>{{ row.charset }}</td>
             <td>{{ row.contenttype }}</td>
             <td>{{ row.alt }}</td>
-            <td class="nowrap">
-            {% if row.status == 320 and perms.bots.change_mutex %}{% include 'bots/link/translate.html' with messagetype=row.messagetype tscript=row.divtext tscript_link=True admin_link=True %}</td>
+            <td>{% if row.status == 320 and perms.bots.change_mutex %}{% include 'bots/link/translate.html' with messagetype=row.messagetype tscript=row.divtext tscript_link=True admin_link=True %}</td>
             {% else %}{{ row.divtext }}{% endif %}</td>
             <td>{{ row.testindicator }}</td>
-        </tr>{% endfor %}
+        </tr>{% if row.errortext %}<tr class="{% cycle 'row1' 'row2' %} botstrstatus{{ row.statust }}" id="tr{{ row.idta }}">
+            <td></td>
+            <td></td>
+	    <td align="left" class="va-top" colspan="{% if perms.bots.change_mutex %}15{% else %}15{% endif %}">{% include "bots/row_errortext.html" %}</td>
+         </tr>{% endif %}
+	{% endfor %}{% endwith %}
     </tbody>
 </table>
 {% endblock %}

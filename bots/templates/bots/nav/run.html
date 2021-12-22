@@ -1,22 +1,24 @@
 {% load i18n %}
 {% if perms.bots.change_mutex %}{# change mutex permission is required to run bots-engine! #}
-<li><a>{% trans 'Run' %}</a>
+<li><a class="ico-run">{% trans 'Run' %}</a>
 <ul>
-    <li><a href="{% url 'bots:runengine' %}/?clparameter=--new">{% trans 'Run (only new)' %}</a>
+    <li><a href="{% url 'bots:runengine' %}/?clparameter=--new" class="ico-run">{% trans 'Run (only new)' %}</a>
     {% if menu_all_routes %}
         <ul>{% for route in menu_all_routes %}
-            <li><a href="{% url 'bots:runengine' %}/?clparameter={{ route|urlencode:'' }}">{{ route }}</a></li>
+            <li><a href="{% url 'bots:runengine' %}/?clparameter={{ route|urlencode:'' }}" class="ico-idroute">{{ route }}</a></li>
         {% endfor %}</ul>
     {% endif %}
     </li>
     <li><hr/></li>
-    <li><a href="{% url 'bots:runengine' %}/?clparameter=--rereceive">{% trans 'Run user-indicated rereceives' %}</a></li>
-    <li><a href="{% url 'bots:runengine' %}/?clparameter=--resend">{% trans 'Run user-indicated resends' %}</a></li>
+    <li><a href="{% url 'bots:runengine' %}/?clparameter=--rereceive" class="ico-rereceive">{% trans 'Run user-indicated rereceives' %}</a></li>
+    <li><a href="{% url 'bots:runengine' %}/?clparameter=--resend" class="ico-resend">{% trans 'Run user-indicated resends' %}</a></li>
 {% if menu_automaticretrycommunication %}
-    <li><a href="{% url 'bots:runengine' %}/?clparameter=--automaticretrycommunication">{% trans 'Retry failed out-communications' %}</a></li>
+    <li><hr/></li>
+    <li><a href="{% url 'bots:runengine' %}/?clparameter=--automaticretrycommunication" class="ico-resend">{% trans 'Retry failed out-communications' %}</a></li>
 {% endif %}
 {% if menu_cleanup %}
-    <li><a href="{% url 'bots:runengine' %}/?clparameter=--cleanup">{% trans 'Run cleanup' %}</a></li>
+    <li><hr/></li>
+    <li><a href="{% url 'bots:runengine' %}/?clparameter=--cleanup" class="ico-cleanup">{% trans 'Run cleanup' %}</a></li>
 {% endif %}
 </ul>
 </li>

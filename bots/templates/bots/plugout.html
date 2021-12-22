@@ -3,15 +3,17 @@
 
 {% block content %}
 <br/>
-<h1>{% trans 'Make a plugin' %}</h1>
+<h1 class="ico-plugout">{% trans 'Make a plugin' %}</h1>
+<br/>
 <p>&nbsp;{% trans 'The plugin that is made will be offered to you as a download.' %}</p>
 <p>&nbsp;{% trans 'Select what you need in the plugin' %}:</p>
-<br/>
 <form action="{{ form.action }}" method="POST" enctype="multipart/form-data">{% csrf_token %}
     <table>
         {{ form }}
     </table>
     <br/>&nbsp;
-    <input type="submit" name="submit" value="{% trans 'Make plugin' %}">
+    <button type="submit" name="submit" class="ico-save button pad8">{% trans 'Make plugin' %}</button>
 </form>
+<br/>
+<br/>
 {% endblock %}

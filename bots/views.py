@@ -12,7 +12,6 @@ import traceback
 
 import django
 from django.contrib import messages
-from django.contrib.admin.options import IS_POPUP_VAR
 from django.contrib.auth.decorators import login_required, permission_required, user_passes_test
 from django.core.mail import mail_managers
 from django.db import connection, transaction
@@ -50,6 +49,8 @@ if sys.version_info[0] > 2:
 
 
 ERROR_500_TEMPLATE_NAME = '500.html'
+
+IS_POPUP_VAR = 'popup'
 
 
 @requires_csrf_token
@@ -97,12 +98,12 @@ def home(request):
 def reports(request):
     context = {'title': _('Reports')}
     if request.method == 'GET':
-        if request.GET.get(IS_POPUP_VAR) == '1':
+        if IS_POPUP_VAR in request.GET:
             context['is_popup'] = True
         cleaned_data = viewlib.load_selection(request, forms.SelectReports)
         if cleaned_data:
             cleaned_data.update({k: v for k, v in request.GET.items()})
-            if cleaned_data.get(IS_POPUP_VAR) == '1':
+            if cleaned_data.get(IS_POPUP_VAR):
                 context['is_popup'] = True
             context['form'] = formin = forms.SelectReports(cleaned_data, request=request)
             if 'select' in request.GET or not formin.is_valid():
@@ -122,7 +123,7 @@ def reports(request):
             # from menu:run->report
             context['form'] = form = forms.ViewReports(request=request)
             cleaned_data = form.initials
-            if len(request.GET) > 0 or request.GET.get('selection') != '':
+            if len(request.GET) > 0:
                 form.initial.update(form.initials)
                 form.initial.update({k: v for k, v in request.GET.items()})
                 context['form'] = formin = forms.ViewReports(form.initial, request=request)
@@ -132,50 +133,15 @@ def reports(request):
                     cleaned_data.update({
                         'idta': formin.cleaned_data['idta'],
                         'datefrom': '', 'dateuntil': '',
+                        'popup': formin.cleaned_data['popup'],
                     })
                 else:
-                    cleaned_data.update(formin.cleaned_data)
-        if request.GET.get(IS_POPUP_VAR) == '1':
-            cleaned_data[IS_POPUP_VAR] = '1'
+                    cleaned_data = formin.cleaned_data
         # go to default report-query
     else:
         # request.method == 'POST'
-        if 'report2incoming' in request.POST:
-            # from ViewReports form using star view incoming
-            request.POST = viewlib.preparereport2view(
-                request.POST, viewlib.safe_int(request.POST['report2incoming'])
-            )
-            return incoming(request)
-        if 'report2outgoing' in request.POST:
-            # from ViewReports form using star view outgoing
-            request.POST = viewlib.preparereport2view(
-                request.POST, viewlib.safe_int(request.POST['report2outgoing'])
-            )
-            return outgoing(request)
-        if 'report2process' in request.POST:
-            # from ViewReports form using star view process errors
-            request.POST = viewlib.preparereport2view(
-                request.POST, viewlib.safe_int(request.POST['report2process'])
-            )
-            return process(request)
-        if 'report2errors' in request.POST:
-            # from ViewReports form using star file errors
-            newpost = viewlib.preparereport2view(
-                request.POST, viewlib.safe_int(request.POST['report2errors'])
-            )
-            newpost['statust'] = ERROR
-            request.POST = newpost
-            return incoming(request)
-        if 'report2commerrors' in request.POST:
-            # from ViewReports form using star communcation errors
-            newpost = viewlib.preparereport2view(
-                request.POST, viewlib.safe_int(request.POST['report2commerrors'])
-            )
-            newpost['statust'] = ERROR
-            request.POST = newpost
-            return outgoing(request)
         # is_popup
-        if request.POST.get(IS_POPUP_VAR) == '1':
+        if request.POST.get(IS_POPUP_VAR):
             context['is_popup'] = True
         # selection
         if request.POST.get('selection_name') \
@@ -211,10 +177,8 @@ def reports(request):
         cleaned_data = formin.cleaned_data
     # normal report-query with parameters
     query = models.report.objects.all()
-    context['queryset'] = viewlib.filterquery(query, cleaned_data)
+    context['queryset'] = viewlib.filterquery(query, cleaned_data, context=context)
     context['form'] = form = forms.ViewReports(initial=cleaned_data, request=request)
-    if cleaned_data.get('selection'):
-        context['title'] += ': %s' % cleaned_data.get('selection')
     return django.shortcuts.render(request, form.template, context)
 
 
@@ -223,12 +187,12 @@ def reports(request):
 def incoming(request):
     context = {'title': _('Incoming')}
     if request.method == 'GET':
-        if request.GET.get(IS_POPUP_VAR) == '1':
+        if IS_POPUP_VAR in request.GET:
             context['is_popup'] = True
         cleaned_data = viewlib.load_selection(request, forms.SelectIncoming)
         if cleaned_data:
             cleaned_data.update({k: v for k, v in request.GET.items()})
-            if cleaned_data.get(IS_POPUP_VAR) == '1':
+            if cleaned_data.get(IS_POPUP_VAR):
                 context['is_popup'] = True
             context['form'] = formin = forms.SelectIncoming(cleaned_data, request=request)
             if 'select' in request.GET or not formin.is_valid():
@@ -248,7 +212,7 @@ def incoming(request):
             # from menu:run->incoming
             context['form'] = form = forms.ViewIncoming(request=request)
             cleaned_data = form.initials
-            if len(request.GET) > 0 or request.GET.get('selection') != '':
+            if len(request.GET) > 0:
                 form.initial.update(form.initials)
                 form.initial.update({k: v for k, v in request.GET.items()})
                 context['form'] = formin = forms.ViewIncoming(form.initial, request=request)
@@ -258,14 +222,11 @@ def incoming(request):
                     cleaned_data.update({
                         'idta': formin.cleaned_data['idta'],
                         'datefrom': '', 'dateuntil': '',
+                        'admlink': formin.cleaned_data['admlink'],
+                        'popup': formin.cleaned_data['popup'],
                     })
                 else:
-                    cleaned_data.update(formin.cleaned_data)
-                cleaned_data.update({
-                    'lastrun': bool(viewlib.safe_int(request.GET.get('lastrun', 0))),
-                })
-        if request.GET.get(IS_POPUP_VAR) == '1':
-            cleaned_data[IS_POPUP_VAR] = '1'
+                    cleaned_data = formin.cleaned_data
         # go to default incoming-query using these default parameters
     else:
         # request.method == 'POST'
@@ -281,8 +242,12 @@ def incoming(request):
             # from ViewIncoming form, using button 'confirm (same selection)'
             request.POST = viewlib.changepostparameters(request.POST, soort='in2confirm')
             return confirm(request)
+        if '2report' in request.POST:
+            # from ViewIncoming form, using button 'reports (same selection)'
+            request.POST = viewlib.changepostparameters(request.POST, soort='in2report')
+            return reports(request)
         # is_popup
-        if request.POST.get(IS_POPUP_VAR) == '1':
+        if request.POST.get(IS_POPUP_VAR):
             context['is_popup'] = True
         # selection
         if request.POST.get('selection_name') \
@@ -353,12 +318,8 @@ def incoming(request):
         cleaned_data = formin.cleaned_data
     # normal incoming-query with parameters
     query = models.filereport.objects.all()
-    context['queryset'] = viewlib.filterquery(query, cleaned_data, incoming=True)
+    context['queryset'] = viewlib.filterquery(query, cleaned_data, incoming=True, context=context)
     context['form'] = form = forms.ViewIncoming(initial=cleaned_data, request=request)
-    if cleaned_data.get('selection'):
-        context['title'] += ': %s' % cleaned_data.get('selection')
-    elif cleaned_data.get('idroute'):
-        context['title'] += ' - route: %s' % cleaned_data.get('idroute')
     if cleaned_data.get('lastrun'):
         context['title'] += ' - lastrun'
     return django.shortcuts.render(request, form.template, context)
@@ -369,12 +330,12 @@ def incoming(request):
 def outgoing(request):
     context = {'title': _('Outgoing')}
     if request.method == 'GET':
-        if request.GET.get(IS_POPUP_VAR) == '1':
+        if IS_POPUP_VAR in request.GET:
             context['is_popup'] = True
         cleaned_data = viewlib.load_selection(request, forms.SelectOutgoing)
         if cleaned_data:
             cleaned_data.update({k: v for k, v in request.GET.items()})
-            if cleaned_data.get(IS_POPUP_VAR) == '1':
+            if cleaned_data.get(IS_POPUP_VAR):
                 context['is_popup'] = True
             context['form'] = formin = forms.SelectOutgoing(cleaned_data, request=request)
             if 'select' in request.GET or not formin.is_valid():
@@ -393,24 +354,21 @@ def outgoing(request):
             # from menu:run->outgoing
             context['form'] = form = forms.ViewOutgoing(request=request)
             cleaned_data = form.initials
-            if len(request.GET) > 0 or request.GET.get('selection') != '':
+            if len(request.GET) > 0:
                 form.initial.update(form.initials)
                 form.initial.update({k: v for k, v in request.GET.items()})
-                context['form'] = formin = forms.ViewIncoming(form.initial, request=request)
+                context['form'] = formin = forms.ViewOutgoing(form.initial, request=request)
                 if not formin.is_valid():
                     return django.shortcuts.render(request, formin.template, context)
                 if formin.cleaned_data.get('idta'):
                     cleaned_data.update({
                         'idta': formin.cleaned_data['idta'],
                         'datefrom': '', 'dateuntil': '',
+                        'admlink': formin.cleaned_data['admlink'],
+                        'popup': formin.cleaned_data['popup'],
                     })
                 else:
-                    cleaned_data.update(formin.cleaned_data)
-                cleaned_data.update({
-                    'lastrun': bool(viewlib.safe_int(request.GET.get('lastrun', 0))),
-                })
-        if request.GET.get(IS_POPUP_VAR) == '1':
-            cleaned_data[IS_POPUP_VAR] = '1'
+                    cleaned_data = formin.cleaned_data
         # go to default outgoing-query using these default parameters
     else:
         # request.method == 'POST'
@@ -427,7 +385,7 @@ def outgoing(request):
             request.POST = viewlib.changepostparameters(request.POST, soort='out2confirm')
             return confirm(request)
         # is_popup
-        if request.POST.get(IS_POPUP_VAR) == '1':
+        if request.POST.get(IS_POPUP_VAR):
             context['is_popup'] = True
         # selection
         if request.POST.get('selection_name') \
@@ -487,10 +445,8 @@ def outgoing(request):
         cleaned_data = formin.cleaned_data
     # normal outgoing-query with parameters
     query = models.ta.objects.filter(status=EXTERNOUT)
-    context['queryset'] = viewlib.filterquery(query, cleaned_data)
+    context['queryset'] = viewlib.filterquery(query, cleaned_data, context=context)
     context['form'] = form = forms.ViewOutgoing(initial=cleaned_data, request=request)
-    if cleaned_data.get('selection'):
-        context['title'] += ': %s' % cleaned_data.get('selection')
     if cleaned_data.get('lastrun'):
         context['title'] += ' - lastrun'
     return django.shortcuts.render(request, form.template, context)
@@ -501,12 +457,12 @@ def outgoing(request):
 def document(request):
     context = {'title': _('Documents')}
     if request.method == 'GET':
-        if request.GET.get(IS_POPUP_VAR) == '1':
+        if IS_POPUP_VAR in request.GET:
             context['is_popup'] = True
         cleaned_data = viewlib.load_selection(request, forms.SelectDocument)
         if cleaned_data:
             cleaned_data.update({k: v for k, v in request.GET.items()})
-            if cleaned_data.get(IS_POPUP_VAR) == '1':
+            if cleaned_data.get(IS_POPUP_VAR):
                 context['is_popup'] = True
             context['form'] = formin = forms.SelectDocument(cleaned_data, request=request)
             if 'select' in request.GET or not formin.is_valid():
@@ -524,7 +480,7 @@ def document(request):
         else:
             context['form'] = form = forms.ViewDocument(request=request)
             cleaned_data = form.initials
-            if len(request.GET) > 0 or request.GET.get('selection') != '':
+            if len(request.GET) > 0:
                 form.initial.update(form.initials)
                 form.initial.update({k: v for k, v in request.GET.items()})
                 context['form'] = formin = forms.ViewDocument(form.initial, request=request)
@@ -534,19 +490,16 @@ def document(request):
                     cleaned_data.update({
                         'idta': formin.cleaned_data['idta'],
                         'datefrom': '', 'dateuntil': '',
+                        'admlink': formin.cleaned_data['admlink'],
+                        'popup': formin.cleaned_data['popup'],
                     })
                 else:
-                    cleaned_data.update(formin.cleaned_data)
-                cleaned_data.update({
-                    'lastrun': bool(viewlib.safe_int(request.GET.get('lastrun', 0))),
-                })
-        if request.GET.get(IS_POPUP_VAR) == '1':
-            cleaned_data[IS_POPUP_VAR] = '1'
+                    cleaned_data = formin.cleaned_data
         # go to default document-query using these default parameters
     else:
         # request.method == 'POST'
         # is_popup
-        if request.POST.get(IS_POPUP_VAR) == '1':
+        if request.POST.get(IS_POPUP_VAR):
             context['is_popup'] = True
         # selection
         if request.POST.get('selection_name') \
@@ -595,15 +548,13 @@ def document(request):
     query = models.ta.objects.filter(
         django.db.models.Q(status=SPLITUP) | django.db.models.Q(status=TRANSLATED)
     )
-    context['queryset'] = pquery = viewlib.filterquery(query, cleaned_data)
+    context['queryset'] = pquery = viewlib.filterquery(query, cleaned_data, context=context)
     viewlib.trace_document(pquery)
     context['form'] = form = forms.ViewDocument(initial=cleaned_data, request=request)
     if cleaned_data.get('status') == SPLITUP:
         context['title'] = _('Document-in')
     elif cleaned_data.get('status') == TRANSLATED:
         context['title'] = _('Document-out')
-    if cleaned_data.get('selection'):
-        context['title'] += ': %s' % cleaned_data.get('selection')
     if cleaned_data.get('lastrun'):
         context['title'] += ' - lastrun'
     return django.shortcuts.render(request, form.template, context)
@@ -614,12 +565,12 @@ def document(request):
 def process(request):
     context = {'title': _('Process')}
     if request.method == 'GET':
-        if request.GET.get('_popup'):
+        if IS_POPUP_VAR in request.GET:
             context['is_popup'] = True
         cleaned_data = viewlib.load_selection(request, forms.SelectProcess)
         if cleaned_data:
             cleaned_data.update({k: v for k, v in request.GET.items()})
-            if cleaned_data.get(IS_POPUP_VAR) == '1':
+            if cleaned_data.get(IS_POPUP_VAR):
                 context['is_popup'] = True
             context['form'] = formin = forms.SelectProcess(cleaned_data, request=request)
             if 'select' in request.GET or not formin.is_valid():
@@ -638,7 +589,7 @@ def process(request):
             # from menu: process->Errors
             context['form'] = form = forms.ViewProcess(request=request)
             cleaned_data = form.initials
-            if len(request.GET) > 0 or request.GET.get('selection') != '':
+            if len(request.GET) > 0:
                 form.initial.update(form.initials)
                 form.initial.update({k: v for k, v in request.GET.items()})
                 context['form'] = formin = forms.ViewProcess(form.initial, request=request)
@@ -648,14 +599,11 @@ def process(request):
                     cleaned_data.update({
                         'idta': formin.cleaned_data['idta'],
                         'datefrom': '', 'dateuntil': '',
+                        'admlink': formin.cleaned_data['admlink'],
+                        'popup': formin.cleaned_data['popup'],
                     })
                 else:
-                    cleaned_data.update(formin.cleaned_data)
-                cleaned_data.update({
-                    'lastrun': bool(viewlib.safe_int(request.GET.get('lastrun', 0))),
-                })
-        if request.GET.get(IS_POPUP_VAR) == '1':
-            cleaned_data[IS_POPUP_VAR] = '1'
+                    cleaned_data = formin.cleaned_data
         # go to default process-query using these default parameters
     else:
         # request.method == 'POST'
@@ -668,7 +616,7 @@ def process(request):
             request.POST = viewlib.changepostparameters(request.POST, soort='fromprocess')
             return outgoing(request)
         # is_popup
-        if request.POST.get(IS_POPUP_VAR) == '1':
+        if request.POST.get(IS_POPUP_VAR):
             context['is_popup'] = True
         # selection
         if request.POST.get('selection_name') \
@@ -704,10 +652,8 @@ def process(request):
         cleaned_data = formin.cleaned_data
     # normal process-query with parameters
     query = models.ta.objects.filter(status=PROCESS, statust=ERROR)
-    context['queryset'] = viewlib.filterquery(query, cleaned_data)
+    context['queryset'] = viewlib.filterquery(query, cleaned_data, context=context)
     context['form'] = form = forms.ViewProcess(initial=cleaned_data, request=request)
-    if cleaned_data.get('selection'):
-        context['title'] += ': %s' % cleaned_data.get('selection')
     return django.shortcuts.render(request, form.template, context)
 
 
@@ -746,8 +692,10 @@ def detail(request):
             'rootta': rootta,
             'title': _('Details') + ' %s' % rootta.idta,
         }
-        if request.GET.get(IS_POPUP_VAR) == '1':
+        if IS_POPUP_VAR in request.GET:
             context['is_popup'] = True
+        if 'admlink' in request.GET:
+            context['admlink'] = True
         return django.shortcuts.render(request, 'bots/detail.html', context)
 
 
@@ -756,12 +704,12 @@ def detail(request):
 def confirm(request):
     context = {'title': _('Confirmations')}
     if request.method == 'GET':
-        if request.GET.get(IS_POPUP_VAR) == '1':
+        if IS_POPUP_VAR in request.GET:
             context['is_popup'] = True
         cleaned_data = viewlib.load_selection(request, forms.SelectConfirm)
         if cleaned_data:
             cleaned_data.update({k: v for k, v in request.GET.items()})
-            if cleaned_data.get(IS_POPUP_VAR) == '1':
+            if cleaned_data.get(IS_POPUP_VAR):
                 context['is_popup'] = True
             context['form'] = formin = forms.SelectConfirm(cleaned_data, request=request)
             if 'select' in request.GET or not formin.is_valid():
@@ -780,7 +728,7 @@ def confirm(request):
             # from menu:run->confirm
             context['form'] = form = forms.ViewConfirm(request=request)
             cleaned_data = form.initials
-            if len(request.GET) > 0 or request.GET.get('selection') != '':
+            if len(request.GET) > 0:
                 form.initial.update(form.initials)
                 form.initial.update({k: v for k, v in request.GET.items()})
                 context['form'] = formin = forms.ViewConfirm(form.initial, request=request)
@@ -790,12 +738,12 @@ def confirm(request):
                     cleaned_data.update({
                         'idta': formin.cleaned_data['idta'],
                         'datefrom': '', 'dateuntil': '', 'confirmed': '',
+                        'admlink': formin.cleaned_data['admlink'],
+                        'popup': formin.cleaned_data['popup'],
                     })
                 else:
-                    cleaned_data.update(formin.cleaned_data)
+                    cleaned_data = formin.cleaned_data
                 cleaned_data['confirmed'] = formin.cleaned_data['confirmed'] or ''
-        if request.GET.get(IS_POPUP_VAR) == '1':
-            cleaned_data[IS_POPUP_VAR] = '1'
         # go to default confirm-query using these default parameters
     else:
         # request.method == 'POST'
@@ -808,7 +756,7 @@ def confirm(request):
             request.POST = viewlib.changepostparameters(request.POST, soort='confirm2out')
             return outgoing(request)
         # is_popup
-        if request.POST.get(IS_POPUP_VAR) == '1':
+        if request.POST.get(IS_POPUP_VAR):
             context['is_popup'] = True
         # save/delete selection
         if request.POST.get('selection_name') \
@@ -855,14 +803,12 @@ def confirm(request):
         cleaned_data = formin.cleaned_data
     # normal confirm-query with parameters
     query = models.ta.objects.filter(confirmasked=True)
-    context['queryset'] = viewlib.filterquery(query, cleaned_data)
+    context['queryset'] = viewlib.filterquery(query, cleaned_data, context=context)
     context['form'] = form = forms.ViewConfirm(initial=cleaned_data, request=request)
     if cleaned_data.get('confirmed') == '0':
         context['title'] += ' - %s' % _('Pending ...')
     elif cleaned_data.get('confirmed') == '1':
         context['title'] += ' - %s' % _('Confirmed')
-    if cleaned_data.get('selection'):
-        context['title'] += ': %s' % cleaned_data.get('selection')
     return django.shortcuts.render(request, form.template, context)
 
 
@@ -975,12 +921,11 @@ def filer(request):
                 request, 'bots/filer.html', {
                     'idtas': talijst,
                     'display': request.GET.get('display', ''),
-                }
-            )
+                    'admlink': True,
+                })
         except:
             return django.shortcuts.render(
-                request, 'bots/filer.html', {'error_content': _('No such file.')}
-            )
+                request, 'bots/filer.html', {'error_content': _('No such file.')})
 
 
 @login_required
@@ -1037,7 +982,10 @@ def logfiler(request):
             logname = 'dirmonitor'
         elif 'webserver' in request.GET:
             logname = 'webserver'
-        context = ({'logname': logname})
+        context = {
+            'logname': logname,
+            'is_popup': True,
+        }
         logdir = botsglobal.ini.get('directories', 'logging')
         if not logname:
             context['logfiles'] = sorted(os.listdir(logdir), key=lambda s: s.lower())
@@ -1050,8 +998,11 @@ def logfiler(request):
                 logfiles = logfiles[:25]
             context['logfiles'] = [os.path.basename(l) for l in logfiles]
             log = request.GET.get(logname, '').split(os.sep)[-1]
-            if not log and context['logfiles']:
-                log = context['logfiles'][0]
+            if not log:
+                if logname == 'engine':
+                    log = str(viewlib.get_reportidta(request.GET) or '')
+                if not log and context['logfiles']:
+                    log = context['logfiles'][0]
             if log:
                 context['log'] = log
                 logf = botslib.join(logdir, log)

@@ -1,1 +1,1 @@
-<th{% if field.value %} class="filteredfield"{% endif %}>{{ field }}</th>
+<th class="{{ cssclass|default:"center" }}{% if field.value %} filteredfield{% endif %}">{{ field }}</th>

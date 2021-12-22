@@ -1,4 +1,3 @@
 {% load i18n %}
-{% if is_popup %}<input type="button" onclick="window.close();" title="{% trans 'Close window' %}" value="{% trans 'Close' %}">
-{% else %}<input type="button" onclick="history.back();" title="{% trans 'Cancel' %}" value="{% trans 'Cancel' %}">
-{% endif %}
+{% if is_popup %}<button type="button" class="button ico-close" onclick="window.close();" title="{% trans 'Close window' %}">{% trans 'Close' %}</button>
+{% else %}<button type="button" class="button" onclick="history.back();" title="{% trans 'Cancel' %}">{% trans 'Cancel' %}</button>{% endif %}

@@ -1,35 +1,33 @@
-<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
+{% extends "admin/base.html" %}
 {% load i18n static %}
-<html xmlns="http://www.w3.org/1999/xhtml">
-<head>
-    <title>Bots {% if logname == 'engine' %}{{ logname }} {% endif %}log {{ log }}</title>
-    <meta Http-Equiv="Pragma" Content="no-cache" />
-    <link rel="icon" type="image/png" href="{% static "images/bots.ico" %}">
-</head>
-<body>
-{% if error_content %}
-    {{ error_content }}
-{% else %}
-    <table id="log" border="1" cellpadding=5 style="border-collapse: collapse;">
-        <tr>
-            <td><b>Bots{% if logname %}-{{ logname }}{% endif %} <a href="{% url 'bots:logfiler' %}">logfiles</a></b></td>
-            <td>{% if log %}<b>{{ log }}</b>&nbsp;&nbsp;&nbsp;&nbsp;<a href="{% url 'bots:logfiler' %}?{{ logname }}={{ log }}&amp;action=download">{% trans 'Download' %}</a>{% endif %}</td>
-        </tr>
-        <tr>
-            <td valign="top">
-            {% for file in logfiles %}
-              {% if logname %}
-                <a href="{% url 'bots:logfiler' %}?{{ logname }}={{ file }}">{{ file }}</a><br>
-              {% else %}
-                <a href="{% url 'bots:logfiler' %}?{{ file }}">{{ file }}</a><br>
-              {% endif %}
-            {% endfor %}
-            </td>
-            <td valign="top" colspan="2">
-                <pre>{{ logdata }}</pre>
-            </td>
-        </tr>
-    </table>
+
+{% block title %}Bots {% if logname == 'engine' %}{{ logname }} {% endif %}log {{ log }}{% endblock %}
+
+{% block extrahead %}{{ block.super }}
+<meta Http-Equiv="Pragma" Content="no-cache" />
+{% endblock %}
+
+{% block content_title %}
+<h1 class="ico-bots">Bots{% if logname %}-{{ logname }}{% endif %} <a href="{% url 'bots:logfiler' %}">logfiles</a></h1>
+{% endblock %}
+
+{% block content_subtitle %}
+{% if log %}<h2>{{ log }}&nbsp;&nbsp;&nbsp;&nbsp;<a class="button ico-save va-bottom" href="{% url 'bots:logfiler' %}?{{ logname }}={{ log }}&amp;action=download" style="font-size:13px;">{% trans 'Download' %}</a>
+&nbsp;{% include 'bots/button_back_close.html' with cssclass="va-bottom pad4" %}</h2>{% endif %}
+{% endblock %}
+
+{% block content %}
+{% if error_content %}{{ error_content }}{% else %}
+<table id="log" border="1" cellpadding=5 style="border-collapse: collapse;">
+  <tr>
+    <td valign="top" class="nowrap">{% for file in logfiles %}
+      {% if logname %}<a href="{% url 'bots:logfiler' %}?{{ logname }}={{ file }}">{{ file }}</a><br>
+      {% else %}<a href="{% url 'bots:logfiler' %}?{{ file }}">{{ file }}</a><br>{% endif %}
+    {% endfor %}</td>
+    <td valign="top" colspan="2">
+      <pre>{{ logdata }}</pre>
+    </td>
+  </tr>
+</table>
 {% endif %}
-</body>
-</html>
+{% endblock %}

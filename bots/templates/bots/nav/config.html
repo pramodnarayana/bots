@@ -1,44 +1,44 @@
 {% load i18n %}
 {% if user.is_staff and perms.bots %}
-<li><a href="{% url 'admin:app_list' 'bots' %}">{% trans 'Configuration' %}</a>
+<li><a href="{% url 'admin:app_list' 'bots' %}" class="ico-config">{% trans 'Configuration' %}</a>
 <ul>
     {# ROUTES #}
-    {% if perms.bots.view_routes or perms.bots.change_routes %}<li class="m-routes"><a href="{% url 'admin:bots_routes_changelist' %}">{% trans 'Routes' %}</a>
+    {% if perms.bots.view_routes or perms.bots.change_routes %}<li><a href="{% url 'admin:bots_routes_changelist' %}" class="ico-routes">{% trans 'Routes' %}</a>
     <ul>
-    <li><a>{% trans 'Incoming channel' %}</a>
+    <li><a class="ico-fromchannel">{% trans 'Incoming channel' %}</a>
         <ul>{% for channeltype, channeltype_title in channeltypes %}
             <li title="{{ channeltype_title }}"><a href="{% url 'admin:bots_routes_changelist' %}?fromchannel__type__exact={{ channeltype }}">{{ channeltype_title }}</a></li>{% endfor %}
         </ul>
         </li>
-        <li><a>{% trans 'Outgoing channel' %}</a>
+	<li><a class="ico-tochannel">{% trans 'Outgoing channel' %}</a>
         <ul>{% for channeltype, channeltype_title in channeltypes %}
             <li title="{{ channeltype_title }}"><a href="{% url 'admin:bots_routes_changelist' %}?tochannel__type__exact={{ channeltype }}">{{ channeltype_title }}</a></li>{% endfor %}
         </ul>
         </li>
-        <li><a>{% trans 'From editype' %}</a>
+        <li><a class=="ico-editype">{% trans 'From editype' %}</a>
         <ul>{% for editype, editype_title in editypes %}
             <li title="{{ editype_title }}"><a href="{% url 'admin:bots_routes_changelist' %}?fromeditype__exact={{ editype }}">{{ editype_title|truncatechars:22 }}</a></li>{% endfor %}
         </ul>
         </li>
         <li><a href="{% url 'admin:bots_routes_changelist' %}?notindefaultrun__exact=0">{% trans 'Default run' %}</a></li>
         <li><a href="{% url 'admin:bots_routes_changelist' %}?notindefaultrun__exact=1">{% trans 'Not in default run' %}</a></li>
-        <li><a href="{% url 'admin:bots_routes_changelist' %}?active__exact=1">{% trans 'Actives' %}</a></li>
-        <li><a href="{% url 'admin:bots_routes_changelist' %}?active__exact=0">{% trans 'Inactives' %}</a></li>
+        <li><a href="{% url 'admin:bots_routes_changelist' %}?active__exact=1" class="ico-yes">{% trans 'Actives' %}</a></li>
+        <li><a href="{% url 'admin:bots_routes_changelist' %}?active__exact=0"class="ico-no">{% trans 'Inactives' %}</a></li>
         {% if perms.bots.add_routes %}
-        <li><a href="{% url 'admin:bots_routes_add' %}"><span style="font-size:150%;">+&nbsp;</span>{% trans 'Add' %}</a></li>
+        <li><a href="{% url 'admin:bots_routes_add' %}" class="ico-add">{% trans 'Add' %}</a></li>
         {% endif %}
     </ul>
     </li>{% endif %}
 
     {# CHANNELS #}
-    {% if perms.bots.view_channel or perms.bots.change_channel %}<li class="m-channels"><a href="{% url 'admin:bots_channel_changelist' %}">{% trans 'Channels' %}</a>
+    {% if perms.bots.view_channel or perms.bots.change_channel %}<li><a href="{% url 'admin:bots_channel_changelist' %}" class="ico-channel">{% trans 'Channels' %}</a>
     <ul>
-        <li class="m-chan-in"><a href="{% url 'admin:bots_channel_changelist' %}?inorout__exact=in" >{% trans 'Incoming' %}</a>
+        <li><a href="{% url 'admin:bots_channel_changelist' %}?inorout__exact=in" class="ico-fromchannel">{% trans 'in'|title %}</a>
         <ul>{% for channeltype, channeltype_title in channeltypes %}
             <li title="{{ channeltype_title }}"><a href="{% url 'admin:bots_channel_changelist' %}?inorout__exact=in&type__exact={{ channeltype }}" >{{ channeltype_title }}</a></li>{% endfor %}
         </ul>
         </li>
-        <li class="m-chan-out"><a href="{% url 'admin:bots_channel_changelist' %}?inorout__exact=out" >{% trans 'Outgoing' %}</a>
+        <li><a href="{% url 'admin:bots_channel_changelist' %}?inorout__exact=out" class="ico-tochannel">{% trans 'out'|title %}</a>
         <ul>{% for channeltype, channeltype_title in channeltypes %}
             <li title="{{ channeltype_title }}"><a href="{% url 'admin:bots_channel_changelist' %}?inorout__exact=out&type__exact={{ channeltype }}">{{ channeltype_title }}</a></li>{% endfor %}
         </ul>
@@ -49,28 +49,28 @@
         </ul>
         </li>
         {% if perms.bots.add_channel %}
-        <li><a href="{% url 'admin:bots_channel_add' %}" ><span style="font-size:150%;">+&nbsp;</span>{% trans 'Add' %}</a></li>
+        <li><a href="{% url 'admin:bots_channel_add' %}" class="ico-add">{% trans 'Add' %}</a></li>
         {% endif %}
     </ul>
     </li>{% endif %}
 
     {# TRANSLATE #}
-    {% if perms.bots.view_translate or perms.bots.change_translate %}<li class="m-translations"><a href="{% url 'admin:bots_translate_changelist' %}">{% trans 'Translations' %}</a>
+    {% if perms.bots.view_translate or perms.bots.change_translate %}<li><a href="{% url 'admin:bots_translate_changelist' %}" class="ico-translate">{% trans 'Translations' %}</a>
     <ul>
-        <li class="m-chan-in"><a href="{% url 'admin:bots_translate_changelist' %}?o=2">{% trans 'Incoming' %}</a>
+        <li><a href="{% url 'admin:bots_translate_changelist' %}?o=2" class="ico-in">{% trans 'Incoming' %}</a>
         <ul>{% for editype, editype_title in editypes %}
             <li title="{{ editype_title }}"><a href="{% url 'admin:bots_translate_changelist' %}?fromeditype__exact={{ editype }}">{{ editype_title|truncatechars:22 }}</a></li>{% endfor %}
         </ul>
         </li>
-        <li class="m-chan-out"><a href="{% url 'admin:bots_translate_changelist' %}?o=8">{% trans 'Outgoing' %}</a>
+        <li><a href="{% url 'admin:bots_translate_changelist' %}?o=8" class="ico-out">{% trans 'Outgoing' %}</a>
         <ul>{% for editype, editype_title in editypes %}
             <li title="{{ editype_title }}"><a href="{% url 'admin:bots_translate_changelist' %}?toeditype__exact={{ editype }}">{{ editype_title|truncatechars:22 }}</a></li>{% endfor %}
         </ul>
         </li>
-        <li><a href="{% url 'admin:bots_translate_changelist' %}?active__exact=1">{% trans 'Actives' %}</a></li>
-        <li><a href="{% url 'admin:bots_translate_changelist' %}?active__exact=0">{% trans 'Inactives' %}</a></li>
+        <li><a href="{% url 'admin:bots_translate_changelist' %}?active__exact=1" class="ico-yes">{% trans 'Actives' %}</a></li>
+        <li><a href="{% url 'admin:bots_translate_changelist' %}?active__exact=0" class="ico-no">{% trans 'Inactives' %}</a></li>
         {% if perms.bots.add_translate %}
-        <li><a href="{% url 'admin:bots_translate_add' %}"><span style="font-size:150%;">+&nbsp;</span>{% trans 'Add' %}</a></li>
+        <li><a href="{% url 'admin:bots_translate_add' %}" class="ico-add">{% trans 'Add' %}</a></li>
         {% endif %}
     </ul>
     </li>{% endif %}
@@ -78,23 +78,23 @@
     {# PARTNER #}
     {% if perms.bots.view_partner or perms.bots.change_partner %}
     <li><hr/></li>
-    <li class="m-partners"><a href="{% url 'admin:bots_partner_changelist' %}">{% trans 'Partners' %}</a>
+    <li><a href="{% url 'admin:bots_partner_changelist' %}" class="ico-partner">{% trans 'Partners' %}</a>
     <ul>
-        <li><a href="{% url 'admin:bots_partner_changelist' %}?active__exact=1">{% trans 'Actives' %}</a></li>
-        <li><a href="{% url 'admin:bots_partner_changelist' %}?active__exact=0">{% trans 'Inactives' %}</a></li>
+        <li><a href="{% url 'admin:bots_partner_changelist' %}?active__exact=1" class="ico-yes">{% trans 'Actives' %}</a></li>
+        <li><a href="{% url 'admin:bots_partner_changelist' %}?active__exact=0" class="ico-no">{% trans 'Inactives' %}</a></li>
         {% if perms.bots.add_partner %}
-        <li><a href="{% url 'admin:bots_partner_add' %}"><span style="font-size:150%;">+&nbsp;</span>{% trans 'Add' %}</a></li>
+        <li><a href="{% url 'admin:bots_partner_add' %}" class="ico-add">{% trans 'Add' %}</a></li>
         {% endif %}
     </ul>
     </li>{% endif %}
 
     {% if perms.bots.view_partnergroep or perms.bots.change_partnergroep %}
-    <li><a href="{% url 'admin:bots_partnergroep_changelist' %}">{% trans 'Partnergroups' %}</a>
+    <li><a href="{% url 'admin:bots_partnergroep_changelist' %}" class="ico-partnergroep">{% trans 'Partnergroups' %}</a>
     <ul>
-        <li><a href="{% url 'admin:bots_partnergroep_changelist' %}?active__exact=1">{% trans 'Actives' %}</a></li>
-        <li><a href="{% url 'admin:bots_partnergroep_changelist' %}?active__exact=0">{% trans 'Inactives' %}</a></li>
+        <li><a href="{% url 'admin:bots_partnergroep_changelist' %}?active__exact=1" class="ico-yes">{% trans 'Actives' %}</a></li>
+        <li><a href="{% url 'admin:bots_partnergroep_changelist' %}?active__exact=0" class="ico-no">{% trans 'Inactives' %}</a></li>
         {% if perms.bots.add_partnergroep %}
-        <li><a href="{% url 'admin:bots_partnergroep_add' %}"><span style="font-size:150%;">+&nbsp;</span>{% trans 'Add' %}</a></li>
+        <li><a href="{% url 'admin:bots_partnergroep_add' %}" class="ico-add">{% trans 'Add' %}</a></li>
         {% endif %}
     </ul>
     </li>{% endif %}
@@ -102,12 +102,12 @@
     {# CONFIRMRULE #}
     {% if perms.bots.view_confirmrule or perms.bots.change_confirmrule %}
     <li><hr/></li>
-    <li><a href="{% url 'admin:bots_confirmrule_changelist' %}">{% trans 'Confirmrules' %}</a>
+    <li><a href="{% url 'admin:bots_confirmrule_changelist' %}" class="ico-confirm">{% trans 'Confirmrules' %}</a>
     <ul>
-        <li><a href="{% url 'admin:bots_confirmrule_changelist' %}?active__exact=1">{% trans 'Actives' %}</a></li>
-        <li><a href="{% url 'admin:bots_confirmrule_changelist' %}?active__exact=0">{% trans 'Inactives' %}</a></li>
+        <li><a href="{% url 'admin:bots_confirmrule_changelist' %}?active__exact=1" class="ico-yes">{% trans 'Actives' %}</a></li>
+        <li><a href="{% url 'admin:bots_confirmrule_changelist' %}?active__exact=0" class="ico-no">{% trans 'Inactives' %}</a></li>
         {% if perms.bots.add_confirmrule %}
-        <li><a href="{% url 'admin:bots_confirmrule_add' %}"><span style="font-size:150%;">+&nbsp;</span>{% trans 'Add' %}</a></li>
+        <li><a href="{% url 'admin:bots_confirmrule_add' %}" class="ico-add">{% trans 'Add' %}</a></li>
         {% endif %}
     </ul>
     {% endif %}
@@ -115,20 +115,20 @@
     {# CCODE #}
     {% if perms.bots.view_ccode or perms.bots.change_ccode %}
     <li><hr/></li>
-    <li><a href="{% url 'admin:bots_ccode_changelist' %}">{% trans 'User Codes list' %}</a>
+    <li><a href="{% url 'admin:bots_ccode_changelist' %}" class="ico-ccode">{% trans 'User Codes list' %}</a>
     {% if perms.bots.add_ccode %}
     <ul>
-        <li><a href="{% url 'admin:bots_ccode_add' %}"><span style="font-size:150%;">+&nbsp;</span>{% trans 'Add' %}</a></li>
+        <li><a href="{% url 'admin:bots_ccode_add' %}" class="ico-add">{% trans 'Add' %}</a></li>
     </ul>
     {% endif %}
     </li>{% endif %}
 
     {# CCODETRIGGER #}
     {% if perms.bots.view_ccodetrigger or perms.bots.change_ccodetrigger %}
-    <li><a href="{% url 'admin:bots_ccodetrigger_changelist' %}">{% trans 'User Code types' %}</a>
+    <li><a href="{% url 'admin:bots_ccodetrigger_changelist' %}" class="ico-ccodetrigger">{% trans 'User Code types' %}</a>
     {% if perms.bots.add_ccodetrigger %}
     <ul>
-        <li><a href="{% url 'admin:bots_ccodetrigger_add' %}"><span style="font-size:150%;">+&nbsp;</span>{% trans 'Add' %}</a></li>
+        <li><a href="{% url 'admin:bots_ccodetrigger_add' %}" class="ico-add">{% trans 'Add' %}</a></li>
     </ul>
     {% endif %}
     </li>{% endif %}

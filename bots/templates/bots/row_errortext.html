@@ -1,5 +1,5 @@
-<div style="position: absolute; white-space: pre-wrap;" id="err{{ row.idta }}">
-    {{ row.errortext|truncatechars:2048|linebreaks }}
+<div class="errortext" id="err{{ row.idta }}">
+{{ row.errortext|truncatechars:2048|linebreaks }}
 </div>
 <script>
 (function() {

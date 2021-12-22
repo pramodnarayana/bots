@@ -7,7 +7,7 @@ from django.utils.translation import gettext as _
 
 from .botsconfig import (
     ERROR, DONE, RESEND, NO_RETRY,
-    SPLITUP, TRANSLATED,
+    SPLITUP, TRANSLATED, EXTERNIN,
 )
 from . import botsglobal
 from . import models
@@ -49,51 +49,86 @@ REFRESHS = (
     (3600, _('1 hour')),
 )
 
-STATUST_CHOICES = [('', _('Status')),] + models.STATUST
-REPORT_STATUS = [('', _('Status')), (ERROR, _('Error')), (0, _('Done'))]
-
 FILENAME_WIDGET_TITLE = _(
     'Enter filename(s): (several values possible: myfile.xml -myfile_xxx.xml ...)')
 REFERENCE_WIDGET_TITLE = _('Enter reference(s): (several values possible: 123456 -12345678 ...)')
 
 
+def append_excludes(choices):
+    """Return new list with input and his copy with '-' to all first elem tuple"""
+    return choices + [('-%s' % choice[0], '- %s' % choice[1]) for choice in choices[1:]]
+
+
+STATUST_CHOICES = append_excludes([('', _('Status')),] + models.STATUST)
+REPORT_STATUS = [('', _('Status')), (ERROR, _('Error')), (0, _('Done'))]
+
+EDITYPESLIST = append_excludes(models.EDITYPESLIST)
+CONFIRMTYPELIST = append_excludes(models.CONFIRMTYPELIST)
+
+
 class BotsForm(django.forms.Form):
     idta = django.forms.IntegerField(required=False, label=_('Index'))
-    sortedby = django.forms.CharField(required=False, initial='ts', widget=HIDDENINPUT())
+    sortedby = django.forms.CharField(required=False, initial='idta', widget=HIDDENINPUT())
     sortedasc = django.forms.BooleanField(required=False, initial=False, widget=HIDDENINPUT())
     datefrom = django.forms.DateTimeField(
         required=False, initial=viewlib.datetimefrom, label=_('Date from'))
     dateuntil = django.forms.DateTimeField(
         required=False, initial=viewlib.datetimeuntil, label=_('Date until'))
     page = django.forms.IntegerField(required=False, initial=1)
-    limit = django.forms.ChoiceField(required=False, choices=LIMITS, initial=LIMIT)
-    refresh = django.forms.ChoiceField(required=False, choices=REFRESHS, initial=0)
+    limit = django.forms.TypedChoiceField(required=False, choices=LIMITS, initial=LIMIT, coerce=int)
+    refresh = django.forms.TypedChoiceField(required=False, choices=REFRESHS, initial=0, coerce=int)
     selection = django.forms.ChoiceField(choices=[], required=False, initial='')
-    _popup = django.forms.CharField(
-        required=False, initial='', label=_('Menu display'), widget=HIDDENINPUT())
+    popup = django.forms.BooleanField(label=_('No menu'), required=False, initial=False)
+    admlink = django.forms.BooleanField(required=False, initial=False, label=_('Admin links'))
 
+    admlink.widget.attrs.update(title=admlink.label)
     idta.widget.attrs.update(
         title=idta.label, placeholder=idta.label,
-        onkeydown="if (event.keyCode == 13) { this.form.submit(); return false; }",
+        onkeydown="if (event.keyCode == 13) { this.form.submit(); return false;}",
     )
     datefrom.widget.attrs.update(
         size='15', title=datefrom.label, placeholder=datefrom.label,
-        onkeydown="if (event.keyCode == 13) { this.form.submit(); return false; }",
+        onkeydown="if (event.keyCode == 13) { this.form.submit(); return false;}",
     )
     dateuntil.widget.attrs.update(
         size='15', title=dateuntil.label, placeholder=dateuntil.label,
-        onkeydown="if (event.keyCode == 13) { this.form.submit(); return false; }",
+        onkeydown="if (event.keyCode == 13) { this.form.submit(); return false;}",
     )
 
     def __init__(self, *args, **kwargs):
         self.request = kwargs.pop('request', None)
         super(BotsForm, self).__init__(*args, **kwargs)
         self.fields['selection'].choices = viewlib.get_user_selections(self)
+        if not self.request.user.has_perm('bots.change_mutex'):
+            self.fields['admlink'].widget = HIDDENINPUT()
         self.initials = {}
         for key, field in self.fields.items():
             if field.initial:
                 self.initials[key] = field.initial() if hasattr(
                     field.initial, '__call__') else field.initial
+        # from report idta, set datefrom/dateuntil
+        if args and isinstance(args[0], dict) and args[0].get('reportidta'):
+            data = args[0]
+            report = models.report.objects.filter(idta=data.get('reportidta')).first()
+            if report:
+                data['datefrom'] = report.ts
+                try:
+                    nextrun = report.get_next_by_ts()
+                    data['dateuntil'] = nextrun.ts
+                except:
+                    data['dateuntil'] = viewlib.datetimeuntil()
+
+    def clean_admlink(self):
+        return 1 if self.cleaned_data.get('admlink') else ''
+
+    def clean_lastrun(self):
+        return 1 if self.cleaned_data.get('lastrun') else ''
+
+    def clean_popup(self):
+        return 1 if self.cleaned_data.get('popup') else ''
+
+    def clean_retransmit(self):
+        return 1 if self.cleaned_data.get('retransmit') else ''
 
     def clean_sortedby(self):
         sortedby = self.cleaned_data.get('sortedby')
@@ -104,7 +139,7 @@ class BotsForm(django.forms.Form):
 
 class Select(BotsForm):
     template = 'bots/selectform.html'
-    selection_name = django.forms.CharField(required=False)
+    selection_name = django.forms.CharField(required=False, max_length=32)
     selection_name.widget.attrs.update(
         placeholder=_('Selection'), size='10',
         title=_('Name of the selection to be saved'),
@@ -116,8 +151,6 @@ class Select(BotsForm):
         super(Select, self).__init__(*args, **kwargs)
         for field in ['page', 'limit', 'refresh']:
             self.fields[field].widget = HIDDENINPUT()
-        self.fields['_popup'].widget = django.forms.RadioSelect(
-            choices=(('', _('Yes')), ('1', _('No'))))
         self.fields['selection'].widget.attrs.update(
             onchange="document.location.href='%s?select&selection=' + this.value;" % self.action)
 
@@ -133,8 +166,7 @@ class View(BotsForm):
 
     def __init__(self, *args, **kwargs):
         super(View, self).__init__(*args, **kwargs)
-        self.fields['sortedasc'].widget.choices = [(True, '▲'), (False, '▼')]
-        for field in ['page', 'limit', 'refresh', 'idta']:
+        for field in ['page', 'limit', 'refresh', 'idta', 'admlink', 'popup']:
             self.fields[field].widget.attrs.update(onchange='this.form.submit();')
         self.fields['selection'].widget.attrs.update(
             onchange="document.location.href='%s?selection=' + this.value;" % self.action)
@@ -147,10 +179,11 @@ class ReportsForm(BotsForm):
         model = models.report
         fields = [f.name for f in model._meta.get_fields()]
 
-    status = django.forms.ChoiceField(
+    status = django.forms.TypedChoiceField(
         choices=REPORT_STATUS,
         required=False,
         initial='',
+        coerce=int,
         label=_('State'),
     )
     rsrv1 = django.forms.CharField(
@@ -166,10 +199,24 @@ class ReportsForm(BotsForm):
 
     rsrv1.widget.attrs.update(
         placeholder=_('Commandline'),
-        rows=1, cols=25,
-        title=_('Enter command line: (several value possible: myroute -myroute_test ...)'),
-        onkeydown="if (event.keyCode == 13) { this.form.submit(); return false; }",
+        rows=2, cols=35,
+        title=_(
+            'Filter command line (several value possible):'
+            ' myroute -hiddenroute_otherroute ...)'),
+        onkeydown="if (event.keyCode == 13) { this.form.submit(); return false;}",
     )
+
+    def __init__(self, *args, **kwargs):
+        if args and not args[0].get('idta'):
+            idta = viewlib.get_reportidta(args[0])
+            if idta:
+                try:
+                    args[0]['idta'] = idta
+                except AttributeError:
+                    args = (args[0].copy(), *args[1:])
+                    args[0]['idta'] = idta
+        super(ReportsForm, self).__init__(*args, **kwargs)
+        self.fields['admlink'].widget = HIDDENINPUT()
 
 
 class SelectReports(Select, ReportsForm):
@@ -192,10 +239,11 @@ class IncomingForm(BotsForm):
         model = models.filereport
         fields = [f.name for f in model._meta.get_fields()]
 
-    statust = django.forms.ChoiceField(
+    statust = django.forms.TypedChoiceField(
         choices=STATUST_CHOICES,
         required=False,
         initial='',
+        coerce=int,
         label=_('Status'),
     )
     idroute = django.forms.ChoiceField(choices=[], required=False, initial='', label=_('Route'))
@@ -203,9 +251,9 @@ class IncomingForm(BotsForm):
     tochannel = django.forms.ChoiceField(choices=[], required=False, label=_('To channel'))
     frompartner = django.forms.ChoiceField(choices=[], required=False, label=_('From partner'))
     topartner = django.forms.ChoiceField(choices=[], required=False, label=_('To partner'))
-    ineditype = django.forms.ChoiceField(choices=models.EDITYPESLIST, required=False)
+    ineditype = django.forms.ChoiceField(choices=EDITYPESLIST, required=False)
     inmessagetype = django.forms.ChoiceField(choices=[], required=False)
-    outeditype = django.forms.ChoiceField(choices=models.EDITYPESLIST, required=False)
+    outeditype = django.forms.ChoiceField(choices=EDITYPESLIST, required=False)
     outmessagetype = django.forms.ChoiceField(choices=[], required=False)
     infilename = django.forms.CharField(
         required=False, label=_('InFile'), max_length=256,
@@ -216,41 +264,48 @@ class IncomingForm(BotsForm):
         widget=django.forms.Textarea(),
     )
     errortext = django.forms.CharField(
-        required=False, label=_('Error'), max_length=70,
+        required=False, label=_('Error'), max_length=256,
         widget=django.forms.Textarea(),
     )
     lastrun = django.forms.BooleanField(required=False, initial=False)
     retransmit = django.forms.BooleanField(required=False, initial=False, label=_('ReReceive'))
+    divtext = django.forms.CharField(
+        required=False, label=_('MappingScript'), max_length=256,
+    )
 
+    divtext.widget.attrs.update(
+        placeholder=_('mapping'),
+        onkeydown="if (event.keyCode == 13) { this.form.submit(); return false;}",
+    )
     infilename.widget.attrs.update(
         placeholder=_('Incoming filename'),
         rows=1, cols=15,
         title=FILENAME_WIDGET_TITLE,
-        onkeydown="if (event.keyCode == 13) { this.form.submit(); return false; }",
+        onkeydown="if (event.keyCode == 13) { this.form.submit(); return false;}",
         # autofocus=True,
     )
     outfilename.widget.attrs.update(
         placeholder=_('Outgoing filename'),
         rows=1, cols=15,
         title=FILENAME_WIDGET_TITLE,
-        onkeydown="if (event.keyCode == 13) { this.form.submit(); return false; }",
+        onkeydown="if (event.keyCode == 13) { this.form.submit(); return false;}",
     )
     errortext.widget.attrs.update(
         placeholder=_('Error text'),
-        rows=1, cols=15,
+        rows=1, cols=20,
         title=_('Search error'),
-        onkeydown="if (event.keyCode == 13) { this.form.submit(); return false; }",
+        onkeydown="if (event.keyCode == 13) { this.form.submit(); return false;}",
     )
 
     def __init__(self, *args, **kwargs):
         super(IncomingForm, self).__init__(*args, **kwargs)
-        self.fields['idroute'].choices = models.getroutelist()
-        self.fields['inmessagetype'].choices = models.getinmessagetypes()
-        self.fields['outmessagetype'].choices = models.getoutmessagetypes()
-        self.fields['frompartner'].choices = models.getpartners()
-        self.fields['topartner'].choices = models.getpartners()
-        self.fields['fromchannel'].choices = models.getfromchannels()
-        self.fields['tochannel'].choices = models.gettochannels()
+        self.fields['idroute'].choices = append_excludes(models.getroutelist())
+        self.fields['inmessagetype'].choices = append_excludes(models.getinmessagetypes())
+        self.fields['outmessagetype'].choices = append_excludes(models.getoutmessagetypes())
+        self.fields['frompartner'].choices = append_excludes(models.getpartners())
+        self.fields['topartner'].choices = append_excludes(models.getpartners())
+        self.fields['fromchannel'].choices = append_excludes(models.getfromchannels())
+        self.fields['tochannel'].choices = append_excludes(models.gettochannels())
 
 
 class SelectIncoming(Select, IncomingForm):
@@ -277,7 +332,11 @@ class DocumentForm(BotsForm):
         fields = [f.name for f in model._meta.get_fields()]
 
     status = django.forms.TypedChoiceField(
-        choices=[models.DEFAULT_ENTRY, (SPLITUP, _('Document-in')), (TRANSLATED, _('Document-out'))],
+        choices=[
+            models.DEFAULT_ENTRY,
+            (SPLITUP, _('Document-in')),
+            (TRANSLATED, _('Document-out')),
+        ],
         required=False,
         coerce=int,
         label=_('Phase'),
@@ -286,36 +345,45 @@ class DocumentForm(BotsForm):
     fromchannel = django.forms.ChoiceField(choices=[], required=False, label=_('From channel'))
     frompartner = django.forms.ChoiceField(choices=[], required=False, label=_('From partner'))
     topartner = django.forms.ChoiceField(choices=[], required=False, label=_('To partner'))
-    editype = django.forms.ChoiceField(choices=models.EDITYPESLIST, required=False)
+    editype = django.forms.ChoiceField(choices=EDITYPESLIST, required=False)
     messagetype = django.forms.ChoiceField(required=False)
     confirmtype = django.forms.ChoiceField(
-        choices=models.CONFIRMTYPELIST, required=False, initial=''
+        choices=CONFIRMTYPELIST, required=False, initial='',
     )
-    contenttype = django.forms.CharField(required=False, label=_('Content-Type'), max_length=35)
+    contenttype = django.forms.CharField(
+        required=False, label=_('Content-Type'), max_length=70,
+        widget=django.forms.Textarea(),
+    )
     reference = django.forms.CharField(
-        required=False, label=_('Reference'), max_length=70,
+        required=False, label=_('Reference'), max_length=256,
         widget=django.forms.Textarea(),
     )
     lastrun = django.forms.BooleanField(required=False, initial=False)
 
     contenttype.widget.attrs.update(
-        placeholder=_('text/xml'), size='6',
+        placeholder=_('text/xml'),
+        rows=1, cols=16,
         onkeydown="if (event.keyCode == 13) { this.form.submit(); return false; }",
     )
     reference.widget.attrs.update(
         placeholder=_('Enter reference'),
-        rows=1, cols=20,
+        rows=1, cols=22,
         title=REFERENCE_WIDGET_TITLE,
         onkeydown="if (event.keyCode == 13) { this.form.submit(); return false; }",
     )
 
     def __init__(self, *args, **kwargs):
         super(DocumentForm, self).__init__(*args, **kwargs)
-        self.fields['idroute'].choices = models.getroutelist()
-        self.fields['messagetype'].choices = models.getoutmessagetypes()
-        self.fields['frompartner'].choices = models.getpartners()
-        self.fields['topartner'].choices = models.getpartners()
-        self.fields['fromchannel'].choices = models.getfromchannels()
+        self.fields['idroute'].choices = append_excludes(models.getroutelist())
+        getmessagetypes = models.getallmessagetypes
+        if self.initial.get('status') == SPLITUP:
+            getmessagetypes = models.getinmessagetypes
+        elif self.initial.get('status') == TRANSLATED:
+            getmessagetypes = models.getoutmessagetypes
+        self.fields['messagetype'].choices = append_excludes(getmessagetypes())
+        self.fields['frompartner'].choices = append_excludes(models.getpartners())
+        self.fields['topartner'].choices = append_excludes(models.getpartners())
+        self.fields['fromchannel'].choices = append_excludes(models.getfromchannels())
 
 
 class SelectDocument(Select, DocumentForm):
@@ -341,32 +409,33 @@ class OutgoingForm(BotsForm):
         model = models.ta
         fields = [f.name for f in model._meta.get_fields()]
 
-    statust = django.forms.ChoiceField(
-        choices=[
+    statust = django.forms.TypedChoiceField(
+        choices=append_excludes([
             ('', _('Status')),
             (ERROR, _('Error')), (DONE, _('Done')),
             (RESEND, _('Resend')), (NO_RETRY, _('No retry')),
-        ],
+        ]),
         required=False,
         initial='',
+        coerce=int,
         label=_('Status'),
     )
     idroute = django.forms.ChoiceField(choices=[], required=False, initial='', label=_('Route'))
     tochannel = django.forms.ChoiceField(choices=[], required=False, label=_('To channel'))
     frompartner = django.forms.ChoiceField(choices=[], required=False, label=_('From partner'))
     topartner = django.forms.ChoiceField(choices=[], required=False, label=_('To partner'))
-    editype = django.forms.ChoiceField(choices=models.EDITYPESLIST, required=False)
+    editype = django.forms.ChoiceField(choices=EDITYPESLIST, required=False)
     messagetype = django.forms.ChoiceField(required=False)
     filename = django.forms.CharField(
         required=False, label=_('OutFile'), max_length=256,
         widget=django.forms.Textarea(),
     )
     reference = django.forms.CharField(
-        required=False, label=_('Reference'), max_length=70,
+        required=False, label=_('Reference'), max_length=256,
         widget=django.forms.Textarea(),
     )
     errortext = django.forms.CharField(
-        required=False, label=_('Error'), max_length=70,
+        required=False, label=_('Error'), max_length=256,
         widget=django.forms.Textarea(),
     )
     lastrun = django.forms.BooleanField(required=False, initial=False)
@@ -380,7 +449,7 @@ class OutgoingForm(BotsForm):
     )
     reference.widget.attrs.update(
         placeholder=_('Enter reference'),
-        rows=1, cols=20,
+        rows=1, cols=22,
         title=REFERENCE_WIDGET_TITLE,
         onkeydown="if (event.keyCode == 13) { this.form.submit(); return false; }",
     )
@@ -393,11 +462,11 @@ class OutgoingForm(BotsForm):
 
     def __init__(self, *args, **kwargs):
         super(OutgoingForm, self).__init__(*args, **kwargs)
-        self.fields['idroute'].choices = models.getroutelist()
-        self.fields['messagetype'].choices = models.getoutmessagetypes()
-        self.fields['frompartner'].choices = models.getpartners()
-        self.fields['topartner'].choices = models.getpartners()
-        self.fields['tochannel'].choices = models.gettochannels()
+        self.fields['idroute'].choices = append_excludes(models.getroutelist())
+        self.fields['messagetype'].choices = append_excludes(models.getoutmessagetypes())
+        self.fields['frompartner'].choices = append_excludes(models.getpartners())
+        self.fields['topartner'].choices = append_excludes(models.getpartners())
+        self.fields['tochannel'].choices = append_excludes(models.gettochannels())
 
 
 class SelectOutgoing(Select, OutgoingForm):
@@ -440,9 +509,9 @@ class ProcessForm(BotsForm):
 
     def __init__(self, *args, **kwargs):
         super(ProcessForm, self).__init__(*args, **kwargs)
-        self.fields['idroute'].choices = models.getroutelist()
-        self.fields['fromchannel'].choices = models.getfromchannels()
-        self.fields['tochannel'].choices = models.gettochannels()
+        self.fields['idroute'].choices = append_excludes(models.getroutelist())
+        self.fields['fromchannel'].choices = append_excludes(models.getfromchannels())
+        self.fields['tochannel'].choices = append_excludes(models.gettochannels())
 
 
 class SelectProcess(Select, ProcessForm):
@@ -466,7 +535,7 @@ class ConfirmForm(BotsForm):
         fields = [f.name for f in model._meta.get_fields()]
 
     confirmtype = django.forms.ChoiceField(
-        choices=models.CONFIRMTYPELIST, required=False, initial='',
+        choices=CONFIRMTYPELIST, required=False, initial='',
         label=_('Confirm Type'),
     )
     confirmed = django.forms.ChoiceField(
@@ -476,7 +545,7 @@ class ConfirmForm(BotsForm):
         label=_('Confirmation'),
     )
     idroute = django.forms.ChoiceField(choices=[], required=False, initial='', label=_('Route'))
-    editype = django.forms.ChoiceField(choices=models.EDITYPESLIST, required=False)
+    editype = django.forms.ChoiceField(choices=EDITYPESLIST, required=False)
     messagetype = django.forms.ChoiceField(choices=[], required=False)
     frompartner = django.forms.ChoiceField(choices=[], required=False, label=_('From partner'))
     topartner = django.forms.ChoiceField(choices=[], required=False, label=_('To partner'))
@@ -487,31 +556,31 @@ class ConfirmForm(BotsForm):
         widget=django.forms.Textarea(),
     )
     reference = django.forms.CharField(
-        required=False, label=_('Reference'), max_length=70,
+        required=False, label=_('Reference'), max_length=256,
         widget=django.forms.Textarea(),
     )
 
     filename.widget.attrs.update(
         placeholder=_('File'),
-        rows=1, cols=10,
+        rows=1, cols=18,
         title=FILENAME_WIDGET_TITLE,
         onkeydown="if (event.keyCode == 13) { this.form.submit(); return false; }",
     )
     reference.widget.attrs.update(
         placeholder=_('Enter reference'),
-        rows=1, cols=12,
+        rows=1, cols=25,
         title=REFERENCE_WIDGET_TITLE,
         onkeydown="if (event.keyCode == 13) { this.form.submit(); return false; }",
     )
 
     def __init__(self, *args, **kwargs):
         super(ConfirmForm, self).__init__(*args, **kwargs)
-        self.fields['idroute'].choices = models.getroutelist()
-        self.fields['messagetype'].choices = models.getallmessagetypes()
-        self.fields['frompartner'].choices = models.getpartners()
-        self.fields['topartner'].choices = models.getpartners()
-        self.fields['fromchannel'].choices = models.getfromchannels()
-        self.fields['tochannel'].choices = models.gettochannels()
+        self.fields['idroute'].choices = append_excludes(models.getroutelist())
+        self.fields['messagetype'].choices = append_excludes(models.getallmessagetypes())
+        self.fields['frompartner'].choices = append_excludes(models.getpartners())
+        self.fields['topartner'].choices = append_excludes(models.getpartners())
+        self.fields['fromchannel'].choices = append_excludes(models.getfromchannels())
+        self.fields['tochannel'].choices = append_excludes(models.gettochannels())
 
 
 class SelectConfirm(Select, ConfirmForm):

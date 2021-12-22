@@ -11,13 +11,17 @@ function add_class_sortedby() {
             return false;
         }
         th_sorted.classList.add("sortedby");
-        botsheader = th_sorted.getElementsByClassName("botsheader");
         if (document.getElementById('id_sortedasc').value === 'True') {
-            sort_tag = "▲";
+            // sort_tag = "▲";
+	    var cssclass = 'sortedasc';
         } else {
-            sort_tag = "▼";
+            // sort_tag = "▼";
+	    var cssclass = 'sorted';
         };
-        botsheader[0].innerHTML = sort_tag + botsheader[0].innerHTML;
+        var div = document.createElement('div');
+        div.innerHTML = '<button class="botsheader ico-del-ha ' + cssclass + '" type="submit" name="order" value="" title="Clear sorting"></button>';
+        var botsheader = th_sorted.getElementsByClassName("botsheader");
+        botsheader[0].parentElement.insertBefore(div.firstChild, botsheader[0]);
     };
 };
 
@@ -32,5 +36,18 @@ function checkall(checkbox, name) {
     checkboxes = document.getElementsByName(name);
     for (var i=0, n=checkboxes.length; i<n; i++) {
         checkboxes[i].checked = checkbox.checked;
+    }
+}
+
+function filterfield(elem, id, prefix='') {
+    while (!elem.classList.contains('dropdown')) {
+        elem = elem.parentNode;
+    }
+    // alert('Dropdown content: ' + elem.innerText);
+    var filter = document.getElementById(id);
+    if (filter.options) {
+        filter.value = prefix + elem.innerText;
+    } else {
+        filter.value += ' ' + prefix + elem.innerText;
     }
 }

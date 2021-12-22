@@ -1,98 +1,86 @@
-{% extends "admin/base.html" %}
-{% load i18n static %}
-{% load botsfilters %}
+{% extends "bots/base.html" %}
+{% load i18n botsfilters %}
 
-{% block extrahead %}{{ block.super }}
-{% include "bots/timepicker.html" %}
-<script type="text/javascript" src="{% static 'js/bots.js' %}"></script>
-<script type="text/javascript">window.onload = add_class_sortedby;</script>
+{% block bots_title %}
+<h1 class="ico-confirmed{{ form.confirmed.value }}"><a href="#" title="{% trans 'Top' %}">{{ title }}</a> {% include "bots/selector.html" %}</h1>
 {% endblock %}
 
-{% block content %}
-<form action="{{ form.action }}" method="post">{% csrf_token %}
-    {% include "bots/paginator.html" %}<br />
-    {% include 'bots/button_back_close.html' %}
-    {% include "bots/selector.html" %}
-    <input type="submit" name="2select" value="{% trans 'Change selection' %}">
-    <input type="submit" name="2incoming" value="{% trans 'Incoming (same selection)' %}">
-    <input type="submit" name="2outgoing" value="{% trans 'Outgoing (same selection)' %}">
-    {% for hidden in form.hidden_fields %}
-        {{ hidden }}
-    {% endfor %}
-    {% if not perms.bots.change_mutex %}
-        {% include 'bots/botstable/hidden_field.html' with field=form.idroute %}
-        {% include 'bots/botstable/hidden_field.html' with field=form.fromchannel %}
-        {% include 'bots/botstable/hidden_field.html' with field=form.tochannel %}
-    {% endif %}
-    {{ form.errors }}
-    <table id="botstable">
-        <thead>
-            <tr>
-                {% include 'bots/botstable/thead_field.html' with field=form.idta %}
-                <th id="th_ts"><button class="botsheader" type="submit" name="order" value="ts">{% trans 'Date/time' %}</button></th>
-                <th id="th_filename"><button class="botsheader" type="submit" name="order" value="filename" >{% trans 'File' %}</button></th>
-                <th id="th_reference"><button class="botsheader" type="submit" name="order" value="reference" >{% trans 'Reference' %}</button></th>
-                {% include 'bots/botstable/thead_field.html' with field=form.confirmed %}
-                {% include 'bots/botstable/thead_field.html' with field=form.confirmtype %}
-                <th><button class="botsheader" >{% trans 'ConfirmFile' %}</button></th>
-                {% include 'bots/botstable/thead_field.html' with field=form.editype %}
-                {% include 'bots/botstable/thead_field.html' with field=form.messagetype %}
-                {% if perms.bots.change_mutex %}
-                    {% include 'bots/botstable/thead_field.html' with field=form.idroute %}
-                    {% include 'bots/botstable/thead_field.html' with field=form.fromchannel %}
-                    {% include 'bots/botstable/thead_field.html' with field=form.tochannel %}
-                {% endif %}
-                {% include 'bots/botstable/thead_field.html' with field=form.frompartner %}
-                {% include 'bots/botstable/thead_field.html' with field=form.topartner %}
-            </tr>
-            <tr class="nowrap">
-                {% include 'bots/botstable/thead_filtered.html' with field=form.idta %}
-                {% include 'bots/botstable/thead_datefields.html' %}
-                {% include 'bots/botstable/thead_textfield.html' with field=form.filename %}
-                {% include 'bots/botstable/thead_textfield.html' with field=form.reference %}
-                {% include 'bots/botstable/thead_filtered.html' with field=form.confirmed get_field_display=True %}
-                {% include 'bots/botstable/thead_filtered.html' with field=form.confirmtype %}
-                <th></th>
-                {% include 'bots/botstable/thead_filtered.html' with field=form.editype %}
-                {% include 'bots/botstable/thead_filtered.html' with field=form.messagetype %}
-                {% if perms.bots.change_mutex %}
-                    {% include 'bots/botstable/thead_filtered.html' with field=form.idroute %}
-                    {% include 'bots/botstable/thead_filtered.html' with field=form.fromchannel %}
-                    {% include 'bots/botstable/thead_filtered.html' with field=form.tochannel %}
-                {% endif %}
-                {% include 'bots/botstable/thead_filtered.html' with field=form.frompartner %}
-                {% include 'bots/botstable/thead_filtered.html' with field=form.topartner %}
-            </tr>
-        </thead>
-        <tbody>
-        {% for row in queryset.object_list %}
-            <tr class="{% cycle 'row1' 'row2' %}">
-                <td>
-                    <div class="dropdown">
-                    {% if perms.bots.view_ta %}<a href="{% url 'bots:detail' %}/?outidta={{ row.idta }}" name="bots_detail_{{ row.idta }}" onclick="return popup(this, 1200, 600, '&_popup=1')" title="{% trans 'View details' %}: {{ row.idta }}"><input type="button" value="{{ row.idta }}" class="pad10"></a>{% else %}<input type="button" value="{{ row.idta }}" class="pad10">{% endif %}
-                        <ul>
-                            <li><button class="botsheader" type="submit" name="confirm" value="{{ row.idta }}" >{% trans 'Confirm manual' %}</button></li>
-                        </ul>
-                    </div>
-                </td>
-                {% include 'bots/botstable/td_ts.html' %}
-                <td>{% include 'bots/link/filer.html' with idta=row.idta filename=row.filename %}</td>
-                <td>{% include 'bots/link/reference.html' with ta=row %}</td>
-		<td>{% if row.confirmed %}{% trans 'Confirmed' %}{% else %}{% trans 'Pending ...' %}{% endif %}</td>
-                <td>{{ row.confirmtype }}</td>
-                <td>{% include 'bots/link/confirmation.html' with ta=row %}</td>
-                <td class="nowrap">{{ row.editype }}</td>
-                <td class="nowrap">{{ row.messagetype }}</td>
-                {% if perms.bots.change_mutex %}
-                    <td class="nowrap">{% include 'bots/link/change_route.html' with idroute=row.idroute %}</td>
-                    <td class="nowrap">{% include 'bots/link/change_channel.html' with channel=row.fromchannel %}</td>
-                    <td class="nowrap">{% include 'bots/link/change_channel.html' with channel=row.tochannel %}</td>
-                {% endif %}
-                <td class="nowrap">{{ row.frompartner }}</td>
-                <td class="nowrap">{{ row.topartner }}</td>
-            </tr>
-        {% endfor %}
-        </tbody>
-    </table>
-</form>
+{% block bots_submit %}
+<button class="button ico-incoming" name="2incoming">{% trans 'Incoming (same selection)' %}</button>
+<button class="button ico-outgoing" name="2outgoing">{% trans 'Outgoing (same selection)' %}</button>
+{% if perms.bots.change_mutex %}
+    <span class="inline-block action-top">{{ form.admlink }} {{ form.admlink.label }}</span>
+{% else %}
+    {% include 'bots/botstable/hidden_field.html' with field=form.idroute %}
+    {% include 'bots/botstable/hidden_field.html' with field=form.fromchannel %}
+    {% include 'bots/botstable/hidden_field.html' with field=form.tochannel %}
+{% endif %}
+<span class="inline-block action-top">{{ form.popup }} {{ form.popup.label }}</span>
+{% endblock %}
+
+{% block botstable %}
+<thead>
+    <tr>
+        {% include 'bots/botstable/thead_field.html' with field=form.idta %}
+        {% include 'bots/botstable/thead_field.html' with field=form.confirmed %}
+        <th id="th_ts"><button class="botsheader ico-ts" name="order" value="ts">{% trans 'Date/time' %}</button></th>
+        <th id="th_filename"><button class="botsheader ico-file" name="order" value="filename" >{% trans 'File' %}</button></th>
+        <th id="th_reference"><button class="botsheader" name="order" value="reference" >{% trans 'Reference' %}</button></th>
+        {% include 'bots/botstable/thead_field.html' with field=form.confirmtype %}
+        <th><button class="botsheader ico-file" >{% trans 'ConfirmFile' %}</button></th>
+        {% include 'bots/botstable/thead_field.html' with field=form.editype %}
+        {% include 'bots/botstable/thead_field.html' with field=form.messagetype %}
+        {% if perms.bots.change_mutex %}
+            {% include 'bots/botstable/thead_field.html' with field=form.idroute %}
+            {% include 'bots/botstable/thead_field.html' with field=form.fromchannel %}
+            {% include 'bots/botstable/thead_field.html' with field=form.tochannel %}
+        {% endif %}
+        {% include 'bots/botstable/thead_field.html' with field=form.frompartner %}
+        {% include 'bots/botstable/thead_field.html' with field=form.topartner %}
+    </tr>
+    <tr>
+        {% include 'bots/botstable/thead_filtered.html' with field=form.idta %}
+        {% include 'bots/botstable/thead_filtered.html' with field=form.confirmed get_field_display=True icon="ico-confirmed" cssclass=form.confirmed.value %}
+        {% include 'bots/botstable/thead_datefields.html' %}
+        {% include 'bots/botstable/thead_textfield.html' with field=form.filename %}
+        {% include 'bots/botstable/thead_textfield.html' with field=form.reference %}
+        {% include 'bots/botstable/thead_filtered.html' with field=form.confirmtype %}
+        <th></th>
+        {% include 'bots/botstable/thead_filtered.html' with field=form.editype %}
+        {% include 'bots/botstable/thead_filtered.html' with field=form.messagetype %}
+        {% if perms.bots.change_mutex %}
+            {% include 'bots/botstable/thead_filtered.html' with field=form.idroute %}
+            {% include 'bots/botstable/thead_filtered.html' with field=form.fromchannel %}
+            {% include 'bots/botstable/thead_filtered.html' with field=form.tochannel %}
+        {% endif %}
+        {% include 'bots/botstable/thead_filtered.html' with field=form.frompartner %}
+        {% include 'bots/botstable/thead_filtered.html' with field=form.topartner %}
+    </tr>
+</thead>
+<tbody>{% for row in queryset.object_list %}
+    <tr class="{% cycle 'row1' 'row2' %}">
+        <td><div class="dropdown">
+            {% if perms.bots.view_ta %}<a href="{% url 'bots:detail' %}/?outidta={{ row.idta }}" name="bots_detail_{{ row.idta }}" onclick="return popup(this, 1200, 600, '&popup=1')" title="{% trans 'View details' %}: {{ row.idta }}" class="button ico-confirmed{{ row.confirmed }}">{{ row.idta }}</a>
+	    {% else %}<button type="button" class="button ico-confirmed{{ row.confirmed }}">{{ row.idta }}</button>{% endif %}
+            <ul>{% if not row.confirmed %}
+                <li><button class="ico-confirmed" name="confirm" value="{{ row.idta }}">{% trans 'Confirm manual' %}</button></li>{% endif %}
+            </ul>
+        </div></td>
+        {% include 'bots/botstable/td_confirmed.html' %}
+        {% include 'bots/botstable/td_ts.html' %}
+        {% include 'bots/botstable/td_filename.html' %}
+        {% include 'bots/botstable/td_reference.html' %}
+        {% include 'bots/botstable/td_confirmtype.html' %}
+        <td>{% include 'bots/link/confirmation.html' with ta=row %}</td>
+        {% include 'bots/botstable/td_editype.html' %}
+        {% include 'bots/botstable/td_messagetype.html' %}
+        {% if perms.bots.change_mutex %}
+            {% include 'bots/botstable/td_idroute.html' %}
+            {% include 'bots/botstable/td_fromchannel.html' %}
+            {% include 'bots/botstable/td_tochannel.html' %}
+        {% endif %}
+        {% include 'bots/botstable/td_frompartner.html' %}
+        {% include 'bots/botstable/td_topartner.html' %}
+    </tr>
+{% endfor %}</tbody>
 {% endblock %}

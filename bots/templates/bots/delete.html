@@ -1,11 +1,9 @@
 {% extends "admin/base.html" %}
 {% load i18n %}
 
-<div id="menu">
-
 {% block content %}
 <br/>
-<h1>{% trans 'Bulk delete from configuration, user scripts etc.' %}</h1>
+<h1 class="ico-trash"> {% trans 'Bulk delete from configuration, user scripts etc.' %}</h1>
 <p>&nbsp;{% trans '!Deletions can NOT be undone!' %}</p>
 <br/>
 <form action="{{ form.action }}" method="POST" enctype="multipart/form-data">{% csrf_token %}
@@ -13,7 +11,7 @@
         {{ form }}
     </table>
     <br/>&nbsp;
-    <input type="submit" name="cancel" value="{% trans 'Cancel' %}" />
-    <input type="submit" name="submit" value="{% trans 'Bulk delete' %}" />
+    <button type="submit" name="cancel" class="button pad8">{% trans 'Cancel' %}</button>
+    <button type="submit" name="submit" class="ico-trash button pad8" onclick="return confirm('{% trans 'Bulk delete' %} ?');"> {% trans 'Bulk delete' %}</button>
 </form>
 {% endblock %}

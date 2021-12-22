@@ -1,2 +1,2 @@
-{% load static %}
-<div id="logo"><a href="{% url 'bots:home' %}"><img src="{% static "images/botslogo.png" %}"/></a></div>
+{% load i18n static %}
+<div id="logo"><a href="{% url 'bots:home' %}" title="{% trans 'Home' %}"><img src="{% static "images/botslogo.png" %}"/></a></div>

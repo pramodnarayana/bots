@@ -1,7 +1,7 @@
-/*!
-* Bots admin javascript library
-* Copyright (C) 2021 © Ludovic WATTEAUX
-*/
+/**
+ * Bots admin javascript library
+ * Copyright (C) 2021 © Ludovic WATTEAUX
+**/
 
 function insertAfter(ref, elem) {
     ref.parentNode.insertBefore(elem, ref.nextSibling);
@@ -31,7 +31,7 @@ function create_span(elem) {
     // Add span and view source link
     var span = document.createElement("span");
     span.id = "span_" + elem.name;
-    span.innerHTML = ' <a id="a_' + elem.name + '" href="#" target="_blank" class="nowrap" title="View source" onclick="open_window(this.href); return false;">' + img_viewlink + ' view</a>';
+    span.innerHTML = ' <a id="a_' + elem.name + '" href="#" target="_blank" class="nowrap icon-viewlink botsheader" title="View source" onclick="open_window(this.href);return false;"> View</a>';
     insertAfter(elem, span);
 }
 
@@ -115,7 +115,9 @@ function onchange_editype(editype) {
         message_types[editype.value].forEach(function (msgtype) {
             var name = msgtype;
             if (!msgtype) {
-                name = '------------';
+                name = '------ (' + editype.value + ') ------';
+            } else {
+                name += ' (' + editype.value + ')';
             }
             sel_messagetype.options.add(new Option(name, msgtype));
             if (msgtype == messagetype.value) {

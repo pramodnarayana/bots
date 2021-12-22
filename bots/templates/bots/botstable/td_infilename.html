@@ -1,0 +1,8 @@
+{% load i18n %}{% with field=form.infilename %}
+<td>{% if row.infilename %}
+<div class="dropdown">{% include 'bots/link/filer.html' with idta=row.idta filename=row.infilename %}
+  <ul>
+    {% include "bots/botstable/filters_td.html" %}
+  </ul>
+</div>{% endif %}
+</td>{% endwith %}

@@ -1,0 +1,31 @@
+/* Bots filer css */
+th, td {
+  padding: 6px;
+  font-size: 13px;
+  line-height: 13px;
+  vertical-align: middle;
+}
+.tainfo {
+  position: absolute !important;
+  padding-top: 9px;
+}
+pre {
+  color: var(--body-fg);
+  font-size: 14px;
+  margin: 4px;
+}
+.navbar {
+  width: 100%;
+  background-color: var(--body-bg);
+}
+.content {
+  padding-top: 50px;
+}
+#navbar1 {
+  position: fixed;
+  top: 0;
+}
+.padnav {
+   padding-left: 15px !important;
+   padding-right: 15px !important;
+}

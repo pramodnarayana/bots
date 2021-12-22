@@ -19,7 +19,7 @@ from . import botsglobal
 from . import botslib
 from . import models
 from . import pluglib
-from .models import reverse_lazy
+from .models import reverse_lazy, GRAMMAR_TYPES
 
 
 def get_admin_url(obj, action='change'):
@@ -28,20 +28,20 @@ def get_admin_url(obj, action='change'):
         args=[obj.pk])
 
 
-def admin_link(obj):
+def admin_link(obj, **kwargs):
+    cssclass = kwargs.get('cssclass', 'button nowrap')
+    if kwargs.get('cssicon'):
+        cssclass += ' %s' % kwargs.get('cssicon')
     return mark_safe(
-        """<a class="button nowrap" href="%(href)s" name="%(name)s" onclick="window.open(this.href, this.name, 'width=920, height=600'); return false;" title="%(title)s">%(text)s</a>""" % {
+        """<a class="%(cssclass)s" href="%(href)s" name="%(name)s" """
+        """onclick="window.open(this.href, this.name, 'width=920, height=600'); return false;" """
+        """title="%(title)s">%(text)s</a>""" % {
             'href': get_admin_url(obj) + '?_popup=1',
             'title': _('View %s %s') % (obj._meta.model_name, obj),
             'name': '%s_%s_%s' % (obj._meta.app_label, obj._meta.model_name, obj.pk),
             'text': obj,
+            'cssclass': cssclass,
         })
-
-
-GRAMMAR_TYPES = [
-    'csv', 'edifact', 'excel', 'fixed', 'idoc', 'json', 'jsonnocheck',
-    'templatehtml', 'tradacoms', 'xml', 'xmlnocheck', 'x12',
-]
 
 
 def list_userscripts(dirname, editypes):
@@ -61,8 +61,9 @@ def list_userscripts(dirname, editypes):
     return scripts
 
 
-def get_grammars(editypes=GRAMMAR_TYPES):
+def get_grammars(editypes=None):
     """return: dict of editypes containing list of grammar files found."""
+    editypes = editypes or GRAMMAR_TYPES
     grammars = list_userscripts('grammars', editypes)
     for editype in ['edifact', 'x12']:
         if editype in editypes and not editype in grammars[editype]:
@@ -70,16 +71,16 @@ def get_grammars(editypes=GRAMMAR_TYPES):
     return grammars
 
 
-def get_mappings(editypes=GRAMMAR_TYPES):
+def get_mappings(editypes=None):
     """return: dict of editypes containing list of mapping scripts found."""
+    editypes = editypes or GRAMMAR_TYPES
     return list_userscripts('mappings', editypes + ['db', 'raw'])
 
 
 @mark_safe
 def script_icon(script):
     if script and os.path.isfile(script):
-        return '<img src="%sadmin/img/icon-yes.svg" title="%s" />' % (
-            models.STATIC_URL,
+        return '<span class="icon-yes" title="%s"></span>' % (
             script.split(botsglobal.ini.get('directories', 'usersysabs'))[1].lstrip(os.path.sep))
     return models.ICON_NO
 
@@ -175,7 +176,7 @@ class BotsAdmin(admin.ModelAdmin):
         return request.user.is_superuser
 
     def get_actions(self, request):
-        actions = super().get_actions(request)
+        actions = super(BotsAdmin, self).get_actions(request)
         if request.user.is_superuser:
             if not 'domein' in self.list_display:
                 actions['make_plugin'] = (make_plugin, 'make_plugin', make_plugin.short_description)
@@ -197,11 +198,14 @@ class BotsAdmin(admin.ModelAdmin):
             actions['activate'] = (self.activate, 'activate', self.activate.short_description)
         return actions
 
-    def changelist_view(self, request, extra_context={}):
+    def changelist_view(self, request, extra_context=None):
         """Set title with bots model._meta.verbose_name_plural"""
-        model = getattr(models, self.__class__.__name__.split('Admin')[0].lower())
-        extra_context['title'] = 'Bots %s' % model._meta.verbose_name_plural.title()
-        return super().changelist_view(request, extra_context=extra_context)
+        extra_context = extra_context or {}
+        if not extra_context.get('title'):
+            model = self.form._meta.model if hasattr(self.form, '_meta') else getattr(
+                models, self.__class__.__name__.split('Admin')[0].lower())
+            extra_context['title'] = 'Bots %s' % model._meta.verbose_name_plural.title()
+        return super(BotsAdmin, self).changelist_view(request, extra_context=extra_context)
 
 
 # *************************************************************************************************
@@ -291,16 +295,30 @@ class ChannelAdminForm(forms.ModelForm):
 class ChannelAdmin(BotsAdmin):
 
     def secret_(self, obj):
-        if obj.secret:
-            return ('*' * len(obj.secret))[:8]
+        return ('*' * len(obj.secret))[:8] if obj.secret else ''
 
-    secret_.allow_tags = True
     secret_.short_description = _('Password')
+
+    @mark_safe
+    def idchannel_(self, obj):
+        cssicon = 'ico-%schannel' % ('from' if obj.inorout == 'in' else 'to')
+        return '<span class="%s">%s</span>' % (cssicon, obj.idchannel)
+
+    idchannel_.admin_order_field = 'idchannel'
+    idchannel_.short_description = _('Idchannel')
+
+    @mark_safe
+    def inorout_(self, obj):
+        cssicon = 'ico-%schannel' % ('from' if obj.inorout == 'in' else 'to')
+        return '<span class="%s">%s</span>' % (cssicon, obj.get_inorout_display())
+
+    inorout_.admin_order_field = 'inorout'
+    inorout_.short_description = _('in/out')
 
     form = ChannelAdminForm
     list_display = [
-        'idchannel',
-        'inorout',
+        'idchannel_',
+        'inorout_',
         'type',
         'comscript_',
         'remove',
@@ -350,7 +368,8 @@ class ChannelAdmin(BotsAdmin):
     fieldsets = (
         (None, {
             'fields': [
-                ('idchannel', 'inorout', 'type'),
+                'idchannel',
+                ('inorout', 'type'),
                 'remove',
                 'comscript_',
                 ('host', 'port'),
@@ -391,9 +410,8 @@ class ChannelAdmin(BotsAdmin):
     def comscript_(self, obj):
         return script_icon(obj.communicationscript)
 
-    comscript_.allow_tags = True
+    comscript_.admin_order_field = 'idchannel'
     comscript_.short_description = _('Script')
-
 
 
 class ConfirmruleAdminForm(forms.ModelForm):
@@ -621,7 +639,7 @@ class RouteAdminForm(forms.ModelForm):
         js = ('admin/js/bots.js',)
 
     def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
+        super(RouteAdminForm, self).__init__(*args, **kwargs)
         if self.fields:
             self.fields['fromeditype'].widget.attrs['onchange'] = "onchange_editype(this);"
             self.fields['toeditype'].widget.attrs['onchange'] = "onchange_editype(this);"
@@ -632,17 +650,17 @@ class RoutesAdmin(BotsAdmin):
     form = RouteAdminForm
     list_display = [
         'active',
-        'indefaultrun',
         'idroute',
         'seq',
+        'indefaultrun',
         'routescript_icon',
         'fromchannel_',
         'fromeditype',
         'frommessagetype',
         'alt',
+        'translt',
         'frompartner_',
         'topartner_',
-        'translt',
         'tochannel_',
         'defer',
         'toeditype',
@@ -731,46 +749,53 @@ class RoutesAdmin(BotsAdmin):
     def routescript_icon(self, obj):
         return script_icon(obj.routescript)
 
-    routescript_icon.allow_tags = True
+    routescript_icon.admin_order_field = 'idroute'
     routescript_icon.short_description = _('Script')
 
     def fromchannel_(self, obj):
         if obj.fromchannel:
-            return admin_link(obj.fromchannel)
+            return admin_link(obj.fromchannel, cssicon='ico-fromchannel')
+        return obj.fromchannel
 
-    fromchannel_.allow_tags = True
+    fromchannel_.admin_order_field = 'fromchannel'
     fromchannel_.short_description = _('incoming channel')
 
     def tochannel_(self, obj):
         if obj.tochannel:
-            return admin_link(obj.tochannel)
+            return admin_link(obj.tochannel, cssicon='ico-tochannel')
+        return obj.tochannel
 
-    tochannel_.allow_tags = True
+    tochannel_.admin_order_field = 'tochannel'
     tochannel_.short_description = _('outgoing channel')
 
     def frompartner_(self, obj):
         if obj.frompartner:
-            return admin_link(obj.frompartner)
+            return admin_link(obj.frompartner, cssicon='ico-frompartner')
+        return obj.frompartner
 
-    frompartner_.allow_tags = True
+    frompartner_.admin_order_field = 'frompartner'
+    frompartner_.short_description = _('From Partner')
 
     def topartner_(self, obj):
         if obj.topartner:
-            return admin_link(obj.topartner)
+            return admin_link(obj.topartner, cssicon='ico-topartner')
+        return obj.topartner
 
-    topartner_.allow_tags = True
+    topartner_.admin_order_field = 'topartner'
+    topartner_.short_description = _('To Partner')
 
     def add_view(self, request, form_url='', extra_context=None):
         extra_context = extra_context or {}
         if request.user.has_perm('bots.change_translate'):
             extra_context['message_types'] = repr(get_grammars())
-        return super().add_view(request, form_url, extra_context=extra_context)
+        return super(RoutesAdmin, self).add_view(request, form_url, extra_context=extra_context)
 
     def change_view(self, request, object_id, form_url='', extra_context=None):
         extra_context = extra_context or {}
         if request.user.has_perm('bots.change_translate'):
             extra_context['message_types'] = repr(get_grammars())
-        return super().change_view(request, object_id, form_url, extra_context=extra_context)
+        return super(RoutesAdmin, self).change_view(
+            request, object_id, form_url, extra_context=extra_context)
 
 
 class TranslateAdminForm(forms.ModelForm):
@@ -792,7 +817,7 @@ class TranslateAdminForm(forms.ModelForm):
             frompartner=self.cleaned_data.get('frompartner'),
             topartner=self.cleaned_data.get('topartner'),
         )
-        if blub and (self.instance.pk is None or self.instance.pk != blub[0].id):
+        if blub and (self.instance.id is None or self.instance.id != blub[0].id):
             raise django.forms.utils.ValidationError(_(
                 'Combination of fromeditype, frommessagetype, alt, frompartner, topartner '
                 'already exists.'))
@@ -802,7 +827,7 @@ class TranslateAdminForm(forms.ModelForm):
         js = ('admin/js/bots.js',)
 
     def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
+        super(TranslateAdminForm, self).__init__(*args, **kwargs)
         if self.fields:
             for field in ['fromeditype', 'toeditype']:
                 self.fields[field].widget.attrs['onchange'] = "onchange_editype(this);"
@@ -875,14 +900,16 @@ class TranslateAdmin(BotsAdmin):
         if request.user.has_perm('bots.change_translate'):
             extra_context['message_types'] = repr(get_grammars())
             extra_context['tscripts'] = repr(get_mappings())
-        return super().add_view(request, form_url, extra_context=extra_context)
+        return super(TranslateAdmin, self).add_view(
+            request, form_url, extra_context=extra_context)
 
     def change_view(self, request, object_id, form_url='', extra_context=None):
         extra_context = extra_context or {}
         if request.user.has_perm('bots.change_translate'):
             extra_context['message_types'] = repr(get_grammars())
             extra_context['tscripts'] = repr(get_mappings())
-        return super().change_view(request, object_id, form_url, extra_context=extra_context)
+        return super(TranslateAdmin, self).change_view(
+            request, object_id, form_url, extra_context=extra_context)
 
 
 @admin.register(models.uniek)

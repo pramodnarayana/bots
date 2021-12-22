@@ -1,0 +1,8 @@
+{% load i18n %}{% with field=form.outeditype %}
+<td>{% if row.outeditype %}
+<div class="dropdown">{{ row.outeditype }}
+  <ul>
+    {% include "bots/botstable/filters_td.html" %}
+  </ul>
+</div>{% endif %}
+</td>{% endwith %}

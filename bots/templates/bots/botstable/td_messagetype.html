@@ -1,0 +1,8 @@
+{% load i18n %}{% with field=form.messagetype %}
+<td>{% if row.messagetype %}
+<div class="dropdown">{% include 'bots/link/messagetype.html' with editype=row.editype messagetype=row.messagetype as_link=True %}
+  <ul>
+    {% include "bots/botstable/filters_td.html" %}
+  </ul>
+</div>{% endif %}
+</td>{% endwith %}

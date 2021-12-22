@@ -1,0 +1,8 @@
+{% load i18n %}{% with field=form.idroute %}
+<td>{% if row.idroute %}
+<div class="dropdown">{% include 'bots/link/change_route.html' with idroute=row.idroute %}
+  <ul>
+    {% include "bots/botstable/filters_td.html" %}
+  </ul>
+</div>{% endif %}
+</td>{% endwith %}

@@ -16,6 +16,7 @@ from .botsconfig import FILEOUT, EXTERNIN, EXTERNOUT, MERGED, SPLITUP
 from . import botsglobal
 from . import botslib
 from . import models
+from . models import urllib_quote
 
 
 DT_FORMAT = '%Y-%m-%d %H:%M:%S'
@@ -114,7 +115,8 @@ def get_selection_url(form):
             continue
         if key != 'selection':
             sep = '&' if '?' in url else '?'
-            url += '%s%s=%s' % (sep, key, val or '')
+            val = urllib_quote(str(val).encode('utf-8')) if val else ''
+            url += '%s%s=%s' % (sep, key, val)
     return url
 
 
@@ -127,7 +129,8 @@ def safe_int(value):
 
 def preparereport2view(post, runidta):
     terugpost = post.copy()
-    terugpost.pop('selection', None)
+    for key in ['selection', 'idta']:
+        terugpost.pop(key, None)
     thisrun = models.report.objects.filter(idta=runidta).first()
     if thisrun:
         terugpost['datefrom'] = thisrun.ts
@@ -140,17 +143,34 @@ def preparereport2view(post, runidta):
     return terugpost
 
 
+def get_reportidta(data):
+    """return report idta from any ta.idta"""
+    inidta = data.get('inidta')
+    if data.get('outidta'):
+        rootta = django_trace_origin(
+            safe_int(data.get('outidta')), {'status': EXTERNIN})
+        if rootta:
+            inidta = rootta[0].idta
+    if inidta:
+        filereport = models.filereport.objects.filter(idta=inidta).first()
+        if filereport:
+            return filereport.reportidta
+    return None
+
+
 def changepostparameters(post, soort):
     terugpost = post.copy()
     for key in ['selection', 'idta']:
         terugpost.pop(key, None)
     if soort == 'confirm2in':
+        if terugpost.get('confirmtype', '').startswith('ask'):
+            terugpost['outeditype'] = terugpost.pop('editype')[0]
+            terugpost['outmessagetype'] = terugpost.pop('messagetype')[0]
+        else:
+            terugpost['ineditype'] = terugpost.pop('editype')[0]
+            terugpost['inmessagetype'] = terugpost.pop('messagetype')[0]
         for key in ['confirmtype', 'confirmed']:
             terugpost.pop(key)
-        terugpost['ineditype'] = terugpost.pop('editype')[0]
-        terugpost['inmessagetype'] = terugpost.pop('messagetype')[0]
-        # ~ terugpost['outeditype'] = ''
-        # ~ terugpost['outmessagetype'] = ''
     elif soort == 'confirm2out':
         for key in ['confirmtype', 'confirmed', 'fromchannel']:
             terugpost.pop(key)
@@ -172,11 +192,23 @@ def changepostparameters(post, soort):
         terugpost['messagetype'] = terugpost.pop('outmessagetype')[0]
         for key in ['lastrun', 'statust', 'ineditype', 'inmessagetype']:
             terugpost.pop(key, None)
+    elif soort.endswith('2report'):
+        # when going from in/out (Not used but is working)
+        idta = terugpost.pop('idta', None) or terugpost.pop('2report', None)
+        for key in list(terugpost.keys()):
+            if key not in ['datefrom', 'dateuntil', 'limit', 'popup', 'admlink']:
+                terugpost.pop(key)
+        if idta:
+            terugpost['%sidta' % ('in' if soort.startswith('in') else 'out')] = idta[0]
     elif soort == '2process':
         # when going to process, most parameters are deleted.
         for key in list(terugpost.keys()):
-            if key not in ['datefrom', 'dateuntil', 'lastrun', 'idroute']:  # keep these
-                terugpost.pop(key)
+            if key in [
+                    'datefrom', 'dateuntil', 'lastrun', 'idroute', 'fromchannel', 'tochannel',
+                    'errortext', 'limit', 'popup', 'admlink']:
+                # keep these
+                continue
+            terugpost.pop(key)
     elif soort == 'fromprocess':
         # is OK, all values are used
         pass
@@ -250,6 +282,8 @@ def trace_document(pquery):
                 # no result
                 return
         if child.confirmasked:
+            if not hasattr(ta_object, 'confirmtext'):
+                ta_object.confirmtext = ''
             ta_object.confirmtext += '%(confirmtype)s\n'
             ta_object.confirmtext %= {
                 'confirmasked': child.confirmasked,
@@ -276,6 +310,8 @@ def trace_document(pquery):
                 # no result
                 return
         if parent.confirmasked:
+            if not hasattr(ta_object, 'confirmtext'):
+                ta_object.confirmtext = ''
             ta_object.confirmtext += '%(confirmtype)s\n'
             ta_object.confirmtext %= {
                 'confirmasked': parent.confirmasked,
@@ -377,10 +413,9 @@ def trace2detail(ta_object):
             elif ta_object.status == FILEOUT and ta_object.nrmessages > 1:
                 ta_object.ind = levelindicator
             elif ta_object.status == EXTERNOUT:
+                ta_object.ind = levelindicator[:-2]
                 if levelindicator:
-                    ta_object.ind = levelindicator[:-2] + 'o=='
-                else:
-                    ta_object.ind = levelindicator[:-2]
+                    ta_object.ind += 'o=='
             else:
                 ta_object.ind = levelindicator
             # ~ ta_object.action = models.ta.objects.only('filename').get(idta=ta_object.script)
@@ -435,7 +470,7 @@ def handlepagination(requestpost, formin):
             order = requestpost['order'].lower()
             if order in formin.Meta.fields:
                 cleaned_data['sortedby'] = order
-                cleaned_data['sortedasc'] = bool(order != 'ts')
+                cleaned_data['sortedasc'] = bool(order not in ['idta', 'ts'])
             elif not order:
                 cleaned_data['sortedby'] = ''
                 cleaned_data['sortedasc'] = False
@@ -462,11 +497,10 @@ def filterquery_contains(query, cleaned_data, field):
             val = val[1:]
             query_filter = query.exclude
         query = query_filter(**{'%s__contains' % field: val})
-
     return query
 
 
-def filterquery(query, org_cleaned_data, incoming=False, paginate=True):
+def filterquery(query, org_cleaned_data, **kwargs):
     """
     filter query using the data of the form (mostly in hidden fields).
     parameter 'paginate' controls if pagination is used or not.
@@ -474,46 +508,55 @@ def filterquery(query, org_cleaned_data, incoming=False, paginate=True):
     # copy because it it destroyed in setting up query
     cleaned_data = copy.copy(org_cleaned_data)
     # do not use this in query, use in paginator
-    page = cleaned_data.pop('page', 1) or 1
-    limit = cleaned_data.pop(
-        'limit',
-        botsglobal.ini.getint('settings', 'limit', 30),
-    ) or botsglobal.ini.getint('settings', 'limit', 30)
-    for key in ['refresh', 'selection', 'selection_name', '_popup']:
-        cleaned_data.pop(key, None)
-    if cleaned_data.get('dateuntil'):
-        query = query.filter(ts__lt=cleaned_data.pop('dateuntil'))
-    if cleaned_data.get('datefrom'):
-        query = query.filter(ts__gte=cleaned_data.pop('datefrom'))
+    page = cleaned_data.pop('page', None) or 1
+    limit = cleaned_data.pop('limit', None) or botsglobal.ini.getint('settings', 'limit', 30)
+    kwargs.get('context', {})['admlink'] = cleaned_data.pop('admlink', False)
     if cleaned_data.get('sortedby'):
         query = query.order_by('%s%s' % (
             '' if cleaned_data.pop('sortedasc', False) else '-', cleaned_data.pop('sortedby')))
-    cleaned_data.pop('sortedasc', None)
     if cleaned_data.pop('lastrun', None):
         idtalastrun = getidtalastrun()
         if idtalastrun:
             # no result (=None): there are no filereports.
-            if incoming:
+            if kwargs.get('incoming'):
                 # incoming detected: do other selection
                 query = query.filter(reportidta=idtalastrun)
             else:
                 query = query.filter(idta__gt=idtalastrun)
-    if cleaned_data.get('frompartner'):
-        query = frompartnerquery(query, cleaned_data.pop('frompartner'))
-    if cleaned_data.get('topartner'):
-        query = topartnerquery(query, cleaned_data.pop('topartner'))
-    for field in ['infilename', 'outfilename', 'filename', 'reference', 'errortext', 'contenttype']:
-        if cleaned_data.get(field):
-            query = filterquery_contains(query, cleaned_data, field)
-    for rsrv in range(1, 5):
-        rsrv = 'rsrv%s' % rsrv
-        if cleaned_data.get(rsrv):
-            query = filterquery_contains(query, cleaned_data, rsrv)
     for key, value in list(cleaned_data.items()):
-        if not value:
+        if not value and value != 0:
             del cleaned_data[key]
+            continue
+        if key == 'datefrom':
+            query = query.filter(ts__gte=cleaned_data.pop(key))
+            continue
+        if key == 'dateuntil':
+            query = query.filter(ts__lt=cleaned_data.pop(key))
+            continue
+        if key in ['status', 'statust']:
+            # botsglobal.logger.info('Filtering %s: %s', key, value)
+            if value < 0:
+                query = query.exclude(**{key: -cleaned_data.pop(key)})
+            continue
+        if key in ['acceptance', 'idta', 'retransmit']:
+            continue
+        if key in ['refresh', 'selection', 'selection_name', 'popup', 'sortedasc']:
+            cleaned_data.pop(key, None)
+            continue
+        if key in ['frompartner', 'topartner']:
+            query = filterpartnerinquery(query, cleaned_data.pop(key), key)
+            continue
+        if key.startswith('rsrv') or key in [
+                'infilename', 'outfilename', 'filename', 'divtext',
+                'reference', 'errortext', 'contenttype']:
+            query = filterquery_contains(query, cleaned_data, key)
+            continue
+        if value.startswith('-'):
+            # botsglobal.logger.info('excluding %s with value: %s', key, value.lstrip('-'))
+            query = query.exclude(**{key: cleaned_data.pop(key).lstrip('-')})
+
     query = query.filter(**cleaned_data)
-    if paginate:
+    if kwargs.get('paginate', True):
         paginator = Paginator(query, limit)
         try:
             return paginator.page(page)
@@ -527,31 +570,21 @@ def filterquery(query, org_cleaned_data, incoming=False, paginate=True):
     return query
 
 
-def frompartnerquery(query, idpartner):
+def filterpartnerinquery(query, idpartner, partnerfield):
     """
     return the appropriate query according to partner type
     if group: select partners in the group
     else: select the partner
     """
+    qfilter = query.filter
+    if idpartner.startswith('-'):
+        idpartner = idpartner.lstrip('-')
+        qfilter = query.exclude
     isgroup = models.partner.objects.values_list('isgroup', flat=True).filter(idpartner=idpartner)
     if isgroup[0]:
-        return query.filter(
-            frompartner__in=models.partner.objects.values_list('idpartner', flat=True).filter(
-                group=idpartner
-            )
-        )
-    return query.filter(frompartner=idpartner)
-
-
-def topartnerquery(query, idpartner):
-    isgroup = models.partner.objects.values_list('isgroup', flat=True).filter(idpartner=idpartner)
-    if isgroup[0]:
-        return query.filter(
-            topartner__in=models.partner.objects.values_list('idpartner', flat=True).filter(
-                group=idpartner
-            )
-        )
-    return query.filter(topartner=idpartner)
+        return qfilter(**{'%s__in' % partnerfield: models.partner.objects.values_list(
+            'idpartner', flat=True).filter(group=idpartner)})
+    return qfilter(**{partnerfield: idpartner})
 
 
 def indent_x12(content):
@@ -573,7 +606,7 @@ def indent_x12(content):
 
 
 EDIFACT_INDENT = re.compile(
-    """
+    r"""
     (?<!\?)     # if no preceding escape (?)
     '           # apostrophe
     (?![\n\r])  # if no following CR of LF

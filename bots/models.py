@@ -38,7 +38,10 @@ else:
     from django.core.urlresolvers import reverse_lazy
 
 
-STATIC_URL = getattr(botsglobal.settings, 'STATIC_URL', '/static/')
+ICON_YES = '<span class="icon-yes"></span>'
+ICON_NO = '<span class="icon-no"></span>'
+ICON_STATUST = '<span class="icon-statust%(statust)s" title="%(title)s"></span>'
+
 # ***Declare constants, mostly codelists.**********************************************
 DEFAULT_ENTRY = ('', '---------')
 
@@ -50,14 +53,6 @@ STATUST = [
     (RESEND, _('Resend')),
     (NO_RETRY, _('No retry')),
 ]
-STATUST_ICONS = (
-    (OPEN, 'admin/img/icon-viewlink.svg'),
-    (ERROR, 'admin/img/icon-no.svg'),
-    (OK, 'admin/img/icon-alert.svg'),
-    (DONE, 'admin/img/icon-yes.svg'),
-    (RESEND, 'images/icon-pass.gif'),
-    (NO_RETRY, 'images/icon-pass_parse.gif'),
-)
 STATUS = [
     (PROCESS, _('Process')),
     (DISCARD, _('Discarded')),
@@ -69,6 +64,10 @@ STATUS = [
     (MERGED, _('Merged')),
     (FILEOUT, _('Outfile')),
     (EXTERNOUT, _('Send')),
+]
+GRAMMAR_TYPES = [
+    'csv', 'edifact', 'excel', 'fixed', 'idoc', 'json', 'jsonnocheck',
+    'templatehtml', 'tradacoms', 'xml', 'xmlnocheck', 'x12',
 ]
 EDITYPES = [
     # DEFAULT_ENTRY,
@@ -164,25 +163,40 @@ EDITYPESLIST = [DEFAULT_ENTRY] + EDITYPES
 
 # ***Functions that produced codelists.**********************************************
 def getroutelist():  # needed because the routeid is needed (and this is not theprimary key
-    return [DEFAULT_ENTRY] + [(l, l) for l in routes.objects.values_list('idroute', flat=True).order_by('idroute').distinct()]
+    return [DEFAULT_ENTRY] + [
+        (l, l) for l in routes.objects.values_list(
+            'idroute', flat=True).order_by('idroute').distinct()]
 
 def getinmessagetypes():
-    return [DEFAULT_ENTRY] + [(l, l) for l in translate.objects.values_list('frommessagetype', flat=True).order_by('frommessagetype').distinct()]
+    return [DEFAULT_ENTRY] + [
+        (l, l) for l in translate.objects.values_list(
+            'frommessagetype', flat=True).order_by('frommessagetype').distinct()]
 
 def getoutmessagetypes():
-    return [DEFAULT_ENTRY] + [(l, l) for l in translate.objects.values_list('tomessagetype', flat=True).order_by('tomessagetype').distinct()]
+    return [DEFAULT_ENTRY] + [
+        (l, l) for l in translate.objects.values_list(
+            'tomessagetype', flat=True).order_by('tomessagetype').distinct()]
 
 def getallmessagetypes():
-    return [DEFAULT_ENTRY] + [(l, l) for l in sorted(set(list(translate.objects.values_list('tomessagetype', flat=True).all()) + list(translate.objects.values_list('frommessagetype', flat=True).all())))]
+    return [DEFAULT_ENTRY] + [
+        (l, l) for l in sorted(set(list(
+            translate.objects.values_list('tomessagetype', flat=True).all()) + list(
+                translate.objects.values_list('frommessagetype', flat=True).all())))]
 
 def getpartners():
-    return [DEFAULT_ENTRY] + [(l, '%s (%s)' % (l, n)) for (l, n) in partner.objects.values_list('idpartner', 'name').filter(active=True)]
+    return [DEFAULT_ENTRY] + [
+        (l, '%s (%s)' % (l, n))
+        for (l, n) in partner.objects.values_list('idpartner', 'name').filter(active=True)]
 
 def getfromchannels():
-    return [DEFAULT_ENTRY] + [(l, '%s (%s)' % (l, t)) for (l, t) in channel.objects.values_list('idchannel', 'type').filter(inorout='in')]
+    return [DEFAULT_ENTRY] + [
+        (l, '%s (%s)' % (l, t))
+        for (l, t) in channel.objects.values_list('idchannel', 'type').filter(inorout='in')]
 
 def gettochannels():
-    return [DEFAULT_ENTRY] + [(l, '%s (%s)' % (l, t)) for (l, t) in channel.objects.values_list('idchannel', 'type').filter(inorout='out')]
+    return [DEFAULT_ENTRY] + [
+        (l, '%s (%s)' % (l, t))
+        for (l, t) in channel.objects.values_list('idchannel', 'type').filter(inorout='out')]
 
 
 def get_grammarpath(editype, messagetype):
@@ -214,12 +228,7 @@ def multiple_email_validator(value):
         for email in emails:
             if not validate_email.validate_email_address(email):
                 raise ValidationError(
-                    _('Enter valid e-mail address(es) separated by commas.'), code='invalid'
-                )
-
-
-ICON_YES = '<img src="%sadmin/img/icon-yes.svg" />' % STATIC_URL
-ICON_NO = '<img src="%sadmin/img/icon-no.svg" />' % STATIC_URL
+                    _('Enter valid e-mail address(es) separated by commas.'), code='invalid')
 
 
 @mark_safe
@@ -257,13 +266,12 @@ def script_viewlink(script, **kwargs):
         script = script.split(
             botsglobal.ini.get('directories', 'usersysabs'))[1].lstrip(os.path.sep)
         return (
-            '<a href="%s/?src=%s" target="_blank" class="nowrap" title="%s"'
-            ' onclick="window.open(this.href, this.href, \'width=1200, height=600\'); return false;">'
-            '<img src="%sadmin/img/icon-viewlink.svg"/>%s</a>'
+            '<a href="%s/?src=%s" target="_blank" class="nowrap icon-viewlink botsheader" title="%s"'
+            ' onclick="window.open(this.href, this.href, \'width=1200, height=600\');return false;">%s</a>'
             % (
                 reverse_lazy('bots:srcfiler'),
                 urllib_quote(script.encode("utf-8")),
-                script, STATIC_URL, kwargs.get('text', ' view')))
+                script, kwargs.get('text', ' view')))
     return ICON_NO
 
 
@@ -535,6 +543,7 @@ class channel(models.Model):
     def comscript_link(self):
         return script_viewlink(self.communicationscript)
 
+    comscript_link.admin_order_field = 'idchannel'
     comscript_link.short_description = _('User script')
 
     class Meta:
@@ -700,7 +709,8 @@ class translate(models.Model):
     def tscript_link(self):
         return script_link(self.mappingscript, self.tscript, as_link=True)
 
-    tscript_link.short_description = 'Mapping Script'
+    tscript_link.admin_order_field = 'tscript'
+    tscript_link.short_description = _('Mapping Script')
 
     @property
     def fromgrammar(self):
@@ -713,10 +723,11 @@ class translate(models.Model):
 
     def frommessagetype_link(self):
         # db and raw have no grammar, this is not an error!
-        if self.fromeditype in ('db', 'raw'):
+        if self.fromeditype in GRAMMAR_TYPES:
             return self.frommessagetype
         return script_link(self.fromgrammar_file, self.frommessagetype, as_link=True)
 
+    frommessagetype_link.admin_order_field = 'frommessagetype'
     frommessagetype_link.short_description = 'Frommessagetype'
 
     @property
@@ -729,11 +740,12 @@ class translate(models.Model):
         return get_grammarpath(self.toeditype, self.tomessagetype)
 
     def tomessagetype_link(self):
-        if self.toeditype in ('db', 'raw'):
+        if self.toeditype in GRAMMAR_TYPES:
             # db and raw have no grammar, this is not an error!
             return self.tomessagetype
         return script_link(self.togrammar_file, self.tomessagetype, as_link=True)
 
+    tomessagetype_link.admin_order_field = 'tomessagetype'
     tomessagetype_link.short_description = 'Tomessagetype'
 
     class Meta:
@@ -753,12 +765,6 @@ class translate(models.Model):
 
 
 class routes(models.Model):
-    TRANSLATE_ICONS = (
-        (0, 'admin/img/icon-no.svg'),
-        (1, 'admin/img/icon-yes.svg'),
-        (2, 'images/icon-pass.gif'),
-        (3, 'images/icon-pass_parse.gif'),
-    )
     idroute = StripCharField(
         max_length=35,
         db_index=True,
@@ -919,6 +925,7 @@ class routes(models.Model):
     def routescript_link(self):
         return script_viewlink(self.routescript)
 
+    routescript_link.admin_order_field = 'idroute'
     routescript_link.short_description = 'Script'
 
     @property
@@ -927,10 +934,11 @@ class routes(models.Model):
 
     def frommessagetype_link(self):
         # db and raw have no grammar, this is not an error!
-        if self.fromeditype in ('db', 'raw'):
+        if self.fromeditype in GRAMMAR_TYPES:
             return self.frommessagetype
         return script_link(self.fromgrammar_file, self.frommessagetype, as_link=True)
 
+    frommessagetype_link.admin_order_field = 'frommessagetype'
     frommessagetype_link.short_description = 'Frommessagetype'
 
     @property
@@ -939,10 +947,11 @@ class routes(models.Model):
 
     def tomessagetype_link(self):
         # db and raw have no grammar, this is not an error!
-        if self.toeditype in ('db', 'raw'):
+        if self.toeditype in GRAMMAR_TYPES:
             return self.tomessagetype
         return script_link(self.togrammar_file, self.tomessagetype, as_link=True)
 
+    tomessagetype_link.admin_order_field = 'tomessagetype'
     tomessagetype_link.short_description = 'Tomessagetype'
 
     def indefaultrun(self):
@@ -963,13 +972,10 @@ class routes(models.Model):
     def translt(self):
         if self.translateind in [0, 1, 2, 3]:
             return mark_safe(
-                '<img alt="%(title)s" src="%(static)s%(icon)s" title="%(title)s" />'
-                % {
+                '<span class="icon-translt%(translateind)s" title="%(title)s"></span>' % {
+                    'translateind': self.translateind,
                     'title': self.get_translateind_display(),
-                    'static': STATIC_URL,
-                    'icon': self.TRANSLATE_ICONS[self.translateind][1],
-                }
-            )
+                })
         return ''
 
     translt.admin_order_field = 'translateind'
@@ -1014,13 +1020,7 @@ class filereport(models.Model):
 
     def statust_icon(self):
         return mark_safe(
-            '<img alt="%(title)s" src="%(static)s%(icon)s" title="%(title)s" style="width: 1.5em;"/>'
-            % {
-                'title': self.get_statust_display(),
-                'static': STATIC_URL,
-                'icon': STATUST_ICONS[self.statust][1],
-            }
-        )
+            ICON_STATUST % {'statust': self.statust, 'title': self.get_statust_display()})
 
 
 class mutex(models.Model):
@@ -1145,13 +1145,8 @@ class ta(models.Model):
 
     def statust_icon(self):
         return mark_safe(
-            '<img alt="%(title)s" src="%(static)s%(icon)s" class="center" title="%(title)s" style="width: 1.25em;"/>'
-            % {
-                'title': self.get_statust_display(),
-                'static': STATIC_URL,
-                'icon': STATUST_ICONS[self.statust][1],
-            }
-        )
+            ICON_STATUST % {'statust': self.statust, 'title': self.get_statust_display()})
+
 
 class uniek(models.Model):
     # specific SQL is used (database defaults are used)

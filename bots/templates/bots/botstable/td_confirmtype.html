@@ -1,0 +1,8 @@
+{% load i18n %}{% with field=form.confirmtype %}
+<td>{% if row.confirmtype %}
+<div class="dropdown">{{ row.confirmtype }}
+  <ul>
+    {% include "bots/botstable/filters_td.html" %}
+  </ul>
+</div>{% else %}{{ row.confirmtext }}{% endif %}
+</td>{% endwith %}
