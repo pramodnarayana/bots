@@ -311,7 +311,7 @@ def initenginelogging(logname):
         # each run a new log file is used; old one is rotated for old behaviour
         handler.doRollover()
     fileformat = logging.Formatter(
-        '%(asctime)s %(levelname)-8s [%(name)s] %(message)s', '%Y%m%d %H:%M:%S'
+        '%(asctime)s [%(name)s] %(levelname)-9s: %(message)s', '%Y.%m.%d %H:%M:%S'
     )
     handler.setFormatter(fileformat)
     handler.setLevel(botsglobal.ini.get('settings', 'log_file_level', 'INFO'))
@@ -329,7 +329,7 @@ def initenginelogging(logname):
     if botsglobal.ini.getboolean('settings', 'log_console', True):
         console = logging.StreamHandler()
         consoleformat = logging.Formatter(
-            '[%(name)s] %(asctime)s %(levelname)-9s: %(message)s', '%Y%m%d %H:%M:%S'
+            '[%(name)s] %(asctime)s %(levelname)-9s: %(message)s', '%Y.%m.%d %H:%M:%S'
         )
         # add formatter to console
         console.setFormatter(consoleformat)
@@ -359,7 +359,7 @@ def initserverlogging(logname):
         backupCount=10,
     )
     fileformat = logging.Formatter(
-        '%(asctime)s %(levelname)-9s [%(name)s] %(message)s', '%Y%m%d %H:%M:%S'
+        '%(asctime)s [%(name)s] %(levelname)-9s: %(message)s', '%Y.%m.%d %H:%M:%S'
     )
     handler.setFormatter(fileformat)
     handler.setLevel(botsglobal.ini.get(proc_name, 'log_file_level', 'INFO'))
@@ -369,7 +369,7 @@ def initserverlogging(logname):
     if botsglobal.ini.getboolean(proc_name, 'log_console', True):
         console = logging.StreamHandler()
         consoleformat = logging.Formatter(
-            '[%(name)s] %(asctime)s %(levelname)-9s: %(message)s', '%Y%m%d %H:%M:%S'
+            '[%(name)s] %(asctime)s %(levelname)-9s: %(message)s', '%Y.%m.%d %H:%M:%S'
         )
         # add formatter to console
         console.setFormatter(consoleformat)
