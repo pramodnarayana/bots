@@ -45,6 +45,7 @@
   --ico-logout: '⏻';
   --ico-warn: '⚠';
   --ico-confirmed: '👍';
+  --ico-reload: '🗘';
 /*
   --ico-in: '➘';
   --ico-out: '➚';
@@ -56,6 +57,8 @@
   --ico-no: '⛔';
   --ico-inorout: '⮃';
   --ico-pending: '🖑';
+  --ico-uniek: '🖩';
+*/
 */
 }
 
@@ -228,11 +231,6 @@ tr.model-ccodetrigger th a:before,
     line-height: 0;
     padding-right: .2em;
 }
-/*
-.field-idchannel label:nth-of-type(1):before,
-.field-idchannel label:first-of-type:before,
-.field-idchannel label:before,
-*/
 .model-confirmrule .field-idchannel label:before,
 .column-idchannel .text a:before,
 tr.model-channel th a:before,
@@ -278,9 +276,6 @@ tr.model-uniek th a:before,
     content: '📟';
     line-height: 0;
     padding: var(--padding-ico);
-/*
-    content: '🖩';
-*/
 }
 .ico-del:before {
     content: '✖';
@@ -443,6 +438,9 @@ tr.model-partnergroep th a:before,
 .ico-reports:before {
     content: var(--ico-time);
 }
+.ico-reload:before {
+    content: var(--ico-reload);
+}
 .ico-rereceive:before {
     content: '↺';
 }
@@ -559,6 +557,7 @@ tr.model-routes th a:before,
 .ico-plugin:before,
 .ico-plugout:before,
 .ico-read:before,
+.ico-reload:before,
 .ico-reports:before,
 .ico-run:before,
 .ico-rereceive:before,

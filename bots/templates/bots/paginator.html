@@ -32,13 +32,9 @@
 {% trans "entry" as count_suffix %}
 {% trans "entries" as count_suffixs %}
 {% with total=queryset.paginator.count %}{% if total %}{{ total }}{% else %}0{% endif %}
-{% if count_suffix %}
-    {% if total <= 1 %}{{ count_suffix }}
+{% if count_suffix %}{% if total <= 1 %}{{ count_suffix }}
     {% elif count_suffixs %}{{ count_suffixs }}
-    {% else %}{{ count_suffix }}{{ total|pluralize }}
-    {% endif %}
-{% endif %}
-{% endwith %}
-{% endif %}
+    {% else %}{{ count_suffix }}{{ total|pluralize }}{% endif %}
+{% endif %}{% endwith %}{% endif %}
 </div>
 {% endspaceless %}

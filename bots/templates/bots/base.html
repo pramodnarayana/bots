@@ -43,3 +43,7 @@
 {# include "bots/paginator.html" with footer=True #}
 </form>
 {% endblock %}
+
+{% block footer %}{{ block.super }}
+{% include "bots/js/refresh.html"  %}
+{% endblock %}

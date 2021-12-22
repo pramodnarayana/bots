@@ -513,6 +513,9 @@ input.filteredfield:hover {
     background-color: #fff6 !important;
     color: var(--body-fg) !important;
 }
+.now {
+    font-size: 14px;
+}
 /************** Status *********************/
 /*** File report Status 0:Open, 1:Error, 2:Stuck, 3:Done, 4:Resend ****/
 .botsstatus0,
