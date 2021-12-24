@@ -31,8 +31,8 @@
     {% endif %}
     {% else %}{{ ta.contenttype }}{% endif %}
     </td>
-    {% if perms.bots.view_ta %}<td>{% include 'bots/link/detail.html' %}</td>{% endif %}
     {% if ta.has_file %}<td align="center"><a class="button ico-save pad8" href="{% url 'bots:filer' %}/?action=downl&amp;idta={{ ta.idta }}">{% trans 'Download' %}</a></td>{% endif %}
+    {% if perms.bots.view_ta %}<td>{% include 'bots/link/detail.html' %}</td>{% endif %}
     {% if ta.reference %}<td title="{% trans 'reference' %}: {{ ta.reference }}">{% include 'bots/link/reference.html' %}</td>{% endif %}
     </tr>
     </table>
