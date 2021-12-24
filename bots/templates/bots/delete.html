@@ -11,7 +11,7 @@
         {{ form }}
     </table>
     <br/>&nbsp;
-    <button type="submit" name="cancel" class="button pad8">{% trans 'Cancel' %}</button>
-    <button type="submit" name="submit" class="ico-trash button pad8" onclick="return confirm('{% trans 'Bulk delete' %} ?');"> {% trans 'Bulk delete' %}</button>
+    <button name="cancel" class="button ico-no">{% trans 'Cancel' %}</button>
+    <button name="submit" class="button ico-trash" onclick="return confirm('{% trans 'Bulk delete' %} ?');"> {% trans 'Bulk delete' %}</button>
 </form>
 {% endblock %}

@@ -8,7 +8,7 @@
 <p>{% trans 'Please confirm reading the default index file bots/usersys/index.py. This might change your configuration !' %}</p>
 <form action="{% url 'bots:plugin' %}/index" method="POST" enctype="multipart/form-data">{% csrf_token %}
     <br/>&nbsp;
-    <button type="submit" name="cancel" class="button pad10">{% trans 'Cancel' %}</button>
-    <button type="submit" name="submit" class="ico-read button pad6" onclick="return confirm('{% trans 'Read configuration index ?' %}');">{% trans 'Confirm read' %}</button>
+    <button name="cancel" class="button ico-no">{% trans 'Cancel' %}</button>
+    <button name="submit" class="button ico-read" onclick="return confirm('{% trans 'Read configuration index ?' %}');">{% trans 'Confirm read' %}</button>
 </form>
 {% endblock %}

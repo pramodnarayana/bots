@@ -12,6 +12,6 @@
     <br/>
     <br/>
     {% include 'bots/button_cancel_close.html' %}
-    <button type="submit" name="submit" class="ico-read button pad6" onclick="return (document.getElementById('id_file').value && confirm('{% trans 'Read' %}: ' + document.getElementById('id_file').files[0].name + ' ?'));">{% trans 'Read' %}</button>
+    <button name="submit" class="button ico-read" onclick="return (document.getElementById('id_file').value && confirm('{% trans 'Read' %}: ' + document.getElementById('id_file').files[0].name + ' ?'));">{% trans 'Read' %}</button>
 </form>
 {% endblock %}

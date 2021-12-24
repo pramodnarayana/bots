@@ -21,9 +21,10 @@ th, td {
 	<tr{% if field.value %} class="filteredfield"{% endif %}><th class="middle"><label class="ico-{{ field.name }}" for="{{ field.id_for_label }}">{{ field.label }}</label></th><td class="middle">{% if field.value %}{% include 'bots/botstable/clear_field.html' with submit=False %}{% endif %}</td><td>{{ field }}{{ field.errors }}</td></tr>{% endif %}
     {% endfor %}</table>
     <br />
-    <button type="submit" name="fromselect" class="button ico-view pad8">{% trans 'Show selection' %}</button>
+    <br />
+    <button name="permlink" class="button ico-link pad6">{% trans 'Permanent link' %}</button>
+    <button name="fromselect" class="button ico-view">{% trans 'Show selection' %}</button>
     <br />
     <br />
-    <button type="submit" name="permlink" class="button ico-link pad6">{% trans 'Permanent link' %}</button>
 </form>
 {% endblock %}

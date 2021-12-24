@@ -182,7 +182,8 @@ tr.model-translate th a:before,
 .ico-divtext:before,
 .ico-tscript:before, 
 .ico-translate:before,
-.ico-bots:before {
+.ico-bots:before,
+.icon-bots:before {
     content: '';
     background-image: var(--icon-bots);
     background-repeat: no-repeat;
@@ -566,6 +567,7 @@ tr.model-routes th a:before,
 .ico-search:before,
 .ico-sendmail:before,
 .ico-time:before,
+.ico-trash:before,
 .ico-view:before,
 .ico-write:before {
     line-height: 0;
@@ -593,6 +595,7 @@ tr.model-routes th a:before,
 
 
 /* Bots admin change_list and change_form */
+.icon-bots:before,
 div.app-bots caption a:before,
 h1.ico-translate:before {
     background-size: 26px 26px;

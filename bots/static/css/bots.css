@@ -206,13 +206,15 @@ div.dropright table {
 
 /* Sticky elements */
 div#content h1,
-.sticky-title {
+.sticky-title,
+.sticky1 {
     position: sticky;
     top: 0;
     background: var(--body-bg);
     z-index: 11;
 }
-.paginatop {
+.paginatop,
+.sticky2 {
     position: sticky;
     top: 2.2em;
     background: var(--body-bg);
