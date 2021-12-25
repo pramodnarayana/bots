@@ -722,10 +722,9 @@ class translate(models.Model):
         return get_grammarpath(self.fromeditype, self.frommessagetype)
 
     def frommessagetype_link(self):
-        # db and raw have no grammar, this is not an error!
         if self.fromeditype in GRAMMAR_TYPES:
-            return self.frommessagetype
-        return script_link(self.fromgrammar_file, self.frommessagetype, as_link=True)
+            return script_link(self.fromgrammar_file, self.frommessagetype, as_link=True)
+        return self.frommessagetype
 
     frommessagetype_link.admin_order_field = 'frommessagetype'
     frommessagetype_link.short_description = 'Frommessagetype'
@@ -741,9 +740,8 @@ class translate(models.Model):
 
     def tomessagetype_link(self):
         if self.toeditype in GRAMMAR_TYPES:
-            # db and raw have no grammar, this is not an error!
-            return self.tomessagetype
-        return script_link(self.togrammar_file, self.tomessagetype, as_link=True)
+            return script_link(self.togrammar_file, self.tomessagetype, as_link=True)
+        return self.tomessagetype
 
     tomessagetype_link.admin_order_field = 'tomessagetype'
     tomessagetype_link.short_description = 'Tomessagetype'
@@ -933,10 +931,9 @@ class routes(models.Model):
         return get_grammarpath(self.fromeditype, self.frommessagetype)
 
     def frommessagetype_link(self):
-        # db and raw have no grammar, this is not an error!
         if self.fromeditype in GRAMMAR_TYPES:
-            return self.frommessagetype
-        return script_link(self.fromgrammar_file, self.frommessagetype, as_link=True)
+            return script_link(self.fromgrammar_file, self.frommessagetype, as_link=True)
+        return self.frommessagetype
 
     frommessagetype_link.admin_order_field = 'frommessagetype'
     frommessagetype_link.short_description = 'Frommessagetype'
@@ -948,8 +945,8 @@ class routes(models.Model):
     def tomessagetype_link(self):
         # db and raw have no grammar, this is not an error!
         if self.toeditype in GRAMMAR_TYPES:
-            return self.tomessagetype
-        return script_link(self.togrammar_file, self.tomessagetype, as_link=True)
+            return script_link(self.togrammar_file, self.tomessagetype, as_link=True)
+        return self.tomessagetype
 
     tomessagetype_link.admin_order_field = 'tomessagetype'
     tomessagetype_link.short_description = 'Tomessagetype'
