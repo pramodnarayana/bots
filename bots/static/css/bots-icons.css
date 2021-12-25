@@ -1,5 +1,5 @@
 /** Bots Icons 
- *  Copyright (C) 2021 © Ludovic WATTEAUX
+ *  Copyright (C) 2021-2022 © Ludovic WATTEAUX
 **/
 
 /* Bitmaps & svg Icons */
@@ -18,47 +18,84 @@
   /* UTF-8 Icons */
   --padding-ico: 0 .3em 0 .1em;
   --weight-ico: bold;
-  --ico-yes: '✔';
-  --ico-no: '🛇';
-  --ico-incoming: '⮋';
-  --ico-outgoing: '⮉';
-  --ico-in: '↧';
-  --ico-out: '↥';
-  --ico-doc: '🖹';
-  --ico-docs: '🗐';
-  --ico-file: '🗎';
-  --ico-partner: '🕴';
-  --ico-pending: '⏳';
-  --ico-date: '🗓';
-  --ico-time: '🕗';
-  --ico-eye: '👁';
-  --ico-zip: '🗜';
-  --ico-sorted: '▼';
-  --ico-sortedasc: '▲';
-  --ico-key: '⚿';
-  --ico-stopwatch: '⏱';
-  --ico-label: '🏷';
-  --ico-inorout: '⮁';
-  --ico-config: '🛠';
-  --ico-routes: '⛕';
-  --ico-admin: '⚙';
-  --ico-logout: '⏻';
-  --ico-warn: '⚠';
-  --ico-confirmed: '👍';
-  --ico-reload: '🗘';
+  --ico-yes: '\2714'; /* ✔ */
+  --ico-no: '\1F6C7'; /* 🛇' */
+  --ico-incoming: '\2B8B'; /* ⮋ */
+  --ico-outgoing: '\2B89'; /* ⮉ */
+  --ico-in: '\21A7'; /* ↧ */
+  --ico-out: '\21A5'; /* ↥ */
+  --ico-doc: '\1F5CE'; /* 🗎 */
+  --ico-docs: var(--ico-doc);
+  --ico-file: '\1F5CF'; /* 🗏 */
+  --ico-partner: '\1F574'; /* 🕴 */
+  --ico-pending: '\23F3'; /* ⏳ */
+  --ico-date: '\1F5D3'; /* 🗓 */
+  --ico-time: '\1F557'; /* 🕗 */
+  --ico-eye: '\1F441'; /* 👁 */
+  --ico-zip: '\1F5DC'; /* 🗜 */
+  --ico-sorted: '\25BC'; /* ▼ */
+  --ico-sortedasc: '\25B2'; /* ▲ */
+  --ico-key: '\26BF'; /* ⚿ */
+  --ico-stopwatch: '\23F1'; /* ⏱ */
+  --ico-label: '\1F3F7'; /* 🏷 */
+  --ico-inorout: '\2B81';  /* ⮁ */
+  --ico-config: '\1F6E0'; /* 🛠 */
+  --ico-routes: '\26D5'; /* ⛕ */
+  --ico-gear: '\2699'; /* ⚙ */
+  --ico-admin: var(--ico-gear);
+  --ico-login: '\2386'; /* ⎆ */
+  --ico-logout: '\23FB'; /* ⏻ */
+  --ico-warn: '\26A0'; /* ⚠ */
+  --ico-confirmed: '\1F44D'; /* 👍 */
+  --ico-reload: '\1F5D8'; /* 🗘 */
+  --ico-star: '\2605'; /* ★ */
+  --ico-up: '\2B07'; /* ⬆ */
+  --ico-down: '\2B06'; /* ⬇ */
+  --ico-trash: '\1F5D1'; /* 🗑 */
+  --ico-floppy: '\1F5AB'; /* 🖫 */
+  --ico-save: var(--ico-floppy);
+  --ico-rereceive: '\2B6F'; /* ⭯ */
+  --ico-resend: '\2B6E'; /* ⭮ */
+  --ico-run: '\26A1'; /* ⚡ */
+  --ico-log: '\1F5D2'; /* 🗒 */
+  --ico-pager: '\1F4DF'; /* 📟 */
+  --ico-search: '\1F50D'; /* 🔍 */
+  --ico-book: '\1F56E'; /* 🕮  */
+  --ico-write: '\1F589'; /* 🖉 */
+  --ico-bell: '\1F56D'; /* 🕭 */
+  --ico-ccode: '\1F588'; /* 🖈 */
+  --ico-ccodetrigger: var(--ico-label);
+  --ico-cross: '\2716'; /* ✖ */
+  --ico-info: '\1F6C8'; /* 🛈 */
+  --ico-wheelofdharma: '\2638'; /* ☸ */
 /*
-  --ico-in: '➘';
-  --ico-out: '➚';
+  --ico-incoming: '\2350'; /* ⍐ */
+/*
+  --ico-outgoing: '\2357'; /* ⍗ */
+/*
+  --ico-run: '\21AF'; /* ↯ */
+/*
+  --ico-run: '\2B4D'; /* ⭍ */
+/*
+  --ico-run: '\1F5F2'; /* 🗲 */
+/*
+  --ico-resend: '\21BB'; /* ↻ */
+/*
+  --ico-star: '\235F'; /* ⍟ */
+/*
+  --ico-docs: '\1F5D0'; /* 🗐 */
+/*
+  --ico-floppy: '\1F5AA'; /* 🖪 */
+/*
+  --ico-helm: '\2388'; /* ⎈ */
+/*
+  --ico-file: '🗎';
+  --ico-doc: '🖹';
   --ico-inbox: '📥';
   --ico-outbox: '📤';
-  --ico-confirmed: '🖒';
-  --ico-confirmed: '👌';
-  --ico-confirmed: '🖏';
-  --ico-no: '⛔';
-  --ico-inorout: '⮃';
-  --ico-pending: '🖑';
-  --ico-uniek: '🖩';
-*/
+  --ico-noentry: '\26D4'; /* ⛔*/
+/*
+  --ico-calc: '🖩';
 */
 }
 
@@ -138,7 +175,7 @@ button.filteredfield:hover:after,
 /* utf-8 Icons */
 /*
 button.filteredfield:hover:after {
-    content: '✖';
+    content: var(--ico-cross);
     position: absolute;
     line-height: 0;
     font-size: 160%;
@@ -197,7 +234,7 @@ tr.model-translate th a:before,
 .model-ccode .results .field-ccodeid a:before,
 tr.model-ccode th a:before,
 .ico-ccode:before {
-    content: '🖈';
+    content: var(--ico-ccode);
     font-size: 130%;
     line-height: 0;
     padding: var(--padding-ico);
@@ -207,27 +244,29 @@ tr.model-ccode th a:before,
 .model-ccodetrigger .field-ccodeid a:before,
 tr.model-ccodetrigger th a:before,
 .ico-ccodetrigger:before {
-    content: var(--ico-label);
+    content: var(--ico-ccodetrigger);
     font-size: 130%;
     line-height: 0;
     padding-right: .2em;
 }
+.ico-inchannel:before,
 .field-fromchannel label:before,
 .column-fromchannel .text a:before,
 .column-fromchannel_ .text a:before,
 .label-fromchannel:before,
 .ico-fromchannel:before {
-    content: '⬇';
+    content: var(--ico-up);
     font-size: 120%;
     line-height: 0;
     padding-right: .2em;
 }
+.ico-outchannel:before,
 .field-tochannel label:before,
 .column-tochannel .text a:before,
 .column-tochannel_ .text a:before,
 .label-tochannel:before,
 .ico-tochannel:before {
-    content: '⬆';
+    content: var(--ico-down);
     font-size: 120%;
     line-height: 0;
     padding-right: .2em;
@@ -251,11 +290,11 @@ tr.model-channel th a:before,
     padding: var(--padding-ico);
 }
 .ico-cleanup:before {
-    content: '♻';
+    content: '\267B'; /* ♻ */
     font-size: 140%;
 }
 .ico-close:before {
-    content: '✖';
+    content: var(--ico-cross);
 }
 .ico-config:before {
     content: var(--ico-config);
@@ -274,12 +313,12 @@ tr.model-confirmrule th a:before,
 .field-domein label:before,
 tr.model-uniek th a:before,
 .ico-uniek:before {
-    content: '📟';
+    content: var(--ico-pager);
     line-height: 0;
     padding: var(--padding-ico);
 }
 .ico-del:before {
-    content: '✖';
+    content: var(--ico-cross);
 }
 .ico-doc:before {
     content: var(--ico-doc);
@@ -354,7 +393,7 @@ tr.model-uniek th a:before,
 }
 .ico-log:before,
 .ico-logs:before {
-    content: '🗒';
+    content: var(--ico-log);
     font-size: 120%;
 }
 .ico-no:before {
@@ -382,7 +421,7 @@ tr.model-uniek th a:before,
 }
 .ico-link:before,
 .ico-paperlinks:before {
-    content: '🖇';
+    content: '\1F587'; /* 🖇 */
 }
 .field-frompartner label:before,
 .column-frompartner .text a:before,
@@ -431,10 +470,10 @@ tr.model-partnergroep th a:before,
 }
 .ico-plugout:before,
 .ico-plugin:before {
-    content: '⛁';
+    content: '\26C1'; /* ⛁ */
 }
 .ico-read:before {
-    content: '🕮';
+    content: var(--ico-book);
 }
 .ico-reports:before {
     content: var(--ico-time);
@@ -443,10 +482,10 @@ tr.model-partnergroep th a:before,
     content: var(--ico-reload);
 }
 .ico-rereceive:before {
-    content: '↺';
+    content: var(--ico-rereceive);
 }
 .ico-resend:before {
-    content: '↻';
+    content: var(--ico-resend);
 }
 .model-confirmrule .field-idroute label:before,
 .field-idroute > a:before,
@@ -464,29 +503,25 @@ tr.model-routes th a:before,
     vertical-align: middle;
 }
 .ico-run:before {
-    content: '⚡';
+    content: var(--ico-run);
 }
 .ico-save:before {
-    content: '🖫';
+    content: var(--ico-save);
 }
 .ico-search:before {
-    content: '🔍';
+    content: var(--ico-search);
 }
 .ico-sendmail:before {
-    content: '🖅';
+    content: '\1F585'; /* 🖅 */
+}
+.ico-star:before {
+    content: var(--ico-star);
+    vertical-align: middle;
+    font-size: 180%;
+    color: var(--close-button-bg);
 }
 .ico-trash:before {
-    content: '🗑';
-}
-.ico-transchains {
-    padding-left: 2.0em !important;
-}
-.ico-transchains:before {
-    content: '⛓';
-    font-size: 150%;
-    margin-left: -21px;
-    position: absolute;
-    -webkit-transform: rotate(-90deg);
+    content: var(--ico-trash);
 }
 .ico-datefrom:before {
     content: var(--ico-date) var(--ico-time) var(--ico-sorted);
@@ -513,7 +548,7 @@ tr.model-routes th a:before,
     content: var(--ico-eye);
 }
 .ico-write:before {
-    content: '🖉';
+    content: var(--ico-write);
 }
 .field-zip_incoming label:before,
 .column-zip_incoming .text a:before {
@@ -529,7 +564,6 @@ tr.model-routes th a:before,
 }
 .ico-zip:before {
     content: var(--ico-zip);
-    content: '🗜';
     line-height: 0;
     padding: var(--padding-ico);
 }
@@ -565,6 +599,7 @@ tr.model-routes th a:before,
 .ico-resend:before,
 .ico-save:before,
 .ico-search:before,
+.ico-star:before,
 .ico-sendmail:before,
 .ico-time:before,
 .ico-trash:before,

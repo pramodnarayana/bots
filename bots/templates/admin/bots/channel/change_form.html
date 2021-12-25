@@ -1,0 +1,4 @@
+{% extends "admin/bots/change_form.html" %}
+{% load static %}
+
+{% block content_subtitle %}{% if subtitle %}<h2{% if original %} class="ico-{{ original.inorout }}{{ opts.model_name }}"{% endif %}>{{ subtitle }}</h2>{% endif %}{% endblock %}

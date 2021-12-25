@@ -301,7 +301,7 @@ class ChannelAdmin(BotsAdmin):
 
     @mark_safe
     def idchannel_(self, obj):
-        cssicon = 'ico-%schannel' % ('from' if obj.inorout == 'in' else 'to')
+        cssicon = 'ico-%schannel' % obj.inorout
         return '<span class="%s">%s</span>' % (cssicon, obj.idchannel)
 
     idchannel_.admin_order_field = 'idchannel'
@@ -309,7 +309,7 @@ class ChannelAdmin(BotsAdmin):
 
     @mark_safe
     def inorout_(self, obj):
-        cssicon = 'ico-%schannel' % ('from' if obj.inorout == 'in' else 'to')
+        cssicon = 'ico-%schannel' % obj.inorout
         return '<span class="%s">%s</span>' % (cssicon, obj.get_inorout_display())
 
     inorout_.admin_order_field = 'inorout'
