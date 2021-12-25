@@ -130,14 +130,21 @@ div#content h1 {
 }
 .dropdown ul {
     list-style-type: none;
+    position: absolute;
+    top: 0;
     margin: 0;
     padding: 0;
-    position: absolute;
+    left: 100%;
     visibility: hidden;
-    left: 99%;
-    top: 1px;
     background: var(--darkened-bg);
     border: 1px solid var(--body-fg);
+}
+.dropdown ul ul {
+    display: none;
+    top: -1px;
+}
+.dropdown ul li:hover > ul {
+    display: inherit;
 }
 .fielddown:hover ul,
 .dropdown:hover ul {
@@ -146,6 +153,7 @@ div#content h1 {
 }
 .fielddown ul li,
 .dropdown ul li {
+    position: relative;
     list-style: none;
     padding: 0;
 }
@@ -158,8 +166,8 @@ div#content h1 {
 .dropdown:hover,
 .dropdown:hover > a,
 .dropdown:hover > span,
-.dropdown ul li:hover a,
-.dropdown ul li:hover button,
+.dropdown ul li:hover > a,
+.dropdown ul li:hover > button,
 .dropdown ul li:hover {
     color: var(--button-fg) !important;
 }

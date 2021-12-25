@@ -64,7 +64,7 @@
 #bots-nav ul ul {
     display: none;
     position: absolute;
-    top: 24px;
+    top: 25px;
     border: 1px solid #999;
 }
 
@@ -84,7 +84,7 @@
 #bots-nav ul ul ul li {
     position: relative;
     top: -24px;
-    left: 220px;
+    left: 100%;
 }
 /*
 li > a:after { content:  ''; }
