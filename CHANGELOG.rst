@@ -2,6 +2,35 @@ CHANGELOG
 =========
 
 
+3.6.0 (2021-12-24)
+------------------
+- locale/fr: Update
+- Add bots/refresh.html bots/js/refresh.html to bots/base.html
+- botsinit.py: Little change of logging format
+- Add admin/index.html admin/login.html
+- Big update on web part: icons, filters line, cleaning views, ...
+- Updates, fixes and clean: forms.py, views.py, viewlib.py
+- favicon.ico -> bots.ico
+- Add admin/js/bots.js and (from/to)messagetype selector in routes admin
+- - Refactor and clean javascript part of selectors of translate admin and now in routes admin.
+- css: Update color values by var(--xxxx) from django
+- admin.py: TranslateAdmin: Permit {editype}/{editype}.py messagetype
+- get_grammars() could list edifact/edifact.py, x12/x12.py, ...
+- Add bots/templates/bots/link/grammarsrc.html
+- Cleaning for botslink css class in templates/bots/link/*
+- bots.js: Fix add_class_sortedby() in some cases
+- admin/base.html: Add block favicon in block extrastyle
+- forms.py: Fix ConfirmForm.confirmed initial=''
+- models.py: Update script_link* (script_link2 > script_viewlink)
+- Add bots/link/messagetype.html
+- Add (from/to)messagetype and tscript selectors for translate admin
+- admin.py: Clean translate with read only perms
+- admin.py: Fix & clean for translate list_display and perms script view
+- Add bots/translate/change_form.html with view src link
+- admin.py: Add perms to script links (route, comscript, grammars, mapping)
+- Change script icon: icon-yes.svg > icon-viewlink.svg
+
+
 3.5.4 (2021-09-17)
 ------------------
 - bots.css: Fix user-tools links color
