@@ -444,6 +444,11 @@ class OutgoingForm(BotsForm):
     )
     lastrun = django.forms.BooleanField(required=False, initial=False)
     retransmit = django.forms.BooleanField(required=False, initial=False, label=_('Resend'))
+    testindicator = django.forms.ChoiceField(
+        choices=[('', 'False'), ('1', _('True'))],
+        required=False, initial='',
+        label=_('Test'),
+    )
 
     filename.widget.attrs.update(
         placeholder=_('Enter filename'),
@@ -484,7 +489,7 @@ class ViewOutgoing(View, OutgoingForm):
         super(ViewOutgoing, self).__init__(*args, **kwargs)
         for field in [
                 'statust', 'idroute', 'tochannel', 'frompartner', 'topartner',
-                'editype', 'messagetype', 'retransmit', 'lastrun']:
+                'editype', 'messagetype', 'retransmit', 'lastrun', 'testindicator']:
             self.fields[field].widget.attrs = {'onchange': 'this.form.submit();'}
 
 
