@@ -462,7 +462,7 @@ input.filteredfield {
 }
 div.filteredfield button:hover,
 tr.filteredfield button:hover {
-    background: #000;
+    background-color: var(--header-hover-bg);
 }
 div.filteredfield,
 tr.filteredfield,
@@ -478,6 +478,7 @@ input.filteredfield:hover {
 }
 .after:after {
     content: attr(after);
+    padding-left: 0.4em;
 }
 
 .pad0 {padding: 0px !important;}
