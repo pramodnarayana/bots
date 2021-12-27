@@ -1,5 +1,5 @@
 :root {
-  --primary: #3188b3;
+  --primary: #407b9b;
   --secondary: #417690;
   --header-bg: #fff;
   --header-link-color: #fff;
@@ -496,7 +496,7 @@ input.filteredfield:hover {
 #id_admlink + label {
     border-radius: 6px;
     border: 1px solid var(--body-fg);
-    background-color: var(--primary);
+    background-color: var(--button-bg);
 }
 #id_lastrun + label:hover,
 #id_popup + label:hover,
