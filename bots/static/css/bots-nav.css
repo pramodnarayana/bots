@@ -140,6 +140,7 @@ li > a:only-child:after { content: ''; }
 #bots-nav ul ul .ico-save:before {
     margin-left: -1.5em;
 }
+#bots-nav ul ul .ico-run:before,
 #bots-nav ul ul .ico-logs:before {
     margin-top: 0.7em;
     margin-left: -1.4em;

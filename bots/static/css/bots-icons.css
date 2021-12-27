@@ -21,6 +21,7 @@
   --weight-ico: bold;
   --ico-yes: '\2714'; /* ✔ */
   --ico-no: '\1F6C7'; /* 🛇' */
+  --ico-noentry: '\26D4'; /* ⛔*/
   --ico-incoming: '\2B8B'; /* ⮋ */
   --ico-outgoing: '\2B89'; /* ⮉ */
   --ico-in: '\21A7'; /* ↧ */
@@ -49,7 +50,7 @@
   --ico-warn: '\26A0'; /* ⚠ */
   --ico-confirmed: '\1F44D'; /* 👍 */
   --ico-reload: '\1F5D8'; /* 🗘 */
-  --ico-star: '\2605'; /* ★ */
+  --ico-star: '\1F7CA'; /* 🟊 */
   --ico-up: '\2B07'; /* ⬆ */
   --ico-down: '\2B06'; /* ⬇ */
   --ico-trash: '\1F5D1'; /* 🗑 */
@@ -57,7 +58,9 @@
   --ico-save: var(--ico-floppy);
   --ico-rereceive: '\2B6F'; /* ⭯ */
   --ico-resend: '\2B6E'; /* ⭮ */
-  --ico-run: '\26A1'; /* ⚡ */
+  --ico-flag: '\2691'; /* ⚑ */
+  --ico-poweron: '\23FC'; /* ⏼ */
+  --ico-run: var(--ico-poweron);
   --ico-log: '\1F5D2'; /* 🗒 */
   --ico-pager: '\1F4DF'; /* 📟 */
   --ico-search: '\1F50D'; /* 🔍 */
@@ -74,12 +77,6 @@
 /*
   --ico-outgoing: '\2357'; /* ⍗ */
 /*
-  --ico-run: '\21AF'; /* ↯ */
-/*
-  --ico-run: '\2B4D'; /* ⭍ */
-/*
-  --ico-run: '\1F5F2'; /* 🗲 */
-/*
   --ico-resend: '\21BB'; /* ↻ */
 /*
   --ico-star: '\235F'; /* ⍟ */
@@ -92,11 +89,9 @@
 /*
   --ico-file: '🗎';
   --ico-doc: '🖹';
+  --ico-calc: '🖩';
   --ico-inbox: '📥';
   --ico-outbox: '📤';
-  --ico-noentry: '\26D4'; /* ⛔*/
-/*
-  --ico-calc: '🖩';
 */
 }
 
@@ -217,6 +212,7 @@ button.filteredfield:hover:after {
 }
 .ico-admin:before {
     content: var(--ico-admin);
+    font-size: 120%;
 }
 .model-translate .field-tscript label:before,
 .field-fromeditype > a:before,
@@ -385,7 +381,7 @@ tr.model-uniek th a:before,
     padding: var(--padding-ico);
 }
 .ico-flag:before {
-    content: '⚑';
+    content: var(--ico-flag);
 }
 .ico-privatekey:before,
 .ico-key:before {
@@ -511,6 +507,7 @@ tr.model-routes th a:before,
 }
 .ico-run:before {
     content: var(--ico-run);
+    font-size: 120%;
 }
 .ico-save:before {
     content: var(--ico-save);
