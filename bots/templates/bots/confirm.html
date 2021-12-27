@@ -19,40 +19,40 @@
 {% block botstable %}
 <thead>
     <tr>
-        {% include 'bots/botstable/thead_field.html' with field=form.idta %}
-        {% include 'bots/botstable/thead_field.html' with field=form.confirmed %}
+        {% include 'bots/botstable/thead/field.html' with field=form.idta %}
+        {% include 'bots/botstable/thead/field.html' with field=form.confirmed %}
         <th id="th_ts"><button class="botsheader ico-ts" name="order" value="ts">{% trans 'Date/time' %}</button></th>
         <th id="th_filename"><button class="botsheader ico-file" name="order" value="filename" >{% trans 'File' %}</button></th>
         <th id="th_reference"><button class="botsheader" name="order" value="reference" >{% trans 'Reference' %}</button></th>
-        {% include 'bots/botstable/thead_field.html' with field=form.confirmtype %}
+        {% include 'bots/botstable/thead/field.html' with field=form.confirmtype %}
         <th><button class="botsheader ico-file" >{% trans 'ConfirmFile' %}</button></th>
-        {% include 'bots/botstable/thead_field.html' with field=form.editype %}
-        {% include 'bots/botstable/thead_field.html' with field=form.messagetype %}
+        {% include 'bots/botstable/thead/field.html' with field=form.editype %}
+        {% include 'bots/botstable/thead/field.html' with field=form.messagetype %}
         {% if perms.bots.change_mutex %}
-            {% include 'bots/botstable/thead_field.html' with field=form.idroute %}
-            {% include 'bots/botstable/thead_field.html' with field=form.fromchannel %}
-            {% include 'bots/botstable/thead_field.html' with field=form.tochannel %}
+            {% include 'bots/botstable/thead/field.html' with field=form.idroute %}
+            {% include 'bots/botstable/thead/field.html' with field=form.fromchannel %}
+            {% include 'bots/botstable/thead/field.html' with field=form.tochannel %}
         {% endif %}
-        {% include 'bots/botstable/thead_field.html' with field=form.frompartner %}
-        {% include 'bots/botstable/thead_field.html' with field=form.topartner %}
+        {% include 'bots/botstable/thead/field.html' with field=form.frompartner %}
+        {% include 'bots/botstable/thead/field.html' with field=form.topartner %}
     </tr>
     <tr>
-        {% include 'bots/botstable/thead_filtered.html' with field=form.idta %}
-        {% include 'bots/botstable/thead_filtered.html' with field=form.confirmed get_field_display=True icon="ico-confirmed" cssclass=form.confirmed.value %}
-        {% include 'bots/botstable/thead_datefields.html' %}
-        {% include 'bots/botstable/thead_textfield.html' with field=form.filename %}
-        {% include 'bots/botstable/thead_textfield.html' with field=form.reference %}
-        {% include 'bots/botstable/thead_filtered.html' with field=form.confirmtype %}
+        {% include 'bots/botstable/thead/filtered.html' with field=form.idta %}
+        {% include 'bots/botstable/thead/filtered.html' with field=form.confirmed get_field_display=True icon="ico-confirmed" cssclass=form.confirmed.value %}
+        {% include 'bots/botstable/thead/datefields.html' %}
+        {% include 'bots/botstable/thead/textfield.html' with field=form.filename %}
+        {% include 'bots/botstable/thead/textfield.html' with field=form.reference %}
+        {% include 'bots/botstable/thead/filtered.html' with field=form.confirmtype %}
         <th></th>
-        {% include 'bots/botstable/thead_filtered.html' with field=form.editype %}
-        {% include 'bots/botstable/thead_filtered.html' with field=form.messagetype %}
+        {% include 'bots/botstable/thead/filtered.html' with field=form.editype %}
+        {% include 'bots/botstable/thead/filtered.html' with field=form.messagetype %}
         {% if perms.bots.change_mutex %}
-            {% include 'bots/botstable/thead_filtered.html' with field=form.idroute %}
-            {% include 'bots/botstable/thead_filtered.html' with field=form.fromchannel %}
-            {% include 'bots/botstable/thead_filtered.html' with field=form.tochannel %}
+            {% include 'bots/botstable/thead/filtered.html' with field=form.idroute %}
+            {% include 'bots/botstable/thead/filtered.html' with field=form.fromchannel %}
+            {% include 'bots/botstable/thead/filtered.html' with field=form.tochannel %}
         {% endif %}
-        {% include 'bots/botstable/thead_filtered.html' with field=form.frompartner %}
-        {% include 'bots/botstable/thead_filtered.html' with field=form.topartner %}
+        {% include 'bots/botstable/thead/filtered.html' with field=form.frompartner %}
+        {% include 'bots/botstable/thead/filtered.html' with field=form.topartner %}
     </tr>
 </thead>
 <tbody>{% for row in queryset.object_list %}
@@ -64,21 +64,21 @@
                 <li><button class="ico-confirmed" name="confirm" value="{{ row.idta }}">{% trans 'Confirm manual' %}</button></li>{% endif %}
             </ul>
         </div></td>
-        {% include 'bots/botstable/td_confirmed.html' %}
-        {% include 'bots/botstable/td_ts.html' %}
-        {% include 'bots/botstable/td_filename.html' %}
-        {% include 'bots/botstable/td_reference.html' %}
-        {% include 'bots/botstable/td_confirmtype.html' %}
+        {% include 'bots/botstable/td/confirmed.html' %}
+        {% include 'bots/botstable/td/ts.html' %}
+        {% include 'bots/botstable/td/filename.html' %}
+        {% include 'bots/botstable/td/reference.html' %}
+        {% include 'bots/botstable/td/confirmtype.html' %}
         <td>{% include 'bots/link/confirmation.html' with ta=row %}</td>
-        {% include 'bots/botstable/td_editype.html' %}
-        {% include 'bots/botstable/td_messagetype.html' %}
+        {% include 'bots/botstable/td/editype.html' %}
+        {% include 'bots/botstable/td/messagetype.html' %}
         {% if perms.bots.change_mutex %}
-            {% include 'bots/botstable/td_idroute.html' %}
-            {% include 'bots/botstable/td_fromchannel.html' %}
-            {% include 'bots/botstable/td_tochannel.html' %}
+            {% include 'bots/botstable/td/idroute.html' %}
+            {% include 'bots/botstable/td/fromchannel.html' %}
+            {% include 'bots/botstable/td/tochannel.html' %}
         {% endif %}
-        {% include 'bots/botstable/td_frompartner.html' %}
-        {% include 'bots/botstable/td_topartner.html' %}
+        {% include 'bots/botstable/td/frompartner.html' %}
+        {% include 'bots/botstable/td/topartner.html' %}
     </tr>
 {% endfor %}</tbody>
 {% endblock %}

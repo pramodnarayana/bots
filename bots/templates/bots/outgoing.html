@@ -25,8 +25,8 @@
 {% block botstable %}
 <thead>
     <tr>
-        {% include 'bots/botstable/thead_field.html' with field=form.idta %}
-        {% include 'bots/botstable/thead_field.html' with field=form.statust %}
+        {% include 'bots/botstable/thead/field.html' with field=form.idta %}
+        {% include 'bots/botstable/thead/field.html' with field=form.statust %}
         {% if perms.bots.change_mutex %}
             <th id="th_retransmit"><button class="botsheader center" name="order" value="retransmit" title="{% trans 'Sort by' %} {{ form.retransmit.label }}">Re*</button></th>
         {% endif %}
@@ -34,39 +34,39 @@
         <th id="th_numberofresends"><button class="botsheader" name="order" value="numberofresends">{% trans '#send' %}</button></th>
         <th id="th_filename"><button class="botsheader ico-outfile" name="order" value="filename" title="{% trans 'Sort by' %} {% trans 'OutFile' %}">{% trans 'OutFile' %}</button></th>
         <th id="th_nrmessages"><button class="botsheader" name="order" value="nrmessages">{% trans '#mes' %}</button></th>
-        {% include 'bots/botstable/thead_field.html' with field=form.editype %}
-        {% include 'bots/botstable/thead_field.html' with field=form.messagetype %}
+        {% include 'bots/botstable/thead/field.html' with field=form.editype %}
+        {% include 'bots/botstable/thead/field.html' with field=form.messagetype %}
         {% if perms.bots.change_mutex %}
-            {% include 'bots/botstable/thead_field.html' with field=form.idroute %}
-            {% include 'bots/botstable/thead_field.html' with field=form.tochannel %}
+            {% include 'bots/botstable/thead/field.html' with field=form.idroute %}
+            {% include 'bots/botstable/thead/field.html' with field=form.tochannel %}
         {% endif %}
-        {% include 'bots/botstable/thead_field.html' with field=form.frompartner %}
-        {% include 'bots/botstable/thead_field.html' with field=form.topartner %}
+        {% include 'bots/botstable/thead/field.html' with field=form.frompartner %}
+        {% include 'bots/botstable/thead/field.html' with field=form.topartner %}
         <th id="th_reference"><button class="botsheader" name="order" value="reference" title="{% trans 'Sort by' %} {% trans 'Reference' %}">{% trans 'Reference' %}</button></th>
         <th id="th_charset"><button class="botsheader" name="order" value="charset">{% trans 'Charset' %}</button></th>
         <th id="th_contenttype"><button class="botsheader" name="order" value="contenttype">{% trans 'Contenttype' %}</button></th>
-        {% include 'bots/botstable/thead_field.html' with field=form.testindicator %}
+        {% include 'bots/botstable/thead/field.html' with field=form.testindicator %}
     </tr>
     <tr>
-        {% include 'bots/botstable/thead_filtered.html' with field=form.idta %}
-        {% include 'bots/botstable/thead_filtered.html' with field=form.statust get_field_display=True numeric_choices=True cssclass="center" %}
-        {% if perms.bots.change_mutex %}{% include 'bots/botstable/thead_checkbox.html' with field=form.retransmit %}{% endif %}
-        {% include 'bots/botstable/thead_datefields.html' %}
+        {% include 'bots/botstable/thead/filtered.html' with field=form.idta %}
+        {% include 'bots/botstable/thead/filtered.html' with field=form.statust get_field_display=True numeric_choices=True cssclass="center" %}
+        {% if perms.bots.change_mutex %}{% include 'bots/botstable/thead/checkbox.html' with field=form.retransmit %}{% endif %}
+        {% include 'bots/botstable/thead/datefields.html' %}
         <th></th>
-        {% include 'bots/botstable/thead_textfield.html' with field=form.filename %}
+        {% include 'bots/botstable/thead/textfield.html' with field=form.filename %}
         <th></th>
-        {% include 'bots/botstable/thead_filtered.html' with field=form.editype %}
-        {% include 'bots/botstable/thead_filtered.html' with field=form.messagetype %}
+        {% include 'bots/botstable/thead/filtered.html' with field=form.editype %}
+        {% include 'bots/botstable/thead/filtered.html' with field=form.messagetype %}
         {% if perms.bots.change_mutex %}
-            {% include 'bots/botstable/thead_filtered.html' with field=form.idroute %}
-            {% include 'bots/botstable/thead_filtered.html' with field=form.tochannel %}
+            {% include 'bots/botstable/thead/filtered.html' with field=form.idroute %}
+            {% include 'bots/botstable/thead/filtered.html' with field=form.tochannel %}
         {% endif %}
-        {% include 'bots/botstable/thead_filtered.html' with field=form.frompartner %}
-        {% include 'bots/botstable/thead_filtered.html' with field=form.topartner %}
-        {% include 'bots/botstable/thead_textfield.html' with field=form.reference %}
+        {% include 'bots/botstable/thead/filtered.html' with field=form.frompartner %}
+        {% include 'bots/botstable/thead/filtered.html' with field=form.topartner %}
+        {% include 'bots/botstable/thead/textfield.html' with field=form.reference %}
         <th></th>
         <th></th>
-        {% include 'bots/botstable/thead_filtered.html' with field=form.testindicator get_field_display=True %}
+        {% include 'bots/botstable/thead/filtered.html' with field=form.testindicator get_field_display=True %}
     </tr>
 </thead>
 <tbody>{% for row in queryset.object_list %}
@@ -87,19 +87,19 @@
         {% if perms.bots.change_mutex %}
         <td class="center" title="{% trans 'Resend' %}"><input disabled="True" type="checkbox" {% if row.retransmit %}checked{% endif %}></td>
         {% endif %}
-        {% include 'bots/botstable/td_ts.html' %}
+        {% include 'bots/botstable/td/ts.html' %}
         <td>{{ row.numberofresends }}</td>
-        {% include 'bots/botstable/td_filename.html' %}
+        {% include 'bots/botstable/td/filename.html' %}
         <td>{{ row.nrmessages }}</td>
-        {% include 'bots/botstable/td_editype.html' %}
-        {% include 'bots/botstable/td_messagetype.html' %}
+        {% include 'bots/botstable/td/editype.html' %}
+        {% include 'bots/botstable/td/messagetype.html' %}
         {% if perms.bots.change_mutex %}
-            {% include 'bots/botstable/td_idroute.html' %}
-            {% include 'bots/botstable/td_tochannel.html' %}
+            {% include 'bots/botstable/td/idroute.html' %}
+            {% include 'bots/botstable/td/tochannel.html' %}
         {% endif %}
-        {% include 'bots/botstable/td_frompartner.html' %}
-        {% include 'bots/botstable/td_topartner.html' %}
-        {% include 'bots/botstable/td_reference.html' %}
+        {% include 'bots/botstable/td/frompartner.html' %}
+        {% include 'bots/botstable/td/topartner.html' %}
+        {% include 'bots/botstable/td/reference.html' %}
         <td>{{ row.charset }}</td>
         <td>{{ row.contenttype }}</td>
         <td>{{ row.testindicator }}</td>

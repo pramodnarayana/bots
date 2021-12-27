@@ -23,22 +23,22 @@
         <th id="th_status"><button class="botsheader" name="order" value="status">{% trans 'State' %}</button></th>
         <th id="th_ts"><button class="botsheader ico-ts" name="order" value="ts">{% trans 'Date/time' %}</button></th>
         {% if perms.bots.change_mutex %}
-            {% include 'bots/botstable/thead_field.html' with field=form.idroute %}
-            {% include 'bots/botstable/thead_field.html' with field=form.fromchannel %}
-            {% include 'bots/botstable/thead_field.html' with field=form.tochannel %}
+            {% include 'bots/botstable/thead/field.html' with field=form.idroute %}
+            {% include 'bots/botstable/thead/field.html' with field=form.fromchannel %}
+            {% include 'bots/botstable/thead/field.html' with field=form.tochannel %}
         {% endif %}
         <th id="th_errortext"><button class="botsheader icon-err" name="order" value="errortext">{% trans 'Error' %}</button></th>
     </tr>
     <tr>
         <th></th>
         <th></th>
-        {% include 'bots/botstable/thead_datefields.html' %}
+        {% include 'bots/botstable/thead/datefields.html' %}
         {% if perms.bots.change_mutex %}
-            {% include 'bots/botstable/thead_filtered.html' with field=form.idroute %}
-            {% include 'bots/botstable/thead_filtered.html' with field=form.fromchannel %}
-            {% include 'bots/botstable/thead_filtered.html' with field=form.tochannel %}
+            {% include 'bots/botstable/thead/filtered.html' with field=form.idroute %}
+            {% include 'bots/botstable/thead/filtered.html' with field=form.fromchannel %}
+            {% include 'bots/botstable/thead/filtered.html' with field=form.tochannel %}
         {% endif %}
-        {% include 'bots/botstable/thead_textfield.html' with field=form.errortext %}
+        {% include 'bots/botstable/thead/textfield.html' with field=form.errortext %}
     </tr>
 </thead>
 <tbody class="process">{% for row in queryset.object_list %}
@@ -48,11 +48,11 @@
 	    {% else %}<button class="button">{{ row.filename }}</button>{% endif %}
         </div></td>
         <td class="botsstatus{{ row.statust }}">{{ row.get_statust_display }}</td>
-        {% include 'bots/botstable/td_ts.html' %}
+        {% include 'bots/botstable/td/ts.html' %}
         {% if perms.bots.change_mutex %}
-            {% include 'bots/botstable/td_idroute.html' %}
-            {% include 'bots/botstable/td_fromchannel.html' %}
-            {% include 'bots/botstable/td_tochannel.html' %}
+            {% include 'bots/botstable/td/idroute.html' %}
+            {% include 'bots/botstable/td/fromchannel.html' %}
+            {% include 'bots/botstable/td/tochannel.html' %}
         {% endif %}
         <td style="white-space: pre;">{{ row.errortext }}</td>
     </tr>
