@@ -480,6 +480,34 @@ input.filteredfield:hover {
     content: attr(after);
     padding-left: 0.4em;
 }
+#id_lastrun,
+#id_popup,
+#id_admlink {
+    display: none;
+}
+#selectform #id_lastrun,
+#selectform #id_popup,
+#selectform #id_admlink {
+    display: inherit;
+}
+
+#id_lastrun + label,
+#id_popup + label,
+#id_admlink + label {
+    border-radius: 6px;
+    border: 1px solid var(--body-fg);
+    background-color: var(--primary);
+}
+#id_lastrun + label:hover,
+#id_popup + label:hover,
+#id_admlink + label:hover {
+    box-shadow: -1px 2px 30px rgba(240, 240, 240, 0.6) inset;
+}
+#id_lastrun:checked + label,
+#id_popup:checked + label,
+#id_admlink:checked + label {
+    background-color: var(--secondary);
+}
 
 .pad0 {padding: 0px !important;}
 .pad1 {padding: 1px !important;}

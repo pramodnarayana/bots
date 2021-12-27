@@ -10,17 +10,15 @@
 {% block content_title %}{% endblock %}
 
 {% block content %}
-<form action="{{ form.action }}" method="post">{% csrf_token %}
+<form action="{{ form.action }}" id="viewform" method="post">{% csrf_token %}
     {% block bots_title %}{% endblock %}
     {% include "bots/paginator.html" %}
     {% include 'bots/button_back_close.html' %}
-    {# <div id="bots-submit"> #}
     {% block bots_submit %}
-    {% if perms.bots.change_mutex and not form.admlink.is_hidden %}<span class="inline-block action-top"> {{ form.admlink }} {{ form.admlink.label }} </span>{% endif %}
-    <span class="inline-block action-top"> {{ form.popup }} {{ form.popup.label }} </span>
-    {% if form.lastrun %}<span class="inline-block action-top{% if form.lastrun.value %} filteredfield{% endif %}"> {{ form.lastrun }} {{ form.lastrun.label }} </span>{% endif %}
-    {#</div>#}
-    {% include 'bots/botstable/hidden_field.html' with field=form.idta %}
+    {% if perms.bots.change_mutex and not form.admlink.is_hidden %}{% include 'bots/botstable/checkbox_field.html' with field=form.admlink %}{% endif %}
+    {% if form.popup %}{% include 'bots/botstable/checkbox_field.html' with field=form.popup %}{% endif %}
+    {% if form.lastrun %}{% include 'bots/botstable/checkbox_field.html' with field=form.lastrun %}{% endif %}
+    {% if form.idta.is_hidden %}{% include 'bots/botstable/hidden_field.html' with field=form.idta %}{% endif %}
     {% endblock %}
     {% for hidden in form.hidden_fields %}{{ hidden }}
     {% endfor %}

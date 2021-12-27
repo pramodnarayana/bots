@@ -11,7 +11,6 @@
     <button class="button ico-yes" name="rereceiveall">{% trans 'Rereceive All' %}</button>
     {% with field=form.errortext %}<span class="inline-block action-top {% if field.value %}filteredfield{% endif %}">{{ form.errortext }}
     <input type="submit" class="filteredfield pad6" value="▸">{% if field.value %}{% include 'bots/botstable/clear_field.html' %}{% endif %}</span>{% endwith %}
-    <span class="inline-block action-top">{{ form.admlink }} {{ form.admlink.label }}</span>
 {% else %}
     {% include 'bots/botstable/hidden_field.html' with field=form.errortext %}
     {% include 'bots/botstable/hidden_field.html' with field=form.idroute %}
@@ -19,8 +18,7 @@
     {% include 'bots/botstable/hidden_field.html' with field=form.tochannel %}
     {% include 'bots/botstable/hidden_field.html' with field=form.retransmit %}
 {% endif %}
-<span class="inline-block action-top">{{ form.popup }} {{ form.popup.label }}</span>
-<span class="inline-block action-top{% if form.lastrun.value %} filteredfield{% endif %}">{{ form.lastrun }} {{ form.lastrun.label }}</span>
+{{ block.super }}
 {% endblock %}
 
 {% block botstable %}

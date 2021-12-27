@@ -5,16 +5,11 @@
 <h1 class="ico-docs{% if form.status.value %}{{ form.status.value }}{% endif %}"><a href="#" title="{% trans 'Top' %}">{{ title }}</a> {% include "bots/selector.html" %}</h1>
 {% endblock %}
 
-{% block bots_submit %}
-{% if perms.bots.change_mutex %}
-    <span class="inline-block action-top">{{ form.admlink }} {{ form.admlink.label }}</span>
-{% else %}
+{% block bots_submit %}{{ block.super }}
+{% if not perms.bots.change_mutex %}
     {% include 'bots/botstable/hidden_field.html' with field=form.idroute %}
     {% include 'bots/botstable/hidden_field.html' with field=form.fromchannel %}
 {% endif %}
-<span class="inline-block action-top">{{ form.popup }} {{ form.popup.label }}</span>
-<span class="inline-block action-top{% if form.lastrun.value %} filteredfield{% endif %}">{{ form.lastrun }} {{ form.lastrun.label }}</span>
-{% include 'bots/botstable/hidden_field.html' with field=form.idta %}
 {% endblock %}
 
 {% block botstable %}

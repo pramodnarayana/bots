@@ -232,6 +232,7 @@ class ViewReports(View, ReportsForm):
 
     def __init__(self, *args, **kwargs):
         super(ViewReports, self).__init__(*args, **kwargs)
+        self.fields['idta'].widget = HIDDENINPUT()
         self.fields['status'].widget.attrs = {'onchange': 'this.form.submit();'}
         self.fields['acceptance'].widget.attrs = {'onchange': 'this.form.submit();'}
 
@@ -399,6 +400,7 @@ class ViewDocument(View, DocumentForm):
 
     def __init__(self, *args, **kwargs):
         super(ViewDocument, self).__init__(*args, **kwargs)
+        self.fields['idta'].widget = HIDDENINPUT()
         self.fields['reference'].widget.attrs.update(autofocus=True)
         for field in [
                 'status', 'idroute', 'fromchannel', 'frompartner', 'topartner',
@@ -532,6 +534,7 @@ class ViewProcess(View, ProcessForm):
 
     def __init__(self, *args, **kwargs):
         super(ViewProcess, self).__init__(*args, **kwargs)
+        self.fields['idta'].widget = HIDDENINPUT()
         for field in ['idroute', 'fromchannel', 'tochannel', 'lastrun']:
             self.fields[field].widget.attrs = {'onchange': 'this.form.submit();'}
 
