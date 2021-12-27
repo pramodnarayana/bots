@@ -7,7 +7,7 @@ from django.utils.translation import gettext as _
 
 from .botsconfig import (
     ERROR, DONE, RESEND, NO_RETRY,
-    SPLITUP, TRANSLATED, EXTERNIN,
+    SPLITUP, TRANSLATED,
 )
 from . import botsglobal
 from . import models
@@ -143,7 +143,7 @@ class BotsForm(django.forms.Form):
 
 class Select(BotsForm):
     template = 'bots/selectform.html'
-    selection_name = django.forms.CharField(required=False, max_length=32)
+    selection_name = django.forms.CharField(required=False, max_length=64)
     selection_name.widget.attrs.update(
         placeholder=_('Selection'), size='10',
         title=_('Name of the selection to be saved'),
@@ -261,11 +261,11 @@ class IncomingForm(BotsForm):
     outeditype = django.forms.ChoiceField(choices=EDITYPESLIST, required=False)
     outmessagetype = django.forms.ChoiceField(choices=[], required=False)
     infilename = django.forms.CharField(
-        required=False, label=_('InFile'), max_length=256,
+        required=False, label=_('InFile'), max_length=512,
         widget=django.forms.Textarea(),
     )
     outfilename = django.forms.CharField(
-        required=False, label=_('OutFile'), max_length=256,
+        required=False, label=_('OutFile'), max_length=512,
         widget=django.forms.Textarea(),
     )
     errortext = django.forms.CharField(
@@ -360,7 +360,7 @@ class DocumentForm(BotsForm):
         widget=django.forms.Textarea(),
     )
     reference = django.forms.CharField(
-        required=False, label=_('Reference'), max_length=256,
+        required=False, label=_('Reference'), max_length=512,
         widget=django.forms.Textarea(),
     )
     lastrun = django.forms.BooleanField(required=False, initial=False)
@@ -433,11 +433,11 @@ class OutgoingForm(BotsForm):
     editype = django.forms.ChoiceField(choices=EDITYPESLIST, required=False)
     messagetype = django.forms.ChoiceField(required=False)
     filename = django.forms.CharField(
-        required=False, label=_('OutFile'), max_length=256,
+        required=False, label=_('OutFile'), max_length=512,
         widget=django.forms.Textarea(),
     )
     reference = django.forms.CharField(
-        required=False, label=_('Reference'), max_length=256,
+        required=False, label=_('Reference'), max_length=512,
         widget=django.forms.Textarea(),
     )
     errortext = django.forms.CharField(
@@ -506,7 +506,7 @@ class ProcessForm(BotsForm):
     fromchannel = django.forms.ChoiceField(choices=[], required=False, label=_('From channel'))
     tochannel = django.forms.ChoiceField(choices=[], required=False, label=_('To channel'))
     errortext = django.forms.CharField(
-        required=False, label=_('Error'), max_length=70,
+        required=False, label=_('Error'), max_length=256,
         widget=django.forms.Textarea(),
     )
     lastrun = django.forms.BooleanField(required=False, initial=False)
@@ -564,11 +564,11 @@ class ConfirmForm(BotsForm):
     fromchannel = django.forms.ChoiceField(choices=[], required=False, label=_('From channel'))
     tochannel = django.forms.ChoiceField(choices=[], required=False, label=_('To channel'))
     filename = django.forms.CharField(
-        required=False, label=_('File'), max_length=256,
+        required=False, label=_('File'), max_length=512,
         widget=django.forms.Textarea(),
     )
     reference = django.forms.CharField(
-        required=False, label=_('Reference'), max_length=256,
+        required=False, label=_('Reference'), max_length=512,
         widget=django.forms.Textarea(),
     )
 
