@@ -2,6 +2,17 @@ CHANGELOG
 =========
 
 
+3.6.1 (2021-12-27)
+------------------
+- bots-icons.css: Change ico-run
+- forms.py: Increase some CharField max_length to 512 (filename, ref, ...)
+- js/refresh.html: Fix infinite reload loop when invalid form is posted
+- templates/bots/botstable: Cleaning paths: Move td_*, thead_* > td/* thead/*
+- botstable/checkbox_field.html: checkbox button style (lastrun, admlink, popup)
+- clear_*.html: Update delete icons, now displayed with css class
+- forms.py, outgoing.html: Add testindicator filter field
+
+
 3.6.0 (2021-12-24)
 ------------------
 - locale/fr: Update
@@ -12,7 +23,7 @@ CHANGELOG
 - Updates, fixes and clean: forms.py, views.py, viewlib.py
 - favicon.ico -> bots.ico
 - Add admin/js/bots.js and (from/to)messagetype selector in routes admin
-- - Refactor and clean javascript part of selectors of translate admin and now in routes admin.
+- Refactor and clean javascript part of selectors of translate admin and now in routes admin.
 - css: Update color values by var(--xxxx) from django
 - admin.py: TranslateAdmin: Permit {editype}/{editype}.py messagetype
 - get_grammars() could list edifact/edifact.py, x12/x12.py, ...
