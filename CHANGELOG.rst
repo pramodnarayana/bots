@@ -2,6 +2,13 @@ CHANGELOG
 =========
 
 
+3.6.2 (2021-12-29)
+------------------
+- Add forms.View.actions and multiline select (incoming, outgoing, confirm):
+   - Select several lines (incoming, outgoing, confirm) to run action:
+     delete, rereceive, resend, manual confirm.
+
+
 3.6.1 (2021-12-27)
 ------------------
 - bots-icons.css: Change ico-run
