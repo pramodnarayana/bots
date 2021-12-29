@@ -1,4 +1,4 @@
-{% if form and form.refresh and form.refresh.value and form.refresh.value != '0' %}{% with refresh=form.refresh.value %}
+{% if form and form.refresh and form.refresh.value %}{% with refresh=form.refresh.value %}
 <script type="text/javascript">
 $(document).ready(function() {
     setTimeout(function() {

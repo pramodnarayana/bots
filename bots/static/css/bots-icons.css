@@ -167,6 +167,7 @@ button.filteredfield:hover:after,
     vertical-align: middle;
 }
 
+.ico-del-ha:hover:after,
 button.filteredfield:hover:after {
     position: absolute;
     margin-left: 5px;

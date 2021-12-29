@@ -181,6 +181,10 @@ div#content h1 {
     top: 100%;
     left: 0;
 }
+.dropdown ul a:before,
+.dropdown ul button:before {
+    padding-right: .8em;
+}
 /***********************************************************************/
 /**INFO**************************************************************/
 .tainfo table {
@@ -478,7 +482,7 @@ input.filteredfield:hover {
 }
 .after:after {
     content: attr(after);
-    padding-left: 0.4em;
+    padding-left: 0.1em;
 }
 #id_lastrun,
 #id_popup,

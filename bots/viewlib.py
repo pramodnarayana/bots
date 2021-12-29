@@ -505,6 +505,7 @@ def filterquery(query, org_cleaned_data, **kwargs):
     filter query using the data of the form (mostly in hidden fields).
     parameter 'paginate' controls if pagination is used or not.
     """
+    org_cleaned_data.pop('actions', None)
     # copy because it it destroyed in setting up query
     cleaned_data = copy.copy(org_cleaned_data)
     # do not use this in query, use in paginator

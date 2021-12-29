@@ -38,7 +38,7 @@ if LIMIT not in [a for a, b in LIMITS]:
 LIMITS = tuple(sorted(LIMITS))
 
 REFRESHS = (
-    (0, '---'),
+    ('', '---'),
     (30, _('30 sec')),
     (60, _('1 min')),
     (120, _('2 mins')),
@@ -80,11 +80,12 @@ class BotsForm(django.forms.Form):
         required=False, initial=viewlib.datetimeuntil, label=_('Date until'))
     page = django.forms.IntegerField(required=False, initial=1)
     limit = django.forms.TypedChoiceField(required=False, choices=LIMITS, initial=LIMIT, coerce=int)
-    refresh = django.forms.TypedChoiceField(required=False, choices=REFRESHS, initial=0, coerce=int)
+    refresh = django.forms.TypedChoiceField(required=False, choices=REFRESHS, initial='', coerce=int)
     selection = django.forms.ChoiceField(choices=[], required=False, initial='')
     popup = django.forms.BooleanField(label=_('No menu'), required=False, initial=False)
     admlink = django.forms.BooleanField(required=False, initial=False, label=_('Admin links'))
 
+    limit.widget.attrs.update(title=_('Items per page'))
     admlink.widget.attrs.update(title=admlink.label)
     idta.widget.attrs.update(
         title=idta.label, placeholder=idta.label,
@@ -167,9 +168,11 @@ class Select(BotsForm):
 
 
 class View(BotsForm):
+    actions = django.forms.ChoiceField(choices=[], required=False, initial='')
 
     def __init__(self, *args, **kwargs):
         super(View, self).__init__(*args, **kwargs)
+        self.fields['actions'].choices = [models.DEFAULT_ENTRY]
         for field in ['page', 'limit', 'refresh', 'idta', 'admlink', 'popup']:
             self.fields[field].widget.attrs.update(onchange='this.form.submit();')
         self.fields['selection'].widget.attrs.update(
@@ -233,6 +236,7 @@ class ViewReports(View, ReportsForm):
     def __init__(self, *args, **kwargs):
         super(ViewReports, self).__init__(*args, **kwargs)
         self.fields['idta'].widget = HIDDENINPUT()
+        self.fields['actions'].widget = HIDDENINPUT()
         self.fields['status'].widget.attrs = {'onchange': 'this.form.submit();'}
         self.fields['acceptance'].widget.attrs = {'onchange': 'this.form.submit();'}
 
@@ -322,6 +326,12 @@ class ViewIncoming(View, IncomingForm):
 
     def __init__(self, *args, **kwargs):
         super(ViewIncoming, self).__init__(*args, **kwargs)
+        if self.request.user.has_perm('bots.delete_filereport'):
+            self.fields['actions'].choices += [('delete', _('Delete'))]
+        if self.request.user.has_perm('bots.change_mutex'):
+            self.fields['actions'].choices += [('rereceive', _('Rereceive'))]
+        if len(self.fields['actions'].choices) < 2:
+            self.fields['actions'].widget = HIDDENINPUT()
         for field in [
                 'statust', 'idroute', 'fromchannel', 'tochannel', 'frompartner', 'topartner',
                 'ineditype', 'inmessagetype', 'outeditype', 'outmessagetype',
@@ -401,6 +411,7 @@ class ViewDocument(View, DocumentForm):
     def __init__(self, *args, **kwargs):
         super(ViewDocument, self).__init__(*args, **kwargs)
         self.fields['idta'].widget = HIDDENINPUT()
+        self.fields['actions'].widget = HIDDENINPUT()
         self.fields['reference'].widget.attrs.update(autofocus=True)
         for field in [
                 'status', 'idroute', 'fromchannel', 'frompartner', 'topartner',
@@ -489,6 +500,13 @@ class ViewOutgoing(View, OutgoingForm):
 
     def __init__(self, *args, **kwargs):
         super(ViewOutgoing, self).__init__(*args, **kwargs)
+        if self.request.user.has_perm('bots.change_mutex'):
+            self.fields['actions'].choices += [
+                ('resend', _('Resend')),
+                ('noautomaticretry', _('No automatic retry')),
+            ]
+        else:
+            self.fields['actions'].widget = HIDDENINPUT()
         for field in [
                 'statust', 'idroute', 'tochannel', 'frompartner', 'topartner',
                 'editype', 'messagetype', 'retransmit', 'lastrun', 'testindicator']:
@@ -535,6 +553,7 @@ class ViewProcess(View, ProcessForm):
     def __init__(self, *args, **kwargs):
         super(ViewProcess, self).__init__(*args, **kwargs)
         self.fields['idta'].widget = HIDDENINPUT()
+        self.fields['actions'].widget = HIDDENINPUT()
         for field in ['idroute', 'fromchannel', 'tochannel', 'lastrun']:
             self.fields[field].widget.attrs = {'onchange': 'this.form.submit();'}
 
@@ -604,6 +623,10 @@ class ViewConfirm(View, ConfirmForm):
 
     def __init__(self, *args, **kwargs):
         super(ViewConfirm, self).__init__(*args, **kwargs)
+        if self.request.user.has_perm('bots.change_ta'):
+            self.fields['actions'].choices += [('confirm', _('Confirm manual'))]
+        else:
+            self.fields['actions'].widget = HIDDENINPUT()
         self.fields['reference'].widget.attrs.update(autofocus=True)
         for field in [
                 'confirmtype', 'idroute', 'fromchannel', 'tochannel', 'confirmed',

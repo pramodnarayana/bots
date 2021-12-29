@@ -25,6 +25,7 @@
 {% block botstable %}
 <thead>
     <tr>
+        {% include 'bots/botstable/thead/selall.html' %}
         {% include 'bots/botstable/thead/field.html' with field=form.idta %}
         {% include 'bots/botstable/thead/field.html' with field=form.statust %}
         {% if perms.bots.change_mutex %}
@@ -48,6 +49,7 @@
         {% include 'bots/botstable/thead/field.html' with field=form.testindicator %}
     </tr>
     <tr>
+        {% if not form.actions.is_hidden %}<th></th>{% endif %}
         {% include 'bots/botstable/thead/filtered.html' with field=form.idta %}
         {% include 'bots/botstable/thead/filtered.html' with field=form.statust get_field_display=True numeric_choices=True cssclass="center" %}
         {% if perms.bots.change_mutex %}{% include 'bots/botstable/thead/checkbox.html' with field=form.retransmit %}{% endif %}
@@ -71,6 +73,7 @@
 </thead>
 <tbody>{% for row in queryset.object_list %}
     <tr class="{% cycle 'row1' 'row2' %} botstrstatus{{ row.statust }}">
+        {% include 'bots/botstable/td/sel.html' %}
         <td><div class="dropdown">
             {% if perms.bots.view_ta %}<a href="{% url 'bots:detail' %}/?outidta={{ row.idta }}" name="bots_detail_{{ row.idta }}" onclick="return popup(this, 1200, 600, '&popup=1')" title="Bots {% trans 'details' %}: {{ row.idta }}" class="button ico-out block">{{ row.idta }}</a>{% else %}<button class"button block">{{ row.idta }}</button>{% endif %}
             <ul>{% if perms.bots.view_report %}
