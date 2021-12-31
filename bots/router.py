@@ -525,13 +525,33 @@ class resend(new):
                     AND status = %(status)s""",
                 {'retransmit': True, 'status': EXTERNOUT}):
             do_retransmit = True
+            # resend transaction
+            # how does this work?
+            # a send edi-file has status EXTERNOUT (but filename is extreenal fiel name, not a stored file)
+            # so need to go back to status FILEOUT...but there might be more ta with status FILEOUT.
+            # eg file->mimefile is from FILEOUT to FILEOUT. but if other postprocessing are used these also are from FILEOUT to FILEOUT...
+            # solution: when mimefying set rsrv2 to 1 (is a num field)
+            # than:
+            #     if first ta.FILEOUT is not mime: use first ta.FILEOUT
+            #     else use 2nd FILEOUT/parent
+            # so in a resend: run routes/routeparts as usual - but no real incommunication.
+            # when a re-injected ta.FILEOUT is there pick up and send. if needed, mimified - but not post-processed.
+
+            # set ta.EXTERNOUT back to retransmit=False. change statust=RESEND to indicate that file is resend.
             ta_outgoing = botslib.OldTransaction(row[str('idta')])
             # set retransmit back to False
             ta_outgoing.update(retransmit=False, statust=RESEND)
-            # parent ta with status RAWOUT; this is where the outgoing file is kept
+            # get parent of ta.EXTERNOUT
             ta_resend = botslib.OldTransaction(row[str('parent')])
-            # inject; status is DONE so this ta is not used further
-            ta_externin = ta_resend.copyta(status=EXTERNIN, statust=DONE)
+            ta_resend.synall()
+            if ta_resend.rsrv2 == 1:
+                # mimefile...use parent
+                ta_resend2 = botslib.OldTransaction(ta_resend.parent)
+                # inject; status is DONE so this ta is not used further
+                ta_externin = ta_resend2.copyta(status=EXTERNIN, statust=DONE)
+            else:
+                # inject; status is DONE so this ta is not used further
+                ta_externin = ta_resend.copyta(status=EXTERNIN, statust=DONE)
             # reinjected file is ready as new input
             ta_externin.copyta(
                 status=FILEOUT, statust=OK, numberofresends=row[str('numberofresends')]
