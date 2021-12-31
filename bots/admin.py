@@ -168,6 +168,7 @@ class BotsAdmin(admin.ModelAdmin):
         for obj in queryset:
             obj.active = not obj.active
             obj.save()
+            admin.ModelAdmin.log_change(None, request, obj, 'Changed active: %s' % obj.active)
 
     activate.short_description = _('activate/de-activate')
     activate.allowed_permissions = ('change',)
