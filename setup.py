@@ -45,10 +45,10 @@ extras_require = {
         'sphinx_rtd_theme',
     ],
     'tools': [
-        'Genshi',    # for using templates/mapping to HTML)
-        'paramiko',  # SFTP
-        'pdfminer',  # parse pdf-files
-        'xlrd',      # parse excel-files
+        'Genshi',         # for using templates/mapping to HTML)
+        'paramiko>=2',    # SFTP
+        'pdfminer',       # parse pdf-files
+        'xlrd',           # parse excel-files
     ],
 
     # Tests
