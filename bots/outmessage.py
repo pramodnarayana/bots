@@ -6,9 +6,9 @@ import decimal
 import json as simplejson
 import sys
 import time
+from xml.etree import ElementInclude as ETI
 
 from django.utils.translation import gettext as _
-from xml.etree import ElementInclude as ETI
 
 # bots-modules
 from . import botslib
@@ -955,47 +955,39 @@ class xml(Outmessage):
         self._closewrite()
 
     def _xmlcorewrite(self, xmltree, root):
-        python26 = bool(sys.version_info[0] == 2 and sys.version_info[1] == 6)
-        if not python26 and self.ta_info['namespace_prefixes']:
+        if self.ta_info['namespace_prefixes']:
             # Register any namespace prefixes specified in syntax
             for eachns in self.ta_info['namespace_prefixes']:
                 ET.register_namespace(eachns[0], eachns[1])
         # xml prolog: always use.*********************************
         # standalone, DOCTYPE, processing instructions:
         # only possible in python >= 2.7 or if encoding is utf-8/ascii
-        if not python26 \
-                or self.ta_info['charset'] in ['us-ascii', 'utf-8'] \
-                or ET.VERSION >= '1.3.0':
-            if self.ta_info['indented']:
-                indentstring = b'\n'
-            else:
-                indentstring = b''
-            if self.ta_info['standalone']:
-                standalonestring = 'standalone="%s" ' % (self.ta_info['standalone'])
-            else:
-                standalonestring = ''
-            processing_instruction = ET.ProcessingInstruction(
-                'xml',
-                'version="%s" encoding="%s" %s'
-                % (self.ta_info['version'], self.ta_info['charset'], standalonestring),
-            )
-            # do not use encoding here. gives double xml prolog;
-            # possibly because ET.ElementTree.write i used again by write()
-            self._outstream.write(ET.tostring(processing_instruction) + indentstring)
+        indentstring = b'\n' if self.ta_info['indented'] else b''
+        if self.ta_info['standalone']:
+            standalonestring = 'standalone="%s" ' % (self.ta_info['standalone'])
+        else:
+            standalonestring = ''
+        processing_instruction = ET.ProcessingInstruction(
+            'xml',
+            'version="%s" encoding="%s" %s'
+            % (self.ta_info['version'], self.ta_info['charset'], standalonestring),
+        )
+        # do not use encoding here. gives double xml prolog;
+        # possibly because ET.ElementTree.write i used again by write()
+        self._outstream.write(ET.tostring(processing_instruction) + indentstring)
 
-            # doctype /DTD **************************************
-            if self.ta_info['DOCTYPE']:
-                # ~ self._outstream.write(b'<!DOCTYPE %s>'%(self.ta_info['DOCTYPE']) + indentstring)
-                self._outstream.write(
-                    b'<!DOCTYPE ' + self.ta_info['DOCTYPE'].encode('ascii') + b'>' + indentstring
-                )
-            # processing instructions (other than prolog) ************
-            if self.ta_info['processing_instructions']:
-                for eachpi in self.ta_info['processing_instructions']:
-                    processing_instruction = ET.ProcessingInstruction(eachpi[0], eachpi[1])
-                    # do not use encoding here. gives double xml prolog;
-                    # possibly because ET.ElementTree.write i used again by write()
-                    self._outstream.write(ET.tostring(processing_instruction) + indentstring)
+        # doctype /DTD **************************************
+        if self.ta_info['DOCTYPE']:
+            self._outstream.write(
+                b'<!DOCTYPE ' + self.ta_info['DOCTYPE'].encode('ascii') + b'>' + indentstring
+            )
+        # processing instructions (other than prolog) ************
+        if self.ta_info['processing_instructions']:
+            for eachpi in self.ta_info['processing_instructions']:
+                processing_instruction = ET.ProcessingInstruction(eachpi[0], eachpi[1])
+                # do not use encoding here. gives double xml prolog;
+                # possibly because ET.ElementTree.write i used again by write()
+                self._outstream.write(ET.tostring(processing_instruction) + indentstring)
 
         # indent the xml elements
         if self.ta_info['indented']:
@@ -1005,10 +997,7 @@ class xml(Outmessage):
                 botslib.indent_xml(root)
 
         # write tree to file; this is different for different python/elementtree versions
-        if python26 and ET.VERSION < '1.3.0':
-            xmltree.write(self._outstream, encoding=self.ta_info['charset'])
-        else:
-            xmltree.write(self._outstream, encoding=self.ta_info['charset'], xml_declaration=False)
+        xmltree.write(self._outstream, encoding=self.ta_info['charset'], xml_declaration=False)
 
     def _node2xml(self, node_instance):
         """recursive method."""
