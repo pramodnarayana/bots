@@ -630,6 +630,8 @@ class _comsession(object):
                 if not content or content.isspace():
                     return 0
                 charset = msg.get_content_charset('ascii')
+                content_disposition = msg.get_content_disposition()
+                filename = msg.get_filename('body')
                 if self.userscript and hasattr(self.userscript, 'accept_incoming_attachment'):
                     accept_attachment = botslib.runscript(
                         self.userscript,
@@ -640,6 +642,8 @@ class _comsession(object):
                         charset=charset,
                         content=content,
                         contenttype=contenttype,
+                        content_disposition=content_disposition,
+                        filename=filename,
                     )
                     if not accept_attachment:
                         return 0
@@ -655,7 +659,8 @@ class _comsession(object):
                     contenttype=contenttype,
                     filename=outfilename,
                     filesize=filesize,
-                    rsrv5=msg.get_filename(),
+                    divtext=filename,
+                    rsrv5=filename,
                 )
             return nrmimesaved
 
