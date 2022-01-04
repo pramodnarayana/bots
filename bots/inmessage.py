@@ -1418,9 +1418,10 @@ class excel(csv):
         import csv as csvlib
 
         try:
-            import StringIO
+            import io
         except:
-            import io as StringIO
+            # PY2
+            import StringIO as io
 
         self.messagegrammarread(typeofgrammarfile='grammars')
         # always use charset of edi file.
@@ -1446,7 +1447,7 @@ class excel(csv):
                 _('Excel extraction failed, may not be an Excel file? Error:\n%(txt)s'),
                 {'txt': txt},
             )
-        rawinputfile = StringIO.StringIO()
+        rawinputfile = io.StringIO()
         csvout = csvlib.writer(
             rawinputfile,
             quotechar=self.ta_info['quote_char'],

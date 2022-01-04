@@ -40,9 +40,9 @@ from .envelope import mergemessages
 from .communication import run
 
 try:
-    import cPickle as pickle
-except ImportError:
     import pickle
+except ImportError:
+    import cPickle as pickle
 
 if sys.version_info[0] > 2:
     basestring = unicode = str

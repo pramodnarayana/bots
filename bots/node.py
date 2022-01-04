@@ -1,6 +1,7 @@
 from __future__ import print_function
 from __future__ import unicode_literals
 
+import decimal
 import sys
 
 from django.utils.translation import gettext as _
@@ -10,10 +11,6 @@ from .botsconfig import BOTSIDNR, ID, QUERIES, MPATH, SUBFIELDS, FIELDS, ISFIELD
 from . import botsglobal
 from . import botslib
 
-try:
-    import cdecimal as decimal
-except ImportError:
-    import decimal
 
 if sys.version_info[0] > 2:
     basestring = unicode = str

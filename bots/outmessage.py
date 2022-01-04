@@ -2,11 +2,13 @@
 from __future__ import unicode_literals
 
 from collections import OrderedDict
+import decimal
 import json as simplejson
 import sys
 import time
 
 from django.utils.translation import gettext as _
+from xml.etree import ElementInclude as ETI
 
 # bots-modules
 from . import botslib
@@ -38,14 +40,6 @@ try:
     from xml.etree import cElementTree as ET
 except ImportError:
     from xml.etree import ElementTree as ET
-try:
-    import elementtree.ElementInclude as ETI
-except ImportError:
-    from xml.etree import ElementInclude as ETI
-try:
-    import cdecimal as decimal
-except ImportError:
-    import decimal
 
 if sys.version_info[0] > 2:
     basestring = unicode = str
