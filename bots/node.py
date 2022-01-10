@@ -25,8 +25,8 @@ class Node(object):
     __slots__ = ('record', 'children', '_queries', 'linpos_info', 'structure')
 
     def __init__(self, record=None, linpos_info=None):
-        if record and 'BOTSIDnr' not in record:
-            record['BOTSIDnr'] = '1'
+        if record:
+            record.setdefault('BOTSIDnr', '1')
         # record is a dict with fields
         self.record = record
         self.children = []
@@ -149,8 +149,7 @@ class Node(object):
         """get whole node record"""
         self._mpath_sanity_check(mpaths)
         for part in mpaths:
-            if 'BOTSIDnr' not in part:
-                part['BOTSIDnr'] = '1'
+            part.setdefault('BOTSIDnr', '1')
         terug = self._getrecordcore(mpaths)
         botsglobal.logmap.debug(
             '"%(terug)s" for getrecord%(mpaths)s',
@@ -185,8 +184,7 @@ class Node(object):
         """
         self._mpath_sanity_check(where)
         for part in where:
-            if 'BOTSIDnr' not in part:
-                part['BOTSIDnr'] = '1'
+            part.setdefault('BOTSIDnr', '1')
         # sanity check 'change' parameter
         if not isinstance(change, dict):
             raise botslib.MappingFormatError(
@@ -254,8 +252,7 @@ class Node(object):
                 {'mpath': mpaths},
             )
         for part in mpaths:
-            if 'BOTSIDnr' not in part:
-                part['BOTSIDnr'] = '1'
+            part.setdefault('BOTSIDnr', '1')
         terug = bool(self._deletecore(mpaths))
         botsglobal.logmap.debug(
             '"%(terug)s" for delete%(mpaths)s', {'terug': terug, 'mpaths': unicode(mpaths)}
@@ -325,8 +322,7 @@ class Node(object):
                     _('Max one "None" in last section: get(%(mpath)s)'), {'mpath': mpaths}
                 )
         for part in mpaths:
-            if 'BOTSIDnr' not in part:
-                part['BOTSIDnr'] = '1'
+            part.setdefault('BOTSIDnr', '1')
         if Node.checklevel == 2:
             self._mpath_grammar_check(mpaths)
         terug = self._getcore(mpaths)
@@ -399,8 +395,7 @@ class Node(object):
         if Node.checklevel:
             self._mpath_sanity_check(mpaths)
         for part in mpaths:
-            if 'BOTSIDnr' not in part:
-                part['BOTSIDnr'] = '1'
+            part.setdefault('BOTSIDnr', '1')
         if Node.checklevel == 2:
             self._mpath_grammar_check(mpaths)
         for terug in self._getloopcore(mpaths):
@@ -435,8 +430,7 @@ class Node(object):
         if Node.checklevel:
             self._mpath_sanity_check(mpaths)
         for part in mpaths:
-            if 'BOTSIDnr' not in part:
-                part['BOTSIDnr'] = '1'
+            part.setdefault('BOTSIDnr', '1')
         if Node.checklevel == 2:
             self._mpath_grammar_check(mpaths)
         for terug in self._getloopcore_including_mpath(mpaths):
@@ -460,17 +454,6 @@ class Node(object):
                 for terug in childnode._getloopcore_including_mpath(mpaths[1:]):
                     yield [self.record] + terug if terug is not None else None
 
-    # ~ def get_for_sort(self,*mpaths):
-    # ~ """
-    # ~ like get, but either returns a value or '' (empty string).
-    # ~ If get() delivers None, return as ''.
-    # ~ """
-    # ~ used by sort()
-    # ~ """
-    # ~ terug = self.get(*mpaths)
-    # ~ if not terug:
-    # ~ return ''
-    # ~ return terug
 
     def getnozero(self, *mpaths):
         """
@@ -544,8 +527,7 @@ class Node(object):
                     else:
                         # used for fixed ISA header of x12
                         part[key] = unicode(value)
-            if 'BOTSIDnr' not in part:
-                part['BOTSIDnr'] = '1'
+            part.setdefault('BOTSIDnr', '1')
 
         if self._sameoccurence(mpaths[0]):
             self._putcore(mpaths[1:])
@@ -593,8 +575,7 @@ class Node(object):
                 if value is None:
                     return False
                 part[key] = unicode(value).strip()
-            if 'BOTSIDnr' not in part:
-                part['BOTSIDnr'] = '1'
+            part.setdefault('BOTSIDnr', '1')
         if self._sameoccurence(mpaths[0]):
             if len(mpaths) == 1:
                 return self
@@ -631,37 +612,43 @@ class Node(object):
         # add items to self.record that are new
         return True
 
-    def sort(self, *mpaths):
+    def sort(self, *mpaths, **kwargs):
         """
-        sort nodes. eg in mappingscript:
-        1a. inn.sort({'BOTSID':'UNH'},{'BOTSID':'LIN','C212.7140':None})    -> sorts the LIN segments by article number.
-        1b. inn.sort(sortfrom=({'BOTSID':'UNH'},),compare=({'BOTSID':'LIN','C212.7140':None},))    -> sorts the LIN segments by article number.
-        2a. inn.sort({'BOTSID':'envelope'},{'BOTSID':'message'},{'BOTSID':'lines'},{'BOTSID':'line','gtin':None}) -> sorts lines by GTIN
-        2b. inn.sort({'BOTSID':'envelope'},{'BOTSID':'message'},{'BOTSID':'lines'},{'BOTSID':'line','gtin':None}) -> sorts lines by GTIN
-        3a. inn.sort({'BOTSID':'UNH'},{'BOTSID':'LIN'},{'BOTSID':'QTY','C186.6063':'12','C186.6060':None})    -> sorts the LIN segments according to quantityby article number.
-        3b. inn.sort({'BOTSID':'UNH'},{'BOTSID':'LIN'},{'BOTSID':'QTY','C186.6063':'12','C186.6060':None})    -> sorts the LIN segments according to quantityby article number.
-        version <= 3.2 only had mpaths as parameters; extended this in order to be upward compatible. mpath was split in sort_from_node and comparekey
-        Case 3 can not be done with old parameter.
-        new parameters (in **kwargs)
-         - sort_from_node
-         - comparekey
-         - reverse - as reverse in python's sort
-         - sort_if_none: if comparekey not there; should these be sorted as last or first. None is lowest, none is highest
-         - sort_decimal: numerical sort
+        Sort nodes. use in mappingscript. examples in usage:
+          case 1 old: inn.sort({'BOTSID':'UNH'},{'BOTSID':'LIN','C212.7140':None})    -> sorts the LIN segments by article number.
+          case 1 new: inn.sort(sortfrom=({'BOTSID':'UNH'},),compare=({'BOTSID':'LIN','C212.7140':None},))    -> sorts the LIN segments by article number.
+          case 2 old: inn.sort({'BOTSID':'envelope'},{'BOTSID':'message'},{'BOTSID':'lines'},{'BOTSID':'line','gtin':None}) -> sorts lines by GTIN
+          case 2 new: inn.sort(sortfrom=({'BOTSID':'envelope'},{'BOTSID':'message'},{'BOTSID':'lines'}),compare=({'BOTSID':'line','gtin':None})) -> sorts lines by GTIN
+          case 3 new: inn.sort(sortfrom=({'BOTSID':'UNH'}),compare=({'BOTSID':'LIN'},{'BOTSID':'PIA','C186.6063':'SA','C186.6060':None}))    -> sorts the LIN segments according to supplier article number.
+          version <= 3.2 only had mpaths as parameters; this had some limitations (eg no sorting on nested segments)
+          extended this in order to be upward compatible. mpath was split in sortfrom node and compare key
+          Case 3 can not be done with old parameter.
+          also new functionality via **kwargs:
+          - reverse - reverse sort as reverse in python's sort
+          - sort_if_none: value to use in sorting if if comparekey is not there (eg 'AAAAAAA' is sorted first...).
+          - sort_decimal: numerical sort
         """
+        # use explicit sortfrom, else mpaths[:-1]
+        sortfrom = kwargs.get('sortfrom', mpaths[:-1])
+        # use explicit compare, else mpaths[-1:]
+        comparekey = kwargs.get('compare', mpaths[-1:])
+        reverse = kwargs.get('reverse', False)
+        sort_decimal = kwargs.get('sort_decimal', False)
+        sort_if_none = kwargs.get('sort_if_none', 'AAAAAAAAAAA')
+
         if Node.checklevel:
-            self._mpath_sanity_check(mpaths[:-1])
+            self._mpath_sanity_check(sortfrom)
             # sanity check of last part of mpaths: None only allowed in last section of Mpath; check last part
-            if not isinstance(mpaths[-1], dict):
+            if not isinstance(comparekey[-1], dict):
                 raise botslib.MappingFormatError(
                     _('Must be dicts in tuple: get(%(mpath)s)'), {'mpath': mpaths}
                 )
-            if 'BOTSID' not in mpaths[-1]:
+            if 'BOTSID' not in comparekey[-1]:
                 raise botslib.MappingFormatError(
                     _('Last section without "BOTSID": get(%(mpath)s)'), {'mpath': mpaths}
                 )
             count = 0
-            for key, value in mpaths[-1].items():
+            for key, value in comparekey[-1].items():
                 if not isinstance(key, basestring):
                     raise botslib.MappingFormatError(
                         _('Keys must be strings in last section: get(%(mpath)s)'), {'mpath': mpaths}
@@ -673,33 +660,31 @@ class Node(object):
                         _('Values must be strings (or none) in last section: get(%(mpath)s)'),
                         {'mpath': mpaths},
                     )
-            if count > 1:
+            if count != 1:
                 raise botslib.MappingFormatError(
-                    _('Max one "None" in last section: get(%(mpath)s)'), {'mpath': mpaths}
+                    _('Must be one and only one "None" in last section: get(%(mpath)s)'), {'mpath': mpaths}
                 )
-        for part in mpaths:
-            if 'BOTSIDnr' not in part:
-                part['BOTSIDnr'] = '1'
+        for part in sortfrom:
+            part.setdefault('BOTSIDnr', '1')
+        for part in comparekey:
+            part.setdefault('BOTSIDnr', '1')
         if Node.checklevel == 2:
-            self._mpath_grammar_check(mpaths)
-        remember = Node.checklevel
-        Node.checklevel = 0
-        comparekey = mpaths[-1:]
-        sort_from_node = mpaths[:-1]
-        try:
-            for n in self.getloop(*sort_from_node):
-                n.children.sort(key=lambda s: s.get(*comparekey))
-        finally:
-            Node.checklevel = remember
+            self._mpath_grammar_check(sortfrom + comparekey)
 
-        # ~ comparekey = mpaths[1:]
-        # ~ #does not work with checklevel == 2, so temporary set checklevel to 0
-        # ~ remember = Node.checklevel
-        # ~ Node.checklevel = 0
-        # ~ try:
-        # ~ self.children.sort(key=lambda s: s.get_for_sort(*comparekey))
-        # ~ finally:
-        # ~ Node.checklevel = remember
+        remember_checklevel = Node.checklevel
+        # put this temp on zero....checks do not work.
+        Node.checklevel = 0
+        try:
+            for n in self.getloop(*sortfrom):
+                if sort_decimal:
+                    n.children.sort(
+                        key=lambda s: s.getdecimal(*comparekey) or sort_if_none, reverse=reverse)
+                else:
+                    n.children.sort(
+                        key=lambda s: s.get(*comparekey) or sort_if_none, reverse=reverse)
+        finally:
+            Node.checklevel = remember_checklevel
+
 
     # ********************************************************
     # *** utility functions **********************************
@@ -774,7 +759,7 @@ class Node(object):
                             return False
                     # all fields in mpath are correct; go to next level of mpath..
                     if mpaths[1:]:
-                        if not LEVEL in record_definition:
+                        if LEVEL not in record_definition:
                             return False
                         return _mpath_ok_with_grammar(record_definition[LEVEL], mpaths[1:])
                     # no more levels, all fields found

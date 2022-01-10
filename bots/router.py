@@ -51,7 +51,10 @@ class new(object):
         self.command = command
         # the idta of rundispatcher is rootidat of run
         self.minta4query = botslib._Transaction.processlist[-1]
+        self.minta4query_crash = None
         self.keep_track_if_outchannel_deferred = {}
+        self.userscript = None
+        self.scriptname = None
 
     def run(self):
         for route in self.routestorun:
@@ -72,8 +75,7 @@ class new(object):
         except botslib.BotsImportError:
             # routescript is not there; other errors like syntax errors are not catched
             self.userscript = self.scriptname = None
-        # the idta of route
-        self.minta4query_route = botslib._Transaction.processlist[-1]
+
         foundroute = False
         for row in botslib.query(
                 """SELECT idroute,
@@ -110,9 +112,9 @@ class new(object):
             self.keep_track_if_outchannel_deferred[routedict['tochannel']] = routedict['defer']
             botsglobal.logger.debug('Finished route %(idroute)s %(seq)s', routedict)
         if not foundroute:
-            botsglobal.logger.warning(
-                _('There is no (active) route "%(route)s".'), {'route': route}
-            )
+            message = _('There is no (active) route "%(route)s".')
+            botsglobal.logger.critical(message, {'route': route})
+            botslib.sendbotserrorreport(message, {'route': route})
 
     @botslib.log_session
     def routepart(self, routedict):
@@ -124,9 +126,6 @@ class new(object):
          - a route can do both incoming and outgoing
          - at several points functions from a routescript are called - if function is in routescript
         """
-        # the idta of routepart
-        self.minta4query_routepart = botslib._Transaction.processlist[-1]
-
         # if routescript has function 'main': communication.run 'main' (and do nothing else)
         if botslib.tryrunscript(self.userscript, self.scriptname, 'main', routedict=routedict):
             # so: if function ' main' : communication.run only the routescript, nothing else.
@@ -147,12 +146,15 @@ class new(object):
         # - incommunication
         # - assign attributes from route to incoming files
         # - preprocessing
+        #
+        # tricky is what should be picked up in each step.
+        # edi-files can be:
+        # - via inchannel
+        # - re-received
+        # - injected - out via web API, web API gives reponse that is in itself an inbound file (eg ordrsp)
+        rootidta = self.get_minta4query()
         if routedict['fromchannel']:
             # only done for edi files from this route-part, this inchannel
-            if routedict['command'] == 'rereceive':
-                rootidta = self.get_minta4query()
-            else:
-                rootidta = self.get_minta4query_routepart()
             botslib.tryrunscript(
                 self.userscript, self.scriptname, 'preincommunication', routedict=routedict
             )
@@ -189,7 +191,7 @@ class new(object):
                     preprocess.preprocess(
                         routedict=routedict,
                         function=preprocess.botsunzip,
-                        rootidta=self.get_minta4query_routepart(),
+                        rootidta=rootidta,
                         pass_non_zip=False,
                     )
                 elif routedict['zip_incoming'] == 2:
@@ -197,7 +199,7 @@ class new(object):
                     preprocess.preprocess(
                         routedict=routedict,
                         function=preprocess.botsunzip,
-                        rootidta=self.get_minta4query_routepart(),
+                        rootidta=rootidta,
                         pass_non_zip=True,
                     )
                 # run mailbag-module.
@@ -210,20 +212,16 @@ class new(object):
                     preprocess.preprocess(
                         routedict=routedict,
                         function=preprocess.mailbag,
-                        rootidta=self.get_minta4query_routepart(),
+                        rootidta=rootidta,
                         frommessagetype=routedict['frommessagetype'],
                     )
 
         # translate, merge, pass through: INFILE->MERGED
-        if int(routedict['translateind']) in [1, 3]:
+        if routedict['translateind'] in [1, 3]:
             # translate: for files in route
             botslib.tryrunscript(
                 self.userscript, self.scriptname, 'pretranslation', routedict=routedict
             )
-            if routedict['command'] in ['rereceive']:
-                rootidta = self.get_minta4query()
-            else:
-                rootidta = self.get_minta4query_route()
             transform.translate(
                 startstatus=FILEIN, endstatus=TRANSLATED, routedict=routedict, rootidta=rootidta
             )
@@ -236,7 +234,7 @@ class new(object):
                 startstatus=TRANSLATED,
                 endstatus=MERGED,
                 idroute=routedict['idroute'],
-                rootidta=self.get_minta4query_routepart(),
+                rootidta=rootidta,
             )
             botslib.tryrunscript(self.userscript, self.scriptname, 'postmerge', routedict=routedict)
         elif routedict['translateind'] == 2:
@@ -248,7 +246,7 @@ class new(object):
                     'status': FILEIN,
                     'statust': OK,
                     'idroute': routedict['idroute'],
-                    'rootidta': self.get_minta4query_route(),
+                    'rootidta': rootidta,
                 },
             )
         # NOTE: routedict['translateind'] == 0
@@ -286,35 +284,26 @@ class new(object):
                                    FROM partnergroup
                                    WHERE to_partner_id=%(topartner_tochannel_id)s )) """
             toset = {'status': FILEOUT, 'statust': OK, 'tochannel': routedict['tochannel']}
-            towhere['rootidta'] = self.get_minta4query_route()
+            towhere['rootidta'] = rootidta
             nr_of_outgoing_files_for_channel = botslib.addinfocore(
-                change=toset, where=towhere, wherestring=wherestring
-            )
+                change=toset, where=towhere, wherestring=wherestring)
 
             if nr_of_outgoing_files_for_channel:
                 # **set asked confirmation/acknowledgements
-                botslib.set_asked_confirmrules(routedict, rootidta=self.get_minta4query_routepart())
+                botslib.set_asked_confirmrules(routedict, rootidta=rootidta)
                 # **zip outgoing
                 # for files in this route-part for this out-channel
                 if routedict['zip_outgoing'] == 1:
                     preprocess.postprocess(
                         routedict=routedict,
                         function=preprocess.botszip,
-                        rootidta=self.get_minta4query_routepart(),
+                        rootidta=rootidta,
                     )
 
             # actual communication: run outgoing channel (if not deferred)
             # for all files in run that are for this channel
             # (including the deferred ones from other routes)
             if not routedict['defer']:
-                # determine range of idta to query:
-                # if channel was not deferred earlier in run:
-                # query only for route part else query for whole run
-                if self.keep_track_if_outchannel_deferred.get(routedict['tochannel'], False) \
-                        or routedict['command'] in ['resend', 'automaticretrycommunication']:
-                    rootidta = self.get_minta4query()
-                else:
-                    rootidta = self.get_minta4query_routepart()
                 if botslib.countoutfiles(idchannel=routedict['tochannel'], rootidta=rootidta):
                     botslib.tryrunscript(
                         self.userscript, self.scriptname, 'preoutcommunication', routedict=routedict
@@ -361,14 +350,6 @@ class new(object):
         """get the first idta for queries etc in whole run."""
         return self.minta4query
 
-    def get_minta4query_route(self):
-        """get the first idta for queries etc in route."""
-        return self.minta4query_route
-
-    def get_minta4query_routepart(self):
-        """get the first idta for queries etc in route-part."""
-        return self.minta4query_routepart
-
 
 class crashrecovery(new):
     """a crashed run is rerun."""
@@ -399,7 +380,7 @@ class crashrecovery(new):
             """DELETE FROM filereport WHERE idta>%(rootofcrashedrun)s""",
             {'rootofcrashedrun': rootofcrashedrun.idta},
         )
-        # delete ta's after ERROR and OK for crashed merges
+        # delete ta's for children of crashed merges (using child-relation)
         mergedidtatodelete = set()
         for row in botslib.query(
                 """SELECT child FROM ta
@@ -412,7 +393,7 @@ class crashrecovery(new):
         for idta in mergedidtatodelete:
             ta_object = botslib.OldTransaction(idta)
             ta_object.delete()
-        # delete ta's after ERROR and OK for other
+        # delete ta's after ERROR and OK for other (using parent-relation)
         for row in botslib.query(
                 """SELECT idta FROM ta
                     WHERE idta > %(rootofcrashedrun)s
@@ -432,26 +413,6 @@ class crashrecovery(new):
     def get_minta4query(self):
         """get the first idta for queries etc in whole run."""
         return self.minta4query_crash
-
-    def get_minta4query_route(self):
-        """find out where route was started.
-        If not started in crashed run, value for recovery run will be found.
-        """
-        for row in botslib.query(
-                """SELECT MIN(idta) as route_idta
-                    FROM ta
-                    WHERE idta > %(rootidta_of_current_run)s
-                    AND script = %(rootidta_of_current_run)s
-                    AND idroute = %(idroute)s """,
-                {
-                    'rootidta_of_current_run': self.get_minta4query(),
-                    'idroute': botslib.getrouteid()
-                }):
-            return row[str('route_idta')]
-
-    def get_minta4query_routepart(self):
-        """as seq is not logged, use start-point for whole route."""
-        return self.get_minta4query_route()
 
 
 class automaticretrycommunication(new):
@@ -552,11 +513,13 @@ class resend(new):
             else:
                 # inject; status is DONE so this ta is not used further
                 ta_externin = ta_resend.copyta(status=EXTERNIN, statust=DONE)
+
             # reinjected file is ready as new input
             ta_externin.copyta(
                 status=FILEOUT, statust=OK, numberofresends=row[str('numberofresends')]
             )
 
+        # return: indication if files have been send.
         if do_retransmit:
             return super(resend, self).run()
         # no run
@@ -576,24 +539,34 @@ class rereceive(new):
                     FROM filereport
                     WHERE retransmit = %(retransmit)s """,
                 {'retransmit': 1}):
+            # True is at least one file needs to be received
             do_retransmit = True
+            # reset the 'rereceive' indication in db.filereport
             botslib.changeq(
                 """UPDATE filereport
                     SET retransmit = %(retransmit)s
                     WHERE idta = %(idta)s """,
                 {'idta': row[str('idta')], 'retransmit': 0},
             )
+            # reinject transaction
+            # how does this work?
+            # an edi-file comes in bots with status EXTERNIN (with org filename but no stored file) -> FILEIN (with stored file)
+            # note that filereport has same idta as the EXTERNIN.
+            # copy ta.EXTERNIN
+            # copy ta.FILEIN, parent is copied ta.EXTERNIN
+            # so in a rereceive: run routes/routeparts as usual - but no real incommunication.
+            # and as ta.EXTERNIN and ta.FILEIN are already there (re-injected), these are picked up and processed.
+            ta_org_EXTERNIN = botslib.OldTransaction(row['idta'])
+            ta_new_EXTERNIN = ta_org_EXTERNIN.copyta(status=EXTERNIN, statust=DONE, parent=0)
             for row2 in botslib.query(
-                    """SELECT idta
-                        FROM ta
-                        WHERE parent = %(parent)s """,
+                    """SELECT idta FROM ta WHERE parent = %(parent)s """,
                     {'parent': row[str('idta')]}):
-                ta_rereceive = botslib.OldTransaction(row2[str('idta')])
-                # inject; status is DONE so this ta is not used further
-                ta_externin = ta_rereceive.copyta(status=EXTERNIN, statust=DONE, parent=0)
-                # reinjected file is ready as new input
-                ta_externin.copyta(status=FILEIN, statust=OK)
+                ta_org_FILEIN = botslib.OldTransaction(row2['idta'])
+                # ta_new_FILEIN
+                ta_org_FILEIN.copyta(status=FILEIN, statust=OK, parent=ta_new_EXTERNIN.idta)
+                break
 
+        # return: indication if files have been rereceived.
         if do_retransmit:
             return super(rereceive, self).run()
         # no run

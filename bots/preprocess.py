@@ -39,6 +39,7 @@ def preprocess(routedict, function, status=FILEIN, rootidta=None, **kwargs):
                AND statust=%(statust)s
                AND idroute=%(idroute)s
                AND fromchannel=%(fromchannel)s
+               ORDER BY idta
             """,
             {
                 'status': status,
@@ -79,7 +80,7 @@ def postprocess(routedict, function, status=FILEOUT, rootidta=None, **kwargs):
     postprocess is called right before the out-communicatiation
     """
     if rootidta is None:
-        rootidta = botsglobal.currentrun.get_minta4query_routepart()
+        rootidta = botsglobal.currentrun.get_minta4query()
     nr_files = 0
     for row in botslib.query(
             """SELECT idta,filename
@@ -89,6 +90,7 @@ def postprocess(routedict, function, status=FILEOUT, rootidta=None, **kwargs):
                AND statust=%(statust)s
                AND idroute=%(idroute)s
                AND tochannel=%(tochannel)s
+               ORDER BY idta
             """,
             {
                 'status': status,
@@ -212,14 +214,15 @@ def mailbag(ta_from, endstatus, frommessagetype, **kwargs):
             headpos = startpos + found.start('x12')
             # determine field_sep and record_sep
             count = 0
-            for char in edifile[headpos : headpos + 120]:
+            for char in edifile[headpos:headpos + 120]:
                 # search first 120 characters to determine separators
                 if char in '\r\n' and count != 105:
                     continue
                 count += 1
                 if count == 4:
                     field_sep = char
-                elif count in [7, 18, 21, 32, 35, 51, 54, 70]:  # extra checks for fixed ISA.
+                elif count in [7, 18, 21, 32, 35, 51, 54, 70]:
+                    # extra checks for fixed ISA.
                     if char != field_sep:
                         raise botslib.InMessageError(
                             _(

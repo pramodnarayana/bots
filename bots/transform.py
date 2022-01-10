@@ -3,6 +3,7 @@ from __future__ import unicode_literals
 
 import collections
 import copy
+import json as simplejson
 import os
 import sys
 import unicodedata
@@ -67,7 +68,8 @@ def translate(startstatus, endstatus, routedict, rootidta):
                 WHERE idta>%(rootidta)s
                 AND status=%(status)s
                 AND statust=%(statust)s
-                AND idroute=%(idroute)s""",
+                AND idroute=%(idroute)s
+                ORDER BY idta """,
             {
                 'status': startstatus,
                 'statust': OK,
@@ -133,7 +135,7 @@ def _translate_one_file(row, routedict, endstatus, userscript, scriptname):
         if int(routedict['translateind']) == 3:
             # parse & passthrough; file is parsed, partners are known, no mapping, does confirm.
             # partners should be queried from ISA level!
-            raise botslib.GotoException('dummy')
+            raise botslib.ParsePassthroughException('')
         # edifile.ta_info contains info: QUERIES, charset etc
         for inn_splitup in edifile.nextmessage():
             # for each message in parsed edifile
@@ -196,9 +198,13 @@ def _translate_one_file(row, routedict, endstatus, userscript, scriptname):
                         editype=toeditype,
                         messagetype=tomessagetype,
                         filename=filename_translated,
+                        frompartner=inn_splitup.ta_info.get('frompartner'),
+                        topartner=inn_splitup.ta_info.get('topartner'),
+                        testindicator=inn_splitup.ta_info.get('testindicator'),
                         reference=unique('messagecounter'),
                         statust=OK,
                         divtext=tscript,
+                        alt=inn_splitup.ta_info['alt'],
                     )
 
                     # run mapping script************************
@@ -219,6 +225,7 @@ def _translate_one_file(row, routedict, endstatus, userscript, scriptname):
                     )
                     # needed to check for infinite loop
                     alt_from_previous_run = inn_splitup.ta_info['alt']
+                    # both inn.ta_info and out.ta_info can be written in mapping script.
                     doalttranslation = botslib.runscript(
                         translationscript,
                         scriptfilename,
@@ -230,19 +237,18 @@ def _translate_one_file(row, routedict, endstatus, userscript, scriptname):
                         _('Mappingscript "%(tscript)s" finished.'), {'tscript': tscript}
                     )
 
-                    # out_translated does not contain values from ta......# 20140516: disable this.
-                    # suspected since long it does not acutally do soemthing. tested this.
-                    # ~ if 'topartner' not in out_translated.ta_info:
-                    # ~ out_translated.ta_info['topartner'] = inn_splitup.ta_info['topartner']
-
+                    # reference is indexed (in ta)
                     # manipulate botskey after mapping script:
                     if 'botskey' in inn_splitup.ta_info:
                         inn_splitup.ta_info['reference'] = inn_splitup.ta_info['botskey']
                     if 'botskey' in out_translated.ta_info:
                         out_translated.ta_info['reference'] = out_translated.ta_info['botskey']
 
-                    # check the value received from the mappingscript to determine what to do in
-                    # this while-loop. Handling of chained trasnlations.
+                    # now out.ta_info is updated with information from grammar
+                    # (incl partner-dependent information) and written.
+
+                    # check the value received from the mappingscript
+                    # to determine what to do in this while-loop. Handling of chained trasnlations.
                     if doalttranslation is None:
                         # translation(s) are done; handle out-message
                         handle_out_message(out_translated, ta_translated)
@@ -251,14 +257,6 @@ def _translate_one_file(row, routedict, endstatus, userscript, scriptname):
                     if isinstance(doalttranslation, dict):
                         # some extended cases; a dict is returned that contains 'instructions'
                         # for some type of chained translations
-                        if 'type' not in doalttranslation or 'alt' not in doalttranslation:
-                            raise botslib.BotsError(
-                                _(
-                                    'Mappingscript returned "%(alt)s".'
-                                    ' This dict should not have "type" and "alt".'
-                                ),
-                                {'alt': doalttranslation},
-                            )
                         if alt_from_previous_run == doalttranslation['alt']:
                             number_of_loops_with_same_alt += 1
                         else:
@@ -274,10 +272,8 @@ def _translate_one_file(row, routedict, endstatus, userscript, scriptname):
                             inn_splitup = out_translated
                             # get the alt-value for the next chained translation
                             inn_splitup.ta_info['alt'] = doalttranslation['alt']
-                            if not 'frompartner' in inn_splitup.ta_info:
-                                inn_splitup.ta_info['frompartner'] = ''
-                            if not 'topartner' in inn_splitup.ta_info:
-                                inn_splitup.ta_info['topartner'] = ''
+                            inn_splitup.ta_info.setdefault('frompartner', '')
+                            inn_splitup.ta_info.setdefault('topartner', '')
                             inn_splitup.ta_info.pop('statust')
                         elif doalttranslation['type'] == 'no_check_on_infinite_loop':
                             # do chained translation: allow many loops wit hsame alt-value.
@@ -316,12 +312,19 @@ def _translate_one_file(row, routedict, endstatus, userscript, scriptname):
                 # end of while-loop ***************************************************************
 
             # exceptions file_out-level: exception in mappingscript or writing of out-file
-            except:
+            except (botslib.ParsePassthroughException, botslib.KillWholeFileException):
+                # handle on file level (not here, on message level)
+                raise
+
+            except Exception as exc:
                 # two ways to handle errors in mapping script or in writing outgoing message:
-                # 1. do process other messages in file/interchange (default in bots 3.*)
-                # 2. one error in file/interchange->drop all results (as in bots 2.*)
-                if inn_splitup.ta_info.get('no_results_if_any_error_in_translation_edifile', False):
-                    raise
+                # 1. continue processing other messages in file/interchange (default in bots 3.*)
+                # 2. one error in file/interchange->drop all results (default in bots 2.*)
+                # options to force 2 (one error -> drop whole file):
+                # 1. in mappin: raise KillWholeFileException
+                # 2. in grammar-syntax of incoming file: 'KillWholeFile' = True
+                if inn_splitup.ta_info.get('KillWholeFile', False):
+                    raise botslib.KillWholeFileException(exc)
                 txt = botslib.txtexc()
                 # update db. inn_splitup.ta_info could be changed by mappingscript. Is this useful?
                 ta_splitup.update(statust=ERROR, errortext=txt, **inn_splitup.ta_info)
@@ -331,14 +334,16 @@ def _translate_one_file(row, routedict, endstatus, userscript, scriptname):
                 ta_splitup.update(statust=DONE, **inn_splitup.ta_info)
 
     # exceptions file_in-level
-    except botslib.GotoException:
+    except botslib.ParsePassthroughException:
         # edi-file is OK, file is passed-through after parsing.
+        ta_parsed.deletechildren()
         # update with info from eg queries
         ta_parsed.update(statust=DONE, filesize=row['filesize'], **edifile.ta_info)
         # original file goes straight to MERGED
         ta_parsed.copyta(status=MERGED, statust=OK)
         edifile.handleconfirm(ta_fromfile, routedict, error=False)
-        botsglobal.logger.debug(_('Parse & passthrough for input file "%(filename)s".'), row)
+        botsglobal.logger.error(_('Parse & passthrough for input file "%(filename)s".'), row)
+
     except botslib.FileTooLargeError as exc:
         ta_parsed.update(statust=ERROR, errortext=unicode(exc))
         ta_parsed.deletechildren()
@@ -346,6 +351,7 @@ def _translate_one_file(row, routedict, endstatus, userscript, scriptname):
             'Error in translating input file "%(filename)s":\n%(exc)s',
             {'filename': row['filename'], 'exc': exc},
         )
+
     except:
         txt = botslib.txtexc()
         ta_parsed.update(statust=ERROR, errortext=txt, **edifile.ta_info)
@@ -355,10 +361,12 @@ def _translate_one_file(row, routedict, endstatus, userscript, scriptname):
             'Error in translating input file "%(filename)s":\n%(exc)s',
             {'filename': row['filename'], 'exc': txt},
         )
+
     else:
         edifile.handleconfirm(ta_fromfile, routedict, error=False)
         ta_parsed.update(statust=DONE, filesize=row['filesize'], **edifile.ta_info)
         botsglobal.logger.debug(_('Translated input file "%(filename)s".'), row)
+
     finally:
         ta_fromfile.update(statust=DONE)
 
@@ -372,16 +380,26 @@ def handle_out_message(out_translated, ta_translated):
         out_translated.ta_info['filename'] = ''
         out_translated.ta_info['status'] = DISCARD
     else:
+        copy_ta_info = out_translated.ta_info.copy()
         botsglobal.logger.debug(
             _('Start writing output file editype "%(editype)s" messagetype "%(messagetype)s".'),
             out_translated.ta_info,
         )
+        # values set here bij mapping (out.ta_info) are overwritten by values in grammars.
+        # bots3.3: option to set value in mapping
+        # Fixing now: make copy, overwrite over grammar values are read/updated
         # write result of translation.
         out_translated.writeall()
+        out_translated.ta_info.update(copy_ta_info)
         # get filesize
         out_translated.ta_info['filesize'] = os.path.getsize(
             botslib.abspathdata(out_translated.ta_info['filename'])
         )
+        info_from_mapping = {
+            'envelope_content': out_translated.envelope_content,
+            'syntax': out_translated.syntax
+        }
+        out_translated.ta_info['rsrv5'] = simplejson.dumps(info_from_mapping, ensure_ascii=False)
     # update outmessage transaction with ta_info; statust = OK
     ta_translated.update(**out_translated.ta_info)
 
@@ -583,7 +601,9 @@ def addeancheckdigit(ean):
 # *** div utily functions for mappings
 # *********************************************************************
 def unique(domein, updatewith=None):
-    """generate unique number per domain. uses db to keep track of last generated number."""
+    """generate unique number per domain.
+       uses db to keep track of last generated number.
+    """
     return unicode(botslib.unique(domein, updatewith))
 
 
@@ -757,4 +777,4 @@ def chunk(sequence, size):
     """
     if sequence:
         for pos in range(0, len(sequence), size):
-            yield sequence[pos : pos + size]
+            yield sequence[pos:pos + size]

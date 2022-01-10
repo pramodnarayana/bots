@@ -43,11 +43,14 @@ class Message(object):
         self.messagetypetxt = ''  # used in reporting errors.
         self.messagecount = 0  # count messages in edi file; used in reporting errors.
         self.root = None  # Add lwx 20190917
+        self.defmessage = None
+        self.syntax = {}
 
     def add2errorlist(self, errortxt):
         """Handle non-fatal parse errors"""
         # UNITTEST_CORRECTION
         # raise botslib.MessageError('For unit format test')
+        # if more than max_number_errors: stop adding new errors to list.
         if len(self.errorlist) < botsglobal.ini.getint('settings', 'max_number_errors', 10):
             self.errorlist.append(self.messagetypetxt + errortxt)
         elif len(self.errorlist) == botsglobal.ini.getint('settings', 'max_number_errors', 10):
@@ -57,9 +60,6 @@ class Message(object):
                     % {'max_number_errors': len(self.errorlist)}
                 )
             )
-        else:
-            # more than max_number_errors: stop adding new errors to list.
-            pass
 
     def checkforerrorlist(self):
         """examine the message-object for errors"""
@@ -73,16 +73,6 @@ class Message(object):
         when edi-file is not correct, (try to) get info about eg partnerID's in message
         method is specified in subclasses.
         """
-
-    def messagegrammarread(self, typeofgrammarfile):
-        """read grammar for a message/envelope."""
-        # read grammar for message.
-        self.defmessage = grammar.grammarread(
-            self.ta_info['editype'], self.ta_info['messagetype'], typeofgrammarfile
-        )
-        # write values from grammar syntax to self.ta_info
-        # unless these values are already set (eg by mappingscript)
-        botslib.updateunlessset(self.ta_info, self.defmessage.syntax)
 
     @staticmethod
     def display(lex_records):
@@ -127,10 +117,31 @@ class Message(object):
             return
         if node_instance.record:
             # root record contains information; so one message
+            count = 1
             self._checkonemessage(node_instance, defmessage, subtranslation)
         else:
+            count = 0
             for childnode in node_instance.children:
+                count += 1
                 self._checkonemessage(childnode, defmessage, subtranslation)
+        if count < defmessage.structure[0][MIN]:
+            self.add2errorlist(
+                _(
+                    '[S03] Root record "%(mpath)s" occurs %(count)d times, min is %(mincount)d.\n'
+                ) % {
+                    'mpath': defmessage.structure[0][ID],
+                    'count': count,
+                    'mincount': defmessage.structure[0][MIN]
+                })
+        if count > defmessage.structure[0][MAX]:
+            self.add2errorlist(
+                _(
+                    '[S04] Root record "%(mpath)s" occurs %(count)d times, max is %(maxcount)d.\n'
+                ) % {
+                    'mpath': defmessage.structure[0][ID],
+                    'count': count,
+                    'maxcount': defmessage.structure[0][MAX]
+                })
 
     def _checkonemessage(self, node_instance, defmessage, subtranslation):
         structure = defmessage.structure
@@ -451,7 +462,6 @@ class Message(object):
                         )
                 else:  # if repeating composite: list of dicts
                     valuelist = noderecord.get(field_definition[ID])
-                    # ~ print('valuelist',valuelist)
                     # empty lists are catched in node.put()
                     if valuelist is None:
                         if field_definition[MANDATORY]:

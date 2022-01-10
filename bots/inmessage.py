@@ -1,6 +1,7 @@
 """Reading/lexing/parsing/splitting an edifile."""
 from __future__ import unicode_literals, print_function
 
+import codecs
 import json as simplejson
 import sys
 import time
@@ -107,7 +108,17 @@ class Inmessage(message.Message):
 
     def __init__(self, ta_info):
         super(Inmessage, self).__init__(ta_info)
-        self.lex_records = []  # init list of lex_records
+        # init list of lex_records
+        self.lex_records = []
+        # count chars in edi file. used in _lex,
+        # plus for EDIFACT set in _sniff (as UNA is not lexed)
+        # self.countpos = 0
+
+    def messagegrammarread(self, typeofgrammarfile):
+        """read grammar for a message/envelope."""
+        self.defmessage = grammar.grammarread(
+            self.ta_info['editype'], self.ta_info['messagetype'], typeofgrammarfile)
+        botslib.updateunlessset(self.ta_info, self.defmessage.syntax)
 
     def initfromfile(self):
         """Initialisation from a edi file."""
@@ -127,6 +138,7 @@ class Inmessage(message.Message):
             preprocess_lex(lex=self.lex_records, ta_info=self.ta_info)
         if hasattr(self, 'rawinput'):
             del self.rawinput
+        self.set_syntax_used()
         # **breaking parser errors
         # make root Node None.
         self.root = node.Node()
@@ -248,8 +260,8 @@ class Inmessage(message.Message):
             if self.ta_info['lengthnumericbare']:
                 chars_not_counted = '-+' + self.ta_info['decimaal']
                 length = 0
-                for c in value:
-                    if c not in chars_not_counted:
+                for char in value:
+                    if char not in chars_not_counted:
                         length += 1
             else:
                 length = len(value)
@@ -504,6 +516,7 @@ class Inmessage(message.Message):
                         self.__class__.__name__, messagetype, typeofgrammarfile='grammars'
                     )
                 except botslib.BotsImportError:
+                    # could not find grammar via normal method. try if there is a user exit to find grammar.
                     raisenovalidmapping_error = True
                     if hasattr(self.defmessage.module, 'getmessagetype'):
                         messagetype2 = botslib.runscript(
@@ -531,6 +544,7 @@ class Inmessage(message.Message):
                             ),
                             {'editype': self.__class__.__name__, 'messagetype': messagetype},
                         )
+                # grammar is read.
                 self.messagecount += 1
                 self.messagetypetxt = _(
                     'Message nr %(count)s, type %(type)s, '
@@ -618,13 +632,13 @@ class Inmessage(message.Message):
                 ta_info['message_number'] = count
                 # give mappingscript access to envelope
                 ta_info['bots_accessenvelope'] = self.root
-                yield self._initmessagefromnode(eachmessage[-1], ta_info, eachmessage[:-1])
+                yield self._initmessagefromnode(
+                    eachmessage[-1], ta_info, self.syntax, eachmessage[:-1])
             if self.defmessage.nextmessage2 is not None:
                 # edifact uses nextmessage2 for UNB-UNG
                 # first: count number of messages
                 self.ta_info['total_number_of_messages'] = self.getcountoccurrences(
-                    *self.defmessage.nextmessage2
-                )
+                    *self.defmessage.nextmessage2)
                 # yield the messages, using nextmessage2
                 self.root.processqueries({}, len(self.defmessage.nextmessage2))
                 count = 0
@@ -636,7 +650,8 @@ class Inmessage(message.Message):
                     ta_info['message_number'] = count
                     # give mappingscript access to envelope
                     ta_info['bots_accessenvelope'] = self.root
-                    yield self._initmessagefromnode(eachmessage[-1], ta_info, eachmessage[:-1])
+                    yield self._initmessagefromnode(
+                        eachmessage[-1], ta_info, self.syntax, eachmessage[:-1])
         elif self.defmessage.nextmessageblock is not None:
             # for csv/fixed: nextmessageblock indicates which field(s) determines a message
             # --> as long as the field(s) has same value, it is the same message
@@ -646,7 +661,7 @@ class Inmessage(message.Message):
             for line in self.root.children:
                 kriterium = line.enhancedget(self.defmessage.nextmessageblock)
                 if not count:
-                    count += 1
+                    count = 1
                     oldkriterium = kriterium
                 elif kriterium != oldkriterium:
                     count += 1
@@ -658,7 +673,7 @@ class Inmessage(message.Message):
             for line in self.root.children:
                 kriterium = line.enhancedget(self.defmessage.nextmessageblock)
                 if not count:
-                    count += 1
+                    count = 1
                     oldkriterium = kriterium
                     # make new empty root node.
                     newroot = node.Node()
@@ -669,7 +684,7 @@ class Inmessage(message.Message):
                     # update ta_info with information (from previous line) 20100905
                     ta_info.update(oldline.queries)
                     ta_info['message_number'] = count
-                    yield self._initmessagefromnode(newroot, ta_info)
+                    yield self._initmessagefromnode(newroot, ta_info, self.syntax)
                     # make new empty root node.
                     newroot = node.Node()
                 newroot.append(line)
@@ -681,7 +696,9 @@ class Inmessage(message.Message):
                 # update ta_info with information (from last line) 20100904
                 ta_info.update(line.queries)
                 ta_info['message_number'] = count
-                yield self._initmessagefromnode(newroot, ta_info)
+                # give mappingscript access to envelope
+                ta_info['bots_accessenvelope'] = self.root
+                yield self._initmessagefromnode(newroot, ta_info, self.syntax)
         else:
             # no split up is indicated in grammar.
             # Normally you really would...
@@ -693,7 +710,7 @@ class Inmessage(message.Message):
                 ta_info['message_number'] = 1
                 # give mappingscript access to envelop
                 ta_info['bots_accessenvelope'] = self.root
-                yield self._initmessagefromnode(self.root, ta_info)
+                yield self._initmessagefromnode(self.root, ta_info, self.syntax)
             else:
                 # pass nodes under root one by one
                 # first: count number of messages
@@ -708,27 +725,31 @@ class Inmessage(message.Message):
                     ta_info['message_number'] = count
                     # give mappingscript access to envelope
                     ta_info['bots_accessenvelope'] = self.root
-                    yield self._initmessagefromnode(child, ta_info)
-
-    @classmethod
-    def _initmessagefromnode(cls, inode, ta_info, envelope=None):
-        """
-        initialize a inmessage-object from node in tree.
-        used in nextmessage.
-        """
-        messagefromnode = cls(ta_info)
-        messagefromnode.root = inode
-        messagefromnode.envelope = envelope
-        return messagefromnode
+                    yield self._initmessagefromnode(child, ta_info, self.syntax)
 
     def _canonicaltree(self, node_instance, structure):
         """
-        For nodes: check min and max occurence
-        sort the records conform grammar.
+        call the _canonicaltree for Message (check min/max, sort)
+           do the QUERIES in the grammar structure.
         """
         super(Inmessage, self)._canonicaltree(node_instance, structure)
         if QUERIES in structure:
             node_instance.get_queries_from_edi(structure)
+
+    @classmethod
+    def _initmessagefromnode(cls, inode, ta_info, syntax, envelope_content=None):
+        """
+        initialize a inmessage-object from node in tree.
+        used in nextmessage.
+
+        envelope data of incoming. list of dicts. example:
+        [{'0020': 'UNB_ID', 'S003.0007': '14', 'S002.0007': '14', 'S002.0004': 'PARTNER1', 'S004.0017': '050824', 'BOTSIDnr': '1', 'S003.0010': 'PARTNER2', 'S001.0002': '3', 'S001.0001': 'UNOA', 'BOTSID': 'UNB', 'S004.0019': '1727'}]
+        """
+        messagefromnode = cls(ta_info)
+        messagefromnode.root = inode
+        messagefromnode.syntax = syntax
+        messagefromnode.envelope_content = envelope_content
+        return messagefromnode
 
 
 class fixed(Inmessage):
@@ -785,7 +806,7 @@ class fixed(Inmessage):
                 _('Characterset problem in file. At/after line %(line)s: "%(content)s"'),
                 {'line': rep_linenr, 'content': content},
             )
-            _exception.__cause__ = None
+            # _exception.__cause__ = None
             raise _exception
 
     def _parsefields(self, lex_record, record_definition):
@@ -1014,39 +1035,25 @@ class var(Inmessage):
         lexes file with variable records to list of lex_records,
         fields and subfields (build self.lex_records).
         """
-        record_sep = self.ta_info['record_sep']
-        # 1 indicates: lexing in record, 0 is lexing 'between records'.
-        mode_inrecord = 0
-        # for tradacoms; field_sep and record_tag_sep have same function.
-        field_sep = self.ta_info['field_sep'] + self.ta_info['record_tag_sep']
-        sfield_sep = self.ta_info['sfield_sep']
-        rep_sep = self.ta_info['reserve']
-        allow_spaces_between_records = self.ta_info.get('allow_spaces_between_records', True)
-        # 1: subfield, 0: not a subfield, 2:repeat
-        sfield = 0
-        # typical fo csv. example with quote_char ":  ,"1523",TEXT,"123",
-        quote_char = self.ta_info['quote_char']
-        # 0=not in quote, 1=in quote
-        mode_quote = 0
-        mode_2quote = 0
-        # status within mode_quote. 0=just another char within quote,
-        # 1=met 2nd quote char; might be end of quote OR escaping of another quote-char.
-
-        # char after escape-char is not interpreted as separator
-        escape = self.ta_info['escape']
-        # 0=not escaping, 1=escaping
-        mode_escape = 0
-        # chars to ignore/skip/discard.
-        # eg edifact: if wrapped to 80pos lines and <CR/LF> at end of segment
-        skip_char = self.ta_info['skip_char']
-
-        # gather the content of a record
-        lex_record = []
-        value = ''  # gather the content of (sub)field; the current token
-        valueline = 1  # record line of token
-        valuepos = 1  # record position of token in line
-        countline = 1  # count number of lines; start with 1
-        countpos = 0  # count position/number of chars within line
+        record_sep  = self.ta_info['record_sep']
+        mode_inrecord = 0  # 1 indicates: lexing in record, 0 is lexing 'between records'.
+        field_sep   = self.ta_info['field_sep'] + self.ta_info['record_tag_sep']  # for tradacoms; field_sep and record_tag_sep have same function.
+        sfield_sep  = self.ta_info['sfield_sep']
+        rep_sep     = self.ta_info['reserve']
+        strict_syntax_check = self.ta_info.get('strict_syntax_check', False)
+        sfield      = 0    # 1: subfield, 0: not a subfield, 2:repeat
+        quote_char  = self.ta_info['quote_char']  #typical fo csv. example with quote_char ":  ,"1523",TEXT,"123",
+        mode_quote  = 0    # 0=not in quote, 1=in quote
+        mode_2quote = 0    # status within mode_quote. 0=just another char within quote, 1=met 2nd quote char; might be end of quote OR escaping of another quote-char.
+        escape      = self.ta_info['escape']  # char after escape-char is not interpreted as separator
+        mode_escape = 0    # 0=not escaping, 1=escaping
+        skip_char   = self.ta_info['skip_char']   # chars to ignore/skip/discard. eg edifact: if wrapped to 80pos lines and <CR/LF> at end of segment
+        lex_record  = []   # gather the content of a record
+        value       = ''   # gather the content of (sub)field; the current token
+        valueline   = 1    # record line of token
+        valuepos    = 1    # record position of token in line
+        countline   = 1    # count number of lines; start with 1
+        countpos    = 0    # count position/number of chars within line
         sep = field_sep + sfield_sep + record_sep + escape + rep_sep
 
         for char in self.rawinput:
@@ -1094,18 +1101,12 @@ class var(Inmessage):
                 # get here after record-separator is found. we are 'between' records.
                 # some special handling for whtiespace characters; for other chars: go on lexing
                 if char.isspace():
-                    # whitespace = ' \t\n\r\v\f'
-                    if allow_spaces_between_records:
-                        # by default True; False for strict handling of x12/edifact
-                        # exception for tab-delimited csv files. If first field is not filled:
-                        # first TAB is ignored, which is not OK. Patch this:
-                        if char in field_sep and isinstance(self, csv):
-                            # do not ignore TAB -> go on lexing
-                            pass
-                        else:
-                            # ignore whitespace character; continue for-loop with next character
-                            continue
-                    else:
+                    # whitespace = ' \t\n\r\v\f'....note that CRLF might be in skip_char
+                    if char in field_sep and isinstance(self, csv):
+                        # exception for tab-delimited csv/excel files: if first field is not filled: first TAB is significant!
+                        # just go on lexing
+                        pass
+                    elif strict_syntax_check:
                         # for strict checks: no spaces between records
                         raise botslib.InMessageError(
                             _(
@@ -1114,6 +1115,9 @@ class var(Inmessage):
                             ),
                             {'countline': countline, 'countpos': countpos},
                         )
+                    else:
+                        # ignore whitespace character; continue for-loop with next character
+                        continue
                 # not whitespace - a new record has started
                 mode_inrecord = 1
             if mode_escape:
@@ -1153,6 +1157,12 @@ class var(Inmessage):
                 sfield = 1  # new token is sub-field
                 continue
             if char in record_sep:  # end of record
+                if strict_syntax_check and not lex_record:
+                    # check for 'double' record seperator.
+                    raise botslib.InMessageError(
+                        _('[A69]: Found double record seperator. Line %(countline)s,'
+                          ' position %(pos)s, position %(countpos)s.'),
+                        {'countline': countline, 'countpos': countpos})
                 # write current value to lex_record
                 lex_record.append(
                     {VALUE: value, SFIELD: sfield, LIN: valueline, POS: valuepos}
@@ -1369,17 +1379,18 @@ class var(Inmessage):
         """check if separators are 'reasonable':"""
         # test uniqueness
         if len(separatorstring) != len(set(separatorstring)):
-            raise Exception(_('[A64]: Separator problem in edi file: overlapping separators.'))
+            raise botslib.InMessageError(
+                _('[A64]: Separator problem in edi file: same separator is used twice.'))
         # test if a space
         if ' ' in separatorstring:
-            raise Exception(
-                _('[A65]: Separator problem in edi file: space is used as an separator.')
+            raise botslib.InMessageError(
+                _('[A65]: Separator problem in edi file: space is used as separator.')
             )
         # check if separators are alfanumeric
         for sep in separatorstring:
             if sep.isalnum():
-                raise Exception(
-                    _('[A66]: Separator problem in edi file: found alfanumeric separator.')
+                raise botslib.InMessageError(
+                    _('[A66]: Separator problem in edi file: separator is alfanumeric.')
                 )
 
 
@@ -1391,16 +1402,29 @@ class csv(var):
         if self.ta_info['skip_firstline']:
             # if it is an integer, skip that many lines
             # if True, skip just the first line
-            if isinstance(self.ta_info['skip_firstline'], int):
-                del self.lex_records[0 : self.ta_info['skip_firstline']]
-            else:
+            if isinstance(self.ta_info['skip_firstline'], bool):
                 del self.lex_records[0]
-        if self.ta_info['noBOTSID']:
-            # if read records contain no BOTSID: add it
-            # add the recordname as BOTSID
-            botsid = self.defmessage.structure[0][ID]
-            for lex_record in self.lex_records:
-                lex_record[0:0] = [{VALUE: botsid, POS: 0, LIN: lex_record[0][LIN], SFIELD: False}]
+            else:
+                del self.lex_records[0:self.ta_info['skip_firstline']]
+
+        noBOTSID = self.ta_info['noBOTSID']
+        if noBOTSID:
+            # if integer, swap fields in record
+            # if True, add BOTSID to record
+            if isinstance(noBOTSID, bool):
+                # add the recordname as BOTSID
+                botsid = self.defmessage.structure[0][ID]
+                for lex_record in self.lex_records:
+                    lex_record[0:0] = [
+                        {VALUE: botsid, POS: 0, LIN: lex_record[0][LIN], SFIELD: False}]
+            else:
+                for lex_record in self.lex_records:
+                    botsid_record = lex_record.pop(noBOTSID)
+                    lex_record[0:0] = [botsid_record]
+
+    def set_syntax_used(self):
+        for key in ['record_sep', 'field_sep', 'quote_char', 'escape']:
+            self.syntax[key] = self.ta_info[key]
 
 
 class excel(csv):
@@ -1426,10 +1450,8 @@ class excel(csv):
         self.messagegrammarread(typeofgrammarfile='grammars')
         # always use charset of edi file.
         self.ta_info['charset'] = self.defmessage.syntax['charset']
-        if self.ta_info['escape']:
-            doublequote = False
-        else:
-            doublequote = True
+
+        doublequote = not bool(self.ta_info['escape'])
 
         botsglobal.logger.debug('Read edi file "%(filename)s".', self.ta_info)
         # xlrd reads excel file; python's csv modules write this to file-like StringIO (as utf-8);
@@ -1553,13 +1575,17 @@ class edifact(var):
         Bots assumes: UNA-string contains NO extra CR/LF. (would be absurd; combination of:
         multiple UNA in file & using 'blocked' edifact.)
         """
+        # check for BOM. BOM should not be there. But if it is, gave very confusing error.
+        if self.rawinput.startswith(codecs.BOM_UTF8):
+            raise botslib.InMessageError(_('[A68]: Edifact file starts with BOM.'))
+        # read first 100 bytes to do sniffing....
         rawinput = self.rawinput[0:99].decode('iso-8859-1')
-        # **************find first non-whitespace character
+        # find first non-whitespace character
         rawinput = rawinput.lstrip()
-        # **************check if UNA
+        # check if UNA
         if rawinput.startswith('UNA'):
             has_una_string = True
-            # read UNA; set syntax parameters from UNA
+            # read UNA; set syntax parameters
             count = 3
             try:
                 for field in [
@@ -1573,43 +1599,40 @@ class edifact(var):
                     self.ta_info[field] = rawinput[count]
                     count += 1
             except IndexError:
-                # plus some border cases; not possible if mailbag is used.
-                raise botslib.InMessageError(_('[A53]: Edifact file contains only whitespace.'))
+                # if file starts with <whitespace>'UNA' than has less than 6 characters?
+                raise botslib.InMessageError(_('[A53]: Edifact file contains "UNA" and than garbage.'))
             # option extra check: separators etc are never in [0-9-a-zA-Z].
             # UNA-string is done; loop until next not-space char
             rawinput = rawinput[count:].lstrip()
         else:
             has_una_string = False
-
-        # **************expect UNB
-        # loop over rawinput to extract segmenttag, used separators, etc.
-        count2 = 0
-        found_tag = ''
+        # *****check if there is UNB
+        if not rawinput.startswith('UNB'):
+            # also: UNA too short. not possible if mailbag is used.
+            raise botslib.InMessageError(
+                _('[A54]: Found no "UNB" at the start of edifact file. Probably not be edifact.'))
+        # *****get separators, charset, version.
+        # as there is an UNB
+        count = 0
         found_charset = ''
         for char in rawinput:
             if char in self.ta_info['skip_char']:
                 continue
-            if count2 <= 2:
-                found_tag += char
-            elif count2 == 3:
-                found_field_sep = char
-                if found_tag != 'UNB':
-                    # also: UNA too short. not possible if mailbag is used.
-                    raise botslib.InMessageError(
-                        _('[A54]: Found no "UNB" at the start of edifact file.')
-                    )
-            elif count2 <= 7:
+            if count <= 3:
+                if count == 3:
+                    found_field_sep = char
+            elif count <= 7:
                 found_charset += char
-            elif count2 == 8:
+            elif count == 8:
                 found_sfield_sep = char
             else:
                 self.ta_info['version'] = char
                 break
-            count2 += 1
+            count += 1
         else:
             # if arrive here: to many <cr/lf>?
             raise botslib.InMessageError(
-                _('[A55]: Problems with UNB-segment; encountered too many <CR/LF>.')
+                _('[A55]: Problems with UNB-segment; too many <CR/LF>.')
             )
 
         # set and/or verify separators
@@ -1618,8 +1641,8 @@ class edifact(var):
                     or found_sfield_sep != self.ta_info['sfield_sep']:
                 raise botslib.InMessageError(
                     _(
-                        '[A56]: Separators used in edifact file differ'
-                        ' from values indicated in UNA-segment.'
+                        '[A56]: Separators as used in edifact file are different'
+                        ' from values as in UNA-segment.'
                     )
                 )
         else:
@@ -1642,38 +1665,32 @@ class edifact(var):
             else:
                 raise botslib.InMessageError(
                     _(
-                        '[A57]: Edifact file with non-standard separators.'
-                        ' An UNA segment should be used.'
+                        '[A57]: Edifact file has non-standard separators.'
+                        ' An UNA segment is required.'
                     )
                 )
 
         # *********** decode the file (to unicode)
+        self.ta_info['charset'] = found_charset
         try:
-            startUNB = self.rawinput.find(b'UNB')
-            self.rawinput = self.rawinput[startUNB:].decode(
-                found_charset, self.ta_info['checkcharsetin']
-            )
-            self.ta_info['charset'] = found_charset
+            self.rawinput = self.rawinput[self.rawinput.find(b'UNB'):].decode(
+                found_charset, self.ta_info['checkcharsetin'])
         except LookupError:
-            _exception = botslib.InMessageError(
+            raise botslib.InMessageError(
                 _('[A58]: Edifact file has unknown characterset "%(charset)s".'),
-                {'charset': found_charset},
-            )
-            _exception.__cause__ = None
-            raise _exception
-        # ~ except UnicodeDecodeError as exc:
-        # ~     raise botslib.InMessageError(
-        # ~         _(
-        # ~             '[A59]: Edifact file has not allowed characters'
-        # ~             ' at/after file-position %(content)s.'
-        # ~         ),
-        # ~         {'content': exc[2]}
-        # ~ )
+                {'charset': found_charset})
+        except UnicodeDecodeError as exc:
+            raise botslib.InMessageError(
+                _('[A59]: Edifact file has not allowed characters at/after file-position %(content)s.'),
+                {'content': exc.start})
+
         if self.ta_info['version'] < '4' or self.ta_info['reserve'] == ' ':
             # repetition separator only for version >= 4.
             # if version > 4 and repetition separator is space:
             # assume this is a mistake; use repetition separator
             self.ta_info['reserve'] = ''
+
+        #****extra checks for separators
         self.separatorcheck(
             self.ta_info['sfield_sep']
             + self.ta_info['field_sep']
@@ -1685,10 +1702,10 @@ class edifact(var):
 
     def checkenvelope(self):
         """check envelopes (UNB-UNZ counters & references, UNH-UNT counters & references etc)"""
-        for nodeunb in self.getloop({'BOTSID': 'UNB'}):
+        for UNB in self.getloop({'BOTSID': 'UNB'}):
             botsglobal.logmap.debug('Start parsing edifact envelopes')
-            unbreference = nodeunb.get({'BOTSID': 'UNB', '0020': None})
-            unzreference = nodeunb.get({'BOTSID': 'UNB'}, {'BOTSID': 'UNZ', '0020': None})
+            unbreference = UNB.get({'BOTSID': 'UNB', '0020': None})
+            unzreference = UNB.get({'BOTSID': 'UNB'}, {'BOTSID': 'UNZ', '0020': None})
             if unbreference and unzreference and unbreference != unzreference:
                 self.add2errorlist(
                     _(
@@ -1697,8 +1714,8 @@ class edifact(var):
                     )
                     % {'unbreference': unbreference, 'unzreference': unzreference}
                 )
-            unzcount = nodeunb.get({'BOTSID': 'UNB'}, {'BOTSID': 'UNZ', '0036': None})
-            messagecount = len(nodeunb.children) - 1
+            unzcount = UNB.get({'BOTSID': 'UNB'}, {'BOTSID': 'UNZ', '0036': None})
+            messagecount = len(UNB.children) - 1
             try:
                 if int(unzcount) != messagecount:
                     self.add2errorlist(
@@ -1713,7 +1730,7 @@ class edifact(var):
                     _('[E03]: Count of messages in UNZ is invalid: "%(count)s".\n')
                     % {'count': unzcount}
                 )
-            for nodeunh in nodeunb.getloop({'BOTSID': 'UNB'}, {'BOTSID': 'UNH'}):
+            for nodeunh in UNB.getloop({'BOTSID': 'UNB'}, {'BOTSID': 'UNH'}):
                 unhreference = nodeunh.get({'BOTSID': 'UNH', '0062': None})
                 untreference = nodeunh.get({'BOTSID': 'UNH'}, {'BOTSID': 'UNT', '0062': None})
                 if unhreference and untreference and unhreference != untreference:
@@ -1740,7 +1757,7 @@ class edifact(var):
                         _('[E06]: Count of segments in UNT is invalid: "%(count)s".\n')
                         % {'count': untcount}
                     )
-            for nodeung in nodeunb.getloop({'BOTSID': 'UNB'}, {'BOTSID': 'UNG'}):
+            for nodeung in UNB.getloop({'BOTSID': 'UNB'}, {'BOTSID': 'UNG'}):
                 ungreference = nodeung.get({'BOTSID': 'UNG', '0048': None})
                 unereference = nodeung.get({'BOTSID': 'UNG'}, {'BOTSID': 'UNE', '0048': None})
                 if ungreference and unereference and ungreference != unereference:
@@ -1808,14 +1825,15 @@ class edifact(var):
         confirmtype = 'send-edifact-CONTRL'
         if not botslib.globalcheckconfirmrules(confirmtype):
             return
-        editype = 'edifact'  # self.__class__.__name__
+        editype = 'edifact'
         AcknowledgeCode = '7' if not error else '4'
-        for nodeunb in self.getloop({'BOTSID': 'UNB'}):
-            sender = nodeunb.get({'BOTSID': 'UNB', 'S002.0004': None})
-            receiver = nodeunb.get({'BOTSID': 'UNB', 'S003.0010': None})
+        # copy fields from UNB received to UNB of CONTRL to send
+        for UNB in self.getloop({'BOTSID': 'UNB'}):
+            sender = UNB._queries.get('frompartner')
+            receiver = UNB._queries.get('topartner')
             nr_message_to_confirm = 0
             messages_not_confirm = []
-            for nodeunh in nodeunb.getloop({'BOTSID': 'UNB'}, {'BOTSID': 'UNH'}):
+            for nodeunh in UNB.getloop({'BOTSID': 'UNB'}, {'BOTSID': 'UNH'}):
                 messagetype = nodeunh.queries['messagetype']
                 # no CONTRL for CONTRL or APERAK message;
                 # check if CONTRL should be send via confirmrules
@@ -1835,7 +1853,7 @@ class edifact(var):
             # remove message not to be confirmed from tree.
             # (is destructive, but this is end of file processing anyway.)
             for message_not_confirm in messages_not_confirm:
-                nodeunb.children.remove(message_not_confirm)
+                UNB.children.remove(message_not_confirm)
             # check if there is a user mappingscript
             tscript, toeditype, tomessagetype = botslib.lookup_translation(
                 fromeditype=editype,
@@ -1867,8 +1885,10 @@ class edifact(var):
                 statust=OK,
             )
             # reverse!
+            # out.ta_info['frompartner'] = self.ta_info['topartner']  # receiver
             out.ta_info['frompartner'] = receiver
             # reverse!
+            # out.ta_info['topartner'] = self.ta_info['frompartner']  # sender
             out.ta_info['topartner'] = sender
             if translationscript and hasattr(translationscript, 'main'):
                 botslib.runscript(
@@ -1895,91 +1915,25 @@ class edifact(var):
                     }
                 )
                 out.put({'BOTSID': 'UNH'}, {'BOTSID': 'UCI', '0083': AcknowledgeCode})
-                out.put(
-                    {'BOTSID': 'UNH'},
-                    {'BOTSID': 'UCI', '0020': nodeunb.get({'BOTSID': 'UNB', '0020': None})},
-                )
-                # not reverse!
-                out.put({'BOTSID': 'UNH'}, {'BOTSID': 'UCI', 'S002.0004': sender})
-                out.put(
-                    {'BOTSID': 'UNH'},
-                    {
-                        'BOTSID': 'UCI',
-                        'S002.0007': nodeunb.get({'BOTSID': 'UNB', 'S002.0007': None}),
-                    },
-                )
-                out.put(
-                    {'BOTSID': 'UNH'},
-                    {
-                        'BOTSID': 'UCI',
-                        'S002.0008': nodeunb.get({'BOTSID': 'UNB', 'S002.0008': None}),
-                    },
-                )
-                out.put(
-                    {'BOTSID': 'UNH'},
-                    {
-                        'BOTSID': 'UCI',
-                        'S002.0042': nodeunb.get({'BOTSID': 'UNB', 'S002.0042': None}),
-                    },
-                )
-                # not reverse!
-                out.put({'BOTSID': 'UNH'}, {'BOTSID': 'UCI', 'S003.0010': receiver})
-                out.put(
-                    {'BOTSID': 'UNH'},
-                    {
-                        'BOTSID': 'UCI',
-                        'S003.0007': nodeunb.get({'BOTSID': 'UNB', 'S003.0007': None}),
-                    },
-                )
-                out.put(
-                    {'BOTSID': 'UNH'},
-                    {
-                        'BOTSID': 'UCI',
-                        'S003.0014': nodeunb.get({'BOTSID': 'UNB', 'S003.0014': None}),
-                    },
-                )
-                out.put(
-                    {'BOTSID': 'UNH'},
-                    {
-                        'BOTSID': 'UCI',
-                        'S003.0046': nodeunb.get({'BOTSID': 'UNB', 'S003.0046': None}),
-                    },
-                )
+                out.put({'BOTSID': 'UNH'}, {'BOTSID': 'UCI', '0020': UNB.get({'BOTSID': 'UNB', '0020': None})})
+                out.put({'BOTSID': 'UNH'}, {'BOTSID': 'UCI', 'S002.0004': UNB.get({'BOTSID': 'UNB', 'S002.0004': None})})  # not reverse!
+                out.put({'BOTSID': 'UNH'}, {'BOTSID': 'UCI', 'S002.0007': UNB.get({'BOTSID': 'UNB', 'S002.0007': None})})
+                out.put({'BOTSID': 'UNH'}, {'BOTSID': 'UCI', 'S002.0008': UNB.get({'BOTSID': 'UNB', 'S002.0008': None})})
+                out.put({'BOTSID': 'UNH'}, {'BOTSID': 'UCI', 'S002.0042': UNB.get({'BOTSID': 'UNB', 'S002.0042': None})})
+                out.put({'BOTSID': 'UNH'}, {'BOTSID': 'UCI', 'S003.0010': UNB.get({'BOTSID': 'UNB', 'S003.0010': None})})  # not reverse!
+                out.put({'BOTSID': 'UNH'}, {'BOTSID': 'UCI', 'S003.0007': UNB.get({'BOTSID': 'UNB', 'S003.0007': None})})
+                out.put({'BOTSID': 'UNH'}, {'BOTSID': 'UCI', 'S003.0014': UNB.get({'BOTSID': 'UNB', 'S003.0014': None})})
+                out.put({'BOTSID': 'UNH'}, {'BOTSID': 'UCI', 'S003.0046': UNB.get({'BOTSID': 'UNB', 'S003.0046': None})})
                 # write UCM for each UNH (message)
-                for nodeunh in nodeunb.getloop({'BOTSID': 'UNB'}, {'BOTSID': 'UNH'}):
+                for nodeunh in UNB.getloop({'BOTSID': 'UNB'}, {'BOTSID': 'UNH'}):
                     lou = out.putloop({'BOTSID': 'UNH'}, {'BOTSID': 'UCM'})
                     lou.put({'BOTSID': 'UCM', '0083': AcknowledgeCode})
                     lou.put({'BOTSID': 'UCM', '0062': nodeunh.get({'BOTSID': 'UNH', '0062': None})})
-                    lou.put(
-                        {
-                            'BOTSID': 'UCM',
-                            'S009.0065': nodeunh.get({'BOTSID': 'UNH', 'S009.0065': None}),
-                        }
-                    )
-                    lou.put(
-                        {
-                            'BOTSID': 'UCM',
-                            'S009.0052': nodeunh.get({'BOTSID': 'UNH', 'S009.0052': None}),
-                        }
-                    )
-                    lou.put(
-                        {
-                            'BOTSID': 'UCM',
-                            'S009.0054': nodeunh.get({'BOTSID': 'UNH', 'S009.0054': None}),
-                        }
-                    )
-                    lou.put(
-                        {
-                            'BOTSID': 'UCM',
-                            'S009.0051': nodeunh.get({'BOTSID': 'UNH', 'S009.0051': None}),
-                        }
-                    )
-                    lou.put(
-                        {
-                            'BOTSID': 'UCM',
-                            'S009.0057': nodeunh.get({'BOTSID': 'UNH', 'S009.0057': None}),
-                        }
-                    )
+                    lou.put({'BOTSID': 'UCM', 'S009.0065': nodeunh.get({'BOTSID': 'UNH', 'S009.0065': None})})
+                    lou.put({'BOTSID': 'UCM', 'S009.0052': nodeunh.get({'BOTSID': 'UNH', 'S009.0052': None})})
+                    lou.put({'BOTSID': 'UCM', 'S009.0054': nodeunh.get({'BOTSID': 'UNH', 'S009.0054': None})})
+                    lou.put({'BOTSID': 'UCM', 'S009.0051': nodeunh.get({'BOTSID': 'UNH', 'S009.0051': None})})
+                    lou.put({'BOTSID': 'UCM', 'S009.0057': nodeunh.get({'BOTSID': 'UNH', 'S009.0057': None})})
                 # last line (counts the segments produced in out-message)
                 out.put(
                     {'BOTSID': 'UNH'},
@@ -2042,6 +1996,10 @@ class edifact(var):
                                 self.ta_info['reference'] = field[VALUE]
                                 return
                     return
+
+    def set_syntax_used(self):
+        for key in ['record_sep', 'field_sep', 'sfield_sep', 'reserve', 'escape']:
+            self.syntax[key] = self.ta_info[key]
 
 
 class x12(var):
@@ -2114,12 +2072,19 @@ class x12(var):
         # Than this char is eg 'U' (as in older ISA versions).
         # This wrong usage is caugth by checking if the char is alfanumeric;
         # if so assume wrong usage (and do not use repeat sep.)
-        if version < '00403' or self.ta_info['reserve'].isalnum():
+        if version < '00403':
             self.ta_info['reserve'] = ''
+        elif self.ta_info['reserve'].isalnum() and not self.ta_info.get('strict_syntax_check', False):
+            # if version >= '00403' and repetition separator is alphanum
+            # and no strict checking: assume mistake.
+            # If strict checking: error is catched in separatorcheck.
+            self.ta_info['reserve'] = ''
+
         # if <CR> is segment terminator: cannot be in the skip_char-string!
         self.ta_info['skip_char'] = self.ta_info['skip_char'].replace(
             self.ta_info['record_sep'], ''
         )
+        #****extra checks for separators
         self.separatorcheck(
             self.ta_info['sfield_sep']
             + self.ta_info['field_sep']
@@ -2245,37 +2210,35 @@ class x12(var):
         # check if there are any 'send-x12-997' confirmrules.
         confirmtype = 'send-x12-997'
         if not botslib.globalcheckconfirmrules(confirmtype):
+            # global check...less usefull for x12 than for edifact
             return
         editype = 'x12'  # self.__class__.__name__
         AcknowledgeCode = 'A' if not error else 'R'
-        for nodegs in self.getloop({'BOTSID': 'ISA'}, {'BOTSID': 'GS'}):
-            if nodegs.get({'BOTSID': 'GS', 'GS01': None}) == 'FA':
+        for GS in self.getloop({'BOTSID': 'ISA'}, {'BOTSID': 'GS'}):
+            if GS.get({'BOTSID': 'GS', 'GS01': None}) == 'FA':
                 # do not generate 997 for 997
                 continue
             # get the partnerID's from received file
-            sender = self.ta_info.get('frompartner', nodegs.get({'BOTSID': 'GS', 'GS02': None}))
-            receiver = self.ta_info.get('topartner', nodegs.get({'BOTSID': 'GS', 'GS03': None}))
-            nr_message_to_confirm = 0
-            messages_not_confirm = []
-            for nodest in nodegs.getloop({'BOTSID': 'GS'}, {'BOTSID': 'ST'}):
-                messagetype = nodest.queries['messagetype']
+            sender = GS._queries.get('frompartner')
+            receiver = GS._queries.get('topartner')
+            # there is: messagetype/messageversion received; messagetype/messageversion send as ack (997)
+            # always send back same messageversion.
+            confirm_GS = False
+            for nodest in GS.getloop({'BOTSID': 'GS'}, {'BOTSID': 'ST'}):
                 if not botslib.checkconfirmrules(
                         confirmtype,
                         idroute=self.ta_info['idroute'],
                         idchannel=self.ta_info['fromchannel'],
                         frompartner=sender,
                         topartner=receiver,
-                        messagetype=messagetype,
+                        messagetype=nodest.queries['messagetype'],
                 ):
-                    messages_not_confirm.append(nodest)
-                else:
-                    nr_message_to_confirm += 1
-            if not nr_message_to_confirm:
+                    confirm_GS = True
+                break
+            if not confirm_GS:
+                # do not generate 997
                 continue
-            # remove message not to be confirmed from tree.
-            # (is destructive, but this is end of file processing anyway.)
-            for message_not_confirm in messages_not_confirm:
-                nodegs.children.remove(message_not_confirm)
+
             # check if there is a user mappingscript
             tscript, toeditype, tomessagetype = botslib.lookup_translation(
                 fromeditype=editype,
@@ -2284,14 +2247,16 @@ class x12(var):
                 topartner=sender,
                 alt='',
             )
-            if not tscript:
-                # default messagetype for 997
-                tomessagetype = '997004010'
-                translationscript = None
-            else:
+            if tscript:
                 # import the mappingscript
                 translationscript, scriptfilename = botslib.botsimport('mappings', editype, tscript)
-            # generate 997. For each GS-GE->one 997
+            else:
+                from_message_version = GS.get({'BOTSID': 'GS', 'GS08': None}) or '004010'
+                # use same version 997 as in GS08 of received message
+                tomessagetype = '997' + from_message_version
+                translationscript = None
+
+            # generate 997.(one per GS-GE)
             # 20120411: use zfill as messagescounter can be <1000, ST02 field is min 4 positions
             reference = unicode(botslib.unique('messagecounter')).zfill(4)
             ta_confirmation = ta_fromfile.copyta(status=TRANSLATED)
@@ -2313,24 +2278,24 @@ class x12(var):
                     translationscript,
                     scriptfilename,
                     'main',
-                    inn=nodegs,
+                    inn=GS,
                     out=out,
                     routedict=routedict,
                     ta_fromfile=ta_fromfile,
                 )
             else:
-                # default mapping script for 997
+                # default mapping script for 997nodegs
                 # write AK1/AK9 for GS (envelope)
                 out.put({'BOTSID': 'ST', 'ST01': '997', 'ST02': reference})
                 out.put(
                     {'BOTSID': 'ST'},
                     {
                         'BOTSID': 'AK1',
-                        'AK101': nodegs.get({'BOTSID': 'GS', 'GS01': None}),
-                        'AK102': nodegs.get({'BOTSID': 'GS', 'GS06': None}),
+                        'AK101': GS.get({'BOTSID': 'GS', 'GS01': None}),
+                        'AK102': GS.get({'BOTSID': 'GS', 'GS06': None}),
                     },
                 )
-                gecount = nodegs.get({'BOTSID': 'GS'}, {'BOTSID': 'GE', 'GE01': None})
+                gecount = GS.get({'BOTSID': 'GS'}, {'BOTSID': 'GE', 'GE01': None})
                 out.put(
                     {'BOTSID': 'ST'},
                     {
@@ -2342,16 +2307,16 @@ class x12(var):
                     },
                 )
                 # write AK2 for each ST (message)
-                for nodest in nodegs.getloop({'BOTSID': 'GS'}, {'BOTSID': 'ST'}):
-                    lou = out.putloop({'BOTSID': 'ST'}, {'BOTSID': 'AK2'})
-                    lou.put(
+                for ST in GS.getloop({'BOTSID': 'GS'}, {'BOTSID': 'ST'}):
+                    AK2 = out.putloop({'BOTSID': 'ST'}, {'BOTSID': 'AK2'})
+                    AK2.put(
                         {
                             'BOTSID': 'AK2',
-                            'AK201': nodest.get({'BOTSID': 'ST', 'ST01': None}),
-                            'AK202': nodest.get({'BOTSID': 'ST', 'ST02': None}),
+                            'AK201': ST.get({'BOTSID': 'ST', 'ST01': None}),
+                            'AK202': ST.get({'BOTSID': 'ST', 'ST02': None}),
                         }
                     )
-                    lou.put({'BOTSID': 'AK2'}, {'BOTSID': 'AK5', 'AK501': AcknowledgeCode})
+                    AK2.put({'BOTSID': 'AK2'}, {'BOTSID': 'AK5', 'AK501': AcknowledgeCode})
                 # last line (counts the segments produced in out-message)
                 out.put(
                     {'BOTSID': 'ST'},
@@ -2365,7 +2330,7 @@ class x12(var):
                         translationscript,
                         scriptfilename,
                         'change',
-                        inn=nodegs,
+                        inn=GS,
                         out=out,
                         routedict=routedict,
                         ta_fromfile=ta_fromfile,
@@ -2392,6 +2357,10 @@ class x12(var):
             )
             # update ta for confirmation
             ta_confirmation.update(**out.ta_info)
+
+    def set_syntax_used(self):
+        for key in ['record_sep', 'field_sep', 'sfield_sep', 'reserve']:
+            self.syntax[key] = self.ta_info[key]
 
 
 class tradacoms(var):
@@ -2486,7 +2455,8 @@ class xml(Inmessage):
                     self.ta_info['messagetype'] = item['messagetype']
                     break
             else:
-                raise botslib.InMessageError(_('Could not find right xml messagetype for mailbag.'))
+                raise botslib.InMessageError(
+                    _('Could not find right xml messagetype for mailbag.'))
 
             self.messagegrammarread(typeofgrammarfile='grammars')
         else:
@@ -2608,52 +2578,79 @@ class xmlnocheck(xml):
         return 0
 
     def stackinit(self):
-        # stack to track where we are in stucture of grammar
+        """stack to track where we are in stucture of grammar"""
         self.stack = [0]
 
 
 class json(Inmessage):
     def initfromfile(self):
         self.messagegrammarread(typeofgrammarfile='grammars')
+        name_root_dict_according_to_grammar = self._getrootid()
         self._readcontent_edifile()
-
         jsonobject = simplejson.loads(self.rawinput)
         del self.rawinput
+        # several options for format...
+        # examine content, determine IsNamed, IsOneMessage, convert to Node tree
+        # option 2 and 5 are preferred...
+        IsNamed = False
+        IsOneMessage = False
         if isinstance(jsonobject, list):
-            # initialise empty node.
-            self.root = node.Node()
-            # fill root with children
-            self.root.children = self._dojsonlist(jsonobject, self._getrootid())
-            for child in self.root.children:
-                if not child.record:
-                    # sanity test: the children must have content
-                    raise botslib.InMessageError(_('[J51]: No usable content.'))
-                self.checkmessage(child, self.defmessage)
-                self.ta_info.update(child.queries)
-        elif isinstance(jsonobject, dict):
-            if len(jsonobject) == 1 and isinstance(list(jsonobject.values())[0], dict):
-                # best structure: {rootid:{id2:<dict, list>}}
-                self.root = self._dojsonobject(
-                    list(jsonobject.values())[0], list(jsonobject.keys())[0]
-                )
-            elif len(jsonobject) == 1 and isinstance(list(jsonobject.values())[0], list):
-                # root dict has no name; use value from grammar for rootID; {id2:<dict, list>}
-                # initialise empty node.
-                self.root = node.Node(
-                    record={'BOTSID': self._getrootid()}
-                )
-                self.root.children = self._dojsonlist(
-                    list(jsonobject.values())[0], list(jsonobject.keys())[0]
-                )
+            check_option = True
+            for i in jsonobject:
+                if not isinstance(i, dict):
+                    raise botslib.InMessageError(_(
+                        '[J56]: content of json not OK.'
+                        ' Content is expected to be a list of objects,'
+                        ' but is list of something else.'))
+                if check_option:
+                    check_option = False
+                    if len(i) == 1 and name_root_dict_according_to_grammar in i:
+                        IsNamed = True
+            if IsNamed:
+                # 1.List of messages, named: [{rootdict:{,,,}},{rootdict:{,,,}},]
+                # initialise new node.
+                self.root = node.Node()
+                for i in jsonobject:
+                    self.root.children.append(self._dojsonobject(
+                        i[name_root_dict_according_to_grammar],
+                        name_root_dict_according_to_grammar))
             else:
-                self.root = self._dojsonobject(jsonobject, self._getrootid())
-            if not self.root:
-                raise botslib.InMessageError(_('[J52]: No usable content.'))
-            self.checkmessage(self.root, self.defmessage)
+                # 2. List of messages, name via grammar: [{,,,},{,,,},].
+                # initialise new node.
+                self.root = node.Node()
+                # fill root with children
+                dummy, self.root.children = self._dojsonlist(
+                    jsonobject, name_root_dict_according_to_grammar)
+        elif isinstance(jsonobject, dict):
+            if len(jsonobject) == 1 and name_root_dict_according_to_grammar in jsonobject:
+                # jsons with explicit named rootdict. {rootdict: <dict or list>}
+                IsNamed = True
+                json_content = jsonobject[name_root_dict_according_to_grammar]
+                if isinstance(json_content, dict):
+                    # 3. one message, named: {rootdict:{,,,}}
+                    IsOneMessage = True
+                    self.root = self._dojsonobject(json_content, name_root_dict_according_to_grammar)
+                elif isinstance(json_content, list):
+                    # 4. list of messages, named: {rootdict:[{,,,},{,,,},]}
+                    # initialise new node.
+                    self.root = node.Node()
+                    dummy, self.root.children = self._dojsonlist(
+                        json_content, name_root_dict_according_to_grammar)
+            else:
+                # 5. one message, name via grammar: {,,,}.
+                IsOneMessage = True
+                self.root = self._dojsonobject(jsonobject, name_root_dict_according_to_grammar)
+        else:
+            raise botslib.InMessageError(
+                _('[J53]: content of json not OK. Content is not a "list" or "object".'))
+        # check message(s) with grammar
+        self.checkmessage(self.root, self.defmessage)
+        if IsOneMessage:
             self.ta_info.update(self.root.queries)
         else:
-            # root in JSON is neither dict or list.
-            raise botslib.InMessageError(_('[J53]: Content must be a "list" or "object".'))
+            for child in self.root.children:
+                self.ta_info.update(child.queries)
+                break
 
     def _getrootid(self):
         return self.defmessage.structure[0][ID]
@@ -2661,15 +2658,25 @@ class json(Inmessage):
     def _dojsonlist(self, jsonobject, name):
         # initialise empty list, used to append a listof (converted) json objects
         lijst = []
+        # mostly a list will be of dicts (repeating group).
+        # But it can happen it is a list of data-elements (int, string)
+        is_repeting_data_element = False
         for i in jsonobject:
             if isinstance(i, dict):
                 # check list item is dict/object
                 newnode = self._dojsonobject(i, name)
                 if newnode:
                     lijst.append(newnode)
+            elif isinstance(i, (basestring, int, long, float)):
+                is_repeting_data_element = True
+                lijst.append(i)
+            # note: list within list is non-sense.
+            # A name is required, so list are always in dict (or root is a list)
             elif self.ta_info['checkunknownentities']:
-                raise botslib.InMessageError(_('[J54]: List content must be a "object".'))
-        return lijst
+                raise botslib.InMessageError(_(
+                    '[J54]: List content must be a object,'
+                    ' string, int, long or float - but it is not.'))
+        return is_repeting_data_element, lijst
 
     def _dojsonobject(self, jsonobject, name):
         # initialise empty node.
@@ -2684,11 +2691,16 @@ class json(Inmessage):
                     # use only if string has a value.
                     thisnode.record[key] = value
             elif isinstance(value, dict):
+                # recursion
                 newnode = self._dojsonobject(value, key)
                 if newnode:
                     thisnode.append(newnode)
             elif isinstance(value, list):
-                thisnode.children.extend(self._dojsonlist(value, key))
+                is_repeting_data_element, lijst = self._dojsonlist(value, key)
+                if is_repeting_data_element:
+                    thisnode.record[key] = lijst
+                else:
+                    thisnode.children.extend(lijst)
             elif isinstance(value, (int, long, float)):
                 # json field; map to field in node.record
                 thisnode.record[key] = unicode(value)
@@ -2741,4 +2753,6 @@ class raw(Inmessage):
         self.root = botslib.readdata_bin(filename=self.ta_info['filename'])
 
     def nextmessage(self):
+        if isinstance(self.root, dict) and 'ta_info' in self.root:
+            self.ta_info.update(self.root['ta_info'])
         yield self

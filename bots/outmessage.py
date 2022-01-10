@@ -27,6 +27,7 @@ from .botsconfig import (
     ID,
     MPATH,
     MANDATORY,
+    MAX,
     MAXREPEAT,
     SUBFIELDS,
     FIELDS,
@@ -83,13 +84,17 @@ class Outmessage(message.Message):
         super(Outmessage, self).__init__(ta_info)
         # message tree; build via put()-interface in mappingscript. Initialise with empty dict
         self.root = node.Node(record={})
+        self.envelope_content = [{}, {}, {}, {}]
 
     def messagegrammarread(self, typeofgrammarfile):
         """
         read grammar for a message/envelope.
         (try to) read the topartner dependent grammar syntax.
         """
-        super(Outmessage, self).messagegrammarread(typeofgrammarfile)
+        # read grammar for message.
+        self.defmessage = grammar.grammarread(
+            self.ta_info['editype'], self.ta_info['messagetype'], typeofgrammarfile)
+
         # read partner-syntax. Use this to always overrule values in self.ta_info
         if self.ta_info.get('frompartner'):
             try:
@@ -99,20 +104,34 @@ class Outmessage(message.Message):
                     typeofgrammarfile='partners',
                 )
                 # partner syntax overrules!
-                self.ta_info.update(partnersyntax.syntax)
+                self.defmessage.syntax.update(partnersyntax.syntax)
+                botsglobal.logger.debug(
+                    'Partner syntax imported "%(filename)s".', partnersyntax.module.__file__)
+
             except botslib.BotsImportError:
                 # No partner specific syntax found (is not an error).
                 pass
+
         if self.ta_info.get('topartner'):
             try:
                 partnersyntax = grammar.grammarread(
-                    self.ta_info['editype'], self.ta_info['topartner'], typeofgrammarfile='partners'
+                    self.ta_info['editype'],
+                    self.ta_info['topartner'],
+                    typeofgrammarfile='partners'
                 )
                 # partner syntax overrules!
-                self.ta_info.update(partnersyntax.syntax)
+                self.defmessage.syntax.update(partnersyntax.syntax)
+                botsglobal.logger.debug(
+                    'Partner syntax imported "%(filename)s".', partnersyntax.module.__file__)
+
             except botslib.BotsImportError:
                 # No partner specific syntax found (is not an error).
                 pass
+
+        # write values from grammar syntax to self.ta_info
+        # unless these values are already set (eg by mappingscript)
+        botslib.updateunlessset(self.ta_info, self.defmessage.syntax)
+        self.ta_info.update(self.syntax)
 
     def writeall(self):
         """
@@ -178,7 +197,7 @@ class Outmessage(message.Message):
             try:
                 for i in range(0, len(value), wrap_length):
                     # split in fixed lengths
-                    self._outstream.write(value[i : i + wrap_length] + '\r\n')
+                    self._outstream.write(value[i:i + wrap_length] + '\r\n')
             except UnicodeError as exc:
                 content = botslib.get_relevant_text_for_UnicodeError(exc)
                 raise botslib.OutMessageError(
@@ -533,26 +552,22 @@ class Outmessage(message.Message):
                     )
         else:
             # numerics
-            # ~ if value[0] == '-':
-            # ~ minussign = '-'
-            # ~ absvalue = value[1:]
-            # ~ else:
-            # ~ minussign = ''
-            # ~ absvalue = value
-            # ~ digits,decimalsign,decimals = absvalue.partition('.')
-            # ~ if not digits:
-            # ~ digits = '0'
-            # ~ if not decimals:# and decimalsign:
-            # ~ self.add2errorlist(
-            # ~     _(
-            # ~         '[F24]: Record "%(record)s" field "%(field)s"'
-            # ~         ' numerical format not valid: "%(content)s".\n'
-            # ~     ) %
-            # ~     {
-            # ~         'field': field_definition[ID], 'content': value,
-            # ~         'record': self.mpathformat(structure_record[MPATH])
-            # ~     }
-            # ~ )
+
+            # if value[0] == '-':
+                # minussign = '-'
+                # absvalue = value[1:]
+            # else:
+                # minussign = ''
+                # absvalue = value
+            # digits,decimalsign,decimals = absvalue.partition('.')
+            # if not digits:
+                # digits = '0'
+                # if not decimals:# and decimalsign:
+                    # self.add2errorlist(_(
+                    #      '[F24]: Record "%(record)s" field "%(field)s" '
+                    #      ' numerical format not valid: "%(content)s".\n') % {
+                    #      'field': field_definition[ID], 'content': value,
+                    #      'record': self.mpathformat(structure_record[MPATH])})
 
             # for some formats (if self.ta_info['lengthnumericbare']=True; eg edifact)
             # length is calculated without decimal sing and/or minus sign.
@@ -622,7 +637,8 @@ class Outmessage(message.Message):
                     value = value.zfill(field_definition[MINLENGTH] + lengthcorrection)
                 value = value.replace('.', self.ta_info['decimaal'], 1)
                 # replace '.' by required decimal sep.
-            elif field_definition[BFORMAT] == 'I':  # implicit decimals
+            elif field_definition[BFORMAT] == 'I':
+                # implicit decimals
                 if self.ta_info['lengthnumericbare']:
                     if value[0] == '-':
                         lengthcorrection += 1
@@ -860,16 +876,12 @@ class idoc(fixed):
         self.recordnumber += 1
 
 
-class var(Outmessage):
-    pass
-
-
-class csv(var):
+class csv(Outmessage):
     def _getescapechars(self):
         return self.ta_info['escape']
 
 
-class edifact(var):
+class edifact(Outmessage):
     def _getescapechars(self):
         terug = (
             self.ta_info['record_sep']
@@ -882,7 +894,7 @@ class edifact(var):
         return terug
 
 
-class tradacoms(var):
+class tradacoms(Outmessage):
     def _getescapechars(self):
         terug = (
             self.ta_info['record_sep']
@@ -919,7 +931,7 @@ class tradacoms(var):
         self.ta_info['nrmessages'] = self.nrmessagewritten
 
 
-class x12(var):
+class x12(Outmessage):
     def _getescapechars(self):
         terug = self.ta_info['record_sep'] + self.ta_info['field_sep'] + self.ta_info['sfield_sep']
         if self.ta_info['version'] >= '00403':
@@ -1062,12 +1074,10 @@ class xmlnocheck(xml):
         for key, value in noderecord.items():
             if attributemarker in key:
                 field, attribute = key.split(attributemarker, 1)
-                if not field in attributedict:
-                    attributedict[field] = {}
+                attributedict.setdefault(field, {})
                 attributedict[field][attribute] = value
             else:
-                if not key in attributedict:
-                    attributedict[key] = {}
+                attributedict.setdefault(key, {})
         # ***generate the xml-record-entity***************************
         # pop from attributedict->do not use later
         xmlrecord = ET.Element(recordtag, attributedict.pop(recordtag, {}))
@@ -1083,7 +1093,12 @@ class xmlnocheck(xml):
 class json(Outmessage):
     def _initwrite(self):
         super(json, self)._initwrite()
-        if self.multiplewrite:
+        # either write list of messages or one message
+        if self.defmessage.structure[0][MAX] > 1 or self.ta_info['force_list']:
+            self.write_json_list = True
+        else:
+            self.write_json_list = False
+        if self.write_json_list:
             self._outstream.write('[')
 
     def _write(self, node_instance):
@@ -1093,12 +1108,11 @@ class json(Outmessage):
         """
         if self.nrmessagewritten:
             self._outstream.write(',')
-        jsonobject = {node_instance.record['BOTSID']: self._node2json(node_instance)}
-
-        if self.ta_info['indented']:
-            indent = 2
+        if self.ta_info['named_root_object']:
+            jsonobject = {node_instance.record['BOTSID']: self._node2json(node_instance)}
         else:
-            indent = None
+            jsonobject = self._node2json(node_instance)
+        indent = 2 if self.ta_info['indented'] else None
         simplejson.dump(
             jsonobject,
             self._outstream,
@@ -1109,7 +1123,7 @@ class json(Outmessage):
         )
 
     def _closewrite(self):
-        if self.multiplewrite:
+        if self.write_json_list:
             self._outstream.write(']')
         super(json, self)._closewrite()
 
@@ -1121,37 +1135,47 @@ class json(Outmessage):
         # fill newjsonobject with the lex_records from childnodes.
         for childnode in node_instance.children:
             key = childnode.record['BOTSID']
-            if key in newjsonobject:
-                newjsonobject[key].append(self._node2json(childnode))
+            if childnode.linpos_info == 'OK':
+                # linpos_info indicates here this node occurs only once -> dict in json, not a list of dicts
+                newjsonobject[key] = self._node2json(childnode)
             else:
-                newjsonobject[key] = [self._node2json(childnode)]
+                if key in newjsonobject:
+                    newjsonobject[key].append(self._node2json(childnode))
+                else:
+                    newjsonobject[key] = [self._node2json(childnode)]
         del newjsonobject['BOTSID']
-        try:
-            del newjsonobject['BOTSIDnr']
-        except:
-            pass
+        newjsonobject.pop('BOTSIDnr', None)
         return newjsonobject
 
-    def _node2jsonold(self, node_instance):
-        """recursive method."""
-        newdict = node_instance.record.copy()
-        # if this node has records in it.
-        if node_instance.children:
-            # empty dict
-            sortedchildren = {}
-            for childnode in node_instance.children:
-                botsid = childnode.record['BOTSID']
-                if botsid in sortedchildren:
-                    sortedchildren[botsid].append(self._node2json(childnode))
-                else:
-                    sortedchildren[botsid] = [self._node2json(childnode)]
-            for key, value in sortedchildren.items():
-                if len(value) == 1:
-                    newdict[key] = value[0]
-                else:
-                    newdict[key] = value
-        del newdict['BOTSID']
-        return newdict
+    def _canonicaltree(self, node_instance, structure):
+        """some specific handling: if max one occurence of record: not as a list, but as a record.
+        """
+        # verify as usual
+        super(json, self)._canonicaltree(node_instance, structure)
+        if not self.ta_info['force_list']:
+            self.correct_max_one_occurence(node_instance, structure)
+
+    def correct_max_one_occurence(self, node_instance, structure):
+        """if for record max occurences is 1: use object, not a list.
+            this is marked in node tree by setting linpos_info = 'OK'
+        """
+        if node_instance.structure is None:
+            node_instance.structure = structure
+        if LEVEL in structure:
+            # for every record_definition (in grammar) of this level
+            for record_definition in structure[LEVEL]:
+                # for every node in mpathtree; SPEED: delete nodes from list when found
+                for childnode in node_instance.children:
+                    # if it is not the right NODE":
+                    if childnode.record['BOTSID'] != record_definition[ID] \
+                            or childnode.record['BOTSIDnr'] != record_definition[BOTSIDNR]:
+                        continue
+                    if record_definition[MAX] == 1:
+                        # misuse linpos_info to indicate this node occurs only once -> dict in json,
+                        # not a list of dicts
+                        childnode.linpos_info = 'OK'
+                    # use rest of index in deeper level
+                    self.correct_max_one_occurence(childnode, record_definition)
 
     def _canonicalfields(self, node_instance, record_definition):
         """
@@ -1181,11 +1205,29 @@ class json(Outmessage):
             new_noderecord[field_definition[ID]] = self._formatfield(
                 value, field_definition, record_definition, node_instance
             )
+        # json has numerical types (int, floats).
+        # bots <= 3.2 only used string, so json contained strings.
+        # if indicated in syntax: use int or float.
+        # note that floats can have rounding/inaccuracy problems....
+        if self.ta_info['json_write_numericals']:
+            # loop over fields in grammar
+            for field_definition in record_definition[FIELDS]:
+                if field_definition[BFORMAT] in 'RN':
+                    try:
+                        new_noderecord[field_definition[ID]] = int(new_noderecord[field_definition[ID]])
+                    except:
+                        new_noderecord[field_definition[ID]] = float(new_noderecord[field_definition[ID]])
         node_instance.record = new_noderecord
 
 
 class jsonnocheck(json):
     """ """
+
+    def _initwrite(self):
+        super(jsonnocheck, self)._initwrite()
+        self.write_json_list = True
+        if self.write_json_list:
+            self._outstream.write('[')
 
     def _node2json(self, node_instance):
         """recursive method."""
@@ -1200,7 +1242,7 @@ class jsonnocheck(json):
             else:
                 newjsonobject[key] = [self._node2json(childnode)]
         del newjsonobject['BOTSID']
-        del newjsonobject['BOTSIDnr']
+        newjsonobject.pop('BOTSIDnr', None)
         return newjsonobject
 
 

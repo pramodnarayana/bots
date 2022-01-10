@@ -108,10 +108,8 @@ class _Transaction(object):
         ta_info['selfid'] = self.idta
         changeq(
             """UPDATE ta
-                    SET """
-            + setstring
-            + """
-                    WHERE idta=%(selfid)s""",
+               SET """ + setstring + """
+               WHERE idta=%(selfid)s""",
             ta_info,
         )
 
@@ -137,15 +135,17 @@ class _Transaction(object):
         """access of attributes of transaction as ta.fromid, ta.filename etc"""
         varsstring = ','.join(ta_vars)
         for row in query(
-                """SELECT """
-                + varsstring
-                + """ FROM ta WHERE idta=%(idta)s""",
+                "SELECT " + varsstring + """
+                 FROM ta WHERE idta=%(idta)s""",
                 {'idta': self.idta}):
             self.__dict__.update(dict(row))
 
     def synall(self):
         """access of attributes of transaction as ta.fromid, ta.filename etc"""
-        self.syn(*self.filterlist)
+        for row in query(
+                """SELECT * FROM ta WHERE idta=%(idta)s""",
+                {'idta': self.idta}):
+            self.__dict__.update(dict(row))
 
     def copyta(self, status, **ta_info):
         """
@@ -237,14 +237,10 @@ def addinfo(change, where):
     change (dict): values to change.
     where (dict): selection.
     """
-    if 'rootidta' not in where:
-        where['rootidta'] = botsglobal.currentrun.get_minta4query()
-    if 'statust' not in where:
-        # by default: look only for statust is OK
-        where['statust'] = OK
-    if 'statust' not in change:
-        # by default: new ta is OK
-        change['statust'] = OK
+    where.setdefault('rootidta', botsglobal.currentrun.get_minta4query())
+    # where.setdefault('statust', OK)
+    # change.setdefault('statust', OK)
+
     # wherestring; does not use rootidta
     wherestring = ' AND '.join(key + '=%(' + key + ')s ' for key in where if key != 'rootidta')
     return addinfocore(change=change, where=where, wherestring=wherestring)
@@ -274,14 +270,9 @@ def updateinfo(change, where):
     change (dict): values to change.
     where (dict): selection.
     """
-    if 'rootidta' not in where:
-        where['rootidta'] = botsglobal.currentrun.get_minta4query()
-    if 'statust' not in where:
-        # by default: look only for statust is OK
-        where['statust'] = OK
-    if 'statust' not in change:
-        # by default: new ta is OK
-        change['statust'] = OK
+    where.setdefault('rootidta', botsglobal.currentrun.get_minta4query())
+    where.setdefault('statust', OK)
+    change.setdefault('statust', OK)
     # wherestring for copy & done
     wherestring = ' AND '.join(key + '=%(' + key + ')s ' for key in where if key != 'rootidta')
     return updateinfocore(change=change, where=where, wherestring=wherestring)
@@ -488,65 +479,33 @@ def txtexc(limit=0):
     return terug
 
 
-if sys.version_info[0] > 2:
-    # safe_unicode
-    def safe_unicode(value):
-        """For errors: return best possible unicode...should never lead to errors."""
-        # ~ print('safe_unicode0')
+def safe_unicode(value):
+    """For errors: return best possible unicode...should never lead to errors."""
+    # print('safe_unicode00')
+    try:
+        if isinstance(value, unicode):
+            # is already unicode, just return
+            return value
+        if isinstance(value, bytes):
+            # string/bytecode, encoding unknown.
+            for charset in ['utf_8', 'latin_1']:
+                try:
+                    # decode strict
+                    return value.decode(charset, 'strict')
+                except:
+                    continue
+            # should never get here?
+            print('safe_unicode33')
+            # decode as if it is utf-8, ignore errors.
+            return value.decode('utf_8', 'ignore')
+        # print('safe_unicode11',type(value))
+        return unicode(value)
+    except Exception as exc:
+        print('safe_unicode22', exc)
         try:
-            if isinstance(value, str):
-                # is already unicode, just return
-                return value
-            if isinstance(value, bytes):
-                # string/bytecode, encoding unknown.
-                for charset in ['utf_8', 'latin_1']:
-                    try:
-                        # decode strict
-                        return value.decode(charset, 'strict')
-                    except:
-                        continue
-                # should never get here?
-                print('safe_unicode3')
-                # decode as if it is utf-8, ignore errors.
-                return value.decode('utf_8', 'ignore')
-            # ~ print('safe_unicode1',type(value))
-            return str(value)
-        except Exception as exc:
-            print('safe_unicode2', exc)
-            try:
-                return str(repr(value))
-            except:
-                return 'Error while displaying error'
-
-else:
-
-    def safe_unicode(value):  # python2
-        """For errors: return best possible unicode...should never lead to errors."""
-        # ~ print('safe_unicode00')
-        try:
-            if isinstance(value, unicode):
-                # is already unicode, just return
-                return value
-            if isinstance(value, str):
-                # string/bytecode, encoding unknown.
-                for charset in ['utf_8', 'latin_1']:
-                    try:
-                        # decode strict
-                        return value.decode(charset, 'strict')
-                    except:
-                        continue
-                # should never get here?
-                print('safe_unicode33')
-                # decode as if it is utf-8, ignore errors.
-                return value.decode('utf_8', 'ignore')
-            # ~ print('safe_unicode11',type(value))
-            return unicode(value)
-        except Exception as exc:
-            print('safe_unicode22', exc)
-            try:
-                return unicode(repr(value))
-            except:
-                return 'Error while displaying error'
+            return unicode(repr(value))
+        except:
+            return 'Error while displaying error'
 
 
 class ErrorProcess(NewTransaction):
@@ -748,13 +707,20 @@ def runscript(module, modulefile, functioninscript, **argv):
     )
     functiontorun = getattr(module, functioninscript)
     try:
-        return functiontorun(**argv)
+        if callable(functiontorun):
+            return functiontorun(**argv)
+        return functiontorun
+
+    except (ParsePassthroughException, KillWholeFileException):
+        # special cases; these exceptions are handled later in specific ways.
+        raise
+
     except:
         txt = txtexc()
         _exception = ScriptError(
             _('Userscript "%(modulefile)s": "%(txt)s".'), {'modulefile': modulefile, 'txt': txt}
         )
-        _exception.__cause__ = None
+        # _exception.__cause__ = None
         raise _exception
 
 
@@ -779,7 +745,7 @@ def runscriptyield(module, modulefile, functioninscript, **argv):
         _exception = ScriptError(
             _('Script file "%(modulefile)s": "%(txt)s".'), {'modulefile': modulefile, 'txt': txt}
         )
-        _exception.__cause__ = None
+        # _exception.__cause__ = None
         raise _exception
 
 
@@ -1066,13 +1032,10 @@ def settimeout(milliseconds):
 def updateunlessset(updatedict, fromdict):
     """ """
     # !! TODO !! when is this valid? Note: prevents setting charset from grammar
-    # ~ updatedict.update((key,value) for key, value in fromdict.items() if key not in updatedict)
-
-    # !! TODO !! when is this valid? Note: prevents setting charset from grammar
     updatedict.update(
         (key, value)
         for key, value in fromdict.items()
-        if key not in updatedict or not updatedict[key]
+        if not updatedict.get(key)
     )
 
 
@@ -1224,10 +1187,7 @@ else:
             self.exc = safe_unicode(exc)
             if args:
                 # expect args[0] to be a dict
-                if isinstance(args[0], dict):
-                    xxx = args[0]
-                else:
-                    xxx = {}
+                xxx = args[0] if isinstance(args[0], dict) else {}
             else:
                 xxx = kwargs
             self.xxx = collections.defaultdict(unicode)
@@ -1340,8 +1300,19 @@ class TranslationNotFoundError(BotsError):
     pass
 
 
-class GotoException(BotsError):
+class ParsePassthroughException(BotsError):
+    """
+    to handle Parse and passthrough.
+    Can be via translationrule or in mapping.
+    """
+
+
+class DummyException(BotsError):
     """sometimes it is simplest to raise an error, and catch it rightaway. Like a goto ;-)"""
+
+
+class KillWholeFileException(BotsError):
+    """used to error whole edi-file out (instead of only a message)"""
 
 
 class FileTooLargeError(BotsError):

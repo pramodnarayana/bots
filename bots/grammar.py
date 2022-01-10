@@ -594,6 +594,30 @@ class Grammar(object):
                     {'grammar': self.grammarname, 'record': recordid, 'field': field[ID]},
                 )
 
+    def _linkrecorddefs2structure(self, structure):
+        """
+        recursive
+        for each record in structure:
+            add the pointer to the right recorddefinition.
+        """
+        for i in structure:
+            try:
+                # lookup the recordID in recorddefs (a dict);
+                # set pointer in structure to recorddefs/fields
+                i[FIELDS] = self.recorddefs[i[ID]]
+            except KeyError:
+                _exception = botslib.GrammarError(
+                    _(
+                        'Grammar "%(grammar)s": record "%(record)s"',
+                        ' is in structure but not in recorddefs.'
+                    ),
+                    {'grammar': self.grammarname, 'record': i[ID]},
+                )
+                # _exception.__cause__ = None
+                raise _exception
+            if LEVEL in i:
+                self._linkrecorddefs2structure(i[LEVEL])
+
     def _dostructure(self):
         """
         1. check the structure for validity.
@@ -828,7 +852,7 @@ class Grammar(object):
             levelcollision = collision[:]
         for i in reversed(structure):
             if LEVEL in i:
-                if i[MIN] == i[MAX] == 1:
+                if i[MIN] == i[MAX] == 1 or i[MAX] == 1:
                     isa_safeheadersegment = self._checknestedcollision(i[LEVEL], levelcollision)
                 else:
                     isa_safeheadersegment = self._checknestedcollision(
@@ -836,9 +860,9 @@ class Grammar(object):
                     )
             else:
                 isa_safeheadersegment = False
-            # fixed number of occurences. this can be handled umambigiously: no check needed
             if isa_safeheadersegment or i[MIN] == i[MAX]:
-                # no check needed
+                # fixed number of occurences.
+                # this can be handled umambigiously: no check needed
                 pass
             elif i[ID] in levelcollision:
                 raise botslib.GrammarError(
@@ -851,30 +875,6 @@ class Grammar(object):
             if i[MIN]:
                 levelcollision = []  # empty uppercollision
         return not bool(levelcollision)
-
-    def _linkrecorddefs2structure(self, structure):
-        """
-        recursive
-        for each record in structure:
-            add the pointer to the right recorddefinition.
-        """
-        for i in structure:
-            try:
-                # lookup the recordID in recorddefs (a dict);
-                # set pointer in structure to recorddefs/fields
-                i[FIELDS] = self.recorddefs[i[ID]]
-            except KeyError:
-                _exception = botslib.GrammarError(
-                    _(
-                        'Grammar "%(grammar)s": record "%(record)s"',
-                        ' is in structure but not in recorddefs.'
-                    ),
-                    {'grammar': self.grammarname, 'record': i[ID]},
-                )
-                _exception.__cause__ = None
-                raise _exception
-            if LEVEL in i:
-                self._linkrecorddefs2structure(i[LEVEL])
 
     def class_specific_tests(self):
         """default function, subclasses have the actual checks."""
@@ -1019,20 +1019,20 @@ class fixed(Grammar):
             )
 
     formatconvert = {
-        'A': 'A',  # alfanumerical
+        'A': 'A',  #  alfanumerical
         'AN': 'A',  # alfanumerical
         'AR': 'A',  # right aligned alfanumerical field, used in fixed records.
-        'D': 'D',  # date
+        'D': 'D',  #  date
         'DT': 'D',  # date-time
-        'T': 'T',  # time
+        'T': 'T',  #  time
         'TM': 'T',  # time
-        'N': 'N',  # numerical, fixed decimal. Fixed nr of decimals; if no decimal used: whole number, integer
+        'N': 'N',  #  numerical, fixed decimal. Fixed nr of decimals; if no decimal used: whole number, integer
         'NL': 'N',  # numerical, fixed decimal. In fixed format: no preceding zeros, left aligned,
         'NR': 'N',  # numerical, fixed decimal. In fixed format: preceding blancs, right aligned,
-        'R': 'R',  # numerical, any number of decimals; the decimal point is 'floating'
+        'R': 'R',  #  numerical, any number of decimals; the decimal point is 'floating'
         'RL': 'R',  # numerical, any number of decimals. fixed: no preceding zeros, left aligned
         'RR': 'R',  # numerical, any number of decimals. fixed: preceding blancs, right aligned
-        'I': 'I',  # numercial, implicit decimal
+        'I': 'I',  #  numercial, implicit decimal
     }
     defaultsyntax = {
         'charset': 'us-ascii',
@@ -1084,7 +1084,7 @@ class fixed(Grammar):
                     ),
                     {'grammar': self.grammarname, 'record': i[ID]},
                 )
-                _exception.__cause__ = None
+                # _exception.__cause__ = None
                 raise _exception
             # For fixed records do extra things in _linkrecorddefs2structure:
             position_in_record = 0
@@ -1364,7 +1364,7 @@ class x12(Grammar):
         # since ISA version 00403 this is the reserve/repetition separator.
         # Bots does not use this anymore for ISA version >00403
         'ISA11': 'U',
-        'ISA14': '1',
+        'ISA14': '0',
         'ISA15': 'P',
         'GS07': 'X',
         # settings needed as defaults, but not useful for this editype
@@ -1415,9 +1415,11 @@ class json(Grammar):
         'checkcharsetin': 'strict',  # strict, ignore or botsreplace (replace with char as set in bots.ini).
         'checkcharsetout': 'strict',  # strict, ignore or botsreplace (replace with char as set in bots.ini).
         'checkunknownentities': True,
+        'named_root_object': True,  # outgoing: when True: as default in bots 3.2. Output: True: {'ROOT':{...}} false: {...}
+        'force_list': True,  # outgoing. when True: max 1: object, max > 1
+        'json_write_numericals': False,  # outgoing. when False: write nums as strings
         'contenttype': 'application/json',
         'decimaal': '.',
-        'defaultBOTSIDroot': 'ROOT',
         'envelope': '',
         'indented': False,  # False:  output is one string (no cr/lf); True:  output is indented/human readable
         'merge': False,
@@ -1447,9 +1449,10 @@ class jsonnocheck(json):
         'checkcharsetin': 'strict',  # strict, ignore or botsreplace (replace with char as set in bots.ini).
         'checkcharsetout': 'strict',  # strict, ignore or botsreplace (replace with char as set in bots.ini).
         'checkunknownentities': False,
+        'named_root_object': True,  # outgoing: when True: as default in bots 3.2. Output: True: {'ROOT':{...}} false: {...}
         'contenttype': 'application/json',
         'decimaal': '.',
-        'defaultBOTSIDroot': 'ROOT',
+        'defaultBOTSIDroot': 'ROOT',  # only for jsonnocheck
         'envelope': '',
         'indented': False,  # False:  output is one string (no cr/lf); True: output is indented/human readable
         'merge': False,
@@ -1508,4 +1511,8 @@ class tradacoms(Grammar):
         'lengthnumericbare': True,
         'stripfield_sep': True,
     }
-    formatconvert = {'X': 'A', '9': 'R', '9V9': 'I'}
+    formatconvert = {
+        'X': 'A',
+        '9': 'R',
+        '9V9': 'I',
+    }
