@@ -23,6 +23,7 @@ from .botsconfig import (
     EXTERNIN, FILEIN, PARSED, SPLITUP, TRANSLATED, MERGED, FILEOUT, EXTERNOUT,
     PROCESS, DISCARD,
 )
+from .botsinit import LOG_LEVELS
 from .grammar import grammarread
 from . import validate_email
 
@@ -223,7 +224,7 @@ def multiple_email_validator(value):
     use case: x400 via IPmail (x400 addresses are used in email-addresses).
     Use re-expressions to get this better/conform email standards.
     """
-    if botsglobal.ini.getboolean('webserver', 'use_email_address_validation', True):  # tric to disable email validation via bots.ini
+    if botsglobal.ini.getboolean('webserver', 'validate_email_address', True):  # tric to disable email validation via bots.ini
         emails = re.split(',(?=(?:[^\"]*\"[^\"]*\")*[^\"]*$)', value)  # split emails
         for email in emails:
             if not validate_email.validate_email_address(email):
@@ -385,15 +386,15 @@ class ccode(models.Model):
 
 class channel(models.Model):
     idchannel = StripCharField(max_length=35, primary_key=True)
-    inorout = StripCharField(max_length=35, choices=INOROUT, verbose_name=_('in/out'))
+    inorout = StripCharField(max_length=3, choices=INOROUT, verbose_name=_('in/out'))
     type = StripCharField(max_length=35, choices=CHANNELTYPE)  # protocol type: ftp, smtp, file, etc
     charset = StripCharField(
         max_length=35, default='us-ascii'
     )  # 20120828: not used anymore; in database is NOT NULL
     host = StripCharField(max_length=256, blank=True)
     port = models.PositiveIntegerField(default=0, blank=True, null=True)
-    username = StripCharField(max_length=35, blank=True, verbose_name=_('username'))
-    secret = StripCharField(max_length=35, blank=True, verbose_name=_('password'))
+    username = StripCharField(max_length=256, blank=True, verbose_name=_('username'))
+    secret = StripCharField(max_length=256, blank=True, verbose_name=_('password'))
     starttls = models.BooleanField(
         default=False,
         verbose_name=_('No check from-address'),
@@ -533,6 +534,12 @@ class channel(models.Model):
         help_text=_('Path used during acceptance tests, see') + \
             ' <a target="_blank" href="https://bots.readthedocs.io/en/latest/deployment/change-management/#isolated-acceptance-testing">wiki</a>.',
     )  # added 20120111
+    debug = models.IntegerField(
+        null=True, blank=True,
+        choices=[(i, i) for i in range(0, 5)],
+        verbose_name=_('Debug level'),
+        help_text=_('Channel communication debug level: ftp(0,1,2), smtp(0,1), pop3(0,1,2), imap4(0,1,2,3,4,5), http(0,1)')
+    )  # added 20220119
 
     @property
     def communicationscript(self):
@@ -616,10 +623,6 @@ class partner(models.Model):
     def __str__(self):
         return unicode(self.idpartner) + ' (' + unicode(self.name) + ')'
 
-    def save(self, *args, **kwargs):
-        self.isgroup = bool(isinstance(self, partnergroep))
-        super(partner, self).save(*args, **kwargs)
-
 
 class PartnerGroepManager(models.Manager):
 
@@ -637,6 +640,10 @@ class partnergroep(partner):
         verbose_name_plural = _('partnergroups')
 
     objects = PartnerGroepManager()
+
+    def save(self, *args, **kwargs):
+        self.isgroup = True
+        super(partnergroep, self).save(*args, **kwargs)
 
 
 class chanpar(models.Model):
@@ -702,9 +709,12 @@ class translate(models.Model):
 
     @property
     def mappingscript(self):
+        """return full path of mapping script.
+           subdirs allowed if '.' in self.tscript
+        """
         return os.path.join(
-            botsglobal.ini.get('directories', 'usersysabs'),
-            'mappings', self.fromeditype, self.tscript + '.py') if self.tscript else None
+            botsglobal.ini.get('directories', 'usersysabs'), 'mappings', self.fromeditype,
+            self.tscript.replace('.', os.sep) + '.py') if self.tscript else None
 
     def tscript_link(self):
         return script_link(self.mappingscript, self.tscript, as_link=True)
@@ -913,6 +923,10 @@ class routes(models.Model):
         verbose_name=_('Outgoing zip-file handling'),
         help_text=_('Send files as zip-files.'),
     )  # added 20100501
+    dirmonitor = models.BooleanField(
+        default=False,
+        help_text=_('Monitor fromchannel (file) with bots-dirmonitor to trigger this route.')
+    )  # added 20220117
 
     @property
     def routescript(self):
@@ -1005,9 +1019,9 @@ class filereport(models.Model):
     inidta = models.IntegerField(null=True)  # not used anymore
     outfilename = StripCharField(max_length=256)
     outidta = models.IntegerField()
-    divtext = StripCharField(max_length=35)
+    divtext = StripCharField(max_length=70)
     errortext = models.TextField()
-    rsrv1 = StripCharField(max_length=35, blank=True, null=True)  # added 20100501; 20120618: email subject
+    rsrv1 = StripCharField(max_length=70, blank=True, null=True)  # added 20100501; 20120618: email subject
     rsrv2 = models.IntegerField(null=True)                        # added 20100501
     filesize = models.IntegerField(null=True)                     # added 20121030
 
@@ -1107,15 +1121,14 @@ class ta(models.Model):
     editype = StripCharField(max_length=35)
     messagetype = StripCharField(max_length=35)
     alt = StripCharField(max_length=35)
-    divtext = StripCharField(max_length=35)            # name of translation script.
+    divtext = StripCharField(max_length=70)            # name of translation script. #20200929: filename of attachment in email
     merge = models.BooleanField(default=False)
     nrmessages = models.IntegerField(default=1)
-    testindicator = StripCharField(max_length=10)      # 0:production; 1:test. Length to 1?
+    testindicator = StripCharField(max_length=10)      # 0:production; 1:test.
     reference = StripCharField(max_length=70, db_index=True)
     frommail = StripCharField(max_length=256)
     tomail = StripCharField(max_length=256)
     charset = StripCharField(max_length=35)
-    statuse = models.IntegerField()                    # obsolete 20091019
     retransmit = models.BooleanField(default=False)    # 20070831: only retransmit, not rereceive
     contenttype = StripCharField(max_length=35, default='text/plain')
     errortext = models.TextField()                     # 20120921: unlimited length
@@ -1127,11 +1140,11 @@ class ta(models.Model):
     envelope = StripCharField(max_length=35)           # added 20091024
     botskey = StripCharField(max_length=64)            # added 20091024; 20161122: increase size up to 64
     cc = StripCharField(max_length=512)                # added 20091111
-    rsrv1 = StripCharField(max_length=35)              # added 20100501; 20120618: email subject
-    rsrv2 = models.IntegerField(null=True)             # added 20100501
+    rsrv1 = StripCharField(max_length=70)              # added 20100501; 20120618: email subject; 20190108: change to 70
+    rsrv2 = models.IntegerField(null=True)             # added 20100501; 20190116: indicate file is mime (1=mime)
     rsrv3 = StripCharField(max_length=35, null=True)   # added 20100501; 20131231: envelopeID to explicitly control enveloping (enveloping criterium)
     rsrv4 = models.IntegerField(null=True)             # added 20100501
-    rsrv5 = StripCharField(max_length=35, null=True)   # added 20121030 # email attachment filename
+    rsrv5 = StripCharField(max_length=256, null=True)  # added 20121030; 20190408: envelope data (as filled from mapping) changed to 256
     filesize = models.IntegerField(null=True)          # added 20121030
     numberofresends = models.IntegerField(null=True)   # added 20121030; if all OK (no resend) this is 0
 

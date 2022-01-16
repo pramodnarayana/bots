@@ -396,7 +396,7 @@ class ChannelAdmin(BotsAdmin):
             'classes': ('collapse wide extrapretty',),
         }),
         (_('Other'), {
-            'fields': ('testpath', 'keyfile', 'certfile', 'rsrv2', 'rsrv1', 'parameters'),
+            'fields': ('testpath', 'keyfile', 'certfile', 'rsrv2', 'rsrv1', 'debug', 'parameters'),
             'classes': ('collapse wide extrapretty',),
         }),
     )
@@ -709,7 +709,7 @@ class RoutesAdmin(BotsAdmin):
                 ('active', 'notindefaultrun'),
                 'routescript_icon',
                 ('idroute', 'seq'),
-                'fromchannel',
+                ('fromchannel', 'dirmonitor'),
                 ('fromeditype', 'frommessagetype'),
                 'translateind',
                 'tochannel',

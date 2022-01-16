@@ -22,7 +22,6 @@ CREATE TABLE ta (
     frommail varchar(256) DEFAULT '',
     tomail varchar(256) DEFAULT '',
     charset varchar(35) DEFAULT '',
-    statuse integer DEFAULT 0,
     retransmit BOOLEAN DEFAULT false,
     contenttype varchar(35) DEFAULT 'text/plain',
     errortext TEXT,
@@ -34,12 +33,12 @@ CREATE TABLE ta (
     envelope varchar(35) DEFAULT '',
     botskey varchar(64) DEFAULT '',
     cc varchar(512) DEFAULT '',
-    rsrv1 varchar(35) DEFAULT '',
+    rsrv1 varchar(70) DEFAULT '',
     rsrv2 integer DEFAULT 0,
     rsrv3 varchar(35) DEFAULT '',
     rsrv4 integer DEFAULT 0,
     filesize integer DEFAULT 0,
     numberofresends integer DEFAULT 0,
-    rsrv5 varchar(35) DEFAULT ''
+    rsrv5 varchar(256) DEFAULT ''
 ) ;
 
