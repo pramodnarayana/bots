@@ -1,6 +1,7 @@
 from __future__ import unicode_literals, print_function
 
 from base64 import b64encode
+from datetime import datetime
 import glob
 import os
 import shutil
@@ -1100,6 +1101,7 @@ def logfiler(request):
         if not logname:
             context['logfiles'] = sorted(os.listdir(logdir), key=lambda s: s.lower())
         else:
+            logdata = ''
             logdir = botslib.join(logdir, logname)
             logfiles = glob.glob(os.path.join(logdir, '*'))
             logfiles.sort(key=os.path.getmtime, reverse=True)
@@ -1115,19 +1117,31 @@ def logfiler(request):
                     log = context['logfiles'][0]
             if log:
                 context['log'] = log
-                logf = botslib.join(logdir, log)
-                logdata = _('No such file %s' % logf)
-                if os.path.isfile(logf):
+                logfile = botslib.join(logdir, log)
+                context['logdata'] = _('No such file %s') % logfile
+                if os.path.isfile(logfile):
                     try:
-                        with open(logf) as f:
-                            logdata = f.read()
-                    except:
-                        logdata = _('Error occured while reading file %s') % logf
-                context['logdata'] = logdata
+                        logdata = open(logfile).read()
+                        context['logdata'] = logdata or _('Empty log file.')
+                    except Exception as exc:
+                        err = _('Error occured when reading log %(log)s: %(exc)s') % locals()
+                        botsglobal.logger.error(err)
+                        context['logdata'] = err
 
-            if request.GET.get('action') == 'download':
+            # Download log file
+            if request.GET.get('action') == 'download' and logdata:
+                if logname == 'engine':
+                    filename = 'bots-%s_%s.log' % (logname, log)
+                else:
+                    filename = 'bots-%s' % log
+                if filename.endswith('.log'):
+                    sts = os.stat(logfile)
+                    mdt = datetime.fromtimestamp(sts.st_mtime)
+                    filename = '%s_%s.log' % (filename[:-4], mdt.strftime('%Y%m%d_%H%M'))
+                else:
+                    filename = '%s.log' % filename.replace('.log', '')
                 response = django.http.HttpResponse(content_type='text/log')
-                response['Content-Disposition'] = 'attachment; filename=' + log
+                response['Content-Disposition'] = 'attachment; filename=%s' % filename
                 response.write(logdata)
                 return response
 

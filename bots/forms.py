@@ -109,8 +109,7 @@ class BotsForm(django.forms.Form):
         self.initials = {}
         for key, field in self.fields.items():
             if field.initial:
-                self.initials[key] = field.initial() if hasattr(
-                    field.initial, '__call__') else field.initial
+                self.initials[key] = field.initial() if callable(field.initial) else field.initial
         # from report idta, set datefrom/dateuntil
         if args and isinstance(args[0], dict) and args[0].get('reportidta'):
             data = args[0]
