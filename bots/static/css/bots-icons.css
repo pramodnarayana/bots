@@ -254,7 +254,7 @@ tr.model-ccodetrigger th a:before,
     padding-right: .2em;
 }
 .ico-inchannel:before,
-.field-fromchannel label:before,
+.field-fromchannel .field-fromchannel label:before,
 .column-fromchannel .text a:before,
 .column-fromchannel_ .text a:before,
 .label-fromchannel:before,
@@ -549,8 +549,11 @@ tr.model-routes th a:before,
 .ico-time:before {
     content: var(--ico-time);
 }
+.field-dirmonitor label:before,
 .ico-view:before {
     content: var(--ico-eye);
+    line-height: 0;
+    padding: var(--padding-ico);
 }
 .ico-write:before {
     content: var(--ico-write);
@@ -608,7 +611,6 @@ tr.model-routes th a:before,
 .ico-sendmail:before,
 .ico-time:before,
 .ico-trash:before,
-.ico-view:before,
 .ico-write:before {
     line-height: 0;
     padding: var(--padding-ico);

@@ -1,5 +1,5 @@
 <div class="errortext" id="err{{ row.idta }}">
-{{ row.errortext|truncatechars:2048|linebreaks }}
+{% if truncaterr %}{{ row.errortext|truncatechars:2048|linebreaks }}{% else %}{{ row.errortext|linebreaks }}{% endif %}
 </div>
 <script>
 (function() {

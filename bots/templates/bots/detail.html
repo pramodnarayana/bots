@@ -52,7 +52,7 @@
               {% include 'bots/link/confirmation.html' with ta=row %}
             </td>
 	    <td{% if row.statust == 1 %} class="botsstatus{{ row.statust }}"{% endif %}>{{ row.statust_icon }}{% if row.statust != 3 %} {{ row.get_statust_display }}{% endif %}</td>
-            <td>{% include 'bots/link/filer.html' with idta=row.idta filename=row.rsrv5|default:row.filename popup=True %}</td>
+	    <td>{% if row.status == 220 %}{% include 'bots/link/filer.html' with idta=row.idta filename=row.divtext|default:row.filename popup=True %}{% else %}{% include 'bots/link/filer.html' with idta=row.idta filename=row.filename popup=True %}{% endif %}</td>
             <td>{{ row.nrmessages }}</td>
             <td>{{ row.editype }}</td>
             <td>{% include 'bots/link/messagetype.html' with editype=row.editype messagetype=row.messagetype as_link=True %}</td>

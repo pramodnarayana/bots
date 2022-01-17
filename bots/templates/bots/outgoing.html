@@ -109,7 +109,7 @@
     </tr>
     {% if row.errortext %}<tr class="{% cycle 'row1' 'row2' %} botstrstatus{{ row.statust }}" id="tr{{ row.idta }}">
         <td></td>
-	<td align="left" class="va-top" colspan="{% if perms.bots.change_mutex %}16{% else %}13{% endif %}">{% include "bots/row_errortext.html" %}</td>
+	<td align="left" class="va-top" colspan="{% if perms.bots.change_mutex %}16{% else %}13{% endif %}">{% include "bots/row_errortext.html" with truncaterr=True %}</td>
     </tr>{% endif %}
 {% endfor %}</tbody>
 {% endblock %}

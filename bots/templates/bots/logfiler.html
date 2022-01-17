@@ -5,6 +5,9 @@
 
 {% block extrahead %}{{ block.super }}
 <meta Http-Equiv="Pragma" Content="no-cache" />
+<style>
+h2 .button {font-size: 13px;}
+</style>
 {% endblock %}
 
 {% block content_title %}
@@ -12,8 +15,13 @@
 {% endblock %}
 
 {% block content_subtitle %}
-{% if log %}<h2>{{ log }}&nbsp;&nbsp;&nbsp;&nbsp;<a class="button ico-save va-bottom" href="{% url 'bots:logfiler' %}?{{ logname }}={{ log }}&amp;action=download" style="font-size:13px;">{% trans 'Download' %}</a>
-&nbsp;{% include 'bots/button_back_close.html' with cssclass="va-bottom pad4" %}</h2>{% endif %}
+{% if log %}<h2>{{ log }}&nbsp;&nbsp;&nbsp;&nbsp;<a class="button ico-save va-bottom" href="{% url 'bots:logfiler' %}?{{ logname }}={{ log }}&amp;action=download" title="{% trans 'Download' %} Bots-{{ logname }} {{ log }}">{% trans 'Download' %}</a>
+&nbsp;{% if logname == 'engine' %}
+<a class="button ico-reports" href="{% url 'bots:reports' %}?popup=1&idta={{ log }}" target="_blank">{% trans 'Report' %}</a>
+<a class="button ico-incoming" href="{% url 'bots:incoming' %}?popup=1&reportidta={{ log }}" target="_blank">{% trans 'Incoming' %}</a>
+<a class="button ico-outgoing" href="{% url 'bots:outgoing' %}?popup=1&reportidta={{ log }}" target="_blank">{% trans 'Outgoing' %}</a>
+{% endif %}{% include 'bots/button_back_close.html' with cssclass="va-bottom pad4" %}
+</h2>{% endif %}
 {% endblock %}
 
 {% block content %}

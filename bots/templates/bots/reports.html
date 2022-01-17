@@ -32,11 +32,9 @@
     <tr class="{% cycle 'row1' 'row2' %}{% if row.status %} botstrstatus1{% endif %}">
         <td><div class="dropdown"><span class="icon-star"></span>
             <ul>
-                {% if user.is_staff %}<li><a class="ico-log" href="{% url 'bots:logfiler' %}/?engine={{ row.idta }}" target="_blank">{% trans 'View log' %}</a></li>{% endif %}
-		{# {% if user.is_staff %}<li>{% include 'bots/link/logfiler.html' with logname='engine' value=row.idta %}</li>{% endif %} #}
-                {% if row.status and not row.lasterror and not row.lastok and not row.lastopen %}
-                <li><a href="{% url 'bots:outgoing' %}/?reportidta={{ row.idta }}&statust=1&popup=1" target="_blank" class="button">{% trans 'View out-communication errors' %}</a></li>{% endif %}
-                {# <li><button class="botsheader" name="report2commerrors" value="{{ row.idta }}">{% trans 'View out-communication errors' %}</button></li>{% endif %} #}
+                {% if user.is_staff %}<li><a class="ico-log" href="{% url 'bots:logfiler' %}/?engine={{ row.idta }}" target="_blank">{% trans 'View log' %}</a></li>{% endif %}{% if row.lastreceived %}
+             <li><a href="{% url 'bots:incoming' %}/?reportidta={{ row.idta }}&popup=1" target="_blank" class="ico-incoming">{% trans 'View incoming' %}</a></li>
+             <li><a href="{% url 'bots:outgoing' %}/?reportidta={{ row.idta }}&popup=1" target="_blank" class="ico-outgoing">{% trans 'View out-communication' %}</a></li>{% endif %}
         </ul></div></td>
         <td align="center">{% if row.status %}
             {% if row.lasterror or row.lastok or row.lastopen %}<span class="icon-no"></span>
@@ -52,7 +50,7 @@
           {% if row.lastok %}<li><a href="{% url 'bots:incoming' %}/?reportidta={{ row.idta }}&popup=1" target="_blank" class="button ico-err" title="{% trans 'View incoming' %}">{{ row.lastok }} {% trans 'files got stuck' %}</a></li>{% endif %}
           {% if row.lastopen %}<li><a href="{% url 'bots:incoming' %}/?reportidta={{ row.idta }}&popup=1" target="_blank" class="button ico-err" title="{% trans 'View incoming' %}">{{ row.lastopen }} {% trans 'system errors' %}</a></li>{% endif %}
           {% if row.processerrors %}<li><a href="{% url 'bots:process' %}/?reportidta={{ row.idta }}&popup=1" target="_blank" class="button ico-err" title="{% trans 'View process errors' %}">{{ row.processerrors }} {% trans 'errors in processes' %}</a></li>{% endif %}
-          {% if row.status and not row.lasterror and not row.lastok and not row.lastopen %}
+          {% if row.status and row.lastreceived and not row.send %}
             <li><a href="{% url 'bots:outgoing' %}/?reportidta={{ row.idta }}&statust=1&popup=1" target="_blank" class="button ico-err">{% trans 'View out-communication errors' %}</a></li>{% endif %}
         </ul></td>
         {% include 'bots/botstable/td/rsrv1.html' %}
