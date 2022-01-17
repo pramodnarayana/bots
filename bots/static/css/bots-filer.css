@@ -15,15 +15,10 @@ pre {
   margin: 4px;
 }
 .navbar {
+  position: sticky;
+  top: 0;
   width: 100%;
   background-color: var(--body-bg);
-}
-.content {
-  padding-top: 50px;
-}
-#navbar1 {
-  position: fixed;
-  top: 0;
 }
 .padnav {
    padding-left: 15px !important;
