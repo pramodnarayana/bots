@@ -255,6 +255,9 @@ def start():
             )
         )
         sys.exit(1)
+
+    from . import models
+
     botsinit.initserverlogging(__name__)
     atexit.register(logging.shutdown)
     logger.log(25, _('Starting ...'))
@@ -267,13 +270,62 @@ def start():
     cond = threading.Condition()
     tasks = set()
     dir_watch_data = []
+    watched_path = {}
+    # Add dirmonitor sections in bots.ini
     for section in botsglobal.ini.sections():
         if section.startswith('dirmonitor') and section[len('dirmonitor'):]:
-            dir_watch_data.append({})
-            dir_watch_data[-1]['path'] = botsglobal.ini.get(section, 'path')
-            dir_watch_data[-1]['rec'] = botsglobal.ini.getboolean(section, 'recursive', False)
-            dir_watch_data[-1]['filemask'] = botsglobal.ini.get(section, 'filemask', '*')
-            dir_watch_data[-1]['route'] = botsglobal.ini.get(section, 'route', '')
+            watch_data = {
+                'path': botsglobal.ini.get(section, 'path'),
+                'rec': botsglobal.ini.getboolean(section, 'recursive', False),
+                'filemask': botsglobal.ini.get(section, 'filemask', '*'),
+                'route': botsglobal.ini.get(section, 'route', ''),
+            }
+            watched_path.setdefault(watch_data['path'], {})
+            if watched_path.get(watch_data['path']):
+                if watched_path[watch_data['path']].get(watch_data['filemask']):
+                    logger.warning(
+                        'Skipping already watched path for route "%s": %s%s%s',
+                        watch_data['route'], watch_data['path'], os.sep, watch_data['filemask'])
+                    if watched_path[watch_data['path']][watch_data['filemask']] != watch_data['route']:
+                        logger.error(
+                            'Several routes to run for same watched path/filemask: "%s" != "%s"',
+                            watch_data['route'],
+                            watched_path[watch_data['path']][watch_data['filemask']])
+                    continue
+            logger.info(
+                'Watched path added for route "%s": %s%s%s',
+                watch_data['route'], watch_data['path'], os.sep, watch_data['filemask'])
+            watched_path[watch_data['path']][watch_data['filemask']] = watch_data['route']
+            dir_watch_data.append(watch_data)
+
+    # Add dirmonitored route with fromchannel (file)
+    for route in models.routes.objects.filter(
+            active=True, dirmonitor=True, fromchannel__type='file'):  # fromchannel__remove=True):
+        logger.info('Monitored route found: %s', route)
+        watch_data = {
+            'path': route.fromchannel.path,
+            'rec': False,  # recursive always false for file channel
+            'filemask': route.fromchannel.filename,
+            'route': route.idroute,
+        }
+        watched_path.setdefault(watch_data['path'], {})
+        if watched_path.get(watch_data['path']):
+            if watched_path[watch_data['path']].get(watch_data['filemask']):
+                logger.warning(
+                    'Skipping already watched path for route "%s": %s%s%s',
+                    watch_data['route'], watch_data['path'], os.sep, watch_data['filemask'])
+                if watched_path[watch_data['path']][watch_data['filemask']] != watch_data['route']:
+                    logger.error(
+                        'Several routes to run for same watched path/filemask: "%s" != "%s"',
+                        watch_data['route'],
+                        watched_path[watch_data['path']][watch_data['filemask']])
+                continue
+        logger.info(
+            'Watched path added for route "%s": %s%s%s',
+            watch_data['route'], watch_data['path'], os.sep, watch_data['filemask'])
+        watched_path[watch_data['path']][watch_data['filemask']] = watch_data['route']
+        dir_watch_data.append(watch_data)
+
     if not dir_watch_data:
         logger.error(_('Nothing to watch!'))
         sys.exit(0)
@@ -310,7 +362,7 @@ def start():
             # the tasks are fired to jobqueue after TIMOUT sec.
             # this is to avoid firing to many tasks to jobqueue;
             # events typically come in bursts.
-            # is value of timeout is larger, reaction times are slower...i
+            # is value of timeout is larger, reaction times are slower...
             # but less tasks are fired to jobqueue.
             # in itself this is not a problem, as jobqueue will alos discard duplicate jobs.
             # 2 sec seems to e a good value: reasonable quick, not to nervous.

@@ -925,7 +925,10 @@ class routes(models.Model):
     )  # added 20100501
     dirmonitor = models.BooleanField(
         default=False,
-        help_text=_('Monitor fromchannel (file) with bots-dirmonitor to trigger this route.')
+        help_text=_(
+            'Monitor fromchannel (file) with bots-dirmonitor to trigger this route.'
+            ' Note that bots-dirmonitor need to be restarted !'
+        )
     )  # added 20220117
 
     @property

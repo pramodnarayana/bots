@@ -626,6 +626,33 @@ class RouteAdminForm(forms.ModelForm):
         model = models.routes
         exclude = ['']
 
+    class Media:
+        js = ('admin/js/bots.js',)
+
+    def __init__(self, *args, **kwargs):
+        super(RouteAdminForm, self).__init__(*args, **kwargs)
+        if self.fields:
+            self.fields['fromeditype'].widget.attrs['onchange'] = "onchange_editype(this);"
+            self.fields['toeditype'].widget.attrs['onchange'] = "onchange_editype(this);"
+
+    def clean_dirmonitor(self):
+        if self.cleaned_data.get('dirmonitor'):
+            fromchannel = self.cleaned_data.get('fromchannel')
+            if not fromchannel:
+                raise django.forms.ValidationError(
+                    _("Please specify a 'file' fromchannel to activate dirmonitor for this route."))
+            if fromchannel.type != 'file':
+                raise django.forms.ValidationError(_(
+                    "Dirmonitor doesn't work with fromchannel type '%s',"
+                    " must be a 'file' fromchannel.") % fromchannel.type)
+            for route in models.routes.objects.filter(
+                    active=True, dirmonitor=True, fromchannel=fromchannel):
+                if not self.instance.pk or route.pk != self.instance.pk:
+                    raise django.forms.ValidationError(_(
+                        'Dirmonitor already active for fromchannel %(fromchannel)s'
+                        ' route: %(route)s') % locals())
+        return self.cleaned_data.get('dirmonitor')
+
     def clean(self):
         super(RouteAdminForm, self).clean()
         if self.cleaned_data.get('fromchannel') and self.cleaned_data.get('translateind') != 2 \
@@ -635,15 +662,6 @@ class RouteAdminForm(forms.ModelForm):
                 'When using an inchannel and not pass-through, '
                 'both "fromeditype" and "frommessagetype" are required.'))
         return self.cleaned_data
-
-    class Media:
-        js = ('admin/js/bots.js',)
-
-    def __init__(self, *args, **kwargs):
-        super(RouteAdminForm, self).__init__(*args, **kwargs)
-        if self.fields:
-            self.fields['fromeditype'].widget.attrs['onchange'] = "onchange_editype(this);"
-            self.fields['toeditype'].widget.attrs['onchange'] = "onchange_editype(this);"
 
 
 @admin.register(models.routes)
@@ -668,6 +686,7 @@ class RoutesAdmin(BotsAdmin):
         'tomessagetype',
         'frompartner_tochannel',
         'topartner_tochannel',
+        'dirmonitor',
         'testindicator',
         'zip_incoming',
         'zip_outgoing',
@@ -689,6 +708,7 @@ class RoutesAdmin(BotsAdmin):
         'tochannel', 'tochannel__type',
         'toeditype', 'tomessagetype',
         'frompartner_tochannel', 'topartner_tochannel',
+        'dirmonitor',
     )
     ordering = ('idroute', 'seq')
     readonly_fields = ('routescript_icon', 'routescript_link',)
@@ -809,6 +829,15 @@ class TranslateAdminForm(forms.ModelForm):
         model = models.translate
         exclude = ['']
 
+    class Media:
+        js = ('admin/js/bots.js',)
+
+    def __init__(self, *args, **kwargs):
+        super(TranslateAdminForm, self).__init__(*args, **kwargs)
+        if self.fields:
+            for field in ['fromeditype', 'toeditype']:
+                self.fields[field].widget.attrs['onchange'] = "onchange_editype(this);"
+
     def clean(self):
         super(TranslateAdminForm, self).clean()
         blub = models.translate.objects.filter(
@@ -823,15 +852,6 @@ class TranslateAdminForm(forms.ModelForm):
                 'Combination of fromeditype, frommessagetype, alt, frompartner, topartner '
                 'already exists.'))
         return self.cleaned_data
-
-    class Media:
-        js = ('admin/js/bots.js',)
-
-    def __init__(self, *args, **kwargs):
-        super(TranslateAdminForm, self).__init__(*args, **kwargs)
-        if self.fields:
-            for field in ['fromeditype', 'toeditype']:
-                self.fields[field].widget.attrs['onchange'] = "onchange_editype(this);"
 
 
 @admin.register(models.translate)
