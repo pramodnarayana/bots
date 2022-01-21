@@ -1459,8 +1459,16 @@ def runengine(request):
         if botsglobal.ini.getboolean('jobqueue', 'enabled', False):
             # run bots-engine via jobqueue-server; reports back if job is queued
             terug = job2queue.send_job_to_jobqueue(lijst)
-            messages.add_message(request, messages.INFO, job2queue.JOBQUEUEMESSAGE2TXT[terug])
-            botsglobal.logger.info(job2queue.JOBQUEUEMESSAGE2TXT[terug])
+            if terug == 0:
+                messages.add_message(request, messages.INFO, job2queue.JOBQUEUEMESSAGE2TXT[terug])
+                botsglobal.logger.info(job2queue.JOBQUEUEMESSAGE2TXT[terug])
+            elif terug == 1:
+                messages.add_message(request, messages.ERROR, job2queue.JOBQUEUEMESSAGE2TXT[terug])
+                botsglobal.logger.error(job2queue.JOBQUEUEMESSAGE2TXT[terug])
+            else:
+                messages.add_message(
+                    request, messages.WARNING, job2queue.JOBQUEUEMESSAGE2TXT[terug])
+                botsglobal.logger.warn(job2queue.JOBQUEUEMESSAGE2TXT[terug])
         else:
             # run bots-engine direct.
             # reports back if bots-engine is started succesful.
@@ -1480,7 +1488,7 @@ def runengine(request):
                     ' Please try again later.'
                 )
                 messages.add_message(request, messages.ERROR, notification)
-                botsglobal.logger.info(notification)
+                botsglobal.logger.error(notification)
                 return django.shortcuts.redirect('bots:home')
             else:
                 # Close the socket
@@ -1492,7 +1500,7 @@ def runengine(request):
             except Exception as exc:
                 notification = _('Errors while trying to run bots-engine: "%s".') % exc
                 messages.add_message(request, messages.ERROR, notification)
-                botsglobal.logger.info(notification)
+                botsglobal.logger.error(notification)
             else:
                 messages.add_message(request, messages.INFO, _('Bots-engine is started.'))
 
