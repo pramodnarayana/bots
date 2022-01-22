@@ -64,8 +64,8 @@ def run(idchannel, command, idroute, rootidta=None):
             {'idchannel': idchannel}):
         # convert to real dictionary ()
         channeldict = dict(row)
-        botsglobal.logger.debug(
-            'Start communication channel "%(idchannel)s" type %(type)s %(inorout)s.', channeldict
+        botsglobal.logger.info(
+            _('Start communication channel %(inorout)s: %(idchannel)s (%(type)s)'), channeldict
         )
         # for acceptance testing bots has an option to turn of external communication in channels
         if botsglobal.ini.getboolean('acceptance', 'runacceptancetest', False):
@@ -129,8 +129,9 @@ def run(idchannel, command, idroute, rootidta=None):
         # call the class for this type of channel
         comclass = classtocall(channeldict, idroute, userscript, scriptname, command, rootidta)
         comclass.run()
-        botsglobal.logger.debug(
-            'Finished communication channel "%(idchannel)s" type %(type)s %(inorout)s.', channeldict
+        botsglobal.logger.info(
+            _('Finished communication channel %(inorout)s: %(idchannel)s (%(type)s)'),
+            channeldict
         )
         # there can only be one channel;
         # this break takes care that if found, the 'else'-clause is skipped

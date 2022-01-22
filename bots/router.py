@@ -110,7 +110,7 @@ class new(object):
             self.routepart(routedict)
             # handle deferred-logic: mark if channel is deffered, umark if run
             self.keep_track_if_outchannel_deferred[routedict['tochannel']] = routedict['defer']
-            botsglobal.logger.debug('Finished route %(idroute)s %(seq)s', routedict)
+            botsglobal.logger.info(_('Finished route %(idroute)s %(seq)s'), routedict)
         if not foundroute:
             message = _('There is no (active) route "%(route)s".')
             botsglobal.logger.critical(message, {'route': route})
