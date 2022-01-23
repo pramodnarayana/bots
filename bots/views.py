@@ -934,9 +934,11 @@ def filer(request):
                 raise Exception('to be caught')
 
             currentta = models.ta.objects.filter(idta=idta).first()
+            # Download
             if request.GET['action'] == 'downl':
                 response = django.http.HttpResponse(content_type=currentta.contenttype)
                 dispositiontype = 'attachment'
+                ext = '.txt'
                 if currentta.editype == 'edifact' or currentta.contenttype == 'application/edifact':
                     ext = '.edi'
                 elif currentta.editype == 'x12':
@@ -957,14 +959,25 @@ def filer(request):
                     ext = '.idoc'
                 elif currentta.editype == 'excel':
                     ext = '.xls'
+
+                # filename
+                if currentta.contenttype == 'message/rfc822':
+                    # email
+                    filename = '%s.eml' % currentta.reference.strip('<>')
+                elif currentta.status == EXTERNIN:
+                    filename = currentta.divtext or os.path.basename(currentta.filename)
+                elif currentta.status == EXTERNOUT:
+                    filename = os.path.basename(currentta.filename)
                 else:
-                    ext = '.txt'
+                    filename = currentta.filename + ext
+
+                # botsglobal.logger.debug('Downloaded filename: %s', currentta.filename)
                 response['Content-Disposition'] = (
-                    dispositiontype + '; filename=' + currentta.filename + ext
-                )
+                    '%s; filename=%s' % (dispositiontype, filename))
                 # ~ response['Content-Length'] = os.path.getsize(absfilename)
                 response.write(botslib.readdata_bin(currentta.filename))
                 return response
+
             if request.GET['action'] == 'previous':
                 if currentta.parent:
                     # has a explicit parent

@@ -12,12 +12,12 @@ register = template.Library()
 @register.filter
 def shortpath(path):
     if path:
-        terug = os.path.basename(path)
-        if terug:
-            return terug
         # url path
         if '://' in path:
             return path
+        terug = os.path.basename(path)
+        if terug:
+            return terug
         # In some cases, there is no good filename.....
         return '(file)'
     return ''

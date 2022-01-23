@@ -111,6 +111,7 @@ div#content h1 {
 }
 .dropdown {
     padding: 4px 0 4px 0;
+/*  width: 100%; */
 }
 .dropdown ul a,
 .dropdown button {
@@ -311,6 +312,7 @@ table#botstable thead tr:nth-child(2) th {
     color: var(--body-fg);
     background: transparent;
     border-radius: 4px;
+    font-weight: bold;
 }
 .botsheader:hover {
     background-color: var(--header-hover-bg);
@@ -368,6 +370,15 @@ img.action {
 .row2 {
     background: var(--darkened-bg);
 }
+
+/*
+td[name="filename"] .dropdown,
+td[name="infilename"] .dropdown,
+td[name="outfilename"] .dropdown {
+    width: 100%;
+}
+*/
+
 /*nicer layout for sort boxes in admin for django1.4*/
 table thead th .text span {
     padding: 15px 5px 2px 5px;
@@ -558,6 +569,9 @@ input.filteredfield:hover {
 }
 .now {
     font-size: 14px;
+}
+.float-right {
+    float: right;
 }
 /************** Status *********************/
 /*** File report Status 0:Open, 1:Error, 2:Stuck, 3:Done, 4:Resend ****/
