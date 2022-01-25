@@ -2,9 +2,11 @@
 {% load static %}
 
 {% block extrahead %}{{ block.super }}
-{% include "bots/timepicker.html" %}
-<script type="text/javascript" src="{% static "js/bots.js" %}"></script>
-<script type="text/javascript">window.onload = add_class_sortedby;</script>
+{% include "bots/js/vars.html" %}
+{% include "bots/js/timepicker.html" %}
+<script src="{% static "js/bots.js" %}"></script>
+{% if user.is_staff and perms.bots %}<script src="{% static "js/bots.staff.js" %}"></script>{% endif %}
+<script>window.onload = sorted;</script>
 {% endblock %}
 
 {% block content_title %}{% endblock %}

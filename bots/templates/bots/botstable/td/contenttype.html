@@ -1,8 +1,8 @@
-{% load i18n %}{% with field=form.contenttype %}
+{% with field=form.contenttype %}
 <td>{% if row.contenttype %}
 <div class="dropdown">{{ row.contenttype }}
   <ul>
-    {% include "bots/botstable/filters_td.html" %}
+    {% include "bots/botstable/dropdown/filters.html" %}
   </ul>
 </div>{% endif %}
 </td>{% endwith %}

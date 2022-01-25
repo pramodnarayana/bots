@@ -2,7 +2,9 @@
 {% load i18n static %}
 
 {% block extrahead %}{{ block.super }}
-<script type="text/javascript" src="{% static "js/bots.js" %}"></script>
+{% include "bots/js/vars.html" %}
+<script src="{% static "js/bots.js" %}"></script>
+{% if user.is_staff and perms.bots %}<script src="{% static "js/bots.staff.js" %}"></script>{% endif %}
 {% endblock %}
 
 {% block content_title %}<h1 class="ico-detail"><a href="#" title="{% trans 'Top' %}">{{ title }}</a> &nbsp;&nbsp;{% include 'bots/button_back_close.html' with cssclass="pad3 va-top" %}</h1>{% endblock %}
@@ -58,8 +60,8 @@
             <td>{% include 'bots/link/messagetype.html' with editype=row.editype messagetype=row.messagetype as_link=True %}</td>
             <td>{% if row.tochannel %}{% include 'bots/link/change_channel.html' with channel=row.channel fromto="to" %}
 	    {% else %}{% include 'bots/link/change_channel.html' with channel=row.channel fromto="from" %}{% endif %}</td>
-            <td{% if row.frommail %} title="{% trans 'From' %}: {{ row.frommail }}"{% endif %}>{% include 'bots/link/change_partner.html' with idpartner=row.frompartner fromto="from" %}</td>
-            <td{% if row.tomail %} title="{% trans 'To' %}: {{ row.tomail }}"{% endif %}>{% include 'bots/link/change_partner.html' with idpartner=row.topartner fromto="to" %}</td>
+            <td{% if row.frommail %} title="{% trans 'From' %}: {{ row.frommail }}"{% endif %}>{% include 'bots/link/partner.html' with idpartner=row.frompartner fromto="from" %}</td>
+            <td{% if row.tomail %} title="{% trans 'To' %}: {{ row.tomail }}"{% endif %}>{% include 'bots/link/partner.html' with idpartner=row.topartner fromto="to" %}</td>
             <td>{% include 'bots/link/reference.html' with ta=row %}</td>
             <td>{% if row.filesize %}{{ row.filesize|filesizeformat }}{% endif %}</td>
             <td>{{ row.charset }}</td>

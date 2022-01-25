@@ -775,6 +775,8 @@ def detail(request):
             'detaillist': detaillist,
             'rootta': rootta,
             'title': _('Details') + ' %s' % rootta.idta,
+            'partners': models.getactivepartners(),
+            'inactive_partners': models.getinactivepartners(),
         }
         if IS_POPUP_VAR in request.GET:
             context['is_popup'] = True
@@ -1045,6 +1047,8 @@ def filer(request):
                     'idtas': talijst,
                     'display': request.GET.get('display', ''),
                     'admlink': True,
+                    'partners': models.getactivepartners(),
+                    'inactive_partners': models.getinactivepartners(),
                 })
         except:
             return django.shortcuts.render(

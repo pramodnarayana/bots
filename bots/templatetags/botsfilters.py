@@ -2,6 +2,7 @@
 from __future__ import unicode_literals
 
 import os
+
 from django import template
 from bots.models import routes, translate
 
@@ -23,7 +24,7 @@ def shortpath(path):
     return ''
 
 
-def ModelAdminLinkFilter(query, key, field=None):
+def adminlinkfilter(query, key, field=None):
     path = '?e=1'
     if query:
         c = query.count()
@@ -42,7 +43,7 @@ def adminlinker(key, ct):
     if ct == 'routes':
         try:
             query = routes.objects.filter(idroute=key)
-            return ModelAdminLinkFilter(query, key, field='idroute')
+            return adminlinkfilter(query, key, field='idroute')
         except:
             pass
     return '?e=1'
@@ -59,3 +60,7 @@ def get_translate(frommessagetype, tscript):
     except:
         pass
     return None
+
+# @register.filter
+# def inchoices(value, choices):
+#     return value in [v[0] for v in choices]

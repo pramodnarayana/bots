@@ -1,5 +1,5 @@
 {% load i18n botsfilters %}
 {% if idroute %}{% if admlink and perms.bots.change_routes %}
-<a href="{% url 'admin:bots_routes_changelist' %}{{ idroute|adminlinker:'routes' }}active__exact=1" name="bots_route_{{ idroute }}" title="Bots Route: {{ idroute }}" onclick="return popup(this, 1200, 600);" class="{% if as_link %}botslink{% else %}button ico-routes {{ cssclass }}{% endif %}">{{ idroute }}</a>{% else %}
+<a href="{% url 'admin:bots_routes_changelist' %}{{ idroute|adminlinker:'routes' }}active__exact=1" name="bots_route_{{ idroute }}" title="Bots Route: {{ idroute }}" target="_blank" class="{% if as_link %}botslink{% else %}button ico-routes {{ cssclass }}{% endif %}">{{ idroute }}</a>{% else %}
 <span class="ico-routes">{{ idroute }}</span>{% endif %}
 {% endif %}

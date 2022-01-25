@@ -158,6 +158,7 @@ div#content h1 {
     list-style: none;
     padding: 0;
 }
+td.phase:hover,
 .dropdown:hover,
 .dropdown:hover > a,
 .dropdown:hover > span,

@@ -1,8 +1,9 @@
-{% load i18n %}{% with field=form.tochannel %}
+{% with field=form.tochannel %}
 <td>{% if row.tochannel %}
 <div class="dropdown">{% include 'bots/link/change_channel.html' with channel=row.tochannel fromto="to" %}
   <ul>
-    {% include "bots/botstable/filters_td.html" %}
+    {% include "bots/botstable/dropdown/filters.html" %}
+    {% include "bots/botstable/dropdown/channel.html" %}
   </ul>
 </div>{% endif %}
 </td>{% endwith %}

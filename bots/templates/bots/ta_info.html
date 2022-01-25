@@ -1,11 +1,11 @@
-{% load i18n static %}
+{% load i18n static botsfilters %}
 <table>
     <tr><th>{{ ta.get_status_display }}</th><th class="botsstatus{{ ta.statust }}">{{ ta.get_statust_display }}</th></tr>
     <tr><td class="ico-ts">{% trans 'Date/time' %}</td><td>{{ ta.ts|date:"Y-m-d H:i:s" }}</td></tr>
     <tr><td>{% trans 'Index' %}</td><td>{% if ta.status == 200 %}{% include 'bots/link/incoming.html' with idta=ta.idta %}{% elif ta.status == 520 %}{% include 'bots/link/outgoing.html' with idta=ta.idta %}{% else %}{{ ta.idta }}{% endif %}</td></tr>
     <tr><td class="ico-file">{% trans 'File' %}</td><td title="{{ ta.filename }}">
         {% if detaillist %}{% include 'bots/link/filer.html' with idta=ta.idta filename=ta.filename popup=True %}
-        {% else %}{{ ta.filename }} {% include 'bots/link/downlfile.html' with idta=ta.idta filename=ta.filename %}{% endif %}
+        {% else %}{{ ta.filename|shortpath }} {% include 'bots/link/downlfile.html' with idta=ta.idta filename=ta.filename %}{% endif %}
      </td></tr>
     {% if ta.frommail %}<tr><td><b>{% trans 'From' %}</b></td><td>{{ ta.frommail }}</td></tr>{% endif %}
     {% if ta.tomail %}<tr><td><b>{% trans 'To' %}</b></td><td>{{ ta.tomail }}</td></tr>{% endif %}
@@ -19,8 +19,8 @@
     <tr><td class="ico-idroute">{% trans 'Route' %}</td><td>{% include 'bots/link/change_route.html' with idroute=ta.idroute %}</td></tr>
     <tr><td class="ico-fromchannel">{% trans 'FromChannel' %}</td><td>{% include 'bots/link/change_channel.html' with channel=ta.fromchannel fromto="from" %}</td></tr>
     <tr><td class="ico-tochannel">{% trans 'ToChannel' %}</td><td>{% include 'bots/link/change_channel.html' with channel=ta.tochannel fromto="to" %}</td></tr>
-    <tr><td class="ico-frompartner"><b>{% trans 'Frompartner' %}</b></td><td>{% include 'bots/link/change_partner.html' with idpartner=ta.frompartner fromto="from" %}</td></tr>
-    <tr><td class="ico-topartner"><b>{% trans 'Topartner' %}</b></td><td>{% include 'bots/link/change_partner.html' with idpartner=ta.topartner fromto="to" %}</td></tr>
+    <tr><td class="ico-frompartner"><b>{% trans 'Frompartner' %}</b></td><td>{% include 'bots/link/partner.html' with idpartner=ta.frompartner fromto="from" %}</td></tr>
+    <tr><td class="ico-topartner"><b>{% trans 'Topartner' %}</b></td><td>{% include 'bots/link/partner.html' with idpartner=ta.topartner fromto="to" %}</td></tr>
     <tr><td>{% trans 'Nrmessages' %}</td><td>{{ ta.nrmessages }}</td></tr>
     <tr><td>{% trans 'Filesize' %}</td><td>{{ ta.filesize|filesizeformat }}</td></tr>
     <tr><td>{% trans 'Charset' %}</td><td>{{ ta.charset }}</td></tr>

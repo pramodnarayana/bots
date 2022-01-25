@@ -2,5 +2,5 @@
 {% with translate=messagetype|get_translate:tscript %}{% if translate and translate.pk %}
 {% if tscript_link %}{{ translate.tscript_link|safe }}{% if admin_link %}{{ BR|default:"<br />" }}{% endif %}{% endif %}
 {% if admin_link %}<a href="{% url 'admin:bots_translate_change' translate.pk %}" target="_blank" name="bots_translate_{{ translate.pk }}" onclick="return popup(this, 820, 600, '?_popup=1');" title="Bots {% trans 'Admin translate' %} {{ translate.pk }}" class="button pad2 ico-translate after" after="{% trans 'Admin' %}"></a>{% endif %}
-  {% else %}<span class="icon-no"> {{ tscript }}</span>{% endif %}
+{% else %}<span class="icon-no"> {{ tscript }}</span>{% endif %}
 {% endwith %}{% else %}{{ tscript }}{% endif %}

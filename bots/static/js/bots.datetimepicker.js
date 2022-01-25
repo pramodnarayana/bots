@@ -1,15 +1,4 @@
-{# 2019.05.03 LWA - https://github.com/xdan/datetimepicker #}
-{% load i18n static %}
-{% get_current_language as LANGUAGE_CODE %}
-<link rel="stylesheet" type="text/css" href="{% static "css/jquery.datetimepicker.min.css" %}">
-<script src="{% static "admin/js/vendor/jquery/jquery.min.js" %}"></script>
-<script src="{% static "js/jquery.datetimepicker.full.min.js" %}"></script>
-<script type="text/javascript">
-jQuery.datetimepicker.setLocale('{{ LANGUAGE_CODE }}');
-var mindate = '{{ bots_mindate|date:"Y-m-d" }}';
-var maxdate = '{{ bots_maxdate|date:"Y-m-d" }}';
-var year_start = '{{ bots_mindate|date:"Y" }}';
-var year_end = '{{ bots_maxdate|date:"Y" }}';
+/* 2019.05.03 LWA - https://github.com/xdan/datetimepicker */
 $(function() {
     $("#id_datefrom").datetimepicker({
         allowBlank:true,
@@ -22,11 +11,9 @@ $(function() {
         minDate: mindate,
         maxDate: maxdate,
         dayOfWeekStart: 1,
-        {% comment %}
         //highlightedPeriods: [mindate + "," + maxdate + ",Bots period,background-color:#666;color:#fff;"],
         //roundTime: 'round',
         //roundTime: 'floor',
-        {% endcomment %}
         closeOnDateSelect: true,
         onShow: function(ct) {
             var datefrom = jQuery('#id_datefrom').val();
@@ -75,4 +62,3 @@ $(function() {
         },
     });
 });
-</script>

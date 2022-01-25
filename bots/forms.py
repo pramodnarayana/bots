@@ -307,11 +307,14 @@ class IncomingForm(BotsForm):
 
     def __init__(self, *args, **kwargs):
         super(IncomingForm, self).__init__(*args, **kwargs)
+        partners = models.getpartners()
+        self.partners = [p[0] for p in partners[1:]]
+        partners_choices = append_excludes(partners)
         self.fields['idroute'].choices = append_excludes(models.getroutelist())
         self.fields['inmessagetype'].choices = append_excludes(models.getinmessagetypes())
         self.fields['outmessagetype'].choices = append_excludes(models.getoutmessagetypes())
-        self.fields['frompartner'].choices = append_excludes(models.getpartners())
-        self.fields['topartner'].choices = append_excludes(models.getpartners())
+        self.fields['frompartner'].choices = partners_choices
+        self.fields['topartner'].choices = partners_choices
         self.fields['fromchannel'].choices = append_excludes(models.getfromchannels())
         self.fields['tochannel'].choices = append_excludes(models.gettochannels())
 
@@ -325,6 +328,7 @@ class ViewIncoming(View, IncomingForm):
 
     def __init__(self, *args, **kwargs):
         super(ViewIncoming, self).__init__(*args, **kwargs)
+        self.inactive_partners = models.getinactivepartners()
         if self.request.user.has_perm('bots.delete_filereport'):
             self.fields['actions'].choices += [('delete', _('Delete'))]
         if self.request.user.has_perm('bots.change_mutex'):
@@ -394,9 +398,12 @@ class DocumentForm(BotsForm):
             getmessagetypes = models.getinmessagetypes
         elif self.initial.get('status') == TRANSLATED:
             getmessagetypes = models.getoutmessagetypes
+        partners = models.getpartners()
+        self.partners = [p[0] for p in partners[1:]]
+        partners_choices = append_excludes(partners)
         self.fields['messagetype'].choices = append_excludes(getmessagetypes())
-        self.fields['frompartner'].choices = append_excludes(models.getpartners())
-        self.fields['topartner'].choices = append_excludes(models.getpartners())
+        self.fields['frompartner'].choices = partners_choices
+        self.fields['topartner'].choices = partners_choices
         self.fields['fromchannel'].choices = append_excludes(models.getfromchannels())
 
 
@@ -409,6 +416,7 @@ class ViewDocument(View, DocumentForm):
 
     def __init__(self, *args, **kwargs):
         super(ViewDocument, self).__init__(*args, **kwargs)
+        self.inactive_partners = models.getinactivepartners()
         self.fields['idta'].widget = HIDDENINPUT()
         self.fields['actions'].widget = HIDDENINPUT()
         self.fields['reference'].widget.attrs.update(autofocus=True)
@@ -483,10 +491,13 @@ class OutgoingForm(BotsForm):
 
     def __init__(self, *args, **kwargs):
         super(OutgoingForm, self).__init__(*args, **kwargs)
+        partners = models.getpartners()
+        self.partners = [p[0] for p in partners[1:]]
+        partners_choices = append_excludes(partners)
         self.fields['idroute'].choices = append_excludes(models.getroutelist())
         self.fields['messagetype'].choices = append_excludes(models.getoutmessagetypes())
-        self.fields['frompartner'].choices = append_excludes(models.getpartners())
-        self.fields['topartner'].choices = append_excludes(models.getpartners())
+        self.fields['frompartner'].choices = partners_choices
+        self.fields['topartner'].choices = partners_choices
         self.fields['tochannel'].choices = append_excludes(models.gettochannels())
 
 
@@ -499,6 +510,7 @@ class ViewOutgoing(View, OutgoingForm):
 
     def __init__(self, *args, **kwargs):
         super(ViewOutgoing, self).__init__(*args, **kwargs)
+        self.inactive_partners = models.getinactivepartners()
         if self.request.user.has_perm('bots.change_mutex'):
             self.fields['actions'].choices += [
                 ('resend', _('Resend')),
@@ -605,10 +617,13 @@ class ConfirmForm(BotsForm):
 
     def __init__(self, *args, **kwargs):
         super(ConfirmForm, self).__init__(*args, **kwargs)
+        partners = models.getpartners()
+        self.partners = [p[0] for p in partners[1:]]
+        partners_choices = append_excludes(partners)
         self.fields['idroute'].choices = append_excludes(models.getroutelist())
         self.fields['messagetype'].choices = append_excludes(models.getallmessagetypes())
-        self.fields['frompartner'].choices = append_excludes(models.getpartners())
-        self.fields['topartner'].choices = append_excludes(models.getpartners())
+        self.fields['frompartner'].choices = partners_choices
+        self.fields['topartner'].choices = partners_choices
         self.fields['fromchannel'].choices = append_excludes(models.getfromchannels())
         self.fields['tochannel'].choices = append_excludes(models.gettochannels())
 
@@ -622,6 +637,7 @@ class ViewConfirm(View, ConfirmForm):
 
     def __init__(self, *args, **kwargs):
         super(ViewConfirm, self).__init__(*args, **kwargs)
+        self.inactive_partners = models.getinactivepartners()
         if self.request.user.has_perm('bots.change_ta'):
             self.fields['actions'].choices += [('confirm', _('Confirm manual'))]
         else:

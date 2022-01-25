@@ -162,21 +162,25 @@ TRANSLATETYPES = (
 CONFIRMTYPELIST = [DEFAULT_ENTRY] + CONFIRMTYPE
 EDITYPESLIST = [DEFAULT_ENTRY] + EDITYPES
 
+
 # ***Functions that produced codelists.**********************************************
 def getroutelist():  # needed because the routeid is needed (and this is not theprimary key
     return [DEFAULT_ENTRY] + [
         (l, l) for l in routes.objects.values_list(
             'idroute', flat=True).order_by('idroute').distinct()]
 
+
 def getinmessagetypes():
     return [DEFAULT_ENTRY] + [
         (l, l) for l in translate.objects.values_list(
             'frommessagetype', flat=True).order_by('frommessagetype').distinct()]
 
+
 def getoutmessagetypes():
     return [DEFAULT_ENTRY] + [
         (l, l) for l in translate.objects.values_list(
             'tomessagetype', flat=True).order_by('tomessagetype').distinct()]
+
 
 def getallmessagetypes():
     return [DEFAULT_ENTRY] + [
@@ -184,15 +188,26 @@ def getallmessagetypes():
             translate.objects.values_list('tomessagetype', flat=True).all()) + list(
                 translate.objects.values_list('frommessagetype', flat=True).all())))]
 
+
 def getpartners():
     return [DEFAULT_ENTRY] + [
         (l, '%s (%s)' % (l, n))
         for (l, n) in partner.objects.values_list('idpartner', 'name').filter(active=True)]
 
+
+def getactivepartners():
+    return [p[0] for p in partner.objects.values_list('idpartner').filter(active=True)]
+
+
+def getinactivepartners():
+    return [p[0] for p in partner.objects.values_list('idpartner').filter(active=False)]
+
+
 def getfromchannels():
     return [DEFAULT_ENTRY] + [
         (l, '%s (%s)' % (l, t))
         for (l, t) in channel.objects.values_list('idchannel', 'type').filter(inorout='in')]
+
 
 def gettochannels():
     return [DEFAULT_ENTRY] + [

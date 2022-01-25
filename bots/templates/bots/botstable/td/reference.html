@@ -1,8 +1,8 @@
-{% load i18n %}{% with field=form.reference %}
+{% with field=form.reference %}
 <td>{% if row.reference %}
 <div class="dropdown">{% include 'bots/link/reference.html' with ta=row %}
   <ul>
-    {% include "bots/botstable/filters_td.html" %}
+    {% include "bots/botstable/dropdown/filters.html" %}
   </ul>
 </div>{% endif %}
 </td>{% endwith %}

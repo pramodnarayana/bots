@@ -19,6 +19,7 @@
   /* UTF-8 Icons */
   --padding-ico: 0 .3em 0 .1em;
   --weight-ico: bold;
+  --ico-add: '+';
   --ico-yes: '\2714'; /* ✔ */
   --ico-no: '\1F6C7'; /* 🛇' */
   --ico-noentry: '\26D4'; /* ⛔*/
@@ -208,7 +209,7 @@ button.filteredfield:hover:after {
     padding: var(--padding-ico);
 }
 .ico-add:before {
-    content: '+';
+    content: var(--ico-add);
     font-size: 130%;
 }
 .ico-admin:before {
@@ -427,6 +428,13 @@ tr.model-uniek th a:before,
 .ico-paperlinks:before {
     content: '\1F587'; /* 🖇 */
 }
+
+.ico-add-partner:before {
+    content: var(--ico-partner) var(--ico-add);
+    line-height: 0;
+    padding: var(--padding-ico);
+}
+
 .field-frompartner label:before,
 .column-frompartner .text a:before,
 .column-frompartner_ .text a:before,
