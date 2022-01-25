@@ -187,9 +187,10 @@ class _comsession(object):
                 try:
                     self.connect()
                     # out-connection OK
-                    botsglobal.logger.debug(
-                        _('Out channel connected: %s'),
-                        self.channeldict['idchannel'])
+                    if self.debug:
+                        botsglobal.logger.debug(
+                            _('Out channel connected: %s'),
+                            self.channeldict['idchannel'])
                     break
                 except Exception as exc:
                     botsglobal.logger.error(
@@ -1321,9 +1322,9 @@ class pop3(_comsession):
             host=self.channeldict['host'], port=int(self.channeldict['port'])
         )
         # if used, gives information about session (on screen), for debugging pop3
-        self.session.set_debuglevel(
-            self.debug if self.debug is not None else
-            botsglobal.ini.getint('settings', 'pop3debug', 0))
+        if self.debug is None:
+            self.debug = botsglobal.ini.getint('settings', 'pop3debug', 0)
+        self.session.set_debuglevel(self.debug)
         self.session.user(self.channeldict['username'])
         self.session.pass_(self.channeldict['secret'])
 
@@ -1437,9 +1438,9 @@ class pop3s(pop3):
             certfile=self.channeldict['certfile'],
         )
         # if used, gives information about session (on screen), for debugging pop3
-        self.session.set_debuglevel(
-            self.debug if self.debug is not None else
-            botsglobal.ini.getint('settings', 'pop3debug', 0))
+        if self.debug is None:
+            self.debug = botsglobal.ini.getint('settings', 'pop3debug', 0)
+        self.session.set_debuglevel(self.debug)
         self.session.user(self.channeldict['username'])
         self.session.pass_(self.channeldict['secret'])
 
@@ -1455,9 +1456,9 @@ class pop3apop(pop3):
             host=self.channeldict['host'], port=int(self.channeldict['port'])
         )
         # if used, gives information about session (on screen), for debugging pop3
-        self.session.set_debuglevel(
-            self.debug if self.debug is not None else
-            botsglobal.ini.getint('settings', 'pop3debug', 0))
+        if self.debug is None:
+            self.debug = botsglobal.ini.getint('settings', 'pop3debug', 0)
+        self.session.set_debuglevel(self.debug)
         # python handles apop password encryption
         self.session.apop(self.channeldict['username'], self.channeldict['secret'])
 
@@ -1578,9 +1579,9 @@ class smtp(_comsession):
             host=self.channeldict['host'], port=int(self.channeldict['port'])
         )
         # if used, gives information about session (on screen), for debugging smtp
-        self.session.set_debuglevel(
-            self.debug if self.debug is not None else
-            botsglobal.ini.getint('settings', 'smtpdebug', 0))
+        if self.debug is None:
+            self.debug = botsglobal.ini.getint('settings', 'smtpdebug', 0)
+        self.session.set_debuglevel(self.debug)
         self.login()
 
     def login(self):
@@ -1673,9 +1674,9 @@ class smtps(smtp):
             certfile=self.channeldict['certfile'],
         )
         # if used, gives information about session (on screen), for debugging smtp
-        self.session.set_debuglevel(
-            self.debug if self.debug is not None else
-            botsglobal.ini.getint('settings', 'smtpdebug', 0))
+        if self.debug is None:
+            self.debug = botsglobal.ini.getint('settings', 'smtpdebug', 0)
+        self.session.set_debuglevel(self.debug)
         self.login()
 
 
@@ -1687,9 +1688,9 @@ class smtpstarttls(smtp):
             host=self.channeldict['host'], port=int(self.channeldict['port'])
         )
         # if used, gives information about session (on screen), for debugging smtp
-        self.session.set_debuglevel(
-            self.debug if self.debug is not None else
-            botsglobal.ini.getint('settings', 'smtpdebug', 0))
+        if self.debug is None:
+            self.debug = botsglobal.ini.getint('settings', 'smtpdebug', 0)
+        self.session.set_debuglevel(self.debug)
         self.session.ehlo()
         self.session.starttls(
             keyfile=self.channeldict['keyfile'], certfile=self.channeldict['certfile']
@@ -1715,9 +1716,9 @@ class ftp(_comsession):
         botslib.settimeout(botsglobal.ini.getint('settings', 'ftptimeout', 10))
         self.session = ftplib.FTP()
         # set debug level (0=no, 1=medium, 2=full debug)
-        self.session.set_debuglevel(
-            self.debug if self.debug is not None else
-            botsglobal.ini.getint('settings', 'ftpdebug', 0))
+        if self.debug is None:
+            self.debug = botsglobal.ini.getint('settings', 'ftpdebug', 0)
+        self.session.set_debuglevel(self.debug)
         # active or passive ftp
         self.session.set_pasv(not self.channeldict['ftpactive'])
         self.session.connect(host=self.channeldict['host'], port=int(self.channeldict['port']))
@@ -1913,9 +1914,9 @@ class ftps(ftp):
             keyfile=self.channeldict['keyfile'], certfile=self.channeldict['certfile']
         )
         # set debug level (0=no, 1=medium, 2=full debug)
-        self.session.set_debuglevel(
-            self.debug if self.debug is not None else
-            botsglobal.ini.getint('settings', 'ftpdebug', 0))
+        if self.debug is None:
+            self.debug = botsglobal.ini.getint('settings', 'ftpdebug', 0)
+        self.session.set_debuglevel(self.debug)
         # active or passive ftp
         self.session.set_pasv(not self.channeldict['ftpactive'])
         self.session.connect(host=self.channeldict['host'], port=int(self.channeldict['port']))
@@ -2007,9 +2008,9 @@ class ftpis(ftp):
         if self.channeldict['parameters']:
             self.session.ssl_version = int(self.channeldict['parameters'])
         # set debug level (0=no, 1=medium, 2=full debug)
-        self.session.set_debuglevel(
-            self.debug if self.debug is not None else
-            botsglobal.ini.getint('settings', 'ftpdebug', 0))
+        if self.debug is None:
+            self.debug = botsglobal.ini.getint('settings', 'ftpdebug', 0)
+        self.session.set_debuglevel(self.debug)
         # active or passive ftp
         self.session.set_pasv(not self.channeldict['ftpactive'])
         self.session.connect(host=self.channeldict['host'], port=int(self.channeldict['port']))
@@ -2802,6 +2803,8 @@ class http(_comsession):
             path=self.channeldict['path'],
         )
         self.get_params()
+        if self.debug is None:
+            self.debug = botsglobal.ini.getint('settings', 'httpdebug', 0)
 
     def get_params(self, ta_from=None):
         """Set self.params from self.channeldict['parameters']"""
@@ -2841,9 +2844,7 @@ class http(_comsession):
                     headers=self.headers,
                     verify=self.verify,
                 )
-                httpdebug = self.debug if self.debug is not None else botsglobal.ini.getint(
-                    'settings', 'httpdebug', 0)
-                if httpdebug:
+                if self.debug:
                     botsglobal.logger.debug(
                         'GET Request: headers: "%(headers)s".',
                         {'headers': response.request.headers})
@@ -2963,9 +2964,7 @@ class http(_comsession):
                     data=content,
                     verify=self.verify,
                 )
-                httpdebug = self.debug if self.debug is not None else botsglobal.ini.getint(
-                    'settings', 'httpdebug', 0)
-                if httpdebug:
+                if self.debug:
                     botsglobal.logger.debug(
                         'POST Request: headers: "%(headers)s".',
                         {'headers': response.request.headers})
