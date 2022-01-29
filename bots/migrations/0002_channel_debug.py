@@ -14,6 +14,6 @@ class Migration(migrations.Migration):
         migrations.AddField(
             model_name='channel',
             name='debug',
-            field=models.IntegerField(blank=True, choices=[(0, 0), (1, 1), (2, 2), (3, 3), (4, 4)], help_text='Channel communication debug level: ftp(0,1,2), smtp(0,1), pop3(0,1,2), imap4(0,1,2,3,4,5), http(0,1)', null=True, verbose_name='Debug level'),
+            field=models.IntegerField(blank=True, choices=[(0, 0), (1, 1), (2, 2), (3, 3), (4, 4), (5, 5)], help_text='Channel communication debug level: ftp(0,1,2), smtp(0,1), pop3(0,1,2), imap4(0,1,2,3,4,5), http(0,1)', null=True, verbose_name='Debug level'),
         ),
     ]

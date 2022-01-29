@@ -551,7 +551,7 @@ class channel(models.Model):
     )  # added 20120111
     debug = models.IntegerField(
         null=True, blank=True,
-        choices=[(i, i) for i in range(0, 5)],
+        choices=[(0, 0), (1, 1), (2, 2), (3, 3), (4, 4), (5, 5)],
         verbose_name=_('Debug level'),
         help_text=_('Channel communication debug level: ftp(0,1,2), smtp(0,1), pop3(0,1,2), imap4(0,1,2,3,4,5), http(0,1)')
     )  # added 20220119
