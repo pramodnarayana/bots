@@ -35,6 +35,7 @@ from .botsconfig import (
     ERROR,
     EXTERNIN,
     EXTERNOUT,
+    FILEIN,
     MERGED,
     NO_RETRY,
     OPEN,
@@ -936,10 +937,11 @@ def filer(request):
                 raise Exception('to be caught')
 
             currentta = models.ta.objects.filter(idta=idta).first()
+            if not currentta:
+                return django.shortcuts.render(
+                    request, 'bots/filer.html', {'error_content': _('No such file.')})
             # Download
             if request.GET['action'] == 'downl':
-                response = django.http.HttpResponse(content_type=currentta.contenttype)
-                dispositiontype = 'attachment'
                 ext = '.txt'
                 if currentta.editype == 'edifact' or currentta.contenttype == 'application/edifact':
                     ext = '.edi'
@@ -963,17 +965,26 @@ def filer(request):
                     ext = '.xls'
 
                 # filename
-                if currentta.contenttype == 'message/rfc822':
-                    # email
-                    filename = '%s.eml' % currentta.reference.strip('<>')
-                elif currentta.status == EXTERNIN:
-                    filename = currentta.divtext or os.path.basename(currentta.filename)
+                filename = currentta.filename + ext
+                if currentta.status == EXTERNIN:
+                    filename = os.path.basename(currentta.filename)
+                    # EXTERNIN has no file, so go to first FILEIN
+                    currentta = models.ta.objects.filter(parent=currentta.idta).first()
+                elif currentta.status == FILEIN and currentta.divtext:
+                    # email attachment filename
+                    filename = currentta.divtext
                 elif currentta.status == EXTERNOUT:
                     filename = os.path.basename(currentta.filename)
-                else:
-                    filename = currentta.filename + ext
+                    # EXTERNOUT has no file, so go to last FILEOUT
+                    currentta = models.ta.objects.filter(idta=currentta.parent).first()
+                if currentta.contenttype in [
+                        'message/rfc822', 'multipart/mixed'] and currentta.reference:
+                    # email (s)mime
+                    filename = '%s.eml' % currentta.reference.strip('<>')
 
                 # botsglobal.logger.debug('Downloaded filename: %s', currentta.filename)
+                response = django.http.HttpResponse(content_type=currentta.contenttype)
+                dispositiontype = 'attachment'
                 response['Content-Disposition'] = (
                     '%s; filename=%s' % (dispositiontype, filename))
                 # ~ response['Content-Length'] = os.path.getsize(absfilename)
