@@ -491,9 +491,9 @@ class _comsession(object):
                     message.add_header('Message-ID', reference)
                     message.add_header('Date', email_datetime)
                     # update now (in order to use correct & updated ta_to in userscript)
-                    # 20150326  for now field 'reference' is max 70
+                    # 20220131  for now field 'reference' is max 128
                     ta_to.update(
-                        frommail=frommail, tomail=tomail, cc=ccto, reference=reference[:70]
+                        frommail=frommail, tomail=tomail, cc=ccto, reference=reference[:128]
                     )
                     # set Disposition-Notification-To: ask/ask not a a MDN?
                     if botslib.checkconfirmrules(
@@ -716,7 +716,7 @@ class _comsession(object):
                     contenttype=contenttype,
                     filename=outfilename,
                     filesize=filesize,
-                    divtext=filename,
+                    divtext=filename[:128],
                 )
             return nrmimesaved
 
@@ -945,12 +945,12 @@ class _comsession(object):
                 ta_from.update(
                     frommail=frommail,
                     tomail=tomail,
-                    reference=reference[:70],  # 20150326  for now field 'reference' is max 70
+                    reference=reference[:128],  # 20220131  for now field 'reference' is max 128
                     contenttype=contenttype,
                     frompartner=frompartner,
                     topartner=topartner,
                     cc=cc_content,
-                    rsrv1=subject[:70],
+                    rsrv1=subject[:128],
                 )
                 if contenttype == 'multipart/report':
                     # process received MDN confirmation

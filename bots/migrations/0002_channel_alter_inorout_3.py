@@ -16,14 +16,4 @@ class Migration(migrations.Migration):
             name='inorout',
             field=bots.models.StripCharField(choices=[('in', 'in'), ('out', 'out')], max_length=3, verbose_name='in/out'),
         ),
-        migrations.AlterField(
-            model_name='channel',
-            name='secret',
-            field=bots.models.StripCharField(blank=True, max_length=256, verbose_name='password'),
-        ),
-        migrations.AlterField(
-            model_name='channel',
-            name='username',
-            field=bots.models.StripCharField(blank=True, max_length=256, verbose_name='username'),
-        ),
     ]

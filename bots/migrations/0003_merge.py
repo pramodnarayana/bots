@@ -6,10 +6,12 @@ from django.db import migrations
 class Migration(migrations.Migration):
 
     dependencies = [
-        ('bots', '0002_channel'),
-        ('bots', '0002_channel_debug'),
-        ('bots', '0002_filereport'),
-        ('bots', '0002_routes_dirmonitor'),
+        ('bots', '0002_channel_add_debug'),
+        ('bots', '0002_channel_alter_auth_256'),
+        ('bots', '0002_channel_alter_inorout_3'),
+        ('bots', '0002_filereport_alter_divtext_rsrv1_128'),
+        ('bots', '0002_report_alter_rsrv1_256'),
+        ('bots', '0002_routes_add_dirmonitor'),
     ]
 
     operations = [

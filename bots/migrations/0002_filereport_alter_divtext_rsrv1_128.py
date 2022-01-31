@@ -14,11 +14,11 @@ class Migration(migrations.Migration):
         migrations.AlterField(
             model_name='filereport',
             name='divtext',
-            field=bots.models.StripCharField(max_length=70),
+            field=bots.models.StripCharField(max_length=128),
         ),
         migrations.AlterField(
             model_name='filereport',
             name='rsrv1',
-            field=bots.models.StripCharField(blank=True, max_length=70, null=True),
+            field=bots.models.StripCharField(blank=True, max_length=128, null=True),
         ),
     ]

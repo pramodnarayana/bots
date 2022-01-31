@@ -14,6 +14,6 @@ class Migration(migrations.Migration):
         migrations.AddField(
             model_name='routes',
             name='dirmonitor',
-            field=models.BooleanField(default=False, help_text='Monitor fromchannel (file) with bots-dirmonitor to trigger this route.'),
+            field=models.BooleanField(default=False, help_text='Monitor fromchannel (file) with bots-dirmonitor to trigger this route. Note that bots-dirmonitor need to be restarted !'),
         ),
     ]

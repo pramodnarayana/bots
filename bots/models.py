@@ -1037,9 +1037,9 @@ class filereport(models.Model):
     inidta = models.IntegerField(null=True)  # not used anymore
     outfilename = StripCharField(max_length=256)
     outidta = models.IntegerField()
-    divtext = StripCharField(max_length=70)
+    divtext = StripCharField(max_length=128)
     errortext = models.TextField()
-    rsrv1 = StripCharField(max_length=70, blank=True, null=True)  # added 20100501; 20120618: email subject
+    rsrv1 = StripCharField(max_length=128, blank=True, null=True) # added 20100501; 20120618: email subject; 20220131: len to 128
     rsrv2 = models.IntegerField(null=True)                        # added 20100501
     filesize = models.IntegerField(null=True)                     # added 20121030
 
@@ -1091,7 +1091,7 @@ class report(models.Model):
     ts = models.DateTimeField(db_index=True)                    # copied from (runroot)ta
     type = StripCharField(max_length=35)
     status = models.BooleanField()
-    rsrv1 = StripCharField(max_length=35, blank=True, null=True)  # added 20100501. 20131230: used to store the commandline for the run.
+    rsrv1 = StripCharField(max_length=256, blank=True, null=True)  # added 20100501. 20131230: commandline for the run; 20220201: len > 256
     rsrv2 = models.IntegerField(null=True)                      # added 20100501.
     filesize = models.IntegerField(null=True)                   # added 20121030: total size of messages that have been translated.
     acceptance = models.IntegerField(null=True)                 # added 20130114.
@@ -1139,11 +1139,11 @@ class ta(models.Model):
     editype = StripCharField(max_length=35)
     messagetype = StripCharField(max_length=35)
     alt = StripCharField(max_length=35)
-    divtext = StripCharField(max_length=70)            # name of translation script. #20200929: filename of attachment in email
+    divtext = StripCharField(max_length=128)           # name of translation script. #20200929: filename of attachment in email
     merge = models.BooleanField(default=False)
     nrmessages = models.IntegerField(default=1)
     testindicator = StripCharField(max_length=10)      # 0:production; 1:test.
-    reference = StripCharField(max_length=70, db_index=True)
+    reference = StripCharField(max_length=128, db_index=True)
     frommail = StripCharField(max_length=256)
     tomail = StripCharField(max_length=256)
     charset = StripCharField(max_length=35)
@@ -1158,7 +1158,7 @@ class ta(models.Model):
     envelope = StripCharField(max_length=35)           # added 20091024
     botskey = StripCharField(max_length=64)            # added 20091024; 20161122: increase size up to 64
     cc = StripCharField(max_length=512)                # added 20091111
-    rsrv1 = StripCharField(max_length=70)              # added 20100501; 20120618: email subject; 20190108: change to 70
+    rsrv1 = StripCharField(max_length=128)             # added 20100501; 20120618: email subject; 20220131: change to 128
     rsrv2 = models.IntegerField(null=True)             # added 20100501; 20190116: indicate file is mime (1=mime)
     rsrv3 = StripCharField(max_length=35, null=True)   # added 20100501; 20131231: envelopeID to explicitly control enveloping (enveloping criterium)
     rsrv4 = models.IntegerField(null=True)             # added 20100501
