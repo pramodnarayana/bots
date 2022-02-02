@@ -4,7 +4,7 @@ from __future__ import unicode_literals
 import os
 
 from django import template
-from bots.models import routes, translate
+from bots import models
 
 
 register = template.Library()
@@ -42,7 +42,7 @@ def adminlinkfilter(query, key, field=None):
 def adminlinker(key, ct):
     if ct == 'routes':
         try:
-            query = routes.objects.filter(idroute=key)
+            query = models.routes.objects.filter(idroute=key)
             return adminlinkfilter(query, key, field='idroute')
         except:
             pass
@@ -52,14 +52,29 @@ def adminlinker(key, ct):
 @register.filter
 def get_translate(frommessagetype, tscript):
     try:
-        translats = translate.objects.filter(frommessagetype=frommessagetype, tscript=tscript)
-        if translats.count() == 1:
-            return translats.first()
-        if translats.count() > 1:
-            return translats.filter(active=True).first()
+        translates = models.translate.objects.filter(
+            frommessagetype=frommessagetype, tscript=tscript)
+        if translates.count() == 1:
+            return translates.first()
+        if translates.count() > 1:
+            return translates.filter(active=True).first()
     except:
         pass
     return None
+
+
+@register.filter
+def get_channel(idchannel):
+    return models.channel.objects.filter(idchannel=idchannel).first()
+
+
+@register.filter
+def get_channel_type(idchannel, channels_types=None):
+    if channels_types:
+        return channels_types.get(idchannel)
+    channel = get_channel(idchannel)
+    return channel.type if channel else None
+
 
 # @register.filter
 # def inchoices(value, choices):

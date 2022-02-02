@@ -1,9 +1,2 @@
-{% with field=form.fromchannel %}
-<td>{% if row.fromchannel %}
-<div class="dropdown">{% include 'bots/link/change_channel.html' with channel=row.fromchannel fromto="from" %}
-  <ul>
-    {% include "bots/botstable/dropdown/filters.html" %}
-    {% include "bots/botstable/dropdown/channel.html" %}
-  </ul>
-</div>{% endif %}
-</td>{% endwith %}
+{% if row.fromchannel %}{% load botsfilters %}{% include "bots/botstable/td/channel.html" with field=form.fromchannel idchannel=row.fromchannel fromto="from" channel_type=row.fromchannel|get_channel_type:form.fromchannels_types %}
+{% else %}<td></td>{% endif %}

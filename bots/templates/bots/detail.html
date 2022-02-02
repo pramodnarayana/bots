@@ -1,5 +1,5 @@
 {% extends "admin/base.html" %}
-{% load i18n static %}
+{% load i18n static botsfilters %}
 
 {% block extrahead %}{{ block.super }}
 {% include "bots/js/vars.html" %}
@@ -53,13 +53,13 @@
               {% if row.confirmed %}<b>{% trans 'Confirmed' %}</b>{% endif %}
               {% include 'bots/link/confirmation.html' with ta=row %}
             </td>
-	    <td{% if row.statust == 1 %} class="botsstatus{{ row.statust }}"{% endif %}>{{ row.statust_icon }}{% if row.statust != 3 %} {{ row.get_statust_display }}{% endif %}</td>
-	    <td>{% if row.status == 220 %}{% include 'bots/link/filer.html' with idta=row.idta filename=row.divtext|default:row.filename popup=True %}{% else %}{% include 'bots/link/filer.html' with idta=row.idta filename=row.filename popup=True %}{% endif %}</td>
+            <td{% if row.statust == 1 %} class="botsstatus{{ row.statust }}"{% endif %}>{{ row.statust_icon }}{% if row.statust != 3 %} {{ row.get_statust_display }}{% endif %}</td>
+            <td>{% if row.status == 220 %}{% include 'bots/link/filer.html' with idta=row.idta filename=row.divtext|default:row.filename popup=True %}{% else %}{% include 'bots/link/filer.html' with idta=row.idta filename=row.filename popup=True %}{% endif %}</td>
             <td>{{ row.nrmessages }}</td>
             <td>{{ row.editype }}</td>
             <td>{% include 'bots/link/messagetype.html' with editype=row.editype messagetype=row.messagetype as_link=True %}</td>
-            <td>{% if row.tochannel %}{% include 'bots/link/change_channel.html' with channel=row.channel fromto="to" %}
-	    {% else %}{% include 'bots/link/change_channel.html' with channel=row.channel fromto="from" %}{% endif %}</td>
+            <td>{% if row.tochannel %}{% include 'bots/link/channel.html' with idchannel=row.tochannel fromto="to" channel_type=row.tochannel|get_channel_type:channels_types %}
+            {% else %}{% include 'bots/link/channel.html' with idchannel=row.fromchannel fromto="from" channel_type=row.fromchannel|get_channel_type:channels_types %}{% endif %}</td>
             <td{% if row.frommail %} title="{% trans 'From' %}: {{ row.frommail }}"{% endif %}>{% include 'bots/link/partner.html' with idpartner=row.frompartner fromto="from" %}</td>
             <td{% if row.tomail %} title="{% trans 'To' %}: {{ row.tomail }}"{% endif %}>{% include 'bots/link/partner.html' with idpartner=row.topartner fromto="to" %}</td>
             <td>{% include 'bots/link/reference.html' with ta=row %}</td>
@@ -73,9 +73,8 @@
         </tr>{% if row.errortext %}<tr class="{% cycle 'row1' 'row2' %} botstrstatus{{ row.statust }}" id="tr{{ row.idta }}">
             <td></td>
             <td></td>
-	    <td align="left" class="va-top" colspan="{% if perms.bots.change_mutex %}15{% else %}15{% endif %}">{% include "bots/row_errortext.html" %}</td>
+            <td align="left" class="va-top" colspan="{% if perms.bots.change_mutex %}15{% else %}15{% endif %}">{% include "bots/row_errortext.html" %}</td>
          </tr>{% endif %}
-	{% endfor %}{% endwith %}
-    </tbody>
+    {% endfor %}</tbody>{% endwith %}
 </table>
 {% endblock %}

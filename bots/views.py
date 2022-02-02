@@ -772,12 +772,18 @@ def detail(request):
             raise Http404()
         viewlib.gettrace(rootta)
         detaillist = viewlib.trace2detail(rootta)
+        channels = set([ta.channel for ta in detaillist])
+        channels_types = {
+            channel.idchannel: channel.type
+            for channel in models.channel.objects.filter(idchannel__in=channels)
+        }
         context = {
             'detaillist': detaillist,
             'rootta': rootta,
             'title': _('Details') + ' %s' % rootta.idta,
             'partners': models.getactivepartners(),
             'inactive_partners': models.getinactivepartners(),
+            'channels_types': channels_types,
         }
         if IS_POPUP_VAR in request.GET:
             context['is_popup'] = True
@@ -1053,6 +1059,8 @@ def filer(request):
                     ta_object.has_next = False
                 else:
                     ta_object.has_next = True
+            channels = [ta_object.fromchannel, ta_object.tochannel]
+            channels_types = models.get_channels_types(idchannel__in=channels) if channels else {}
             return django.shortcuts.render(
                 request, 'bots/filer.html', {
                     'idtas': talijst,
@@ -1060,6 +1068,7 @@ def filer(request):
                     'admlink': True,
                     'partners': models.getactivepartners(),
                     'inactive_partners': models.getinactivepartners(),
+                    'channels_types': channels_types,
                 })
         except:
             return django.shortcuts.render(

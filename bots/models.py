@@ -23,7 +23,6 @@ from .botsconfig import (
     EXTERNIN, FILEIN, PARSED, SPLITUP, TRANSLATED, MERGED, FILEOUT, EXTERNOUT,
     PROCESS, DISCARD,
 )
-from .botsinit import LOG_LEVELS
 from .grammar import grammarread
 from . import validate_email
 
@@ -192,27 +191,40 @@ def getallmessagetypes():
 def getpartners():
     return [DEFAULT_ENTRY] + [
         (l, '%s (%s)' % (l, n))
-        for (l, n) in partner.objects.values_list('idpartner', 'name').filter(active=True)]
+        for (l, n) in partner.objects.filter(active=True).values_list('idpartner', 'name')]
 
 
 def getactivepartners():
-    return [p[0] for p in partner.objects.values_list('idpartner').filter(active=True)]
+    return [p[0] for p in partner.objects.filter(active=True).values_list('idpartner')]
 
 
 def getinactivepartners():
-    return [p[0] for p in partner.objects.values_list('idpartner').filter(active=False)]
+    return [p[0] for p in partner.objects.filter(active=False).values_list('idpartner')]
+
+
+def get_channels_types(**kwargs):
+    query = channel.objects
+    if kwargs:
+        query.filter(**kwargs)
+    return {c: t for (c, t) in query.values_list('idchannel', 'type')}
+
+
+def get_fromchannels_types():
+    return get_channels_types(inorout='in')
 
 
 def getfromchannels():
     return [DEFAULT_ENTRY] + [
-        (l, '%s (%s)' % (l, t))
-        for (l, t) in channel.objects.values_list('idchannel', 'type').filter(inorout='in')]
+        (l, '%s (%s)' % (l, t)) for (l, t) in get_fromchannels_types().items()]
+
+
+def get_tochannels_types():
+    return get_channels_types(inorout='out')
 
 
 def gettochannels():
     return [DEFAULT_ENTRY] + [
-        (l, '%s (%s)' % (l, t))
-        for (l, t) in channel.objects.values_list('idchannel', 'type').filter(inorout='out')]
+        (l, '%s (%s)' % (l, t)) for (l, t) in get_tochannels_types().items()]
 
 
 def get_grammarpath(editype, messagetype):
@@ -226,8 +238,7 @@ class StripCharField(models.CharField):
     """strip values before saving to database. this is not default in django #%^&*"""
 
     def get_prep_value(self, value, *args, **kwargs):
-        """Convert Python objects (value) to query values (returned)
-        """
+        """Convert Python objects (value) to query values (returned)"""
         if isinstance(value, basestring):
             return value.strip()
         return value

@@ -15,10 +15,10 @@
     <tr><td>{% trans 'Editype' %}</td><td>{{ ta.editype }}</td></tr>
     <tr><td>{% trans 'Messagetype' %}</td><td>{% include 'bots/link/messagetype.html' with editype=ta.editype messagetype=ta.messagetype as_link=True %}</td></tr>
     <tr><td class="ico-idroute">{% trans 'Route' %}</td><td>{% include 'bots/link/change_route.html' with idroute=ta.idroute %}</td></tr>
-    <tr><td class="ico-fromchannel">{% trans 'FromChannel' %}</td><td>{% include 'bots/link/change_channel.html' with channel=ta.fromchannel fromto="from" %}</td></tr>
+    <tr><td class="ico-fromchannel">{% trans 'FromChannel' %}</td><td>{% include 'bots/link/channel.html' with idchannel=ta.fromchannel fromto="from" channel_type=ta.fromchannel|get_channel_type:channels_types %}</td></tr>
     {% if ta.divtext and ta.status != 220 %}<tr><td>{% if ta.status == 320 or ta.status == 330 %}<b>{% trans 'Mapping Script' %}</b>{% else %}divtext{% endif %}</td>
         <td>{% if ta.status == 320 %}{% include 'bots/link/translate.html' with messagetype=ta.messagetype tscript=ta.divtext tscript_link=True admin_link=True BR=' ' %}{% else %}{{ ta.divtext }}{% endif %}</td></tr>{% endif %}
-    <tr><td class="ico-tochannel">{% trans 'ToChannel' %}</td><td>{% include 'bots/link/change_channel.html' with channel=ta.tochannel fromto="to" %}</td></tr>
+    <tr><td class="ico-tochannel">{% trans 'ToChannel' %}</td><td>{% include 'bots/link/channel.html' with idchannel=ta.tochannel fromto="to" channel_type=ta.tochannel|get_channel_type:channels_types %}</td></tr>
     <tr><td class="ico-frompartner"><b>{% trans 'Frompartner' %}</b></td><td>{% include 'bots/link/partner.html' with idpartner=ta.frompartner fromto="from" %}</td></tr>
     <tr><td class="ico-topartner"><b>{% trans 'Topartner' %}</b></td><td>{% include 'bots/link/partner.html' with idpartner=ta.topartner fromto="to" %}</td></tr>
     <tr><td>{% trans 'Nrmessages' %}</td><td>{{ ta.nrmessages }}</td></tr>

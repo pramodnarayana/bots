@@ -1,10 +1,9 @@
-{% with field=form.outfilename %}
-<td>{% if row.outfilename %}
+<td>{% if row.outfilename %}{% with field=form.outfilename filename=row.outfilename %}
 <div class="dropdown">{% if row.outfilename == '(several values)' %}
-  <a href="{% url 'bots:detail' %}/?inidta={{ row.idta }}" class="botslink">{{ row.outfilename }}</a>
-  {% else %}{% include 'bots/link/filer.html' with idta=row.outidta filename=row.outfilename %}{% endif %}
+  <a href="{% url 'bots:detail' %}/?inidta={{ row.idta }}&popup=1" target="_blank" class="botslink">{{ filename }}</a>
+  {% else %}{% include 'bots/link/filer.html' with idta=row.outidta %}{% endif %}
   <ul>
     {% include "bots/botstable/dropdown/filters.html" %}
   </ul>
-</div>{% endif %}
-</td>{% endwith %}
+</div>{% endwith %}{% endif %}
+</td>
