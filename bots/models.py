@@ -1125,46 +1125,46 @@ class report(models.Model):
 class ta(models.Model):
     # specific SQL is used (database defaults are used)
     idta = models.AutoField(primary_key=True)
-    statust = models.IntegerField(choices=STATUST)
-    status = models.IntegerField(choices=STATUS)
-    parent = models.IntegerField(db_index=True)
-    child = models.IntegerField(null=True)
-    script = models.IntegerField(null=True)
-    idroute = StripCharField(max_length=35)
-    filename = StripCharField(max_length=256)
-    frompartner = StripCharField(max_length=35)
-    topartner = StripCharField(max_length=35)
-    fromchannel = StripCharField(max_length=35)
-    tochannel = StripCharField(max_length=35)
-    editype = StripCharField(max_length=35)
-    messagetype = StripCharField(max_length=35)
-    alt = StripCharField(max_length=35)
-    divtext = StripCharField(max_length=128)           # name of translation script. #20200929: filename of attachment in email
+    statust = models.IntegerField(choices=STATUST, default=0)
+    status = models.IntegerField(choices=STATUS, default=0)
+    parent = models.IntegerField(db_index=True, default=0)
+    child = models.IntegerField(default=0)
+    script = models.IntegerField(default=0)
+    idroute = StripCharField(max_length=35, default='')
+    filename = StripCharField(max_length=256, default='')
+    frompartner = StripCharField(max_length=35, default='')
+    topartner = StripCharField(max_length=35, default='')
+    fromchannel = StripCharField(max_length=35, default='')
+    tochannel = StripCharField(max_length=35, default='')
+    editype = StripCharField(max_length=35, default='')
+    messagetype = StripCharField(max_length=35, default='')
+    alt = StripCharField(max_length=35, default='')
+    divtext = StripCharField(max_length=128, default='')    # name of translation script. #20200929: filename of attachment in email
     merge = models.BooleanField(default=False)
     nrmessages = models.IntegerField(default=1)
-    testindicator = StripCharField(max_length=10)      # 0:production; 1:test.
-    reference = StripCharField(max_length=128, db_index=True)
-    frommail = StripCharField(max_length=256)
-    tomail = StripCharField(max_length=256)
-    charset = StripCharField(max_length=35)
-    retransmit = models.BooleanField(default=False)    # 20070831: only retransmit, not rereceive
+    testindicator = StripCharField(max_length=10, default='')  # 0:production; 1:test.
+    reference = StripCharField(max_length=128, db_index=True, default='')
+    frommail = StripCharField(max_length=256, default='')
+    tomail = StripCharField(max_length=256, default='')
+    charset = StripCharField(max_length=35, default='')
+    retransmit = models.BooleanField(default=False)         # 20070831: only retransmit, not rereceive
     contenttype = StripCharField(max_length=35, default='text/plain')
-    errortext = models.TextField()                     # 20120921: unlimited length
+    errortext = models.TextField()                          # 20120921: unlimited length
     ts = models.DateTimeField(default=now)
-    confirmasked = models.BooleanField(default=False)  # added 20091019; confirmation asked or send
-    confirmed = models.BooleanField(default=False)     # added 20091019; is confirmation received (when asked)
-    confirmtype = StripCharField(max_length=35)        # added 20091019
-    confirmidta = models.IntegerField(null=True)       # added 20091019
-    envelope = StripCharField(max_length=35)           # added 20091024
-    botskey = StripCharField(max_length=64)            # added 20091024; 20161122: increase size up to 64
-    cc = StripCharField(max_length=512)                # added 20091111
-    rsrv1 = StripCharField(max_length=128)             # added 20100501; 20120618: email subject; 20220131: change to 128
-    rsrv2 = models.IntegerField(null=True)             # added 20100501; 20190116: indicate file is mime (1=mime)
-    rsrv3 = StripCharField(max_length=35, null=True)   # added 20100501; 20131231: envelopeID to explicitly control enveloping (enveloping criterium)
-    rsrv4 = models.IntegerField(null=True)             # added 20100501
-    rsrv5 = StripCharField(max_length=256, null=True)  # added 20121030; 20190408: envelope data (as filled from mapping) changed to 256
-    filesize = models.IntegerField(null=True)          # added 20121030
-    numberofresends = models.IntegerField(null=True)   # added 20121030; if all OK (no resend) this is 0
+    confirmasked = models.BooleanField(default=False)       # added 20091019; confirmation asked or send
+    confirmed = models.BooleanField(default=False)          # added 20091019; is confirmation received (when asked)
+    confirmtype = StripCharField(max_length=35, default='') # added 20091019
+    confirmidta = models.IntegerField(default=0)            # added 20091019
+    envelope = StripCharField(max_length=35, default='')    # added 20091024
+    botskey = StripCharField(max_length=64, default='')     # added 20091024; 20161122: increase size up to 64
+    cc = StripCharField(max_length=512, default='')         # added 20091111
+    rsrv1 = StripCharField(max_length=128, default='')      # added 20100501; 20120618: email subject; 20220131: change to 128
+    rsrv2 = models.IntegerField(default=0)                  # added 20100501; 20190116: indicate file is mime (1=mime)
+    rsrv3 = StripCharField(max_length=35, default='')       # added 20100501; 20131231: envelopeID to explicitly control enveloping (enveloping criterium)
+    rsrv4 = models.IntegerField(default=0)                  # added 20100501
+    rsrv5 = StripCharField(max_length=256, default='')      # added 20121030; 20190408: envelope data (as filled from mapping) changed to 256
+    filesize = models.IntegerField(default=0)               # added 20121030
+    numberofresends = models.IntegerField(default=0)        # added 20121030; if all OK (no resend) this is 0
 
     class Meta:
         db_table = 'ta'
