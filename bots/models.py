@@ -205,7 +205,7 @@ def getinactivepartners():
 def get_channels_types(**kwargs):
     query = channel.objects
     if kwargs:
-        query.filter(**kwargs)
+        query = query.filter(**kwargs)
     return {c: t for (c, t) in query.values_list('idchannel', 'type')}
 
 
