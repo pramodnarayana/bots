@@ -76,6 +76,15 @@ def get_channel_type(idchannel, channels_types=None):
     return channel.type if channel else None
 
 
+@register.filter
+def get_choice_display(value, choices):
+    """Return text displayed in choices list for value"""
+    for choice in choices:
+        if choice[0] == value:
+            return choice[1]
+    return value
+
+
 # @register.filter
 # def inchoices(value, choices):
 #     return value in [v[0] for v in choices]

@@ -51,7 +51,7 @@
     <tr>
         {% if not form.actions.is_hidden %}<th></th>{% endif %}
         {% include 'bots/botstable/thead/filtered.html' with field=form.idta %}
-        {% include 'bots/botstable/thead/filtered.html' with field=form.statust get_field_display=True numeric_choices=True cssclass="center" %}
+        {% include 'bots/botstable/thead/filtered.html' with field=form.statust get_field_display=True thclass="center" %}
         {% if perms.bots.change_mutex %}{% include 'bots/botstable/thead/checkbox.html' with field=form.retransmit %}{% endif %}
         {% include 'bots/botstable/thead/datefields.html' %}
         <th></th>

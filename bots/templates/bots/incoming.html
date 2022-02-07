@@ -50,8 +50,7 @@
     <tr>
         {% if not form.actions.is_hidden %}<th></th>{% endif %}
         {% include 'bots/botstable/thead/filtered.html' with field=form.idta %}
-        {% include 'bots/botstable/thead/filtered.html' with field=form.statust get_field_display=True cssclass="center" numeric_choices=True %}
-        {# include 'bots/botstable/thead/filtered.html' with field=form.statust get_field_display=True numeric_choices=True cssclass="center" #}
+        {% include 'bots/botstable/thead/filtered.html' with field=form.statust get_field_display=True thclass="center" %}
         {% if perms.bots.change_mutex %}{% include 'bots/botstable/thead/checkbox.html' with field=form.retransmit %}{% endif %}
         {% include 'bots/botstable/thead/datefields.html' %}
         {% if perms.bots.change_mutex %}
@@ -109,7 +108,7 @@
     </tr>
     {% if row.errortext %}<tr class="{% cycle 'row1' 'row2' %} botstrstatus{{ row.statust }}" id="tr{{ row.idta }}">
         <td{% if not form.actions.is_hidden %} colspan="2"{% endif %}></td>
-	<td align="left" class="va-top" colspan="{% if perms.bots.change_mutex %}17{% else %}12{% endif %}">{% include "bots/row_errortext.html" with truncaterr=True %}</td>
+        <td align="left" class="va-top" colspan="{% if perms.bots.change_mutex %}17{% else %}12{% endif %}">{% include "bots/row_errortext.html" with truncaterr=True %}</td>
     </tr>{% endif %}
 {% endfor %}</tbody>
 {% endblock %}

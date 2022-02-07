@@ -11,7 +11,7 @@
         <th></th>
         {% include 'bots/botstable/thead/field.html' with field=form.status %}
         <th id="th_ts"><button class="botsheader ico-ts" name="order" value="ts">{% trans 'Date/time' %}</button></th>
-        <th id="th_type"><button class="botsheader" name="order" value="type">{% trans 'Type' %}</button></th>
+        {% include 'bots/botstable/thead/field.html' with field=form.type %}
         <th id="th_lastreceived"><button class="botsheader" name="order" value="lastreceived">{% trans '#in' %}</button></th>
         <th id="th_send"><button class="botsheader" name="order" value="send">{% trans '#out' %}</button></th>
         <th id="th_filesize"><button class="botsheader" name="order" value="filesize">{% trans 'Size' %}</button></th>
@@ -21,11 +21,12 @@
     </tr>
     <tr>
         <th></th>
-        {% include 'bots/botstable/thead/filtered.html' with field=form.status get_field_display=True numeric_choices=True %}
+        {% include 'bots/botstable/thead/filtered.html' with field=form.status get_field_display=True %}
         {% include 'bots/botstable/thead/datefields.html' %}
-        <th colspan="5"></th>
+        {% include 'bots/botstable/thead/filtered.html' with field=form.type get_field_display=True %}
+        <th colspan="4"></th>
         {% include 'bots/botstable/thead/textfield.html' with field=form.rsrv1 %}
-        {% include 'bots/botstable/thead/filtered.html' with field=form.acceptance get_field_display=True numeric_choices=True %}
+        {% include 'bots/botstable/thead/filtered.html' with field=form.acceptance get_field_display=True %}
     </tr>
 </thead>
 <tbody class="reports">{% for row in queryset.object_list %}
@@ -36,11 +37,7 @@
              <li><a href="{% url 'bots:incoming' %}/?reportidta={{ row.idta }}&popup=1" target="_blank" class="ico-incoming">{% trans 'View incoming' %}</a></li>
              <li><a href="{% url 'bots:outgoing' %}/?reportidta={{ row.idta }}&popup=1" target="_blank" class="ico-outgoing">{% trans 'View out-communication' %}</a></li>{% endif %}
         </ul></div></td>
-        <td align="center">{% if row.status %}
-            {% if row.lasterror or row.lastok or row.lastopen %}<span class="icon-no"></span>
-            {% else %}<span class="icon-alert"></span>{% endif %}
-          {% else %}<span class="icon-yes"></span>{% endif %}
-        </td>
+        <td align="center"><b class="{% if not row.status %}icon-yes{% elif row.lasterror or row.lastok or row.lastopen %}icon-no{% else %}icon-alert{% endif %}"></b></td>
         {% include 'bots/botstable/td/ts.html' %}
         <td>{{ row.type }}</td>
         <td>{% if row.lastreceived %}<a href="{% url 'bots:incoming' %}/?reportidta={{ row.idta }}&popup=1" target="_blank" class="button" title="{% trans 'View incoming' %}">{{ row.lastreceived }}</a>{% else %}{{ row.lastreceived }}{% endif %}</td>
@@ -54,7 +51,7 @@
             <li><a href="{% url 'bots:outgoing' %}/?reportidta={{ row.idta }}&statust=1&popup=1" target="_blank" class="button ico-err">{% trans 'View out-communication errors' %}</a></li>{% endif %}
         </ul></td>
         {% include 'bots/botstable/td/rsrv1.html' %}
-        <td>{% if row.acceptance %}True{% else %}False{% endif %}</td>
+        <td>{% if row.acceptance %}<b class="ico-yes"></b>{% endif %}</td>
     </tr>
 {% endfor %}</tbody>
 {% endblock %}

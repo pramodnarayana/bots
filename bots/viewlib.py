@@ -534,12 +534,12 @@ def filterquery(query, org_cleaned_data, **kwargs):
         if key == 'dateuntil':
             query = query.filter(ts__lt=cleaned_data.pop(key))
             continue
-        if key in ['status', 'statust']:
-            # botsglobal.logger.info('Filtering %s: %s', key, value)
+        if key in ['acceptance', 'status', 'statust']:
             if value < 0:
+                # Negative int value is for query.exclude()
                 query = query.exclude(**{key: -cleaned_data.pop(key)})
             continue
-        if key in ['acceptance', 'idta', 'retransmit']:
+        if key in ['idta', 'retransmit']:
             continue
         if key in ['refresh', 'selection', 'selection_name', 'popup', 'sortedasc']:
             cleaned_data.pop(key, None)
@@ -553,7 +553,6 @@ def filterquery(query, org_cleaned_data, **kwargs):
             query = filterquery_contains(query, cleaned_data, key)
             continue
         if value.startswith('-'):
-            # botsglobal.logger.info('excluding %s with value: %s', key, value.lstrip('-'))
             query = query.exclude(**{key: cleaned_data.pop(key).lstrip('-')})
 
     query = query.filter(**cleaned_data)

@@ -58,12 +58,16 @@ FILENAME_WIDGET_TITLE = _(
 REFERENCE_WIDGET_TITLE = _('Enter reference(s): (several values possible: 123456 -12345678 ...)')
 
 
-def append_excludes(choices):
+def append_excludes(choices, num=False):
     """Return new list with input and his copy with '-' to all first elem tuple"""
+    if num:
+        return choices + [
+            ('-%s' % (choice[0]) if choice[0] == 0 else -choice[0], '- %s' % choice[1])
+            for choice in choices[1:]]
     return choices + [('-%s' % choice[0], '- %s' % choice[1]) for choice in choices[1:]]
 
 
-STATUST_CHOICES = append_excludes([('', _('Status')),] + models.STATUST)
+STATUST_CHOICES = append_excludes([('', _('Status')),] + models.STATUST, num=True)
 REPORT_STATUS = [('', _('Status')), (ERROR, _('Error')), (0, _('Done'))]
 
 EDITYPESLIST = append_excludes(models.EDITYPESLIST)
@@ -212,12 +216,25 @@ class ReportsForm(BotsForm):
         coerce=int,
         label=_('State'),
     )
+    type = django.forms.ChoiceField(
+        choices=append_excludes([
+            models.DEFAULT_ENTRY,
+            ('new', _('New')),
+            ('resend', _('Resend')),
+            ('rereceive', _('Rereceive')),
+            ('automaticretrycommunication', _('Retry')),
+        ]),
+        required=False,
+        initial='',
+        label=_('Type'),
+    )
     rsrv1 = django.forms.CharField(
         required=False, label=_('Commandline'), max_length=256,
         widget=django.forms.Textarea(),
     )
-    acceptance = django.forms.ChoiceField(
-        choices=[('', 'False'), (1, _('True'))],
+    acceptance = django.forms.TypedChoiceField(
+        choices=[models.DEFAULT_ENTRY, (-1, 'False'), (1, _('True'))],
+        coerce=int,
         required=False,
         initial='',
         label=_('Acceptance'),
@@ -256,8 +273,8 @@ class ViewReports(View, ReportsForm):
         super(ViewReports, self).__init__(*args, **kwargs)
         self.fields['idta'].widget = HIDDENINPUT()
         self.fields['actions'].widget = HIDDENINPUT()
-        self.fields['status'].widget.attrs = {'onchange': 'this.form.submit();'}
-        self.fields['acceptance'].widget.attrs = {'onchange': 'this.form.submit();'}
+        for field in ['acceptance', 'status', 'type']:
+            self.fields[field].widget.attrs['onchange'] = 'this.form.submit()'
 
 
 class IncomingForm(BotsForm):
@@ -350,7 +367,7 @@ class ViewIncoming(View, IncomingForm):
                 'statust', 'idroute', 'fromchannel', 'tochannel', 'frompartner', 'topartner',
                 'ineditype', 'inmessagetype', 'outeditype', 'outmessagetype',
                 'retransmit', 'lastrun']:
-            self.fields[field].widget.attrs = {'onchange': 'this.form.submit();'}
+            self.fields[field].widget.attrs['onchange'] = 'this.form.submit();'
 
 
 class DocumentForm(BotsForm):
@@ -426,7 +443,7 @@ class ViewDocument(View, DocumentForm):
         for field in [
                 'status', 'idroute', 'fromchannel', 'frompartner', 'topartner',
                 'editype', 'messagetype', 'confirmtype', 'lastrun']:
-            self.fields[field].widget.attrs = {'onchange': 'this.form.submit();'}
+            self.fields[field].widget.attrs['onchange'] = 'this.form.submit();'
 
 
 class OutgoingForm(BotsForm):
@@ -516,7 +533,7 @@ class ViewOutgoing(View, OutgoingForm):
         for field in [
                 'statust', 'idroute', 'tochannel', 'frompartner', 'topartner',
                 'editype', 'messagetype', 'retransmit', 'lastrun', 'testindicator']:
-            self.fields[field].widget.attrs = {'onchange': 'this.form.submit();'}
+            self.fields[field].widget.attrs['onchange'] = 'this.form.submit();'
 
 
 class ProcessForm(BotsForm):
@@ -555,7 +572,7 @@ class ViewProcess(View, ProcessForm):
         self.fields['idta'].widget = HIDDENINPUT()
         self.fields['actions'].widget = HIDDENINPUT()
         for field in ['idroute', 'fromchannel', 'tochannel', 'lastrun']:
-            self.fields[field].widget.attrs = {'onchange': 'this.form.submit();'}
+            self.fields[field].widget.attrs['onchange'] = 'this.form.submit();'
 
 
 class ConfirmForm(BotsForm):
@@ -626,7 +643,7 @@ class ViewConfirm(View, ConfirmForm):
         for field in [
                 'confirmtype', 'idroute', 'fromchannel', 'tochannel', 'confirmed',
                 'frompartner', 'topartner', 'editype', 'messagetype']:
-            self.fields[field].widget.attrs = {'onchange': 'this.form.submit();'}
+            self.fields[field].widget.attrs['onchange'] = 'this.form.submit();'
 
 
 class UploadFileForm(django.forms.Form):

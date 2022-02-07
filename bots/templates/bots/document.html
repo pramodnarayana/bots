@@ -33,7 +33,7 @@
         <th id="th_filesize"><button class="botsheader" name="order" value="filesize">{% trans 'Size' %}</button></th>
     </tr>
     <tr>
-        {% include 'bots/botstable/thead/filtered.html' with field=form.status get_field_display=True numeric_choices=True icon="ico-doc" cssclass=form.status.value %}
+        {% include 'bots/botstable/thead/filtered.html' with field=form.status get_field_display=True icon="ico-doc" cssclass=form.status.value %}
         {% include 'bots/botstable/thead/datefields.html' %}
         {% include 'bots/botstable/thead/textfield.html' with field=form.reference %}
         <th></th>
