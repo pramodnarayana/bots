@@ -640,11 +640,11 @@ class RouteAdminForm(forms.ModelForm):
             fromchannel = self.cleaned_data.get('fromchannel')
             if not fromchannel:
                 raise django.forms.ValidationError(
-                    _("Please specify a 'file' fromchannel to activate dirmonitor for this route."))
+                    _('Please specify a "file" fromchannel to activate dirmonitor for this route.'))
             if fromchannel.type != 'file':
                 raise django.forms.ValidationError(_(
-                    "Dirmonitor doesn't work with fromchannel type '%s',"
-                    " must be a 'file' fromchannel.") % fromchannel.type)
+                    """"Dirmonitor doesn't work with fromchannel type "%s","""
+                    """ must be a "file" fromchannel.""") % fromchannel.type)
             for route in models.routes.objects.filter(
                     active=True, dirmonitor=True, fromchannel=fromchannel):
                 if not self.instance.pk or route.pk != self.instance.pk:

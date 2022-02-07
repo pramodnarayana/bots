@@ -1075,7 +1075,8 @@ class mutex(models.Model):
 
 
 class persist(models.Model):
-    # OK, this has gone wrong. There is no primary key here, so django generates this. But there is no ID in the custom sql.
+    # OK, this has gone wrong. There is no primary key here, so django generates this.
+    # But there is no ID in the custom sql.
     # Django still uses the ID in sql manager. This leads to an error in snapshot plugin.
     # Disabled this in snapshot function; to fix this really database has to be changed.
     # specific SQL is used (database defaults are used)
@@ -1190,7 +1191,7 @@ class ta(models.Model):
 class uniek(models.Model):
     # specific SQL is used (database defaults are used)
     domein = StripCharField(max_length=35, primary_key=True, verbose_name=_('Counter domain'))
-    nummer = models.IntegerField(verbose_name=_('Last used number'))
+    nummer = models.IntegerField(verbose_name=_('Last used number'), default=1)
 
     class Meta:
         db_table = 'uniek'

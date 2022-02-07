@@ -23,9 +23,9 @@ else:
 
 
 JOBQUEUEMESSAGE2TXT = {
-    0: 'OK, job is added to queue',
-    1: 'Error, job not to jobqueue. Can not contact jobqueue-server',
-    4: 'Duplicate job, not added.',
+    0: _('OK, job added to queue.'),
+    1: _('Error, job not added to queue. Can not contact jobqueue-server !'),
+    4: _('Duplicate, job already in queue, not added.'),
 }
 
 
