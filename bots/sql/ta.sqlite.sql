@@ -40,5 +40,6 @@ CREATE TABLE ta (
     filesize integer DEFAULT 0,
     numberofresends integer DEFAULT 0,
     rsrv5 varchar(256) DEFAULT ''
-) ;
-
+);
+CREATE INDEX ta_parent ON ta (parent);
+CREATE INDEX ta_reference ON ta (reference);
