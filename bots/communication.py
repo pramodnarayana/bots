@@ -194,8 +194,13 @@ class _comsession(object):
                     break
                 except Exception as exc:
                     botsglobal.logger.error(
-                        _('Outgoing connection failure %s on channel %s: %s'),
-                        connect_tries, self.channeldict['idchannel'], exc)
+                        _('Outgoing connection failure %(connect_tries)s'
+                          ' on channel %(channel)s: %(exc)s'),
+                        {
+                            'connect_tries': connect_tries,
+                            'channel': self.channeldict['idchannel'],
+                            'exc': exc,
+                        })
                     if connect_tries >= maxconnectiontries:
                         raise
             self.outcommunicate()
@@ -216,12 +221,14 @@ class _comsession(object):
                 )
                 # Max failures (channel.rsrv1)
 
-                # In-channel: bots keeps count of consecutive failures across runs for an in-channel before reporting a process error
+                # In-channel: bots keeps count of consecutive failures across runs
+                # for an in-channel before reporting a process error
                 # should be integer, but only textfields were left. so might be None->use 0.
                 maxfailures = int(self.channeldict['rsrv1']) if self.channeldict['rsrv1'] else 0
                 domain = 'bots_communication_failure_%s' % self.channeldict['idchannel']
 
-                # bots tries to connect several times. this is probably a better stategy than having long time-outs.
+                # bots tries to connect several times.
+                # this is probably a better stategy than having long time-outs.
                 maxconnectiontries = botsglobal.ini.getint('settings', 'maxconnectiontries', 3)
                 connect_tries = 0
                 while True:
@@ -236,8 +243,13 @@ class _comsession(object):
 
                     except Exception as exc:
                         botsglobal.logger.error(
-                            _('Communication try %s error on channel %s: %s'),
-                            connect_tries, self.channeldict['idchannel'], exc)
+                            _('Communication try %(connect_tries)s error'
+                              ' on channel %(channel)s: %(exc)s'),
+                            {
+                                'connect_tries': connect_tries,
+                                'channel': self.channeldict['idchannel'],
+                                'exc': exc,
+                            })
                         # check if maxconnectiontries is reached
                         if connect_tries >= maxconnectiontries:
                             # in-connection failed (no files are received yet via this channel)
@@ -248,8 +260,14 @@ class _comsession(object):
                                 # update nr_failures in database
                                 nr_failures = botslib.unique(domain)
                                 botsglobal.logger.error(
-                                    _('Communication failure %s/%s on channel %s: %s'),
-                                    nr_failures, maxfailures, self.channeldict['idchannel'], exc)
+                                    _('Communication failure %(nr_failures)s/%(maxfailures)s'
+                                      ' on channel %(channel)s: %(exc)s'),
+                                    {
+                                        'nr_failures': nr_failures,
+                                        'maxfailures': maxfailures,
+                                        'channel': self.channeldict['idchannel'],
+                                        'exc': exc,
+                                    })
                                 if nr_failures >= maxfailures:
                                     # maxfailures is reached: reset nr_failures to zero and raise
                                     botslib.unique(domain, updatewith=0)
