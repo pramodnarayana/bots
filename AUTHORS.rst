@@ -1,17 +1,20 @@
-Bots EDI Translator Team
-========================
+Bots EDI Translator Developers
+==============================
 
-Original Authors
-================
+Bots-ediiint Author
+===================
+* Ludovic Watteaux
+
+Original Author
+===============
 * Henk-Jan Ebbers
 
 Awesome Contributors
 ====================
+* Henk-Jan Ebbers
 * Mike Griffin
 * Ludovic Watteaux
 * Wouter Vanden Hove
-* Jannik Waschkau
-* Benoit SAGE
 
 
 

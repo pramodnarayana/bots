@@ -25,7 +25,7 @@ Features
 - Bots is very flexible and can be configurated for your specific EDI needs.
 
 |
-| This is a fork of Bots from `Henk-Jan Ebbers`_, with somes contributions from bots-edi_.
+| This is a fork of Bots from `Henk-Jan Ebbers`_.
 |
 
 Getting Started
@@ -49,4 +49,3 @@ Support
 
 .. _Henk-Jan Ebbers: http://bots.sourceforge.net/en/index.shtml
 .. _documentation: https://bots.readthedocs.io
-.. _bots-edi: https://github.com/bots-edi/bots

@@ -10,14 +10,14 @@ __all__ = [
 
 __title__ = 'bots-ediint'
 
-__version_info__ = (3, 6, 2)
+__version_info__ = (3, 7, 0)
 __version__ = '.'.join(map(str, __version_info__))
 
 __summary__ = """Bots EDI Translator"""
 
 __license__ = "GNU General Public License (GPL v3.0)"
 
-__author__ = 'hjebbers'
-__email__ = "hjebbers@gmail.com"
+__author__ = "The Bots developers"
+__email__ = "ludovic.watteaux@gmail.com"
 
 __url__ = "https://gitlab.com/bots-ediint/bots"

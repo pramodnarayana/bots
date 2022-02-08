@@ -1,6 +1,39 @@
 CHANGELOG
 =========
 
+3.7.0 (2022-02-08)
+------------------
+- forms.ReportsForm: Add type filter (new, resend, rereceive, retry)
+- [templates] Display (from/to)channel (type) (file, ftp, http, smtp, ...)
+- Increase len of models:
+   - ta.reference, ta.divtext, ta.rsrv1 to 128
+   - report.rsrv1 to 256
+- Incoming email attachment filename > ta.divtext
+- Add download file link after all filer link
+- [templates] Add botstable/dropdown/*.html, update botstable/td/*, bots/link/*
+- Update loglevel to INFO start/end route and channel communication
+- communication.py: Set debug level from channeldict['debug']
+- Fix infinite loop with communication.http.incommunicate()
+- dirmonitor: Now watch routes fromchannel (file) with active dirmonitor
+- bots-filer.css: Fix for several ta in idtas filer.html
+- views.logfiler: Better download filename
+- views.runengine(): Fix message and log level
+- models.py: increase, clean, add routes.dirmonitor, channel.debug:
+   - Add models.routes.dirmonitor: implementated in bots-dirmonitor
+   - Add models.channel.debug: implemented in communication.py
+- [core] Updates from eppeye-bots/bots3.3:
+   - Json filed type
+   - enveloppe access from mapping
+   - ...
+- communication.py: add filename parameter to accept_incoming_attachment
+- outmessage.xml(): Remove python26 part
+- PY3 module import first
+- pluglib.py: plugout_files() Fix default charsetdirs os path (win)
+- admin.py: Record activate/deactivate actions in Django object history
+- communication.py: sftp: use keyfile; remove pycrypto depency, check for paramiko version; more comments
+- update validate email
+- router.py: Fix resend if mime
+
 
 3.6.2 (2021-12-29)
 ------------------
