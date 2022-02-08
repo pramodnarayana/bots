@@ -9,11 +9,12 @@ import os
 import socket
 import sys
 
-from django.utils.translation import gettext as _
+from django.utils.translation import gettext
 
 # Bots-modules
 from . import botsinit
 from . import botsglobal
+from .jobqueueserver import AUTHORIZED_TASKS
 
 if sys.version_info[0] > 2:
     basestring = unicode = str
@@ -22,9 +23,15 @@ else:
     import xmlrpclib
 
 
+def _(txt):
+    return gettext(txt) if botsglobal.settings else txt
+
+
 JOBQUEUEMESSAGE2TXT = {
     0: _('OK, job added to queue.'),
     1: _('Error, job not added to queue. Can not contact jobqueue-server !'),
+    2: _('Error, no task specified.'),
+    3: _('Error, invalid task !'),
     4: _('Duplicate, job already in queue, not added.'),
 }
 
@@ -34,9 +41,9 @@ def send_job_to_jobqueue(task_args, priority=5):
     adds a new job to the bots-jobqueueserver.
     is an xmlrpc client.
     Import this function in eg views.py.
-    Received return codes  from jobqueueserver:
-    0 = OK, job added to job queue.
-    4 = job is a duplicate of job already in the queue
+    Received return codes from jobqueueserver:
+    0: OK, job added to job queue.
+    4: job is a duplicate of job already in the queue
     """
     try:
         remote_server = xmlrpclib.ServerProxy(
@@ -88,24 +95,33 @@ def start():
     task_args = []
     for arg in sys.argv[1:]:
         if arg.startswith('-c'):
-            configdir = arg[2:]
             if not configdir:
-                print(_('Error: configuration directory indicated, but no directory name.'))
-                sys.exit(1)
+                configdir = arg[2:]
+                if not configdir:
+                    print(_('Error: configuration directory indicated, but no directory name.'))
+                    sys.exit(1)
             if task_args:
                 task_args.append(arg)
-        elif arg.startswith('-p'):
-            try:
-                priority = int(arg[2:])
-            except:
-                print(_('Error: priority should be numeric (1=highest, 9=lowest).'))
-                sys.exit(1)
-        elif arg in ['?', '/?', '-h', '--help']:
-            print(usage)
-            sys.exit(0)
-        else:
-            task_args.append(arg)
+            continue
+        if not task_args:
+            if arg.startswith('-p'):
+                try:
+                    priority = int(arg[2:])
+                except:
+                    print(_('Error: priority should be numeric (1=highest, 9=lowest).'))
+                    sys.exit(1)
+                continue
+            if arg in ['?', '/?', '-h', '--help']:
+                print(usage)
+                sys.exit(0)
+        task_args.append(arg)
     # ***end handling command line arguments**************************
+
+    # No task specified
+    if not task_args:
+        print(usage)
+        print(JOBQUEUEMESSAGE2TXT[2])
+        sys.exit(2)
 
     botsinit.generalinit(configdir)
     if not botsglobal.ini.getboolean('jobqueue', 'enabled', False):
@@ -116,6 +132,18 @@ def start():
             )
         )
         sys.exit(1)
+
+    # Custom AUTHORIZED_TASKS
+    if botsglobal.ini.get('jobqueue', 'authorized_tasks', False):
+        authorized_tasks = botsglobal.ini.get('jobqueue', 'authorized_tasks').strip()
+        globals()['AUTHORIZED_TASKS'] += list(filter(
+            bool, authorized_tasks.replace(',', ' ').replace(';', ' ').split(' ')))
+
+    # Invalid task
+    if task_args[0] not in AUTHORIZED_TASKS:
+        print(usage)
+        print(JOBQUEUEMESSAGE2TXT[3])
+        sys.exit(3)
 
     terug = send_job_to_jobqueue(task_args, priority)
     print(JOBQUEUEMESSAGE2TXT[terug])

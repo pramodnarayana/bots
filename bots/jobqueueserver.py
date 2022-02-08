@@ -8,7 +8,6 @@ And some threads to run jobs in the queue.
 from __future__ import absolute_import, division, print_function, unicode_literals
 
 import atexit
-import datetime
 import logging
 import os
 import signal
@@ -31,15 +30,26 @@ else:
     from SimpleXMLRPCServer import SimpleXMLRPCServer
 
 
+STDOUT = STDERR = subprocess.PIPE
+
 # Job args
 PRIORITY = 0
 JOBNUMBER = 1
 TASK = 2
 
 logger = logging.getLogger(__name__)
+LOG_LEVELS = botsinit.LOG_LEVELS
+
+BOTS_TASKS = ['bots-engine']
+AUTHORIZED_TASKS = BOTS_TASKS[:]
+for path in os.environ.get('PATH', '').split(';' if os.name == 'nt' else ':'):
+    for bots_task in BOTS_TASKS:
+        task_path = os.path.join(path, bots_task)
+        if os.path.isfile(task_path) and task_path not in AUTHORIZED_TASKS:
+            AUTHORIZED_TASKS.append(task_path)
 
 
-class Jobqueue:
+class Jobqueue(object):
     """
     handles the jobqueue.
     methodes can be called over xmlrpc (except the methods starting with '_')
@@ -54,8 +64,15 @@ class Jobqueue:
 
     def addjob(self, task, priority):
         """Add job to queue"""
+        if not task:
+            logger.error(_('No task specified.'))
+            return 2
+        # Filter dangerous task, as non-bots-tasks might be started ...
+        # authorise only bots tasks.
+        if task[0] not in AUTHORIZED_TASKS:
+            logger.error(_('Invalid task received: %(task)s'), {'task': task})
+            return 3
         # canonize task (to better find duplicates)??.
-        # Is dangerous, as non-bots-tasks might be started....
         # first check if job already in queue
         for job in self.jobqueue.queue:
             if job[TASK] == task:
@@ -69,7 +86,7 @@ class Jobqueue:
                     self._sort()
                     # zero or other code??
                     return 0
-                logger.info(_('Duplicate job not added: %(task)s'), {'task': task})
+                logger.warning(_('Duplicate job not added: %(task)s'), {'task': task})
                 return 4
         # add the job
         self.jobcounter += 1
@@ -104,24 +121,28 @@ class Jobqueue:
             self.jobqueue.queue.clear()
             self.jobqueue.queue.extend(jobs)
             logger.debug(
-                'Jobs queue: \n%s',
-                ''.join(['%s\n' % repr(job) for job in self.jobqueue.queue])
+                'Sorted jobs queue: \n%s',
+                '\n'.join(['%s' % repr(job) for job in self.jobqueue.queue])
             )
             # Unlock queue
             self.jobqueue.mutex.release_lock()
 
 
-def maxruntimeerror(maxruntime, jobnumber, task_to_run):
-    """ """
+def action_when_time_out(maxruntime, job, proc, kill=False):
+    """Function called when a job subprocess timeout is reached."""
+    jobnumber, task_to_run = job[1:]
     logger.error(_('Job %(jobnumber)s exceeded maxruntime of %(maxruntime)s minutes'), locals())
-
     botslib.sendbotserrorreport(
         _('[Bots Job Queue] - Job exceeded maximum runtime'),
-        _(
-            'Job %(jobnumber)s exceeded maxruntime of %(maxruntime)s minutes:\n %(task_to_run)s'
-            % locals()
-        ),
+        _('Job %(jobnumber)s exceeded maxruntime of %(maxruntime)s minutes:\n %(task_to_run)s')
+        % locals()
     )
+    if kill and not proc.returncode:
+        logger.info(_('Terminating job %(jobnumber)s: %(task_to_run)s'), locals())
+        proc.terminate()
+        if not proc.returncode:
+            logger.info(_('Killing job %(jobnumber)s: %(task_to_run)s'), locals())
+            proc.kill()
 
 
 def launcher(jobqueue, maxruntime):
@@ -129,52 +150,81 @@ def launcher(jobqueue, maxruntime):
     Bots jobqueue launcher
     Listen jobs in queue and subprocess each one
     """
-    maxseconds = maxruntime * 60
+    timeout = maxruntime * 60
     # allow jobqserver to start
     time.sleep(2)
     logger.debug(_('Job launcher running'))
+    nko = 0
     while True:
         # logger.debug('queue: %s', repr(jobqueue.queue))
         job = jobqueue.get(block=True, timeout=None)
         if job:
-            jobnumber = job[1]
-            task_to_run = job[2]
-            logger.info(_('Starting job %(jobnumber)s: %(task_to_run)s'), locals())
-
-            # Start a timer thread for maxruntime error
-            timer_thread = threading.Timer(
-                maxseconds,
-                maxruntimeerror,
-                args=(maxruntime, jobnumber, task_to_run),
-            )
-            timer_thread.start()
+            jobnumber, task_to_run = job[1:]
+            logger.log(25, _('Starting job %(jobnumber)s: %(task_to_run)s'), locals())
             try:
-                t0 = datetime.datetime.now()
-                result = subprocess.call(
-                    task_to_run,
-                    stdin=open(os.devnull, 'r'),
-                    stdout=open(os.devnull, 'w'),
-                    stderr=open(os.devnull, 'w'),
+                starttime = time.time()
+                proc = subprocess.Popen(task_to_run, stdout=STDOUT, stderr=STDERR)
+                # Start a timer thread for process timeout action
+                timer = threading.Timer(
+                    timeout,
+                    action_when_time_out,
+                    args=(
+                        maxruntime,
+                        job,
+                        proc,
+                        botsglobal.ini.getboolean('jobqueue', 'killjobsintimeout', False),
+                    ),
                 )
-                t1 = datetime.datetime.now()
-                time_taken = (t1 - t0).seconds
-
-                logger.info(
+                timer.start()
+                # timeout subprocess >= python 3.3
+                # proc reach timeout raise TimeoutExpired
+                # ex: proc.communicate(timeout=timeout)
+                # Useless here, keep thread timer.
+                outs, errs = proc.communicate()
+                timer.cancel()
+                time_taken = time.time() - starttime
+                returncode = proc.returncode
+                if returncode != 0:
+                    logger.error(_('job %(job)s, exit with code %(returncode)s'), locals())
+                if errs:
+                    if isinstance(errs, bytes):
+                        errs = errs.decode()
+                    if returncode != 0:
+                        logger.error(os.linesep + errs)
+                    elif LOG_LEVELS['STDERR']:
+                        logger.log(LOG_LEVELS['STDERR'], os.linesep + errs)
+                if outs and LOG_LEVELS['STDOUT']:
+                    if isinstance(outs, bytes):
+                        outs = outs.decode()
+                    logger.log(LOG_LEVELS['STDOUT'], os.linesep + outs)
+                logger.log(
+                    LOG_LEVELS['DONE'],
                     _(
-                        'Finished job %(jobnumber)s, elapsed time: %(time_taken)ss,'
-                        ' result %(result)s'
+                        'Finished job %(jobnumber)s, elapsed time: %(time_taken)s,'
+                        ' exit code %(returncode)s'
                     ),
                     locals()
                 )
+                nko = 0
             except Exception as exc:
+                nko += 1
                 logger.error(_('Error starting job %(jobnumber)s: %(exc)'), locals())
-
                 botslib.sendbotserrorreport(
                     _('[Bots Job Queue] - Error starting job'),
                     _('Error starting job %(jobnumber)s:\n %(task_to_run)s\n\n %(exc)s') % locals(),
                 )
+                if nko >= 10:
+                    logger.error(_(
+                        'More than 10 consecutive errors in the bots-jobqueueserver, '
+                        'shutting down now'
+                    ))
+                    botslib.sendbotserrorreport(
+                        _('[Bots Job Queue] bots-jobqueueserver has stopped'),
+                        _('More than 10 consecutive errors occured in the bots-jobqueueserver, '
+                          'so jobqueue-server is stopped now.')
+                    )
+                    sys.exit(1)
 
-            timer_thread.cancel()
             jobqueue.task_done()
 
 
@@ -184,11 +234,25 @@ def start():
     usage = """
     This is "%(name)s" version %(version)s,
     part of Bots open source edi translator (http://bots.sourceforge.net).
+
     Server program that ensures only a single bots-engine runs at any time,
     and no engine run requests are lost/discarded.
     Each request goes to a queue and is run in sequence when the previous run completes.
-    Use of the job queue is optional and must be configured in bots.ini (jobqueue section,
-    enabled = True).
+
+    # Use of the job queue is optional and must be configured in bots.ini (jobqueue section):
+        enabled = True
+
+    # Log level of jobs stdout output: (DEBUG (default), INFO, STARTINFO, 0 (not logged))
+        log_stderr2level = INFO
+
+    # Log level of jobs stderr output: (DEBUG (default), INFO, STARTINFO, 0 (not logged))
+        log_stdout2level = INFO
+
+    # To authorize custom task to be launched, add in bots.ini (jobqueue section):
+        authorized_tasks = /path/bin/custom /path/bin/custom2
+
+    # Kill Jobs in timeout (jobs exceeded maxruntime)
+        killjobsintimeout = False
 
     Usage:
         %(name)s  -c<directory>
@@ -214,12 +278,8 @@ def start():
     # find locating of bots, configfiles, init paths etc.
     botsinit.generalinit(configdir)
     if not botsglobal.ini.getboolean('jobqueue', 'enabled', False):
-        print(
-            _(
-                'Error: bots jobqueue is not enabled in %(configdir)s/bots.ini'
-                % {'configdir': botsglobal.ini.get('directories', 'config')}
-            )
-        )
+        print(_('Error: bots jobqueue is not enabled in %(configdir)s/bots.ini') % {
+            'configdir': botsglobal.ini.get('directories', 'config')})
         sys.exit(1)
 
     botsglobal.logger = botsinit.initserverlogging(__name__)
@@ -230,6 +290,36 @@ def start():
         _('configdir: "%(configdir)s".'),
         {'configdir': botsglobal.ini.get('directories', 'config')},
     )
+    # AUTHORIZED_TASKS in bots.ini
+    if botsglobal.ini.get('jobqueue', 'authorized_tasks', False):
+        authorized_tasks = botsglobal.ini.get('jobqueue', 'authorized_tasks').strip()
+        globals()['AUTHORIZED_TASKS'] += list(filter(
+            bool, authorized_tasks.replace(',', ' ').replace(';', ' ').split(' ')))
+    logger.debug('AUTHORIZED_TASKS: %s', AUTHORIZED_TASKS)
+
+    # Log level of job stderr
+    log_stderr2level = botsglobal.ini.get('jobqueue', 'log_stderr2level', None)
+    if log_stderr2level:
+        if log_stderr2level in ['0', 'False']:
+            LOG_LEVELS['STDERR'] = 0
+        elif log_stderr2level in LOG_LEVELS:
+            LOG_LEVELS['STDERR'] = LOG_LEVELS[log_stderr2level] + 4
+        else:
+            LOG_LEVELS['STDERR'] = botsglobal.ini.getint(
+                'jobqueue', 'log_stderr2level', LOG_LEVELS['STDERR'])
+    logging.addLevelName(LOG_LEVELS['STDERR'], 'STDERR')
+
+    # Log level of job stdout
+    log_stdout2level = botsglobal.ini.get('jobqueue', 'log_stdout2level', None)
+    if log_stdout2level:
+        if log_stdout2level in ['0', 'False']:
+            LOG_LEVELS['STDOUT'] = 0
+        elif log_stdout2level in LOG_LEVELS:
+            LOG_LEVELS['STDOUT'] = LOG_LEVELS[log_stdout2level] + 3
+        else:
+            LOG_LEVELS['STDOUT'] = botsglobal.ini.getint(
+                'jobqueue', 'log_stdout2level', LOG_LEVELS['STDOUT'])
+    logging.addLevelName(LOG_LEVELS['STDOUT'], 'STDOUT')
 
     # Init job queue
     jobqueue = queue.Queue()
