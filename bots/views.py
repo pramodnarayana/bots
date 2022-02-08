@@ -1155,7 +1155,6 @@ def logfiler(request):
             if log:
                 context['log'] = log
                 logfile = botslib.join(logdir, log)
-                context['logdata'] = _('No such file %s') % logfile
                 if os.path.isfile(logfile):
                     try:
                         logdata = open(logfile).read()
@@ -1164,6 +1163,10 @@ def logfiler(request):
                         err = _('Error occured when reading log %(log)s: %(exc)s') % locals()
                         botsglobal.logger.error(err)
                         context['logdata'] = err
+                else:
+                    context['logdata'] = _('No such file.')
+                    if botsglobal.settings.DEBUG:
+                        context['logdata'] += ': %s' % logfile
 
             # Download log file
             if request.GET.get('action') == 'download' and logdata:
