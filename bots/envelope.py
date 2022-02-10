@@ -200,13 +200,14 @@ def envelope(ta_info, ta_list):
                 classtocall = globals()[ta_info['editype']]
             except KeyError:
                 raise botslib.OutMessageError(
-                    _('Not found envelope "%(envelope)s" for editype "%(editype)s".'), ta_info
-                )
-    info_from_mapping = simplejson.loads(ta_info.get('rsrv5'))
+                    _('Not found envelope "%(envelope)s" for editype "%(editype)s".'), ta_info)
+
+    info_from_mapping = simplejson.loads(ta_info['rsrv5']) if ta_info['rsrv5'] else {}
     env = classtocall(
         ta_info, ta_list, userscript, scriptname,
-        info_from_mapping.get('envelope_content'),
-        info_from_mapping.get('syntax'))
+        info_from_mapping.get('envelope_content') or {},
+        info_from_mapping.get('syntax') or {},
+    )
     env.run()
 
 
