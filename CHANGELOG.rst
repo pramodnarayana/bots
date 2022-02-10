@@ -1,6 +1,17 @@
 CHANGELOG
 =========
 
+3.7.1 (2022-02-10)
+------------------
+- jobqueueserver: Updates, add security enhancement, log (stderr, stdout)
+   - Restrict tasks that could be run (bots-engine), Add others in bots.ini
+   - stderr and stdout of job could now be logged.
+   - If job exit with error, this is now logged.
+- job2queue: Update & Fix start bug introduce with I18N JOBQUEUEMESSAGE2TXT
+- admin.routes: Better display of dirmonitor in list_display
+- logfiler.html: Add refresh button for current log (process.log)
+
+
 3.7.0 (2022-02-08)
 ------------------
 - forms.ReportsForm: Add type filter (new, resend, rereceive, retry)

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Bots Open Source EDI Translator\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2022-02-08 09:27+0100\n"
+"POT-Creation-Date: 2022-02-10 16:58+0100\n"
 "PO-Revision-Date: 2013-12-28 17:40+0100\n"
 "Last-Translator: Ludovic WATTEAUX <l.watteaux@free.fr>\n"
 "Language-Team: French <LL@li.org>\n"
@@ -98,7 +98,7 @@ msgstr "Pour plus d'info voir"
 msgid "Other"
 msgstr "Autre"
 
-#: admin.py:415 admin.py:774
+#: admin.py:415 admin.py:783
 msgid "Script"
 msgstr ""
 
@@ -166,23 +166,27 @@ msgstr "Filtré par canal sortant"
 msgid "Advanced"
 msgstr "Avancée"
 
-#: admin.py:782 models.py:824
+#: admin.py:777 templates/bots/nav/config.html:33
+msgid "Dirmonitor"
+msgstr ""
+
+#: admin.py:791 models.py:824
 msgid "incoming channel"
 msgstr "canal entrant"
 
-#: admin.py:790 models.py:848
+#: admin.py:799 models.py:848
 msgid "outgoing channel"
 msgstr "canal sortant"
 
-#: admin.py:798
+#: admin.py:807
 msgid "From Partner"
 msgstr "Du Partenaire"
 
-#: admin.py:806
+#: admin.py:815
 msgid "To Partner"
 msgstr "Vers Partenaire"
 
-#: admin.py:852
+#: admin.py:861
 msgid ""
 "Combination of fromeditype, frommessagetype, alt, frompartner, topartner "
 "already exists."
@@ -190,7 +194,7 @@ msgstr ""
 "Combinaison (fromeditype, frommessagetype, alt, frompartner, topartner) déjà "
 "existante."
 
-#: admin.py:912
+#: admin.py:921
 msgid "Multiple translations per editype/messagetype"
 msgstr "Traduction multiple pour editype/messagetype"
 
@@ -600,20 +604,20 @@ msgid ""
 "\"pyinotify\" on linux."
 msgstr ""
 
-#: dirmonitor.py:242 job2queue.py:93 jobqueueserver.py:207
+#: dirmonitor.py:242 job2queue.py:101 jobqueueserver.py:271
 msgid "Error: configuration directory indicated, but no directory name."
 msgstr "Erreur: Configuration de répertoire spécifié sans nom"
 
-#: dirmonitor.py:253 job2queue.py:114 jobqueueserver.py:219
+#: dirmonitor.py:253 job2queue.py:130 jobqueueserver.py:281
 #, python-format
 msgid "Error: bots jobqueue is not enabled in %(configdir)s/bots.ini"
 msgstr "Erreur: bots jobqueue n'est pas activé dans %(configdir)s/bots.ini"
 
-#: dirmonitor.py:263 jobqueueserver.py:227 webserver.py:61
+#: dirmonitor.py:263 jobqueueserver.py:287 webserver.py:61
 msgid "Starting ..."
 msgstr "Démarrage ..."
 
-#: dirmonitor.py:266 jobqueueserver.py:230 webserver.py:107
+#: dirmonitor.py:266 jobqueueserver.py:290 webserver.py:107
 #, python-format
 msgid "configdir: \"%(configdir)s\"."
 msgstr "Répertoire de configuration: \"%(configdir)s\"."
@@ -635,7 +639,7 @@ msgstr "Erreur pendant le traitement: \"%(exc)s\"."
 msgid "time difference to small."
 msgstr ""
 
-#: dirmonitor.py:399 jobqueueserver.py:267
+#: dirmonitor.py:399 jobqueueserver.py:357
 msgid "Exiting ..."
 msgstr "Arrêt ..."
 
@@ -902,7 +906,7 @@ msgstr "Rejouer"
 msgid "Retry"
 msgstr "réessai"
 
-#: forms.py:229 templates/bots/nav/config.html:46
+#: forms.py:229 templates/bots/nav/config.html:58
 msgid "Type"
 msgstr ""
 
@@ -2204,81 +2208,114 @@ msgid ""
 "[J55]: Key \"%(key)s\" value \"%(value)s\": is not string, list or dict."
 msgstr ""
 
-#: job2queue.py:26
+#: job2queue.py:31
 msgid "OK, job added to queue."
 msgstr ""
 
-#: job2queue.py:27
+#: job2queue.py:32
 msgid "Error, job not added to queue. Can not contact jobqueue-server !"
 msgstr ""
 
-#: job2queue.py:28
+#: job2queue.py:33
+msgid "Error, no task specified."
+msgstr ""
+
+#: job2queue.py:34
+msgid "Error, invalid task !"
+msgstr ""
+
+#: job2queue.py:35
 msgid "Duplicate, job already in queue, not added."
 msgstr ""
 
-#: job2queue.py:101
+#: job2queue.py:111
 msgid "Error: priority should be numeric (1=highest, 9=lowest)."
 msgstr ""
 
-#: jobqueueserver.py:66
+#: jobqueueserver.py:68
+msgid "No task specified."
+msgstr ""
+
+#: jobqueueserver.py:73
+#, python-format
+msgid "Invalid task received: %(task)s"
+msgstr ""
+
+#: jobqueueserver.py:83
 #, python-format
 msgid "Duplicate job, changed priority to %(priority)s: %(task)s"
 msgstr ""
 
-#: jobqueueserver.py:72
+#: jobqueueserver.py:89
 #, python-format
 msgid "Duplicate job not added: %(task)s"
 msgstr ""
 
-#: jobqueueserver.py:79
+#: jobqueueserver.py:96
 #, python-format
 msgid "Added job %(job)s, priority %(priority)s: %(task)s"
 msgstr ""
 
-#: jobqueueserver.py:94
+#: jobqueueserver.py:111
 msgid "Job queue cleared."
 msgstr ""
 
-#: jobqueueserver.py:116
+#: jobqueueserver.py:134
 #, python-format
 msgid "Job %(jobnumber)s exceeded maxruntime of %(maxruntime)s minutes"
 msgstr ""
 
-#: jobqueueserver.py:119
+#: jobqueueserver.py:136
 msgid "[Bots Job Queue] - Job exceeded maximum runtime"
 msgstr ""
 
-#: jobqueueserver.py:121
+#: jobqueueserver.py:137
 #, python-format
 msgid ""
 "Job %(jobnumber)s exceeded maxruntime of %(maxruntime)s minutes:\n"
 " %(task_to_run)s"
 msgstr ""
 
-#: jobqueueserver.py:135
-msgid "Job launcher running"
-msgstr "Job launcher démarré"
+#: jobqueueserver.py:141
+#, python-format
+msgid "Terminating job %(jobnumber)s: %(task_to_run)s"
+msgstr ""
 
-#: jobqueueserver.py:142
+#: jobqueueserver.py:144
+#, python-format
+msgid "Killing job %(jobnumber)s: %(task_to_run)s"
+msgstr ""
+
+#: jobqueueserver.py:156
+msgid "Job launcher running"
+msgstr "Job lanceur démarré"
+
+#: jobqueueserver.py:163
 #, python-format
 msgid "Starting job %(jobnumber)s: %(task_to_run)s"
 msgstr "Démarrage job %(jobnumber)s: %(task_to_run)s"
 
-#: jobqueueserver.py:164
+#: jobqueueserver.py:188
 #, python-format
-msgid ""
-"Finished job %(jobnumber)s, elapsed time: %(time_taken)ss, result %(result)s"
+msgid "job %(job)s, exit with code %(returncode)s"
 msgstr ""
 
-#: jobqueueserver.py:170
+#: jobqueueserver.py:203
+#, python-format
+msgid ""
+"Finished job %(jobnumber)s, elapsed time: %(time_taken)s, exit code "
+"%(returncode)s"
+msgstr ""
+
+#: jobqueueserver.py:211
 msgid "Error starting job %(jobnumber)s: %(exc)"
 msgstr ""
 
-#: jobqueueserver.py:173
+#: jobqueueserver.py:213
 msgid "[Bots Job Queue] - Error starting job"
 msgstr ""
 
-#: jobqueueserver.py:174
+#: jobqueueserver.py:214
 #, python-format
 msgid ""
 "Error starting job %(jobnumber)s:\n"
@@ -2287,7 +2324,22 @@ msgid ""
 " %(exc)s"
 msgstr ""
 
-#: jobqueueserver.py:258
+#: jobqueueserver.py:218
+msgid ""
+"More than 10 consecutive errors in the bots-jobqueueserver, shutting down now"
+msgstr ""
+
+#: jobqueueserver.py:222
+msgid "[Bots Job Queue] bots-jobqueueserver has stopped"
+msgstr ""
+
+#: jobqueueserver.py:223
+msgid ""
+"More than 10 consecutive errors occured in the bots-jobqueueserver, so "
+"jobqueue-server is stopped now."
+msgstr ""
+
+#: jobqueueserver.py:348
 #, python-format
 msgid "Listening xmlrpc request on port: \"%(port)s\"."
 msgstr "Ecoute xmlrpc sur le port: \"%(port)s\"."
@@ -2625,11 +2677,11 @@ msgstr ""
 msgid "x12"
 msgstr ""
 
-#: models.py:93 templates/bots/nav/config.html:36
+#: models.py:93 templates/bots/nav/config.html:48
 msgid "in"
 msgstr "entrée"
 
-#: models.py:94 templates/bots/nav/config.html:41
+#: models.py:94 templates/bots/nav/config.html:53
 msgid "out"
 msgstr "sortie"
 
@@ -3259,7 +3311,7 @@ msgstr "Traduire"
 msgid "Indicates what to do with incoming files for this route(part)."
 msgstr "Indiquer quoi faire avec les fichiers entrant par cette route(part)"
 
-#: models.py:920 templates/bots/nav/config.html:24
+#: models.py:920 templates/bots/nav/config.html:28
 msgid "Not in default run"
 msgstr "Pas dans le démarrage par défaut."
 
@@ -3778,7 +3830,7 @@ msgstr "Démarrage route: %(idroute)s %(seq)s"
 #: router.py:113
 #, python-format
 msgid "Finished route: %(idroute)s %(seq)s"
-msgstr "Fin route: %(idroute)s %(seq)s"
+msgstr "Terminé route: %(idroute)s %(seq)s"
 
 #: router.py:115
 #, python-format
@@ -4129,11 +4181,11 @@ msgstr "Effacer fichier"
 
 #: templates/bots/link/add_partner.html:2
 #: templates/bots/nav/admin_auth_group.html:6
-#: templates/bots/nav/admin_auth_user.html:10 templates/bots/nav/config.html:28
-#: templates/bots/nav/config.html:52 templates/bots/nav/config.html:73
-#: templates/bots/nav/config.html:86 templates/bots/nav/config.html:97
-#: templates/bots/nav/config.html:110 templates/bots/nav/config.html:121
-#: templates/bots/nav/config.html:131
+#: templates/bots/nav/admin_auth_user.html:10 templates/bots/nav/config.html:41
+#: templates/bots/nav/config.html:63 templates/bots/nav/config.html:82
+#: templates/bots/nav/config.html:92 templates/bots/nav/config.html:101
+#: templates/bots/nav/config.html:111 templates/bots/nav/config.html:118
+#: templates/bots/nav/config.html:123
 msgid "Add"
 msgstr ""
 
@@ -4154,7 +4206,7 @@ msgid "document"
 msgstr ""
 
 #: templates/bots/link/incoming.html:2 templates/bots/logfiler.html:21
-#: templates/bots/nav/config.html:60 templates/bots/nav/incoming.html:3
+#: templates/bots/nav/config.html:70 templates/bots/nav/incoming.html:3
 #: templates/bots/nav/incoming.html:5 views.py:199
 msgid "Incoming"
 msgstr "Réceptions"
@@ -4165,7 +4217,7 @@ msgid "View %(logname)s log"
 msgstr "Voir %(logname)s log"
 
 #: templates/bots/link/outgoing.html:2 templates/bots/logfiler.html:22
-#: templates/bots/nav/config.html:65 templates/bots/nav/outgoing.html:3
+#: templates/bots/nav/config.html:75 templates/bots/nav/outgoing.html:3
 #: templates/bots/nav/outgoing.html:5 views.py:376
 msgid "Outgoing"
 msgstr "Émissions"
@@ -4181,6 +4233,10 @@ msgstr ""
 #: templates/bots/logfiler.html:20
 msgid "Report"
 msgstr "Rapport"
+
+#: templates/bots/logfiler.html:24 templates/bots/refresh.html:2
+msgid "Refresh"
+msgstr ""
 
 #: templates/bots/menu.html:11
 msgid "Help"
@@ -4203,14 +4259,18 @@ msgid "Superuser"
 msgstr ""
 
 #: templates/bots/nav/admin_auth_user.html:7 templates/bots/nav/config.html:25
-#: templates/bots/nav/config.html:70 templates/bots/nav/config.html:83
-#: templates/bots/nav/config.html:94 templates/bots/nav/config.html:107
+#: templates/bots/nav/config.html:29 templates/bots/nav/config.html:35
+#: templates/bots/nav/config.html:39 templates/bots/nav/config.html:80
+#: templates/bots/nav/config.html:90 templates/bots/nav/config.html:99
+#: templates/bots/nav/config.html:109
 msgid "Actives"
 msgstr ""
 
 #: templates/bots/nav/admin_auth_user.html:8 templates/bots/nav/config.html:26
-#: templates/bots/nav/config.html:71 templates/bots/nav/config.html:84
-#: templates/bots/nav/config.html:95 templates/bots/nav/config.html:108
+#: templates/bots/nav/config.html:30 templates/bots/nav/config.html:36
+#: templates/bots/nav/config.html:40 templates/bots/nav/config.html:81
+#: templates/bots/nav/config.html:91 templates/bots/nav/config.html:100
+#: templates/bots/nav/config.html:110
 msgid "Inactives"
 msgstr ""
 
@@ -4263,31 +4323,31 @@ msgstr "Canal sortant"
 msgid "From editype"
 msgstr "Du format"
 
-#: templates/bots/nav/config.html:34
+#: templates/bots/nav/config.html:46
 msgid "Channels"
 msgstr "Canaux"
 
-#: templates/bots/nav/config.html:58
+#: templates/bots/nav/config.html:68
 msgid "Translations"
 msgstr "Traductions"
 
-#: templates/bots/nav/config.html:81
+#: templates/bots/nav/config.html:88
 msgid "Partners"
 msgstr "Partenaires"
 
-#: templates/bots/nav/config.html:92
+#: templates/bots/nav/config.html:97
 msgid "Partnergroups"
 msgstr "Groupes de partenaires"
 
-#: templates/bots/nav/config.html:105
+#: templates/bots/nav/config.html:107
 msgid "Confirmrules"
 msgstr "Règles de confirmation"
 
-#: templates/bots/nav/config.html:118
+#: templates/bots/nav/config.html:117
 msgid "User Codes list"
 msgstr "Codes list utilisateur"
 
-#: templates/bots/nav/config.html:128
+#: templates/bots/nav/config.html:122
 msgid "User Code types"
 msgstr "Codes types utilisateur"
 
@@ -4377,9 +4437,17 @@ msgstr "Voir les logs"
 
 #: templates/bots/nav/systasks.html:29
 msgid "View engine logs"
-msgstr "Voir les logs de traitement"
+msgstr "Voir les logs de rapports"
+
+#: templates/bots/nav/systasks.html:30
+msgid "View dirmonitor logs"
+msgstr "Voir les logs dirmonitor"
 
 #: templates/bots/nav/systasks.html:31
+msgid "View jobqueue logs"
+msgstr "Voir les logs jobqueue"
+
+#: templates/bots/nav/systasks.html:33
 msgid "View webserver logs"
 msgstr "Voir les logs du serveur web"
 
@@ -4466,10 +4534,6 @@ msgstr "Le plugin ainsi créé se lancera en téléchagement"
 #: templates/bots/plugout.html:9
 msgid "Select what you need in the plugin"
 msgstr "Selectionnez le contenu du plugin"
-
-#: templates/bots/refresh.html:2
-msgid "Refresh"
-msgstr ""
 
 #: templates/bots/reports.html:15
 msgid "#in"
