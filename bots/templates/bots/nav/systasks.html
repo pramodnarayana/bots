@@ -27,11 +27,13 @@
     <li><a href="{% url 'bots:logfiler' %}" target="_blank" class="ico-logs">{% trans 'View logfiles' %}</a>
     <ul>
         <li><a href="{% url 'bots:logfiler' %}/?engine" target="_blank">{% trans 'View engine logs' %}</a></li>
+        <li><a href="{% url 'bots:logfiler' %}/?dirmonitor" target="_blank">{% trans 'View dirmonitor logs' %}</a></li>
+        <li><a href="{% url 'bots:logfiler' %}/?jobqueue" target="_blank">{% trans 'View jobqueue logs' %}</a></li>
         {% if 'Cheroot' in request.META.SERVER_SOFTWARE %}
         <li><a href="{% url 'bots:logfiler' %}/?webserver" target="_blank">{% trans 'View webserver logs' %}</a></li>
+        {% endif %}
     </ul>
     </li>
-    {% endif %}
 </ul>
 </li>
 {% endif %}
