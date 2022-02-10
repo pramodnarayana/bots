@@ -674,6 +674,7 @@ class RoutesAdmin(BotsAdmin):
         'indefaultrun',
         'routescript_icon',
         'fromchannel_',
+        'dirmonitor_',
         'fromeditype',
         'frommessagetype',
         'alt',
@@ -686,7 +687,6 @@ class RoutesAdmin(BotsAdmin):
         'tomessagetype',
         'frompartner_tochannel',
         'topartner_tochannel',
-        'dirmonitor',
         'testindicator',
         'zip_incoming',
         'zip_outgoing',
@@ -766,6 +766,15 @@ class RoutesAdmin(BotsAdmin):
             fieldsets[0][1]['fields'][fieldsets[0][1]['fields'].index('routescript_icon')] = 'routescript_link'
             return fieldsets
         return self.fieldsets
+
+    @mark_safe
+    def dirmonitor_(self, obj):
+        if obj.dirmonitor:
+            return models.ICON_YES
+        return ''
+
+    dirmonitor_.admin_order_field = 'dirmonitor'
+    dirmonitor_.short_description = _('Dirmonitor')
 
     def routescript_icon(self, obj):
         return script_icon(obj.routescript)
