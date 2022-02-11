@@ -26,8 +26,9 @@ import zipfile
 from django.utils.translation import gettext as _
 
 # bots-modules
-from . import botslib
 from . import botsglobal
+from . import botslib
+from .botsinit import LOG_LEVELS
 from .botsconfig import (
     OK,
     DONE,
@@ -64,7 +65,8 @@ def run(idchannel, command, idroute, rootidta=None):
             {'idchannel': idchannel}):
         # convert to real dictionary ()
         channeldict = dict(row)
-        botsglobal.logger.info(
+        botsglobal.logger.log(
+            LOG_LEVELS['START'],
             _('Start communication channel %(inorout)s: %(idchannel)s (%(type)s)'), channeldict
         )
         # for acceptance testing bots has an option to turn of external communication in channels
@@ -129,7 +131,8 @@ def run(idchannel, command, idroute, rootidta=None):
         # call the class for this type of channel
         comclass = classtocall(channeldict, idroute, userscript, scriptname, command, rootidta)
         comclass.run()
-        botsglobal.logger.info(
+        botsglobal.logger.log(
+            LOG_LEVELS['DONE'],
             _('Finished communication channel %(inorout)s: %(idchannel)s (%(type)s)'),
             channeldict
         )

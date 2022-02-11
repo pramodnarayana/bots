@@ -20,6 +20,7 @@ from django.utils.translation import gettext as _
 
 # bots-modules
 from . import botsinit
+from .botsinit import STARTINFO
 from . import botsglobal
 from . import job2queue
 
@@ -260,9 +261,9 @@ def start():
 
     botsinit.initserverlogging(__name__)
     atexit.register(logging.shutdown)
-    logger.log(25, _('Starting ...'))
+    logger.log(STARTINFO, _('Starting ...'))
     logger.log(
-        25,
+        STARTINFO,
         _('configdir: "%(configdir)s".'),
         {'configdir': botsglobal.ini.get('directories', 'config')},
     )

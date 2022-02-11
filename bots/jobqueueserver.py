@@ -19,6 +19,7 @@ import time
 from django.utils.translation import gettext as _
 
 from . import botsinit
+from .botsinit import LOG_LEVELS, STARTINFO
 from . import botsglobal
 from . import botslib
 
@@ -38,7 +39,6 @@ JOBNUMBER = 1
 TASK = 2
 
 logger = logging.getLogger(__name__)
-LOG_LEVELS = botsinit.LOG_LEVELS
 
 BOTS_TASKS = ['bots-engine']
 AUTHORIZED_TASKS = BOTS_TASKS[:]
@@ -160,7 +160,7 @@ def launcher(jobqueue, maxruntime):
         job = jobqueue.get(block=True, timeout=None)
         if job:
             jobnumber, task_to_run = job[1:]
-            logger.log(25, _('Starting job %(jobnumber)s: %(task_to_run)s'), locals())
+            logger.log(LOG_LEVELS['START'], _('Starting job %(jobnumber)s: %(task_to_run)s'), locals())
             try:
                 starttime = time.time()
                 proc = subprocess.Popen(task_to_run, stdout=STDOUT, stderr=STDERR)
@@ -242,10 +242,10 @@ def start():
     # Use of the job queue is optional and must be configured in bots.ini (jobqueue section):
         enabled = True
 
-    # Log level of jobs stdout output: (DEBUG (default), INFO, STARTINFO, 0 (not logged))
+    # Log level of jobs stderr output: (DEBUG (default), INFO, STARTINFO, 0 (not logged))
         log_stderr2level = INFO
 
-    # Log level of jobs stderr output: (DEBUG (default), INFO, STARTINFO, 0 (not logged))
+    # Log level of jobs stdout output: (DEBUG (default), INFO, STARTINFO, 0 (not logged))
         log_stdout2level = INFO
 
     # To authorize custom task to be launched, add in bots.ini (jobqueue section):
@@ -284,9 +284,9 @@ def start():
 
     botsglobal.logger = botsinit.initserverlogging(__name__)
     # atexit.register(logging.shutdown)
-    logger.log(25, _('Starting ...'))
+    logger.log(STARTINFO, _('Starting ...'))
     logger.log(
-        25,
+        STARTINFO,
         _('configdir: "%(configdir)s".'),
         {'configdir': botsglobal.ini.get('directories', 'config')},
     )
@@ -344,7 +344,7 @@ def start():
     server.register_instance(Jobqueue(jobqueue))
     atexit.register(server.shutdown)
     logger.log(
-        25,
+        STARTINFO,
         _('Listening xmlrpc request on port: "%(port)s".'),
         {'port': port},
     )

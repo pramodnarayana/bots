@@ -22,6 +22,7 @@ from . import automaticmaintenance
 from . import botslib
 from . import botsglobal
 from . import communication
+from .communication import LOG_LEVELS
 from . import envelope
 from . import preprocess
 from . import transform
@@ -106,11 +107,13 @@ class new(object):
             # this way command is passed to ohter functions.
             routedict['command'] = self.command
             foundroute = True
-            botsglobal.logger.info(_('Running route: %(idroute)s %(seq)s'), routedict)
+            botsglobal.logger.log(
+                LOG_LEVELS['START'], _('Running route: %(idroute)s %(seq)s'), routedict)
             self.routepart(routedict)
             # handle deferred-logic: mark if channel is deffered, umark if run
             self.keep_track_if_outchannel_deferred[routedict['tochannel']] = routedict['defer']
-            botsglobal.logger.info(_('Finished route: %(idroute)s %(seq)s'), routedict)
+            botsglobal.logger.log(
+                LOG_LEVELS['DONE'], _('Finished route: %(idroute)s %(seq)s'), routedict)
         if not foundroute:
             message = _('There is no (active) route "%(route)s".')
             botsglobal.logger.critical(message, {'route': route})

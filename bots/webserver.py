@@ -11,6 +11,7 @@ from django.core.handlers.wsgi import WSGIHandler
 from django.utils.translation import gettext as _
 
 from . import botsinit, botsglobal
+from .botsinit import STARTINFO
 
 try:
     from cheroot.server import get_ssl_adapter_class
@@ -58,7 +59,7 @@ def start():
     # initialise file-logging for web-server.
     # This logging only contains the logging from bots-webserver, not from cherrypy.
     botsglobal.logger = botsinit.initserverlogging(__name__)
-    botsglobal.logger.log(25, _('Starting ...'))
+    botsglobal.logger.log(STARTINFO, _('Starting ...'))
 
     # ***init cherrypy as webserver*********************************************
     # global configuration for cherrypy
@@ -104,7 +105,8 @@ def start():
         server_name=botsglobal.ini.get('webserver', 'name', 'bots-webserver')
     )
     botsglobal.logger.log(
-        25, _('configdir: "%(configdir)s".'),
+        STARTINFO,
+        _('configdir: "%(configdir)s".'),
         {'configdir': botsglobal.ini.get('directories', 'config')}
     )
     ssl_certificate = botsglobal.ini.get('webserver', 'ssl_certificate', None)
@@ -112,11 +114,11 @@ def start():
     if ssl_certificate and ssl_private_key:
         adapter_class = get_ssl_adapter_class('builtin')
         botswebserver.ssl_adapter = adapter_class(ssl_certificate, ssl_private_key)
-        botsglobal.logger.log(25, _('using ssl (https).'))
+        botsglobal.logger.log(STARTINFO, _('using ssl (https).'))
     else:
-        botsglobal.logger.log(25, _('using plain http (no ssl).'))
+        botsglobal.logger.log(STARTINFO, _('using plain http (no ssl).'))
     botsglobal.logger.log(
-        25, _('Serving at port: "%(port)s".'),
+        STARTINFO, _('Serving at port: "%(port)s".'),
         {'port': botsglobal.ini.getint('webserver', 'port', 8080)}
     )
 

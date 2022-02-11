@@ -274,18 +274,21 @@ def connect():
 # *******************************************************************
 # *** init logging **************************************************
 # *******************************************************************
+STARTINFO = 27
 LOG_LEVELS = {
     'DEBUG': logging.DEBUG,
-    'STDOUT': 15,  # jobqueue-server job stdout
-    'STDERR': 16,  # jobqueue-server job stderr
+    'STDOUT': 13,  # jobqueue-server job stdout
+    'STDERR': 14,  # jobqueue-server job stderr
     'INFO': logging.INFO,
-    'STARTINFO': 25,
+    'START': 25,
     'DONE': 26,
+    'STARTINFO': STARTINFO,
     'WARNING': logging.WARNING,
     'ERROR': logging.ERROR,
     'CRITICAL': logging.CRITICAL,
 }
 logging.addLevelName(LOG_LEVELS['STARTINFO'], 'STARTINFO')
+logging.addLevelName(LOG_LEVELS['START'], 'START')
 logging.addLevelName(LOG_LEVELS['DONE'], 'DONE')
 
 
