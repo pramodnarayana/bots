@@ -1,6 +1,12 @@
 CHANGELOG
 =========
 
+3.7.2 (2022-02-11)
+------------------
+- botsinit.py: LOG_LEVELS: Add START: 25, DONE: 26, STARTINFO: 25 > 27
+- envelope.envelope(): Fix json.loads() with empty ta_info['rsrv5']
+
+
 3.7.1 (2022-02-10)
 ------------------
 - jobqueueserver: Updates, add security enhancement, log (stderr, stdout)
