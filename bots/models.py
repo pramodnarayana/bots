@@ -1155,7 +1155,7 @@ class ta(models.Model):
     merge = models.BooleanField(default=False)
     nrmessages = models.IntegerField(default=1)
     testindicator = StripCharField(max_length=10, default='')  # 0:production; 1:test.
-    reference = StripCharField(max_length=128, db_index=True, default='')
+    reference = StripCharField(max_length=256, db_index=True, default='')
     frommail = StripCharField(max_length=256, default='')
     tomail = StripCharField(max_length=256, default='')
     charset = StripCharField(max_length=35, default='')

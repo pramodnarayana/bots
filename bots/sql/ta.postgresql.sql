@@ -18,7 +18,7 @@ CREATE TABLE ta (
     merge BOOLEAN DEFAULT false,
     nrmessages integer DEFAULT 1,
     testindicator varchar(10) DEFAULT '',
-    reference varchar(128) DEFAULT '',
+    reference varchar(256) DEFAULT '',
     frommail varchar(256) DEFAULT '',
     tomail varchar(256) DEFAULT '',
     charset varchar(35) DEFAULT '',
