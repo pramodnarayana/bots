@@ -16,7 +16,7 @@
 </head>
 <body>
 {% if error_content %}{{ error_content }}
-{% else %}<div>{% for ta in idtas %}
+{% else %}<div id="container">{% for ta in idtas %}
 <div id="navbar{{ forloop.counter }}" class="navbar">
     <table border="1" cellpadding="3" cellspacing="0" class="nowrap">
     <tr>
@@ -43,10 +43,10 @@
     {% if not ta.has_file %}
         <pre>{{ ta.content }}</pre>
     {% elif ta.contenttype == 'text/html' and display != 'raw' %}
-        <iframe style="height: -webkit-fill-available; width: 100%;" srcdoc='{{ ta.content }}'><pre>{{ ta.content }}</pre></iframe>
+        <iframe style="height: 100%; width: 100%;" srcdoc='{{ ta.content }}'></iframe>
     {% elif ta.contenttype == 'application/pdf' %}
-        <object type="application/pdf" style="height: -webkit-fill-available; width: 100%" data="data:application/pdf;base64,{{ ta.content|safe }}">
-        <iframe style="height: -webkit-fill-available; width: 100%;" src="data:application/pdf;base64,{{ ta.content|safe }}">
+        <object type="application/pdf" style="height: 100%; width: 100%" data="data:application/pdf;base64,{{ ta.content|safe }}">
+        <iframe style="height: 100%; width: 100%;" src="data:application/pdf;base64,{{ ta.content|safe }}">
             This browser does not support PDFs. Please download the PDF to view it:
             <a href="{% url 'bots:filer' %}/?action=downl&amp;idta={{ ta.idta }}">{% trans 'Download' %} PDF</a>
         </iframe>

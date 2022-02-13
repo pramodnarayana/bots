@@ -1,4 +1,7 @@
 /* Bots filer css */
+.content {
+  height: -webkit-fill-available;
+}
 th, td {
   padding: 6px;
   font-size: 13px;
