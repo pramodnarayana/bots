@@ -2932,20 +2932,23 @@ class http(_comsession):
                 if self.debug:
                     botsglobal.logger.log(
                         LOG_LEVELS['COM'],
-                        'GET Request: headers: "%(headers)s".',
-                        {'headers': response.request.headers})
+                        'GET URL: %s', response.request.url)
                     botsglobal.logger.log(
                         LOG_LEVELS['COM'],
-                        'GET Response: status: "%(status)s".',
-                        {'status': response.status_code})
+                        'GET Request: headers: %s', response.request.headers)
                     botsglobal.logger.log(
                         LOG_LEVELS['COM'],
-                        'GET Response: headers: "%(headers)s".',
-                        {'headers': response.headers})
+                        'GET Response: status: %s', response.status_code)
                     botsglobal.logger.log(
                         LOG_LEVELS['COM'],
-                        'GET Response: content: "%(content)s".',
-                        {'content': response.content})
+                        'GET Response: headers: %s', response.headers)
+                    if self.debug > 3:
+                        botsglobal.logger.log(
+                            LOG_LEVELS['COM'], 'GET Response: %s', response.__dict__)
+                    elif self.debug > 1:
+                        botsglobal.logger.log(
+                            LOG_LEVELS['COM'],
+                            'GET Response: content: "%s"', response.content)
                 if response.status_code != self.requests.codes.ok:
                     # communication not OK: exception
                     raise botslib.CommunicationInError(
@@ -3058,24 +3061,25 @@ class http(_comsession):
                 if self.debug:
                     botsglobal.logger.log(
                         LOG_LEVELS['COM'],
-                        'POST Request: headers: "%(headers)s".',
-                        {'headers': response.request.headers})
+                        'POST URL: %s', response.request.url)
                     botsglobal.logger.log(
                         LOG_LEVELS['COM'],
-                        'POST Request: content: "%(content)s".',
-                        {'content': response.request.content})
+                        'POST Request: headers: %s', response.request.headers)
+                    if self.debug > 1:
+                        botsglobal.logger.log(
+                            LOG_LEVELS['COM'],
+                            'POST Request: content: "%s".', response.request.content)
                     botsglobal.logger.log(
-                        LOG_LEVELS['COM'],
-                        'POST Response: status: "%(status)s".',
-                        {'status': response.status_code})
+                        LOG_LEVELS['COM'], 'POST Response: status: %s', response.status_code)
                     botsglobal.logger.log(
-                        LOG_LEVELS['COM'],
-                        'POST Response: headers: "%(headers)s".',
-                        {'headers': response.headers})
-                    botsglobal.logger.log(
-                        LOG_LEVELS['COM'],
-                        'POST Response: content: "%(content)s".',
-                        {'content': response.content})
+                        LOG_LEVELS['COM'], 'POST Response: headers: %s', response.headers)
+                    if self.debug > 3:
+                        botsglobal.logger.log(
+                            LOG_LEVELS['COM'], 'POST Response: %s', response.__dict__)
+                    elif self.debug > 1:
+                        botsglobal.logger.log(
+                            LOG_LEVELS['COM'],
+                            'POST Response: content: "%s"', response.content)
                 if response.status_code != self.requests.codes.ok:
                     raise botslib.CommunicationOutError(
                         _('%(scheme)s send error, response code: "%(status_code)s".'),
