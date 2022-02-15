@@ -191,9 +191,9 @@ def launcher(jobqueue, maxruntime):
                         errs = errs.decode()
                     if returncode != 0:
                         logger.error(os.linesep + errs)
-                    elif LOG_LEVELS['STDERR']:
+                    else:
                         logger.log(LOG_LEVELS['STDERR'], os.linesep + errs)
-                if outs and LOG_LEVELS['STDOUT']:
+                if outs:
                     if isinstance(outs, bytes):
                         outs = outs.decode()
                     logger.log(LOG_LEVELS['STDOUT'], os.linesep + outs)
@@ -296,30 +296,6 @@ def start():
         globals()['AUTHORIZED_TASKS'] += list(filter(
             bool, authorized_tasks.replace(',', ' ').replace(';', ' ').split(' ')))
     logger.debug('AUTHORIZED_TASKS: %s', AUTHORIZED_TASKS)
-
-    # Log level of job stderr
-    log_stderr2level = botsglobal.ini.get('jobqueue', 'log_stderr2level', None)
-    if log_stderr2level:
-        if log_stderr2level in ['0', 'False']:
-            LOG_LEVELS['STDERR'] = 0
-        elif log_stderr2level in LOG_LEVELS:
-            LOG_LEVELS['STDERR'] = LOG_LEVELS[log_stderr2level] + 4
-        else:
-            LOG_LEVELS['STDERR'] = botsglobal.ini.getint(
-                'jobqueue', 'log_stderr2level', LOG_LEVELS['STDERR'])
-    logging.addLevelName(LOG_LEVELS['STDERR'], 'STDERR')
-
-    # Log level of job stdout
-    log_stdout2level = botsglobal.ini.get('jobqueue', 'log_stdout2level', None)
-    if log_stdout2level:
-        if log_stdout2level in ['0', 'False']:
-            LOG_LEVELS['STDOUT'] = 0
-        elif log_stdout2level in LOG_LEVELS:
-            LOG_LEVELS['STDOUT'] = LOG_LEVELS[log_stdout2level] + 3
-        else:
-            LOG_LEVELS['STDOUT'] = botsglobal.ini.getint(
-                'jobqueue', 'log_stdout2level', LOG_LEVELS['STDOUT'])
-    logging.addLevelName(LOG_LEVELS['STDOUT'], 'STDOUT')
 
     # Init job queue
     jobqueue = queue.Queue()

@@ -13,6 +13,7 @@ import ftplib
 import fnmatch
 import glob
 import json as simplejson
+import logging
 import os
 import posixpath
 import shutil
@@ -51,6 +52,23 @@ if sys.version_info[0] > 2:
     basestring = unicode = str
 
 MAXLINE = 100000000
+
+
+class LoggerPipe(object):
+    """Class to redirect stderr, stdout write(msg)/flush(), print() text to a logger."""
+
+    def __init__(self, logger=botsglobal.logger, level=LOG_LEVELS['DEBUG']):
+        self.logger = logger
+        self.level = level
+        self.buffer = ''
+
+    def write(self, txt):
+        self.buffer += txt.strip()
+
+    def flush(self):
+        if self.buffer:
+            self.logger.log(self.level, self.buffer)
+            self.buffer = ''
 
 
 @botslib.log_session
@@ -176,6 +194,20 @@ class _comsession(object):
         self.maxsecondsperchannel = None
         self.debug = channeldict.get('debug')
 
+    def stderr2log(self):
+        if self.debug:
+            sys.stderr = LoggerPipe(botsglobal.logger, LOG_LEVELS['COM'])
+            sys.stdout = LoggerPipe(botsglobal.logger, LOG_LEVELS['STDOUT'])
+            logging.addLevelName(LOG_LEVELS['COM'], self.__class__.__name__.upper())
+
+    def stderr2log_release(self):
+        if self.debug and isinstance(sys.stderr, LoggerPipe):
+            sys.stderr.flush()
+            sys.stderr = sys.__stderr__
+            sys.stdout.flush()
+            sys.stdout = sys.__stdout__
+            logging.addLevelName(LOG_LEVELS['COM'], 'COM')
+
     def run(self):
         if self.channeldict['inorout'] == 'out':
             self.precommunicate()
@@ -196,6 +228,7 @@ class _comsession(object):
                             self.channeldict['idchannel'])
                     break
                 except Exception as exc:
+                    self.stderr2log_release()
                     botsglobal.logger.error(
                         _('Outgoing connection failure %(connect_tries)s'
                           ' on channel %(channel)s: %(exc)s'),
@@ -245,6 +278,7 @@ class _comsession(object):
                         break
 
                     except Exception as exc:
+                        self.stderr2log_release()
                         botsglobal.logger.error(
                             _('Communication try %(connect_tries)s error'
                               ' on channel %(channel)s: %(exc)s'),
@@ -917,7 +951,7 @@ class _comsession(object):
                             ),
                             {'email': frommail, 'idchannel': self.channeldict['idchannel']},
                         )
-                    botsglobal.logger.debug('frompartner: "%s"', frompartner)
+                    botsglobal.logger.log(LOG_LEVELS['COM'], 'frompartner: "%s"', frompartner)
 
                 # topartner, cc
                 list_to_address = [
@@ -954,7 +988,7 @@ class _comsession(object):
                             ),
                             {'email': list_to_address, 'idchannel': self.channeldict['idchannel']},
                         )
-                    botsglobal.logger.debug('topartner: %s', topartner)
+                    botsglobal.logger.log(LOG_LEVELS['COM'], 'topartner: %s', topartner)
                 else:
                     topartner = ''
                     tomail = list_to_address[0] if list_to_address else ''
@@ -1423,6 +1457,7 @@ class pop3(_comsession):
 
     def disconnect(self):
         try:
+            self.stderr2log_release()
             if not self.session:
                 raise Exception(_('Pop3 connection not OK'))
             # pop3 server will now actually delete the mails
@@ -1491,7 +1526,10 @@ class imap4(_comsession):
         import imaplib
 
         # if used, gives information about session (on screen), for debugging imap4
-        imaplib.Debug = botsglobal.ini.getint('settings', 'imap4debug', 0)
+        if self.debug is None:
+            self.debug = botsglobal.ini.getint('settings', 'imap4debug', 0)
+        self.stderr2log()
+        imaplib.Debug = self.debug
         self.session = imaplib.IMAP4(
             host=self.channeldict['host'], port=int(self.channeldict['port'])
         )
@@ -1503,7 +1541,7 @@ class imap4(_comsession):
 
         # path may contain a mailbox name, otherwise use INBOX
         mailbox_name = self.channeldict.get('path') or 'INBOX'
-        botsglobal.logger.debug('Fetching mail(s) in: %s', mailbox_name)
+        botsglobal.logger.log(LOG_LEVELS['COM'], 'Fetching mail(s) in: %s', mailbox_name)
 
         response, data = self.session.select(mailbox_name)
         if response != 'OK':
@@ -1570,6 +1608,7 @@ class imap4(_comsession):
 
     def disconnect(self):
         self.session.logout()
+        self.stderr2log_release()
 
 
 class imap4s(imap4):
@@ -1578,7 +1617,10 @@ class imap4s(imap4):
         import imaplib
 
         # if used, gives information about session (on screen), for debugging imap4
-        imaplib.Debug = botsglobal.ini.getint('settings', 'imap4debug', 0)
+        if self.debug is None:
+            self.debug = botsglobal.ini.getint('settings', 'imap4debug', 0)
+        self.stderr2log()
+        imaplib.Debug = self.debug
         self.session = imaplib.IMAP4_SSL(
             host=self.channeldict['host'],
             port=int(self.channeldict['port']),
@@ -1595,14 +1637,15 @@ class smtp(_comsession):
         self.file2mime()
 
     def connect(self):
+        if self.debug is None:
+            self.debug = botsglobal.ini.getint('settings', 'smtpdebug', 0)
+        self.stderr2log()
         # make connection
         self.session = smtplib.SMTP(
             host=self.channeldict['host'], port=int(self.channeldict['port'])
         )
         # if used, gives information about session (on screen), for debugging smtp
-        if self.debug is None:
-            self.debug = botsglobal.ini.getint('settings', 'smtpdebug', 0)
-        self.session.set_debuglevel(self.debug)
+        self.session.set_debuglevel(min(self.debug, 1))
         self.login()
 
     def login(self):
@@ -1682,12 +1725,16 @@ class smtp(_comsession):
             self.session.close()
         except:
             pass
+        self.stderr2log_release()
 
 
 class smtps(smtp):
 
     def connect(self):
         """make smpts connection"""
+        if self.debug is None:
+            self.debug = botsglobal.ini.getint('settings', 'smtpdebug', 0)
+        self.stderr2log()
         self.session = smtplib.SMTP_SSL(
             host=self.channeldict['host'],
             port=int(self.channeldict['port']),
@@ -1695,8 +1742,6 @@ class smtps(smtp):
             certfile=self.channeldict['certfile'],
         )
         # if used, gives information about session (on screen), for debugging smtp
-        if self.debug is None:
-            self.debug = botsglobal.ini.getint('settings', 'smtpdebug', 0)
         self.session.set_debuglevel(self.debug)
         self.login()
 
@@ -1705,12 +1750,13 @@ class smtpstarttls(smtp):
 
     def connect(self):
         """make smptttls connection"""
+        if self.debug is None:
+            self.debug = botsglobal.ini.getint('settings', 'smtpdebug', 0)
+        self.stderr2log()
         self.session = smtplib.SMTP(
             host=self.channeldict['host'], port=int(self.channeldict['port'])
         )
         # if used, gives information about session (on screen), for debugging smtp
-        if self.debug is None:
-            self.debug = botsglobal.ini.getint('settings', 'smtpdebug', 0)
         self.session.set_debuglevel(self.debug)
         self.session.ehlo()
         self.session.starttls(
@@ -1734,12 +1780,13 @@ class mimefile(file):
 class ftp(_comsession):
 
     def connect(self):
+        if self.debug is None:
+            self.debug = botsglobal.ini.getint('settings', 'ftpdebug', 0)
+        self.stderr2log()
         botslib.settimeout(botsglobal.ini.getint('settings', 'ftptimeout', 10))
         self.session = ftplib.FTP()
         # set debug level (0=no, 1=medium, 2=full debug)
-        if self.debug is None:
-            self.debug = botsglobal.ini.getint('settings', 'ftpdebug', 0)
-        self.session.set_debuglevel(self.debug)
+        self.session.set_debuglevel(min(self.debug, 2))
         # active or passive ftp
         self.session.set_pasv(not self.channeldict['ftpactive'])
         self.session.connect(host=self.channeldict['host'], port=int(self.channeldict['port']))
@@ -1916,6 +1963,7 @@ class ftp(_comsession):
         except:
             self.session.close()
         botslib.settimeout(botsglobal.ini.getint('settings', 'globaltimeout', 10))
+        self.stderr2log_release()
 
 
 class ftps(ftp):
@@ -1930,14 +1978,15 @@ class ftps(ftp):
             raise botslib.CommunicationError(
                 _('ftps is not supported by your python version, use >=2.7')
             )
+        if self.debug is None:
+            self.debug = botsglobal.ini.getint('settings', 'ftpdebug', 0)
+        self.stderr2log()
         botslib.settimeout(botsglobal.ini.getint('settings', 'ftptimeout', 10))
         self.session = ftplib.FTP_TLS(
             keyfile=self.channeldict['keyfile'], certfile=self.channeldict['certfile']
         )
         # set debug level (0=no, 1=medium, 2=full debug)
-        if self.debug is None:
-            self.debug = botsglobal.ini.getint('settings', 'ftpdebug', 0)
-        self.session.set_debuglevel(self.debug)
+        self.session.set_debuglevel(min(self.debug, 2))
         # active or passive ftp
         self.session.set_pasv(not self.channeldict['ftpactive'])
         self.session.connect(host=self.channeldict['host'], port=int(self.channeldict['port']))
@@ -2022,6 +2071,9 @@ class ftpis(ftp):
             raise botslib.CommunicationError(
                 _('ftpis is not supported by your python version, use >=2.7')
             )
+        if self.debug is None:
+            self.debug = botsglobal.ini.getint('settings', 'ftpdebug', 0)
+        self.stderr2log()
         botslib.settimeout(botsglobal.ini.getint('settings', 'ftptimeout', 10))
         self.session = Ftp_tls_implicit(
             keyfile=self.channeldict['keyfile'], certfile=self.channeldict['certfile']
@@ -2029,9 +2081,7 @@ class ftpis(ftp):
         if self.channeldict['parameters']:
             self.session.ssl_version = int(self.channeldict['parameters'])
         # set debug level (0=no, 1=medium, 2=full debug)
-        if self.debug is None:
-            self.debug = botsglobal.ini.getint('settings', 'ftpdebug', 0)
-        self.session.set_debuglevel(self.debug)
+        self.session.set_debuglevel(min(self.debug, 2))
         # active or passive ftp
         self.session.set_pasv(not self.channeldict['ftpactive'])
         self.session.connect(host=self.channeldict['host'], port=int(self.channeldict['port']))
@@ -2070,11 +2120,17 @@ class sftp(_comsession):
                 ' "paramiko" version 2.0 or higher (version %s installed)' % paramiko.__version__)
 
         # setup logging if required
-        ftpdebug = botsglobal.ini.getint('settings', 'ftpdebug', 0)
-        if ftpdebug > 0:
-            log_file = botslib.join(botsglobal.ini.get('directories', 'logging'), 'sftp.log')
-            # Convert ftpdebug to paramiko logging level (1=20=info, 2=10=debug)
-            paramiko.util.log_to_file(log_file, 30 - (ftpdebug * 10))
+        if self.debug is None:
+            self.debug = botsglobal.ini.getint('settings', 'ftpdebug', 0)
+        if  self.debug > 0:
+            # log_file = botslib.join(botsglobal.ini.get('directories', 'logging'), 'sftp.log')
+            # paramiko.util.log_to_file(log_file, 30 - (self.debug * 10))
+            logger = logging.getLogger('paramiko')
+            # Convert debug level to paramiko logging level (1=20=info, 2=10=debug)
+            logger.setLevel(30 - (min(self.debug, 3) * 10))
+            # Add bots logger handlers to paramiko logger handlers
+            for handler in botsglobal.logger.handlers:
+                logger.addHandler(handler)
 
         # Get hostname and port to use
         hostname = self.channeldict['host']
@@ -2141,6 +2197,13 @@ class sftp(_comsession):
     def disconnect(self):
         self.session.close()
         self.transport.close()
+        if self.debug:
+            logger = logging.getLogger('paramiko')
+            logger.setLevel(0)
+            # Remove bots logger handlers of paramiko logger handlers
+            for handler in botsglobal.logger.handlers:
+                if handler in logger.handlers:
+                    logger.removeHandler(handler)
 
     @botslib.log_session
     def incommunicate(self):
@@ -2826,6 +2889,7 @@ class http(_comsession):
         self.get_params()
         if self.debug is None:
             self.debug = botsglobal.ini.getint('settings', 'httpdebug', 0)
+        logging.addLevelName(LOG_LEVELS['COM'], self.__class__.__name__.upper())
 
     def get_params(self, ta_from=None):
         """Set self.params from self.channeldict['parameters']"""
@@ -2866,16 +2930,20 @@ class http(_comsession):
                     verify=self.verify,
                 )
                 if self.debug:
-                    botsglobal.logger.debug(
+                    botsglobal.logger.log(
+                        LOG_LEVELS['COM'],
                         'GET Request: headers: "%(headers)s".',
                         {'headers': response.request.headers})
-                    botsglobal.logger.debug(
+                    botsglobal.logger.log(
+                        LOG_LEVELS['COM'],
                         'GET Response: status: "%(status)s".',
                         {'status': response.status_code})
-                    botsglobal.logger.debug(
+                    botsglobal.logger.log(
+                        LOG_LEVELS['COM'],
                         'GET Response: headers: "%(headers)s".',
                         {'headers': response.headers})
-                    botsglobal.logger.debug(
+                    botsglobal.logger.log(
+                        LOG_LEVELS['COM'],
                         'GET Response: content: "%(content)s".',
                         {'content': response.content})
                 if response.status_code != self.requests.codes.ok:
@@ -2973,8 +3041,10 @@ class http(_comsession):
                     content = base64.b64encode(content)
 
                 self.get_params(ta_from)
-                botsglobal.logger.debug("http post to '%s' with params: %s", self.url.uri(), self.params)
-                botsglobal.logger.debug('http post headers: %s', self.headers)
+                botsglobal.logger.log(
+                    LOG_LEVELS['COM'],
+                    "http post to '%s' with params: %s", self.url.uri(), self.params)
+                botsglobal.logger.log(LOG_LEVELS['COM'], 'http post headers: %s', self.headers)
                 # communicate via requests library
                 response = self.requests.post(
                     self.url.uri(),
@@ -2986,19 +3056,24 @@ class http(_comsession):
                     verify=self.verify,
                 )
                 if self.debug:
-                    botsglobal.logger.debug(
+                    botsglobal.logger.log(
+                        LOG_LEVELS['COM'],
                         'POST Request: headers: "%(headers)s".',
                         {'headers': response.request.headers})
-                    botsglobal.logger.debug(
+                    botsglobal.logger.log(
+                        LOG_LEVELS['COM'],
                         'POST Request: content: "%(content)s".',
                         {'content': response.request.content})
-                    botsglobal.logger.debug(
+                    botsglobal.logger.log(
+                        LOG_LEVELS['COM'],
                         'POST Response: status: "%(status)s".',
                         {'status': response.status_code})
-                    botsglobal.logger.debug(
+                    botsglobal.logger.log(
+                        LOG_LEVELS['COM'],
                         'POST Response: headers: "%(headers)s".',
                         {'headers': response.headers})
-                    botsglobal.logger.debug(
+                    botsglobal.logger.log(
+                        LOG_LEVELS['COM'],
                         'POST Response: content: "%(content)s".',
                         {'content': response.content})
                 if response.status_code != self.requests.codes.ok:
