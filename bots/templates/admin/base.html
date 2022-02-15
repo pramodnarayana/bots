@@ -1,7 +1,7 @@
 {% extends "admin/base.html" %}
 {% load i18n static %}
 
-{% block title %}Bots {{ bots_environment_text }} {{ title|default:bots_http_path }}{% endblock %}
+{% block title %}Bots {{ title|default:bots_http_path }} {{ bots_environment_text }}{% endblock %}
 
 
 {% block extrastyle %}{{ block.super }}
