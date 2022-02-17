@@ -45,6 +45,25 @@ function checkall(checkbox, name) {
 }
 
 
+function confirmaction() {
+    var actions = document.getElementById('id_actions');
+    if (actions.value) {
+        if (['delete',].indexOf(actions.value) == -1) {
+            return true;
+        }
+        var selected = document.querySelectorAll('input[name=sel]:checked');
+        var idtas = [];
+        selected.forEach(function(sel){
+            idtas.push(sel.value);
+        });
+	if (idtas.length) {
+            return confirm(actions.selectedOptions[0].innerText + ' ?\n' + idtas);
+        }
+    }
+    return false;
+}
+
+
 /* Botstable */
 function get_td(elem) {
     // while (!elem.classList.contains('dropdown')) {

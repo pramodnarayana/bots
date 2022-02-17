@@ -30,6 +30,6 @@
     {% elif count_suffixs %}{{ count_suffixs }}
     {% else %}{{ count_suffix }}{{ total|pluralize }}{% endif %}
 {% endif %}{% endwith %}{% endif %}
-{% if not form.actions.is_hidden %} &nbsp; {% trans 'Action' %}: {{ form.actions }}<button class="button" name="action">{% trans 'Submit' %}</button>{% endif %}
+{% if not form.actions.is_hidden %} &nbsp; {% trans 'Action' %}: {{ form.actions }}<button class="button" name="action" onclick="return confirmaction()">{% trans 'Submit' %}</button>{% endif %}
 </div>
 {% endspaceless %}

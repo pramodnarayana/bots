@@ -348,62 +348,6 @@ def gettrace(ta_object):
         gettrace(child)
 
 
-def delete_from_ta(ta_object):
-    """
-    try to delete in ta table as much as possible.
-    until a MERGE, this is easy.
-    but a MERGE can contain messages from other infiles...
-    in that case, just leave the MERGE
-    """
-
-    def gather_tas_before_merge(ta_object):
-        """
-        loop over ta tree untill MERGE.
-        put all ta status MERGE in one list, others in deletelist
-        """
-        if ta_object.status == MERGED:
-            tas_merge.append(ta_object)
-            return
-        tas_for_deletion.append(ta_object)
-        if ta_object.child:
-            # has a explicit child
-            tmp_list = [models.ta.objects.get(idta=ta_object.child)]
-        else:
-            # search in ta_object-table who is reffering to ta_object
-            tmp_list = list(models.ta.objects.filter(parent=ta_object.idta))
-        for child in tmp_list:
-            gather_tas_before_merge(child)
-
-    def gather_tas_after_merge(ta_object):
-        tas_for_deletion.append(ta_object)
-        if ta_object.child:
-            # has a explicit child
-            tmp_list = [models.ta.objects.get(idta=ta_object.child)]
-        else:
-            # search in ta_object-table who is reffering to ta_object
-            tmp_list = list(models.ta.objects.filter(parent=ta_object.idta))
-        for child in tmp_list:
-            gather_tas_after_merge(child)
-
-    tas_for_deletion = []
-    tas_merge = []
-    gather_tas_before_merge(ta_object)
-    tas_merge = list(set(tas_merge))
-    # one MERGE only once in list
-    for ta_merge in tas_merge:
-        # for each MERGE ta:
-        # if all included files in the MERGED file are to be deleted, MERGED can be deleted
-        for includedta in models.ta.objects.filter(
-                idta__range=(ta_merge.script, ta_merge.idta), child=ta_merge.idta):
-            # select all db-ta_object's included in MERGED ta_object
-            if includedta not in tas_for_deletion:
-                break
-        else:
-            gather_tas_after_merge(ta_merge)
-    for ta_obj in tas_for_deletion:
-        ta_obj.delete()
-
-
 def trace2detail(ta_object):
     def newbranche(ta_object, level=0):
         def dota(ta_object, isfirststep=False):
@@ -539,7 +483,7 @@ def filterquery(query, org_cleaned_data, **kwargs):
                 # Negative int value is for query.exclude()
                 query = query.exclude(**{key: -cleaned_data.pop(key)})
             continue
-        if key in ['idta', 'retransmit']:
+        if key in ['idta', 'reportidta', 'retransmit']:
             continue
         if key in ['refresh', 'selection', 'selection_name', 'popup', 'sortedasc']:
             cleaned_data.pop(key, None)

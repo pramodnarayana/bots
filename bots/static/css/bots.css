@@ -525,6 +525,16 @@ input.filteredfield:hover {
     background-color: var(--secondary);
 }
 
+.reports input[name="sel"] {
+    display: none;
+}
+.reports input[name="sel"] + label {
+    cursor: pointer;
+}
+.reports input[name="sel"]:checked + label {
+    filter: invert(100%) sepia(0%) saturate(100%) hue-rotate(0deg) brightness(0%) contrast(100%);
+}
+
 .pad0 {padding: 0px !important;}
 .pad1 {padding: 1px !important;}
 .pad2 {padding: 2px !important;}

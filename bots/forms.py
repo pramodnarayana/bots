@@ -1,6 +1,8 @@
 # -*- coding: utf-8 -*-
 from __future__ import unicode_literals
 
+import datetime
+
 import django
 from django.core.validators import validate_unicode_slug
 from django.utils.translation import gettext as _
@@ -117,14 +119,19 @@ class BotsForm(django.forms.Form):
         # from report idta, set datefrom/dateuntil
         if args and isinstance(args[0], dict) and args[0].get('reportidta'):
             data = args[0]
-            report = models.report.objects.filter(idta=data.get('reportidta')).first()
-            if report:
-                data['datefrom'] = report.ts
-                try:
-                    nextrun = report.get_next_by_ts()
-                    data['dateuntil'] = nextrun.ts
-                except:
-                    data['dateuntil'] = viewlib.datetimeuntil()
+            if 'reportidta' not in self.fields:
+                reportidta = data['reportidta']
+                # GET (outgoing,document,...)/?reportidta=xxxx
+                report = models.report.objects.filter(idta=reportidta).first()
+                if report:
+                    data['datefrom'] = report.ts
+                    try:
+                        nextrun = report.get_next_by_ts()
+                        data['dateuntil'] = nextrun.ts
+                    except:
+                        data['dateuntil'] = viewlib.datetimeuntil()
+                else:
+                    data['datefrom'] = data['dateuntil'] = datetime.datetime.fromtimestamp(1)
 
         # Fields choices
         if 'idroute' in self.fields:
@@ -251,6 +258,8 @@ class ReportsForm(BotsForm):
 
     def __init__(self, *args, **kwargs):
         if args and not args[0].get('idta'):
+            # GET reports/?outidta=xxxx
+            # GET reports/?inidta=xxxx
             idta = viewlib.get_reportidta(args[0])
             if idta:
                 try:
@@ -272,7 +281,10 @@ class ViewReports(View, ReportsForm):
     def __init__(self, *args, **kwargs):
         super(ViewReports, self).__init__(*args, **kwargs)
         self.fields['idta'].widget = HIDDENINPUT()
-        self.fields['actions'].widget = HIDDENINPUT()
+        if self.request.user.has_perm('bots.delete_report'):
+            self.fields['actions'].choices.append(('delete', _('Delete report(s) & in/out')))
+        else:
+            self.fields['actions'].widget = HIDDENINPUT()
         for field in ['acceptance', 'status', 'type']:
             self.fields[field].widget.attrs['onchange'] = 'this.form.submit()'
 
@@ -284,6 +296,7 @@ class IncomingForm(BotsForm):
         model = models.filereport
         fields = [f.name for f in model._meta.get_fields()]
 
+    reportidta = django.forms.IntegerField(required=False, label=_('Report'))
     statust = django.forms.TypedChoiceField(
         choices=STATUST_CHOICES,
         required=False,
@@ -318,6 +331,10 @@ class IncomingForm(BotsForm):
         required=False, label=_('MappingScript'), max_length=256,
     )
 
+    reportidta.widget.attrs.update(
+        title=reportidta.label, placeholder=reportidta.label,
+        onkeydown="if (event.keyCode == 13) { this.form.submit(); return false;}",
+    )
     divtext.widget.attrs.update(
         placeholder=_('mapping'),
         onkeydown="if (event.keyCode == 13) { this.form.submit(); return false;}",

@@ -5,6 +5,7 @@ The generated database can be manipulated SQL. see bots/sql/*.
 """
 from __future__ import unicode_literals
 
+import datetime
 import os
 import re
 import sys
@@ -231,6 +232,62 @@ def get_grammarpath(editype, messagetype):
     return os.path.join(
         botsglobal.ini.get('directories', 'usersysabs'),
         'grammars', editype, messagetype + '.py')
+
+
+def delete_from_ta(ta_object):
+    """
+    try to delete in ta table as much as possible.
+    until a MERGE, this is easy.
+    but a MERGE can contain messages from other infiles...
+    in that case, just leave the MERGE
+    """
+
+    def gather_tas_before_merge(ta_object):
+        """
+        loop over ta tree untill MERGE.
+        put all ta status MERGE in one list, others in deletelist
+        """
+        if ta_object.status == MERGED:
+            tas_merge.append(ta_object)
+            return
+        tas_for_deletion.append(ta_object)
+        if ta_object.child:
+            # has a explicit child
+            tmp_list = [ta.objects.get(idta=ta_object.child)]
+        else:
+            # search in ta_object-table who is reffering to ta_object
+            tmp_list = list(ta.objects.filter(parent=ta_object.idta))
+        for child in tmp_list:
+            gather_tas_before_merge(child)
+
+    def gather_tas_after_merge(ta_object):
+        tas_for_deletion.append(ta_object)
+        if ta_object.child:
+            # has a explicit child
+            tmp_list = [ta.objects.get(idta=ta_object.child)]
+        else:
+            # search in ta_object-table who is reffering to ta_object
+            tmp_list = list(ta.objects.filter(parent=ta_object.idta))
+        for child in tmp_list:
+            gather_tas_after_merge(child)
+
+    tas_for_deletion = []
+    tas_merge = []
+    gather_tas_before_merge(ta_object)
+    tas_merge = list(set(tas_merge))
+    # one MERGE only once in list
+    for ta_merge in tas_merge:
+        # for each MERGE ta:
+        # if all included files in the MERGED file are to be deleted, MERGED can be deleted
+        for includedta in ta.objects.filter(
+                idta__range=(ta_merge.script, ta_merge.idta), child=ta_merge.idta):
+            # select all db-ta_object's included in MERGED ta_object
+            if includedta not in tas_for_deletion:
+                break
+        else:
+            gather_tas_after_merge(ta_merge)
+    for ta_obj in tas_for_deletion:
+        ta_obj.delete()
 
 
 # ***Database tables that produced codelists.**********************************************
@@ -1062,6 +1119,15 @@ class filereport(models.Model):
         return mark_safe(
             ICON_STATUST % {'statust': self.statust, 'title': self.get_statust_display()})
 
+    def delete(self, *args, **kwargs):
+        """Delete this filereport entry and all linked ta entries"""
+        botsglobal.logger.debug('Deleting filereport: %s', self.idta)
+        ta_object = ta.objects.filter(idta=self.idta).first()
+        if ta_object:
+            # delete as much as possible in ta table
+            delete_from_ta(ta_object)
+        super(filereport, self).delete(*args, **kwargs)
+
 
 class mutex(models.Model):
     # specific SQL is used (database defaults are used)
@@ -1113,7 +1179,36 @@ class report(models.Model):
         ordering = ['-idta']
 
     def delete(self, *args, **kwargs):
-        """Delete linked files (engine logs)"""
+        """Delete filereport/ta/process entries and linked files (engine logs)"""
+        botsglobal.logger.debug('Deleting report: %s', self.idta)
+        filereports = filereport.objects.filter(reportidta=self.idta)
+        if filereports:
+            # delete report filereports
+            deleted = []
+            for filereport_obj in filereports:
+                deleted.append(filereport_obj.idta)
+                filereport_obj.delete()
+            botsglobal.logger.debug(
+                'Report %s: %s filereport(s) deleted: %s',
+                self.idta, len(deleted), deleted)
+
+        # PROCESS ERRORS: Delete related process errors ta.status=PROCESS, statust=ERROR
+        if self.processerrors:
+            try:
+                dateuntil = self.get_next_by_ts().ts
+            except:
+                dateuntil = datetime.datetime.now()
+            procerrs = ta.objects.filter(
+                status=PROCESS, statust=ERROR,
+                ts__gte=self.ts, ts__lt=dateuntil,
+            )
+            if procerrs:
+                botsglobal.logger.debug(
+                    'Report %s: %s process error(s) deleted.',
+                    self.idta, len(procerrs))
+                procerrs.delete()
+
+        # engine log by report idta
         if botsglobal.ini.get('settings', 'log_file_number', None) == 'idta':
             logfile = os.path.join(
                 botsglobal.ini.get('directories', 'logging'), 'engine', str(self.idta),
@@ -1121,6 +1216,7 @@ class report(models.Model):
             if os.path.isfile(logfile):
                 if os.access(logfile, os.W_OK):
                     os.remove(logfile)
+                    botsglobal.logger.debug('Report %s: log file deleted.', self.idta)
                 else:
                     botsglobal.logger.error(_('Could not remove file: %s'), logfile)
         super(report, self).delete(*args, **kwargs)

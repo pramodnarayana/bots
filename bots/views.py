@@ -166,7 +166,6 @@ def reports(request):
             if not 'fromselect' in request.POST:
                 context['form'] = form = forms.SelectReports(formin.cleaned_data, request=request)
                 return django.shortcuts.render(request, form.template, context)
-
         else:
             # from ViewReports form
             context['form'] = formin = forms.ViewReports(request.POST, request=request)
@@ -181,6 +180,27 @@ def reports(request):
         if 'permlink' in request.POST:
             # Redirect to permanent url
             return django.shortcuts.redirect(viewlib.get_selection_url(formin))
+
+        action, idtas = None, []
+        if 'action' in request.POST and request.POST.get('actions'):
+            action = request.POST.get('actions')
+            idtas = [viewlib.safe_int(i) for i in request.POST.getlist('sel')]
+        elif request.POST.get('delete'):
+            action = 'delete'
+            idtas = [viewlib.safe_int(request.POST['delete'])]
+
+        if action == 'delete' and idtas:
+            if request.user.has_perm('bots.delete_report'):
+                for idta in idtas:
+                    # delete report > filereports > tas
+                    get_object_or_404(models.report, idta=idta).delete()
+                txt = _('Reports deleted: %s') % idtas
+                botsglobal.logger.info(txt)
+                messages.add_message(request, messages.INFO, txt)
+            else:
+                notification = _('User %s try to perform unauthorised request: %s') % (
+                    request.user, request.POST)
+                botsglobal.logger.warning(notification)
 
         # from ViewReports, next page etc
         viewlib.handlepagination(request.POST, formin)
@@ -231,9 +251,10 @@ def incoming(request):
                 context['form'] = formin = forms.ViewIncoming(form.initial, request=request)
                 if not formin.is_valid():
                     return django.shortcuts.render(request, formin.template, context)
-                if formin.cleaned_data.get('idta'):
+                if formin.cleaned_data.get('idta') or formin.cleaned_data.get('reportidta'):
                     cleaned_data.update({
                         'idta': formin.cleaned_data['idta'],
+                        'reportidta': formin.cleaned_data['reportidta'],
                         'datefrom': '', 'dateuntil': '',
                         'admlink': formin.cleaned_data['admlink'],
                         'popup': formin.cleaned_data['popup'],
@@ -309,22 +330,18 @@ def incoming(request):
             action = 'rereceive'
             idtas = [viewlib.safe_int(request.POST['rereceive'])]
 
-        if action == 'delete':
+        if action == 'delete' and idtas:
             if request.user.has_perm('bots.delete_filereport'):
                 for idta in idtas:
-                    # delete from filereport
+                    # delete filereport
                     get_object_or_404(models.filereport, idta=idta).delete()
-                    # get ta_object
-                    ta_object = get_object_or_404(models.ta, idta=idta)
-                    # delete as much as possible in ta table
-                    viewlib.delete_from_ta(ta_object)
-                txt = _('Incoming files deleted: %s') % str(idtas)[1:-1]
+                txt = _('Filereports deleted: %s') % idtas
                 botsglobal.logger.info(txt)
                 messages.add_message(request, messages.INFO, txt)
             else:
-                notification = _('No rights for this operation.')
-                botsglobal.logger.info(notification)
-                messages.add_message(request, messages.ERROR, notification)
+                notification = _('User %s try to perform unauthorised request: %s') % (
+                    request.user, request.POST)
+                botsglobal.logger.warning(notification)
 
         elif action == 'rereceive':
             if request.user.has_perm('bots.change_mutex'):
@@ -353,9 +370,9 @@ def incoming(request):
                         incomingfile.retransmit = not incomingfile.retransmit
                         incomingfile.save()
             else:
-                notification = _('No rights for this operation.')
-                botsglobal.logger.info(notification)
-                messages.add_message(request, messages.ERROR, notification)
+                notification = _('User %s try to perform unauthorised request: %s') % (
+                    request.user, request.POST)
+                botsglobal.logger.warning(notification)
 
         # from ViewIncoming, next page etc
         viewlib.handlepagination(request.POST, formin)
