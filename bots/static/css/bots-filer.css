@@ -1,4 +1,7 @@
 /* Bots filer css */
+#container {
+  height: unset;
+}
 .content {
   height: -webkit-fill-available;
 }
