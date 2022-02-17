@@ -33,7 +33,7 @@ LIMITS = (
     (50, '50'),
     (75, '75'),
     (100, '100'),
-    #~ (0, 'ALL'),
+    (250, '250'),
 )
 if LIMIT not in [a for a, b in LIMITS]:
     LIMITS += ((LIMIT, str(LIMIT)),)
