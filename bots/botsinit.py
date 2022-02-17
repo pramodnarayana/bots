@@ -277,8 +277,8 @@ def connect():
 STARTINFO = 28
 LOG_LEVELS = {
     'DEBUG': logging.DEBUG,
-    'STDOUT': 12,  # coms & jobqueue-server job stdout
-    'STDERR': 13,  # coms & jobqueue-server job stderr
+    'STDOUT': 11,  # coms & jobqueue-server job stdout
+    'STDERR': 12,  # coms & jobqueue-server job stderr
     'INFO': logging.INFO,
     'COM': 25,
     'DONE': 26,
