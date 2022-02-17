@@ -281,8 +281,8 @@ LOG_LEVELS = {
     'STDERR': 13,  # coms & jobqueue-server job stderr
     'INFO': logging.INFO,
     'COM': 25,
-    'START': 26,
-    'DONE': 27,
+    'DONE': 26,
+    'START': 27,
     'STARTINFO': STARTINFO,
     'WARNING': logging.WARNING,
     'ERROR': logging.ERROR,
