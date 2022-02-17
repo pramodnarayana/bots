@@ -195,18 +195,19 @@ class _comsession(object):
         self.debug = channeldict.get('debug')
 
     def stderr2log(self):
+        logging.addLevelName(LOG_LEVELS['COM'], self.__class__.__name__.upper())
         if self.debug:
             sys.stderr = LoggerPipe(botsglobal.logger, LOG_LEVELS['COM'])
             sys.stdout = LoggerPipe(botsglobal.logger, LOG_LEVELS['STDOUT'])
-            logging.addLevelName(LOG_LEVELS['COM'], self.__class__.__name__.upper())
 
     def stderr2log_release(self):
+        # Keep it, overided each connect() (imap4s, ...)
+        # logging.addLevelName(LOG_LEVELS['COM'], 'COM')
         if self.debug and isinstance(sys.stderr, LoggerPipe):
             sys.stderr.flush()
             sys.stderr = sys.__stderr__
             sys.stdout.flush()
             sys.stdout = sys.__stdout__
-            logging.addLevelName(LOG_LEVELS['COM'], 'COM')
 
     def run(self):
         if self.channeldict['inorout'] == 'out':
