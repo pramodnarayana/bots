@@ -83,7 +83,7 @@
                 <li><a class="ico-reports" href="{% url 'bots:reports' %}/?idta={{ row.reportidta }}&popup=1" target="_blank">{% trans 'View report' %}</a></li>
                 {% if user.is_staff %}<li><a class="ico-log" href="{% url 'bots:logfiler' %}/?engine={{ row.reportidta }}" target="_blank">{% trans 'View log' %}</a></li>{% endif %}{% endif %}
                 {% if perms.bots.change_mutex %}<li><button name="rereceive" value="{{ row.idta }}" class="ico-rereceive">{% trans 'Rereceive' %}</button></li>{% endif %}
-                {% if perms.bots.delete_filereport %}<li><button name="delete" value="{{ row.idta }}" class="ico-trash" onclick="return confirm('{% trans 'Delete' %} {% trans 'Incoming' %} ' + this.value + ' ?')">{% trans 'Delete file' %}</button></li>{% endif %}
+                {% if perms.bots.delete_filereport %}<li><button name="delete" value="{{ row.idta }}" class="ico-trash" onclick="return confirm('{% trans 'Delete' %} {% trans 'Incoming' %} ? ' + this.value)">{% trans 'Delete file' %}</button></li>{% endif %}
             </ul>
         </div>
         </td>

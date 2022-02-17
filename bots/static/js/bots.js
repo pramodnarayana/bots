@@ -37,11 +37,23 @@ function popup(elm, width=1200, height=600, args='') {
 }
 
 
+function checktr(checkbox, cls='filteredfield') {
+    var tr = get_parent_tr(checkbox);
+    if (checkbox.checked) {
+        tr.classList.add(cls);
+    } else {
+        tr.classList.remove(cls);
+    }
+}
+
+
 function checkall(checkbox, name) {
     checkboxes = document.getElementsByName(name);
-    for (var i=0, n=checkboxes.length; i<n; i++) {
-        checkboxes[i].checked = checkbox.checked;
-    }
+    checkboxes.forEach(function(elem) {
+        elem.checked = checkbox.checked;
+        // add filteredfield class to parent TR
+        checktr(elem);
+    });
 }
 
 
@@ -52,12 +64,12 @@ function confirmaction() {
             return true;
         }
         var selected = document.querySelectorAll('input[name=sel]:checked');
-        var idtas = [];
-        selected.forEach(function(sel){
-            idtas.push(sel.value);
+        var idtas = '';
+        selected.forEach(function(sel) {
+            idtas += sel.value + ', ';
         });
 	if (idtas.length) {
-            return confirm(actions.selectedOptions[0].innerText + ' ?\n' + idtas);
+            return confirm(actions.selectedOptions[0].innerText + ' ? ' + idtas.slice(0, -2));
         }
     }
     return false;
@@ -65,18 +77,25 @@ function confirmaction() {
 
 
 /* Botstable */
-function get_td(elem) {
-    // while (!elem.classList.contains('dropdown')) {
-    while (elem.nodeName != 'TD') {
+function get_parent(nodename, elem) {
+    while (elem.nodeName != nodename) {
         elem = elem.parentNode;
     }
     return elem;
+}
+function get_parent_tr(elem) {
+    return get_parent('TR', elem);
+}
+
+function get_parent_td(elem) {
+    // while (!elem.classList.contains('dropdown')) {
+    return get_parent('TD', elem);
 }
 
 
 function get_value(elem) {
     // console.log('Dropdown content:', elem.innerText);
-    return elem.innerText || get_td(elem).innerText;
+    return elem.innerText || get_parent_td(elem).innerText;
 }
 
 

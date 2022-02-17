@@ -45,7 +45,7 @@ function view_translate(elem, args='') {
     }
     elem.href = url_bots_translate;
     elem.target = '_blank';
-    var td = get_td(elem);
+    var td = get_parent_td(elem);
     var tr = td.parentNode;
     if (td.getAttribute('name').substring(0, 3) == 'out') {
         var outeditype = tr.querySelector("[name='outeditype']");
@@ -78,7 +78,7 @@ function view_translate(elem, args='') {
 
 
 function get_msgtype(elem) {
-    var td = get_td(elem);
+    var td = get_parent_td(elem);
     var tr = td.parentNode;
     if (td.getAttribute('name').substring(0, 2) == 'in') {
         var editype = tr.querySelector("[name='ineditype']");
