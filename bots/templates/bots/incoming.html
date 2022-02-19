@@ -7,6 +7,7 @@
 <button class="button ico-outgoing" name="2outgoing">{% trans 'Outgoing (same selection)' %}</button>
 <button class="button icon-err" name="2process">{% trans 'Process Errors (same selection)' %}</button>
 <button class="button ico-confirm" name="2confirm">{% trans 'Confirm (same selection)' %}</button>
+{{ block.super }}
 {% if perms.bots.change_mutex %}
     <button class="button ico-yes" name="rereceiveall">{% trans 'Rereceive All' %}</button>
     {% with field=form.errortext %}<span class="inline-block action-top {% if field.value %}filteredfield{% endif %}">{{ form.errortext }}
@@ -19,7 +20,6 @@
     {% include 'bots/botstable/hidden_field.html' with field=form.retransmit %}
 {% endif %}
 {% include 'bots/botstable/hidden_field.html' with field=form.reportidta %}
-{{ block.super }}
 {% endblock %}
 
 {% block botstable %}
