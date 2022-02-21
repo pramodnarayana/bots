@@ -13,6 +13,7 @@
 {% block extrahead %}{{ block.super }}
 <link rel="stylesheet" type="text/css" href="{% static "css/bots.css" %}">
 <link rel="stylesheet" type="text/css" href="{% static "css/bots-icons.css" %}">
+{% if user.is_authenticated %}<script src="{% static "js/bots.js" %}"></script>{% endif %}
 {% endblock %}
 
 {% block branding %}

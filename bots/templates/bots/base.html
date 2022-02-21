@@ -4,7 +4,7 @@
 {% block extrahead %}{{ block.super }}
 {% include "bots/js/vars.html" %}
 {% include "bots/js/timepicker.html" %}
-<script src="{% static "js/bots.js" %}"></script>
+<script src="{% static "js/botstable.js" %}"></script>
 {% if user.is_staff and perms.bots %}<script src="{% static "js/bots.staff.js" %}"></script>{% endif %}
 <script>window.onload = sorted;</script>
 {% endblock %}

@@ -158,9 +158,6 @@ class BotsAdmin(admin.ModelAdmin):
     save_as = True
     save_on_top = True
 
-    class Media:
-        js = ('js/bots.js',)
-
     def activate(self, cls, request, queryset, *args, **kwargs):
         """handles the admin 'activate' action."""
         # much faster: queryset.update(active=not F('active'))
