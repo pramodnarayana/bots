@@ -1,0 +1,14 @@
+{% load i18n %}{% if shortcuts_menuname %}<li><a class="ico-link"{% if user.is_superuser %} href="{% url 'admin:bots_ccode_changelist' %}?ccodeid=shortcut" title="{% trans 'Manage shortcuts' %}"{% endif %}>{{ shortcuts_menuname }}</a>
+  <ul>{% for key, value in shortcuts %}
+    {% ifequal '---' value %}<li><hr/></li>
+    {% else %}<li><a href="{{ value }}" class="ico-link">{{ key }}</a></li>{% endifequal %}
+    {% endfor %}
+    {% if perms.bots_add_ccode %}<li><hr/></li>
+    <li><a href="{% url 'admin:bots_ccode_add' %}" class="ico-add" onclick="return add_shortcut(this)" attr8="{{ user.id }}">{% trans 'Add shortcut to this page' %}</a></li>
+    <li><a href="{% url 'admin:bots_ccode_add' %}?ccodeid=shortcut&attr8={{ user.id }}" class="ico-add">{% trans 'Add custom shortcut' %}</a></li>
+    {% endif %}
+    {% if user.is_superuser %}<li><a href="{% url 'admin:bots_ccode_changelist' %}?ccodeid=shortcut" class="ico-admin">{% trans 'Manage shortcuts' %}</a></li>{% endif %}
+  </ul>
+</li>{% elif user.is_superuser %}
+<li><a href="{% url 'admin:bots_ccodetrigger_add' %}?ccodeid=shortcut" class="ico-link" title="{% trans 'Create shortcuts menu' %}">+</a></li>
+{% endif %}
