@@ -177,19 +177,16 @@ li > a:only-child:after { content: ''; }
 #bots-nav ul ul .ico-read:before {
     margin-left: -1.7em;
 }
-
 #bots-nav ul ul .ico-sendmail:before {
     margin-left: -1.8em;
 }
-/*
-#bots-nav ul ul .ico-reports:before,
-#bots-nav ul ul .ico-no:before,
-#bots-nav ul ul .ico-write:before,
-#bots-nav ul ul .ico-read:before,
-#bots-nav ul ul .ico-search:before {
-    margin-left: -1.6em;
+#bots-nav ul ul .ico-link:before {
+    margin-left: -1.45em;
 }
-*/
+#bots-nav ul ul .ico-admin:before {
+    margin-top: 0.75em;
+    margin-left: -1.45em;
+}
 
 /* Bitmap icons type generic margins */
 #bots-nav ul ul .icon-err:before,
