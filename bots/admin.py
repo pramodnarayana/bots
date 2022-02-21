@@ -232,7 +232,17 @@ class CcodeAdmin(BotsAdmin):
         'attr8',
     )
     list_display_links = ('ccodeid',)
-    list_filter = ('ccodeid',)
+    list_filter = (
+        'ccodeid',
+        'attr1',
+        'attr2',
+        'attr3',
+        'attr4',
+        'attr5',
+        'attr6',
+        'attr7',
+        'attr8',
+    )
     ordering = ('ccodeid', 'leftcode')
     search_fields = (
         'ccodeid__ccodeid',
