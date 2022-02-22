@@ -36,4 +36,5 @@ function add_shortcut(elem) {
     if (elem.getAttribute('attr8')) {
         elem.href += '&attr8=' + encodeURIComponent(elem.getAttribute('attr8'));
     }
+    elem.href += '&attr2=custom';
 }

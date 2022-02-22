@@ -96,20 +96,13 @@ def set_context(request):
     CONTEXT['shortcuts_menuname'] = ''
     shortcuttrigger = models.ccodetrigger.objects.filter(ccodeid='shortcut').first()
     if shortcuttrigger:
-        CONTEXT['shortcuts'] = []
-        # Append global shortcuts
+        CONTEXT['shortcuts'] = shortcuts = {}
+        # Append global and user shortcuts
         for shortcut in models.ccode.objects.filter(
-                ccodeid='shortcut',
-                attr8='').exclude(leftcode='menuname'):
-            CONTEXT['shortcuts'].append((shortcut.leftcode.title(), shortcut.rightcode))
-        if CONTEXT['shortcuts']:
-            CONTEXT['shortcuts'].append(('sep', '---'))
-
-        # Append user shortcuts
-        for shortcut in models.ccode.objects.filter(
-                ccodeid='shortcut',
-                attr8=request.user.id).exclude(leftcode='menuname'):
-            CONTEXT['shortcuts'].append((shortcut.leftcode.title(), shortcut.rightcode))
+                ccodeid='shortcut', attr8__in=['', request.user.id],
+                ).exclude(leftcode='menuname').order_by('attr2', 'leftcode'):
+            shortcuts.setdefault(shortcut.attr2, [])
+            shortcuts[shortcut.attr2].append((shortcut.leftcode.title(), shortcut.rightcode + shortcut.attr1))
 
         # shortcuts_menuname
         CONTEXT['shortcuts_menuname'] = _('Shortcuts')
