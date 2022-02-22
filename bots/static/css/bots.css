@@ -476,8 +476,10 @@ input.filteredfield {
     font-size: 12px;
     padding: 6px;
 }
-div.filteredfield button:hover,
-tr.filteredfield button:hover {
+/*
+tr.filteredfield button:hover,
+*/
+div.filteredfield button:hover {
     background-color: var(--header-hover-bg);
 }
 div.filteredfield,
