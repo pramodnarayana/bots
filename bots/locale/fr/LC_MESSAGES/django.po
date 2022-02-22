@@ -289,7 +289,7 @@ msgstr "Erreur critique: status trouvé (idta: %(idta)s)."
 
 #: bots_context.py:115
 msgid "Shortcuts"
-msgstr "Raccourcies"
+msgstr "Raccourcis"
 
 #: botslib.py:563 botslib.py:566
 #, python-format
@@ -4409,15 +4409,15 @@ msgstr "Démarrer le nettoyage"
 
 #: templates/bots/nav/shortcuts.html:1 templates/bots/nav/shortcuts.html:10
 msgid "Manage shortcuts"
-msgstr ""
+msgstr "Organiser les raccourcis"
 
 #: templates/bots/nav/shortcuts.html:7
 msgid "Add shortcut to this page"
-msgstr ""
+msgstr "Ajouter un raccourci vers cette page"
 
 #: templates/bots/nav/shortcuts.html:8
 msgid "Add custom shortcut"
-msgstr ""
+msgstr "Ajouter un raccourci"
 
 #: templates/bots/nav/shortcuts.html:13
 msgid "Create shortcuts menu"

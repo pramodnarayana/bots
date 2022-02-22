@@ -1,6 +1,24 @@
 CHANGELOG
 =========
 
+3.7.3 (2022-02-22)
+------------------
+- Add shortcuts menu for custom and user shortcuts urls
+- Selected lines are now colorized
+- filer.html: Fix sticky title & html/pdf height
+- forms.py: LIMITS: add 250
+- botsinit.py: LOG_LEVELS: STARTINFO=28, START=27, DONE=26, COM=25, STDOUT=11, STDERR=12
+- models.(report,filereport): Add delete():
+   - Add delete reports from ui. (cascade filereport(s) and ta related entries)
+   - Add forms.incoming.reportidta
+- communication.py: http debug log content and response depend on level
+- admin.py: Add debug in channel list_display
+- communication.py: Add stderr2log(): All debug log > engine.log
+  - Now communication debug log are logged into engine.log
+- models.ta.reference: max_length 128 > 256
+- bots/filer.html: Better display for html/pdf content (full height)
+
+
 3.7.2 (2022-02-11)
 ------------------
 - botsinit.py: LOG_LEVELS: Add START: 25, DONE: 26, STARTINFO: 25 > 27
