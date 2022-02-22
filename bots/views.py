@@ -198,9 +198,9 @@ def reports(request):
                 botsglobal.logger.info(txt)
                 messages.add_message(request, messages.INFO, txt)
             else:
-                notification = _('User %s try to perform unauthorised request: %s') % (
-                    request.user, request.POST)
-                botsglobal.logger.warning(notification)
+                warn = _('User %(user)s try to perform unauthorised request: %(request)s') % {
+                    'user': request.user, 'request': request.POST}
+                botsglobal.logger.warning(warn)
 
         # from ViewReports, next page etc
         viewlib.handlepagination(request.POST, formin)
@@ -339,9 +339,9 @@ def incoming(request):
                 botsglobal.logger.info(txt)
                 messages.add_message(request, messages.INFO, txt)
             else:
-                notification = _('User %s try to perform unauthorised request: %s') % (
-                    request.user, request.POST)
-                botsglobal.logger.warning(notification)
+                warn = _('User %(user)s try to perform unauthorised request: %(request)s') % {
+                    'user': request.user, 'request': request.POST}
+                botsglobal.logger.warning(warn)
 
         elif action == 'rereceive':
             if request.user.has_perm('bots.change_mutex'):
@@ -370,9 +370,9 @@ def incoming(request):
                         incomingfile.retransmit = not incomingfile.retransmit
                         incomingfile.save()
             else:
-                notification = _('User %s try to perform unauthorised request: %s') % (
-                    request.user, request.POST)
-                botsglobal.logger.warning(notification)
+                warn = _('User %(user)s try to perform unauthorised request: %(request)s') % {
+                    'user': request.user, 'request': request.POST}
+                botsglobal.logger.warning(warn)
 
         # from ViewIncoming, next page etc
         viewlib.handlepagination(request.POST, formin)
