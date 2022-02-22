@@ -93,6 +93,7 @@ def set_context(request):
         viewlib.datetimeuntil(), viewlib.DT_FORMAT
     )
     # Shortcuts
+    CONTEXT['shortcuts_menuname'] = ''
     shortcuttrigger = models.ccodetrigger.objects.filter(ccodeid='shortcut').first()
     if shortcuttrigger:
         CONTEXT['shortcuts'] = []
@@ -111,12 +112,11 @@ def set_context(request):
             CONTEXT['shortcuts'].append((shortcut.leftcode.title(), shortcut.rightcode))
 
         # shortcuts_menuname
-        if CONTEXT['shortcuts']:
-            CONTEXT['shortcuts_menuname'] = _('Shortcuts')
-            shortcuts_menuname = models.ccode.objects.filter(
-                ccodeid='shortcut', leftcode='menuname').first()
-            if shortcuts_menuname:
-                CONTEXT['shortcuts_menuname'] = shortcuts_menuname.rightcode
+        CONTEXT['shortcuts_menuname'] = _('Shortcuts')
+        shortcuts_menuname = models.ccode.objects.filter(
+            ccodeid='shortcut', leftcode='menuname').first()
+        if shortcuts_menuname:
+            CONTEXT['shortcuts_menuname'] = shortcuts_menuname.rightcode
 
     # ***variables are set now for template use, eg {{ bots_environment_text }}
     return CONTEXT
