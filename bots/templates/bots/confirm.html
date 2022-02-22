@@ -63,9 +63,9 @@
         <td><div class="dropdown">
             {% if perms.bots.view_ta %}<a href="{% url 'bots:detail' %}/?outidta={{ row.idta }}" name="bots_detail_{{ row.idta }}" onclick="return popup(this, 1200, 600, '&popup=1')" title="{% trans 'View details' %}: {{ row.idta }}" class="button ico-confirmed{{ row.confirmed }}">{{ row.idta }}</a>
 	    {% else %}<button type="button" class="button ico-confirmed{{ row.confirmed }}">{{ row.idta }}</button>{% endif %}
-            <ul>{% if not row.confirmed and perms.bots.change_ta %}
-                <li><button class="ico-confirmed" name="confirm" value="{{ row.idta }}">{% trans 'Confirm manual' %}</button></li>{% endif %}
-            </ul>
+            {% if not row.confirmed and perms.bots.change_ta %}<ul>
+              <li><button value="{{ row.idta }}" class="ico-confirmed" onclick="if (!confirm(this.innerText + ': ' + this.value)){return false;}; this.name = 'confirm';">{% trans 'Confirm manual' %}</button></li>
+            </ul>{% endif %}
         </div></td>
         {% include 'bots/botstable/td/confirmed.html' %}
         {% include 'bots/botstable/td/ts.html' %}

@@ -26,7 +26,23 @@ function sorted() {
 }
 
 
-function checktr(checkbox, cls='filteredfield') {
+function get_selected(name='sel') {
+    return document.querySelectorAll('input[name=' + name + ']:checked');
+}
+
+
+function update_selcount() {
+    var selected = get_selected();
+    var selcount = document.getElementById('selcount');
+    if (selected.length) {
+        selcount.innerHTML = '(' + selected.length + ')';
+    } else {
+        selcount.innerHTML = '';
+    }
+}
+
+
+function checktrcls(checkbox, cls='filteredfield') {
     var tr = get_parent_tr(checkbox);
     if (checkbox.checked) {
         tr.classList.add(cls);
@@ -35,30 +51,35 @@ function checktr(checkbox, cls='filteredfield') {
     }
 }
 
+function checktr(checkbox, cls='filteredfield') {
+    checktrcls(checkbox, cls);
+    update_selcount();
+}
 
 function checkall(checkbox, name) {
-    checkboxes = document.getElementsByName(name);
+    var checkboxes = document.getElementsByName(name);
     checkboxes.forEach(function(elem) {
         elem.checked = checkbox.checked;
         // add filteredfield class to parent TR
-        checktr(elem);
+        checktrcls(elem);
     });
+    update_selcount();
 }
 
 
 function confirmaction() {
     var actions = document.getElementById('id_actions');
     if (actions.value) {
-        if (['delete',].indexOf(actions.value) == -1) {
+        if (['delete', 'confirm'].indexOf(actions.value) == -1) {
             return true;
         }
-        var selected = document.querySelectorAll('input[name=sel]:checked');
+        var selected = get_selected();
         var idtas = '';
         selected.forEach(function(sel) {
             idtas += sel.value + ', ';
         });
-	if (idtas.length) {
-            return confirm(actions.selectedOptions[0].innerText + ' ? ' + idtas.slice(0, -2));
+        if (idtas.length) {
+            return confirm(actions.selectedOptions[0].innerText + ' (' + selected.length + ') : ' + idtas.slice(0, -2));
         }
     }
     return false;

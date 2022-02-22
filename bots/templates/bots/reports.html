@@ -31,12 +31,12 @@
 </thead>
 <tbody class="reports">{% for row in queryset.object_list %}
     <tr class="{% cycle 'row1' 'row2' %}{% if row.status %} botstrstatus1{% endif %}">
-        <td><div class="dropdown">{% if not form.actions.is_hidden %}<input type="checkbox" id="{{ row.idta }}" name="sel" value="{{ row.idta }}" onclick="checktr(this)"><label for="{{ row.idta }}" class="icon-star" title="Select"></label>{% else %}<span class="icon-star"></span>{% endif %}
+        <td><div class="dropdown">{% if not form.actions.is_hidden %}<input type="checkbox" id="{{ row.idta }}" name="sel" value="{{ row.idta }}" onclick="checktr(this)"><label for="{{ row.idta }}" class="icon-star" title="Select {{ row.idta }}"></label>{% else %}<span class="icon-star"></span>{% endif %}
           <ul>
             {% if user.is_staff %}<li><a class="ico-log" href="{% url 'bots:logfiler' %}/?engine={{ row.idta }}" target="_blank">{% trans 'View log' %}</a></li>{% endif %}{% if row.lastreceived %}
             <li><a href="{% url 'bots:incoming' %}/?reportidta={{ row.idta }}&popup=1" target="_blank" class="ico-incoming">{% trans 'View incoming' %}</a></li>
             <li><a href="{% url 'bots:outgoing' %}/?reportidta={{ row.idta }}&popup=1" target="_blank" class="ico-outgoing">{% trans 'View out-communication' %}</a></li>{% endif %}
-            {% if perms.bots.delete_report %}<li><button name="delete" value="{{ row.idta }}" class="ico-trash" onclick="return confirm('{% trans 'Delete' %} {% trans 'report' %} ? ' + this.value)">{% trans 'Delete' %} {% trans 'report' %}</button></li>{% endif %}
+            {% if perms.bots.delete_report %}<li><button name="delete" value="{{ row.idta }}" class="ico-trash" onclick="return confirm(this.innerText + ': ' + this.value)">{% trans 'Delete' %} {% trans 'report' %}</button></li>{% endif %}
         </ul></div></td>
         <td align="center"><b class="{% if not row.status %}icon-yes{% elif row.lasterror or row.lastok or row.lastopen %}icon-no{% else %}icon-alert{% endif %}"></b></td>
         {% include 'bots/botstable/td/ts.html' %}

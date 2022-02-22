@@ -28,7 +28,7 @@
 {% with total=queryset.paginator.count %}{% if total %}{{ total }}{% else %}0{% endif %}
     {% if count_suffix %}{% if total <= 1 %}{{ count_suffix }}
     {% elif count_suffixs %}{{ count_suffixs }}
-    {% else %}{{ count_suffix }}{{ total|pluralize }}{% endif %}
+    {% else %}{{ count_suffix }}{{ total|pluralize }}{% endif %}<span id="selcount" title="{% trans 'Number of selected entries' %}"></span>
 {% endif %}{% endwith %}{% endif %}
 {% if not form.actions.is_hidden %} &nbsp; {% trans 'Action' %}: {{ form.actions }}<button class="button" name="action" onclick="return confirmaction()">{% trans 'Submit' %}</button>{% endif %}
 </div>
