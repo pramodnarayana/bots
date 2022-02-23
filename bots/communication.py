@@ -63,11 +63,13 @@ class LoggerPipe(object):
         self.buffer = ''
 
     def write(self, txt):
-        self.buffer += txt.strip()
+        self.buffer += txt
+        if txt.endswith('\n'):
+            self.flush()
 
     def flush(self):
         if self.buffer:
-            self.logger.log(self.level, self.buffer)
+            self.logger.log(self.level, self.buffer.rstrip())
             self.buffer = ''
 
 
