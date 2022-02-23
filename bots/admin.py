@@ -360,7 +360,7 @@ class ChannelAdmin(BotsAdmin):
             return list_display
         return self.list_display
 
-    list_filter = ('inorout', 'type')
+    list_filter = ('inorout', 'type', 'debug')
     ordering = ('idchannel',)
     readonly_fields = ('comscript_', 'comscript_link',)
     search_fields = (
