@@ -1,6 +1,15 @@
 CHANGELOG
 =========
 
+3.7.4 (2022-03-07)
+------------------
+- config/settings.py: Default botssys is now in ~/.bots/env/$USER/botssys
+- dirmonitor: Add trigger to reload conf while running
+- incoming.html: Add filter by reportidta in dropdown menu
+- admin.ChannelAdmin.list_filter: Add 'debug'
+- communication.LoggerPipe: Better log display (imap4(s), smtp(s))
+
+
 3.7.3 (2022-02-22)
 ------------------
 - Add shortcuts menu for custom and user shortcuts urls
