@@ -10,6 +10,7 @@ from __future__ import unicode_literals
 
 import atexit
 import fnmatch
+import glob
 import logging
 import os
 import sys
@@ -48,23 +49,33 @@ def add_job(task):
 def process_existing_files(dir_watch_data):
     """Launch route of watching directories if files are found in it."""
     logger.info(_('Looking for files in watched directories ...'))
+    dirmonitor_trigger = botsglobal.ini.get('dirmonitor', 'trigger')
     for dir_watch in dir_watch_data:
         match = False
+        if dir_watch['route'] == 'dirmonitor-trigger':
+            if os.path.isfile(dirmonitor_trigger):
+                # Clear dirmonitor_trigger
+                if os.access(dirmonitor_trigger, os.W_OK):
+                    os.remove(dirmonitor_trigger)
+                else:
+                    logger.critical(
+                        'dirminitor trigger file could not be deleted:'
+                        '%s' % dirmonitor_trigger)
+            continue
         if dir_watch['rec']:
             for key in os.walk(dir_watch['path']):
                 for filename in key[2]:
                     if fnmatch.fnmatch(filename, dir_watch['filemask']):
-                        logger.debug('File(s) found: %s', os.path.join(key[0], filename))
+                        logger.debug('File(s) to process found: %s', os.path.join(key[0], filename))
                         match = True
                         break
                 if match:
                     break
         else:
-            for filename in os.listdir(dir_watch['path']):
-                if fnmatch.fnmatch(filename, dir_watch['filemask']):
-                    logger.debug('File(s) found: %s', os.path.join(dir_watch['path'], filename))
-                    match = True
-                    break
+            for filename in glob.iglob(os.path.join(dir_watch['path'], dir_watch['filemask'])):
+                logger.info('File(s) to process found: %s', filename)
+                match = True
+                break
         if match:
             logger.debug('File(s) in directory: %s', dir_watch['path'])
             add_job(dir_watch['route'])
@@ -133,7 +144,8 @@ if os.name == 'nt':
                         {'action': ACTIONS.get(action, 'Unknown'), 'filename': filename},
                     )
                 for action, filename in results:
-                    if action in [1, 3, 5] and fnmatch.fnmatch(filename, dir_watch['filemask']):
+                    if action in [1, 3, 5] and filename in glob.glob(
+                            os.path.join(dir_watch['path'], dir_watch['filemask'])):
                         cond.acquire()
                         tasks.add(dir_watch['route'])
                         cond.notify()
@@ -183,12 +195,13 @@ else:
             # ~         and event.dir and self.watch_data[event.wd][2]:
             # ~ logger.info('new directory!!"%s %s".',event.)
             for dir_watch in self.dir_watch_data:
-                if event.pathname.startswith(dir_watch['path']):
-                    if fnmatch.fnmatch(event.name, dir_watch['filemask']):
+                if event.pathname.startswith(dir_watch['path'].split('*')[0]):
+                    if glob.glob(os.path.join(dir_watch['path'], dir_watch['filemask'])):
                         self.cond.acquire()
                         self.tasks.add(dir_watch['route'])
                         self.cond.notify()
                         self.cond.release()
+                        break
 
     def linux_event_handler(dir_watch_data, cond, tasks):
         watch_manager = pyinotify.WatchManager()
@@ -229,19 +242,23 @@ def start():
     Usage:
         %(name)s  -c<directory>
     Options:
-        -c<directory>   directory for configuration files (default: config).
+        -c<drrectory>   directory for configuration files (default: config).
+        --reload        Reload bots-dirmonitor if already running.
         
     """ % {
         'name': os.path.basename(sys.argv[0]),
         'version': botsglobal.version,
     }
     configdir = None
+    reload_dirmonitor = False
     for arg in sys.argv[1:]:
         if arg.startswith('-c'):
             configdir = arg[2:]
             if not configdir:
                 print(_('Error: configuration directory indicated, but no directory name.'))
                 sys.exit(1)
+        elif arg == '--reload':
+            reload_dirmonitor = True
         else:
             print(usage)
             sys.exit(0)
@@ -257,8 +274,14 @@ def start():
         )
         sys.exit(1)
 
-    from . import models
+    if reload_dirmonitor:
+        dirmonitor_trigger = botsglobal.ini.get('dirmonitor', 'trigger')
+        open(dirmonitor_trigger, 'w').write('reload')
+        print(_('bots dirmonitor reload task sent'))
+        sys.exit(0)
 
+    # TODO: Catch if dirmonitor is already running ?
+    # print(_('Error: bots dirmonitor already running'))
     botsinit.initserverlogging(__name__)
     atexit.register(logging.shutdown)
     logger.log(STARTINFO, _('Starting ...'))
@@ -267,9 +290,16 @@ def start():
         _('configdir: "%(configdir)s".'),
         {'configdir': botsglobal.ini.get('directories', 'config')},
     )
+    tasks = set()
+    while dirmonitoring(tasks):
+        pass
+
+
+def dirmonitoring(tasks):
+    """List and watch active bots directories files and launch corresponding bots route"""
+    from . import models
 
     cond = threading.Condition()
-    tasks = set()
     dir_watch_data = []
     watched_path = {}
     # Add dirmonitor sections in bots.ini
@@ -294,8 +324,8 @@ def start():
                             watched_path[watch_data['path']][watch_data['filemask']])
                     continue
             logger.info(
-                'Watched path added for route "%s": %s%s%s',
-                watch_data['route'], watch_data['path'], os.sep, watch_data['filemask'])
+                'Watched path added for route "%s": %s',
+                watch_data['route'], os.path.join(watch_data['path'], watch_data['filemask']))
             watched_path[watch_data['path']][watch_data['filemask']] = watch_data['route']
             dir_watch_data.append(watch_data)
 
@@ -322,14 +352,22 @@ def start():
                         watched_path[watch_data['path']][watch_data['filemask']])
                 continue
         logger.info(
-            'Watched path added for route "%s": %s%s%s',
-            watch_data['route'], watch_data['path'], os.sep, watch_data['filemask'])
+            'Watched path added for route "%s": %s',
+            watch_data['route'], os.path.join(watch_data['path'], watch_data['filemask']))
         watched_path[watch_data['path']][watch_data['filemask']] = watch_data['route']
         dir_watch_data.append(watch_data)
 
     if not dir_watch_data:
-        logger.error(_('Nothing to watch!'))
-        sys.exit(0)
+        logger.warning(_('No directory to monitor found.'))
+
+    # Add dirmonitor trigger
+    dirmonitor_trigger = botsglobal.ini.get('dirmonitor', 'trigger')
+    dir_watch_data.append({
+        'path': os.path.dirname(dirmonitor_trigger),
+        'rec': False,
+        'filemask': os.path.basename(dirmonitor_trigger),
+        'route': 'dirmonitor-trigger',
+    })
 
     # process existings files before watcher
     if botsglobal.ini.getboolean('dirmonitor', 'process_existing', True):
@@ -342,15 +380,18 @@ def start():
                 target=windows_event_handler,
                 args=(dir_watch, cond, tasks),
             )
+            # do not wait for thread when exiting
+            dir_watch_thread.daemon = True
+            dir_watch_thread.start()
     else:
         # for linux: one watch-thread, but multiple watches.
         dir_watch_thread = threading.Thread(
             target=linux_event_handler,
             args=(dir_watch_data, cond, tasks),
         )
-    # do not wait for thread when exiting
-    dir_watch_thread.daemon = True
-    dir_watch_thread.start()
+        # do not wait for thread when exiting
+        dir_watch_thread.daemon = True
+        dir_watch_thread.start()
 
     # this main thread get the results from the watch-thread(s).
     active_receiving = False
@@ -372,7 +413,7 @@ def start():
             cond.wait(timeout=timeout)
             if tasks:
                 if not active_receiving:
-                    # first request (after tasks have been  fired, or startup of dirmonitor)
+                    # first request (after tasks have been fired, or startup of dirmonitor)
                     active_receiving = True
                     last_time = time.time()
                 else:
@@ -381,14 +422,35 @@ def start():
                     if current_time - last_time >= timeout:
                         # cond.wait returned probably because of a timeout
                         try:
-                            for task in tasks:
-                                add_job(task)
+                            while tasks:
+                                task = tasks.pop()
+                                if task and task == 'dirmonitor-trigger':
+                                    if os.path.isfile(dirmonitor_trigger):
+                                        todos = open(dirmonitor_trigger, 'r').read().strip().split(' ')
+                                        # Delete dirmonitor_trigger
+                                        if os.access(dirmonitor_trigger, os.W_OK):
+                                            os.remove(dirmonitor_trigger)
+                                        else:
+                                            logger.critical(
+                                                'dirmonitor trigger file could not be deleted:'
+                                                '%s' % dirmonitor_trigger)
+                                        if todos:
+                                            logger.info('%s: %s', task, todos)
+                                            for todo in todos:
+                                                if todo == 'reload':
+                                                    # Reload dirmonitor
+                                                    cond.release()
+                                                    logger.info('Reloading dirmonitor ...')
+                                                    return True
+                                                elif todo:
+                                                    logger.error(_('Unknown request: %s'), todo)
+                                else:
+                                    add_job(task)
                         except Exception as exc:
                             logger.error(
                                 _('Error in running task: "%(exc)s".'),
                                 {'exc': exc}
                             )
-                        tasks.clear()
                         active_receiving = False
                     else:
                         # cond.wait returned probably because of a timeout
@@ -400,7 +462,6 @@ def start():
         logger.info(_('Exiting ...'))
 
     cond.release()
-    sys.exit(0)
 
 
 if __name__ == '__main__':

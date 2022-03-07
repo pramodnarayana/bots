@@ -1014,6 +1014,25 @@ class routes(models.Model):
         )
     )  # added 20220117
 
+    class Meta:
+        db_table = 'routes'
+        verbose_name = _('route')
+        unique_together = (('idroute', 'seq'),)
+        ordering = ['idroute', 'seq']
+
+    def __str__(self):
+        return unicode(self.idroute) + ' ' + unicode(self.seq)
+
+    def save(self, *args, **kwargs):
+        dirmonitored = False
+        if self.pk:
+            # Get dirmonitor route
+            dirmonitored = bool(routes.objects.filter(pk=self.pk, active=True, dirmonitor=True))
+        super(routes, self).save(*args, **kwargs)
+        if self.active and self.dirmonitor or dirmonitored:
+            # (De)activate dirmonitor for this route, reload bots-dirmonitor
+            open(botsglobal.ini.get('dirmonitor', 'trigger'), 'w').write('reload')
+
     @property
     def routescript(self):
         return os.path.join(
@@ -1056,15 +1075,6 @@ class routes(models.Model):
 
     indefaultrun.boolean = True
     indefaultrun.short_description = _('Default run')
-
-    class Meta:
-        db_table = 'routes'
-        verbose_name = _('route')
-        unique_together = (('idroute', 'seq'),)
-        ordering = ['idroute', 'seq']
-
-    def __str__(self):
-        return unicode(self.idroute) + ' ' + unicode(self.seq)
 
     def translt(self):
         if self.translateind in [0, 1, 2, 3]:

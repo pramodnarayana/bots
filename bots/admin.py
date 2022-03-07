@@ -183,6 +183,10 @@ class BotsAdmin(admin.ModelAdmin):
                     make_plugin_notranslate,
                     'make_plugin_notranslate',
                     make_plugin_notranslate.short_description)
+                if self.has_change_permission(request):
+                    actions['disable_dirmonitor'] = (
+                        self.disable_dirmonitor, 'disable_dirmonitor',
+                        self.disable_dirmonitor.short_description)
             elif 'tscript' in self.list_display:
                 actions['make_plugin_nogrammar'] = (
                     make_plugin_nogrammar,
@@ -712,11 +716,9 @@ class RoutesAdmin(BotsAdmin):
     list_display_links = ('idroute',)
     list_filter = (
         'active', 'notindefaultrun', 'idroute', 'frompartner', 'topartner',
-        'fromchannel', 'fromchannel__type', 'fromeditype', 'frommessagetype',
-        'tochannel', 'tochannel__type',
-        'toeditype', 'tomessagetype',
+        'fromchannel', 'fromchannel__type', 'dirmonitor', 'fromeditype', 'frommessagetype',
+        'tochannel', 'tochannel__type', 'toeditype', 'tomessagetype',
         'frompartner_tochannel', 'topartner_tochannel',
-        'dirmonitor',
     )
     ordering = ('idroute', 'seq')
     readonly_fields = ('routescript_icon', 'routescript_link',)
@@ -783,6 +785,16 @@ class RoutesAdmin(BotsAdmin):
 
     dirmonitor_.admin_order_field = 'dirmonitor'
     dirmonitor_.short_description = _('Dirmonitor')
+
+    def disable_dirmonitor(self, cls, request, queryset, *args, **kwargs):
+        """handles the admin 'activate' action."""
+        for obj in queryset.filter(dirmonitor=True):
+            obj.dirmonitor = False
+            obj.save()
+            admin.ModelAdmin.log_change(None, request, obj, 'Desactivate dirmonitor.')
+
+    disable_dirmonitor.short_description = _('Disable dirmonitor')
+    disable_dirmonitor.allowed_permissions = ('change',)
 
     def routescript_icon(self, obj):
         return script_icon(obj.routescript)

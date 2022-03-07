@@ -160,7 +160,8 @@ def generalinit(configdir=None):
     botsglobal.ini.set('directories', 'data', botslib.join(botssys, 'data'))
     botsglobal.ini.set('directories', 'logging', botslib.join(botssys, 'logging'))
     botsglobal.ini.set('directories', 'users', botslib.join(botssys, '.users'))
-
+    # dirmonitor trigger
+    botsglobal.ini.set('dirmonitor', 'trigger', botslib.join(botssys, '.dirmonitor.trigger'))
     ############################################################################
     # other inits ##############################################################
     # values in bots.ini are also used in setting up cherrypy

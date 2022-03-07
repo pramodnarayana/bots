@@ -557,6 +557,7 @@ tr.model-routes th a:before,
 .ico-time:before {
     content: var(--ico-time);
 }
+.label-dirmonitor:before,
 .model-routes .column-dirmonitor_ .text a:before,
 .field-dirmonitor label:before,
 .ico-view:before {
