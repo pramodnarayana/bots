@@ -152,7 +152,16 @@ def generalinit(configdir=None):
     ############################################################################
     # Botssys ##################################################################
     # 'directories','botssys': absolute path for config botssys
+    botsenv = os.environ.get('BOTSENV', os.environ.get('USER', 'default'))
     botssys = botsglobal.ini.get('directories', 'botssys', 'botssys')
+    if not os.path.sep in botssys:
+        botssys = os.path.join(os.path.expanduser('~'), '.bots', 'env', botsenv, 'botssys')
+        botsdb = os.path.join(botssys, 'sqlitedb', 'botsdb')
+        if not os.path.isfile(botsdb):
+            botslib.dirshouldbethere(os.path.dirname(botsdb))
+            # copy bots/botssys/sqlitedb/botsdb to ~/.bots/env/xxx/botssys/sqlitedb/botsdb
+            open(botsdb, 'wb').write(open(os.path.join(botsglobal.ini.get(
+                'directories', 'botspath'), 'botssys', 'sqlitedb', 'botsdb'), 'rb').read())
     # store original botssys setting
     botsglobal.ini.set('directories', 'botssys_org', botssys)
     # use absolute path

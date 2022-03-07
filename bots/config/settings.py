@@ -10,6 +10,9 @@ from bots.botsinit import BotsConfig
 
 
 BOTS_PATH = bots.__path__[0]
+
+# BOTSENV
+BOTSENV = os.environ.get('BOTSENV', os.environ.get('USER', 'default'))
 BOTS_CONFIG_DIR = os.path.abspath(os.path.dirname(__file__))
 
 # BOTSSYS
@@ -17,10 +20,8 @@ config = BotsConfig()
 config.read(os.path.join(BOTS_CONFIG_DIR, 'bots.ini'))
 BOTSSYS = config.get('directories', 'botssys', 'botssys')
 # Abs botssys path
-BOTSSYS = BOTSSYS if os.path.sep in BOTSSYS else os.path.join(BOTS_PATH, BOTSSYS)
-
-# BOTSENV
-BOTSENV = config.get('webserver', 'environment_text', 'default')
+if not os.path.sep in BOTSSYS:
+    BOTSSYS = os.path.join(os.path.expanduser('~'), '.bots', 'env', BOTSENV, 'botssys')
 
 HOSTNAME = platform.node()
 
