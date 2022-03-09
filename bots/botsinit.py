@@ -194,6 +194,10 @@ def generalinit(configdir=None):
     # settings are accessed using botsglobal
     botsglobal.settings = django.conf.settings
 
+    # Djediint add-on
+    if 'djediint' in botsglobal.settings.INSTALLED_APPS:
+        import djediint.bots
+
 
 # **********************************************************************************
 # *** bots specific handling of character-sets (eg UNOA charset) *******************
