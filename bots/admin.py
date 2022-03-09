@@ -634,6 +634,8 @@ class PartnerGroepAdmin(BotsAdmin):
 class RouteAdminForm(forms.ModelForm):
     """customs form for route for additional checks"""
 
+    dirmonitor_types = ['file']
+
     class Meta:
         model = models.routes
         exclude = ['']
@@ -653,16 +655,17 @@ class RouteAdminForm(forms.ModelForm):
             if not fromchannel:
                 raise django.forms.ValidationError(
                     _('Please specify a "file" fromchannel to activate dirmonitor for this route.'))
-            if fromchannel.type != 'file':
+            if fromchannel.type not in self.dirmonitor_types:
                 raise django.forms.ValidationError(_(
                     """"Dirmonitor doesn't work with fromchannel type "%s","""
-                    """ must be a "file" fromchannel.""") % fromchannel.type)
-            for route in models.routes.objects.filter(
-                    active=True, dirmonitor=True, fromchannel=fromchannel):
-                if not self.instance.pk or route.pk != self.instance.pk:
-                    raise django.forms.ValidationError(_(
-                        'Dirmonitor already active for fromchannel %(fromchannel)s'
-                        ' route: %(route)s') % locals())
+                    """ must be a fromchannel type %s""") % (fromchannel.type, self.dirmonitor_types))
+            if self.cleaned_data.get('active'):
+                for route in models.routes.objects.filter(
+                        active=True, dirmonitor=True, fromchannel=fromchannel):
+                    if not self.instance.pk or route.pk != self.instance.pk:
+                        raise django.forms.ValidationError(_(
+                            'Dirmonitor already active for fromchannel %(fromchannel)s'
+                            ' route: %(route)s') % locals())
         return self.cleaned_data.get('dirmonitor')
 
     def clean(self):
@@ -679,6 +682,38 @@ class RouteAdminForm(forms.ModelForm):
 @admin.register(models.routes)
 class RoutesAdmin(BotsAdmin):
     form = RouteAdminForm
+
+    def get_dirmonitored_route(self, obj):
+        """
+        Query other dirmonitored route with same fromchannel of input route.
+        return: route obj or None
+        """
+        for route in models.routes.objects.filter(
+                active=True, dirmonitor=True, fromchannel=obj.fromchannel):
+            if route.pk != obj.pk:
+                return route
+
+    def activate(self, cls, request, queryset, *args, **kwargs):
+        """handles the routes admin 'activate' action."""
+        for obj in queryset:
+            if obj.dirmonitor and not obj.active:
+                dirmonitored_route = self.get_dirmonitored_route(obj)
+                if dirmonitored_route:
+                    err = _('Could not activate dirmonitored route: %s, ') % admin_link(obj)
+                    err += _(
+                        'Dirmonitor already active for fromchannel %(fromchannel)s'
+                        ' with route: %(route)s') % {
+                            'fromchannel': admin_link(obj.fromchannel),
+                            'route': admin_link(dirmonitored_route)}
+                    messages.add_message(request, messages.ERROR, mark_safe(err))
+                    continue
+            obj.active = not obj.active
+            obj.save()
+            admin.ModelAdmin.log_change(None, request, obj, 'Changed active: %s' % obj.active)
+
+    activate.short_description = _('activate/de-activate')
+    activate.allowed_permissions = ('change',)
+
     list_display = [
         'active',
         'idroute',

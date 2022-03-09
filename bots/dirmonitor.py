@@ -330,8 +330,7 @@ def dirmonitoring(tasks):
             dir_watch_data.append(watch_data)
 
     # Add dirmonitored route with fromchannel (file)
-    for route in models.routes.objects.filter(
-            active=True, dirmonitor=True, fromchannel__type='file'):  # fromchannel__remove=True):
+    for route in models.routes.objects.filter(active=True, dirmonitor=True):
         logger.info('Monitored route found: %s', route)
         watch_data = {
             'path': route.fromchannel.path,
