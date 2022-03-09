@@ -50,6 +50,7 @@ def send_job_to_jobqueue(task_args, priority=5):
             'http://localhost:' + unicode(botsglobal.ini.getint('jobqueue', 'port', 28082))
         )
         return remote_server.addjob(task_args, priority)
+
     except socket.error as exc:
         print('socket.error', exc)
         # jobqueueserver server not active

@@ -21,9 +21,10 @@ from django.utils.translation import gettext as _
 
 # bots-modules
 from . import botsinit
-from .botsinit import STARTINFO
 from . import botsglobal
 from . import job2queue
+from .botsinit import STARTINFO
+from .botslib import sendbotserrorreport
 
 # get path to bots-engine
 BOTSENGINEPATH = os.path.join(os.path.dirname(os.path.abspath(sys.argv[0])), 'bots-engine')
@@ -34,16 +35,25 @@ logger = logging.getLogger(__name__)
 def add_job(task):
     """Add job to jobqueue"""
     logger.info(
-        _('Send job to queue: "%(path)s %(config)s %(task)s".'),
+        _('Sending job to queue: "%(path)s %(config)s %(task)s".'),
         {
             'path': BOTSENGINEPATH,
             'config': '-c' + botsglobal.configdir,
             'task': task,
         },
     )
-    job2queue.send_job_to_jobqueue(
-        [BOTSENGINEPATH, '-c' + botsglobal.configdir, task]
-    )
+    ret = job2queue.send_job_to_jobqueue(
+        [BOTSENGINEPATH, '-c' + botsglobal.configdir, task])
+    if ret == 0:
+        logger.info(job2queue.JOBQUEUEMESSAGE2TXT[ret])
+    elif ret == 1:
+        err = 'Task: %s, ' % task
+        err += job2queue.JOBQUEUEMESSAGE2TXT[ret]
+        logger.error(err)
+        sendbotserrorreport(__name__, err)
+    else:
+        logger.warning(job2queue.JOBQUEUEMESSAGE2TXT[ret])
+    return ret
 
 
 def process_existing_files(dir_watch_data):
@@ -59,8 +69,7 @@ def process_existing_files(dir_watch_data):
                     os.remove(dirmonitor_trigger)
                 else:
                     logger.critical(
-                        'dirminitor trigger file could not be deleted:'
-                        '%s' % dirmonitor_trigger)
+                        _('dirminitor trigger file could not be deleted: %s'), dirmonitor_trigger)
             continue
         if dir_watch['rec']:
             for key in os.walk(dir_watch['path']):
@@ -274,15 +283,21 @@ def start():
         )
         sys.exit(1)
 
+    # Verify if jobqueue server is up
+    if job2queue.send_job_to_jobqueue([]) == 1:
+        print(job2queue.JOBQUEUEMESSAGE2TXT[1].split('. ')[-1])
+        sys.exit(1)
+
+    # TODO: Catch if dirmonitor is already running ?
+    # print(_('Error: bots dirmonitor already running'))
+
     if reload_dirmonitor:
         dirmonitor_trigger = botsglobal.ini.get('dirmonitor', 'trigger')
         open(dirmonitor_trigger, 'w').write('reload')
         print(_('bots dirmonitor reload task sent'))
         sys.exit(0)
 
-    # TODO: Catch if dirmonitor is already running ?
-    # print(_('Error: bots dirmonitor already running'))
-    botsinit.initserverlogging(__name__)
+    botsglobal.logger = botsinit.initserverlogging(__name__)
     atexit.register(logging.shutdown)
     logger.log(STARTINFO, _('Starting ...'))
     logger.log(
@@ -431,8 +446,8 @@ def dirmonitoring(tasks):
                                             os.remove(dirmonitor_trigger)
                                         else:
                                             logger.critical(
-                                                'dirmonitor trigger file could not be deleted:'
-                                                '%s' % dirmonitor_trigger)
+                                                'dirmonitor trigger file could not be deleted: %s',
+                                                dirmonitor_trigger)
                                         if todos:
                                             logger.info('%s: %s', task, todos)
                                             for todo in todos:
@@ -441,7 +456,7 @@ def dirmonitoring(tasks):
                                                     cond.release()
                                                     logger.info('Reloading dirmonitor ...')
                                                     return True
-                                                elif todo:
+                                                if todo:
                                                     logger.error(_('Unknown request: %s'), todo)
                                 else:
                                     add_job(task)

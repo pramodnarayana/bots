@@ -1539,7 +1539,7 @@ def runengine(request):
             else:
                 messages.add_message(
                     request, messages.WARNING, job2queue.JOBQUEUEMESSAGE2TXT[terug])
-                botsglobal.logger.warn(job2queue.JOBQUEUEMESSAGE2TXT[terug])
+                botsglobal.logger.warning(job2queue.JOBQUEUEMESSAGE2TXT[terug])
         else:
             # run bots-engine direct.
             # reports back if bots-engine is started succesful.
