@@ -125,8 +125,12 @@ def start():
     # start the cherrypy webserver.************************************************
     try:
         botswebserver.start()
-    except KeyboardInterrupt:
-        botswebserver.stop()
+
+    except (KeyboardInterrupt, SystemExit):
+        sys.stderr.write(os.linesep)
+
+    botsglobal.logger.info(_('Exiting ...'))
+    botswebserver.stop()
 
 
 if __name__ == '__main__':

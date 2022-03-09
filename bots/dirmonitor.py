@@ -458,8 +458,8 @@ def dirmonitoring(tasks):
 
     except (KeyboardInterrupt, SystemExit):
         sys.stderr.write(os.linesep)
-        logger.info(_('Exiting ...'))
 
+    logger.info(_('Exiting ...'))
     cond.release()
 
 

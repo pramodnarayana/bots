@@ -330,10 +330,9 @@ def start():
 
     except (KeyboardInterrupt, SystemExit):
         sys.stderr.write(os.linesep)
-        logger.info(_('Exiting ...'))
-        os.kill(os.getpid(), signal.SIGTERM)
 
-    sys.exit(0)
+    logger.info(_('Exiting ...'))
+    os.kill(os.getpid(), signal.SIGTERM)
 
 
 if __name__ == '__main__':
