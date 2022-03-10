@@ -82,9 +82,10 @@ def process_existing_files(dir_watch_data):
                     break
         else:
             for filename in glob.iglob(os.path.join(dir_watch['path'], dir_watch['filemask'])):
-                logger.info('File(s) to process found: %s', filename)
-                match = True
-                break
+                if os.path.isfile(filename):
+                    logger.info('File(s) to process found: %s', filename)
+                    match = True
+                    break
         if match:
             logger.debug('File(s) in directory: %s', dir_watch['path'])
             add_job(dir_watch['route'])
@@ -192,10 +193,25 @@ else:
             self.cond = cond
             self.tasks = tasks
 
-        def process_IN_CREATE(self, event):
-            """these events are not needed, but otherwise auto_add does not work ..."""
+        # def process_default(self, event):
+        #     """All other events not catched."""
+        #     logger.debug('Default event: %s' % event)
 
-        def process_default(self, event):
+        def process_IN_CREATE(self, event):
+            """these event are needed for auto_add with pyinotify.IN_CREATE mask."""
+
+        # def process_IN_MODIFY(self, event):
+        #     """pyinotify.IN_MODIFY event."""
+
+        def process_IN_CLOSE_WRITE(self, event):
+            """pyinotify.IN_CLOSE_WRITE event."""
+            self.process_event(event)
+
+        def process_IN_MOVED_TO(self, event):
+            """pyinotify.IN_MOVED_TO event."""
+            self.process_event(event)
+
+        def process_event(self, event):
             """
             for each incoming event: place route to run in a set.
             Main thread sends actual job.
@@ -203,29 +219,37 @@ else:
             # ~ if event.mask == pyinotify.IN_CLOSE_WRITE \
             # ~         and event.dir and self.watch_data[event.wd][2]:
             # ~ logger.info('new directory!!"%s %s".',event.)
+            logger.debug('Process event: %s', event)
             for dir_watch in self.dir_watch_data:
                 if event.pathname.startswith(dir_watch['path'].split('*')[0]):
-                    if glob.glob(os.path.join(dir_watch['path'], dir_watch['filemask'])):
+                    if event.pathname in glob.glob(
+                            os.path.join(dir_watch['path'], dir_watch['filemask'])):
+                        logger.debug('Event match: %s', dir_watch)
+                        # if os.path.isfile(event.pathname):
+                        logger.info(
+                            'New file for route %s: %s',
+                            dir_watch['route'], event.pathname)
                         self.cond.acquire()
                         self.tasks.add(dir_watch['route'])
                         self.cond.notify()
                         self.cond.release()
                         break
 
+
     def linux_event_handler(dir_watch_data, cond, tasks):
         watch_manager = pyinotify.WatchManager()
         mask = (
             pyinotify.IN_CLOSE_WRITE
             | pyinotify.IN_MOVED_TO
-            | pyinotify.IN_MODIFY
+            # | pyinotify.IN_MODIFY
             | pyinotify.IN_CREATE
         )
         for dir_watch in dir_watch_data:
             watch_manager.add_watch(
-                path=dir_watch['path'],
+                path=dir_watch['path'].split('*')[0],
                 mask=mask,
                 rec=dir_watch['rec'],
-                auto_add=True,
+                auto_add=True if '*' in dir_watch['path'] else False,
                 do_glob=True
             )
         handler = LinuxEventHandler(
@@ -233,6 +257,7 @@ else:
             cond=cond,
             tasks=tasks
         )
+        # notifier = pyinotify.Notifier(watch_manager, handler, pid_file='/tmp/pyinotify.pid')
         notifier = pyinotify.Notifier(watch_manager, handler)
         notifier.loop()
 
@@ -349,7 +374,7 @@ def dirmonitoring(tasks):
         logger.info('Monitored route found: %s', route)
         watch_data = {
             'path': route.fromchannel.path,
-            'rec': False,  # recursive always false for file channel
+            'rec': True if '*' in route.fromchannel.path else False,
             'filemask': route.fromchannel.filename,
             'route': route.idroute,
         }
