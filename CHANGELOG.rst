@@ -1,6 +1,15 @@
 CHANGELOG
 =========
 
+3.7.5 (2022-03-10)
+------------------
+- dirmonitor.linux_event_handler: Better events catch
+- dirmonitor.add_job(): Log and catch send return error and sendbotserror
+- Update services exit log
+- botsinit.generalinit(): Add djediint.bots init
+- dirmonitor: Update admin activation with others dirmonitored routes
+
+
 3.7.4 (2022-03-07)
 ------------------
 - config/settings.py: Default botssys is now in ~/.bots/env/$USER/botssys
