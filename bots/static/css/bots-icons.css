@@ -52,8 +52,8 @@
   --ico-confirmed: '\1F44D'; /* 👍 */
   --ico-reload: '\1F5D8'; /* 🗘 */
   --ico-star: '\1F7CA'; /* 🟊 */
-  --ico-up: '\2B07'; /* ⬆ */
-  --ico-down: '\2B06'; /* ⬇ */
+  --ico-up: '\2B06'; /* ⬆ */
+  --ico-down: '\2B07'; /* ⬇ */
   --ico-trash: '\1F5D1'; /* 🗑 */
   --ico-floppy: '\1F5AB'; /* 🖫 */
   --ico-save: var(--ico-floppy);
@@ -260,7 +260,7 @@ tr.model-ccodetrigger th a:before,
 .column-fromchannel_ .text a:before,
 .label-fromchannel:before,
 .ico-fromchannel:before {
-    content: var(--ico-up);
+    content: var(--ico-down);
     font-size: 120%;
     line-height: 0;
     padding-right: .2em;
@@ -271,7 +271,7 @@ tr.model-ccodetrigger th a:before,
 .column-tochannel_ .text a:before,
 .label-tochannel:before,
 .ico-tochannel:before {
-    content: var(--ico-down);
+    content: var(--ico-up);
     font-size: 120%;
     line-height: 0;
     padding-right: .2em;
