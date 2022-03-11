@@ -549,9 +549,9 @@ class _comsession(object):
                     message.add_header('Message-ID', reference)
                     message.add_header('Date', email_datetime)
                     # update now (in order to use correct & updated ta_to in userscript)
-                    # 20220131  for now field 'reference' is max 128
+                    # 20220131  for now field 'reference' is max 256
                     ta_to.update(
-                        frommail=frommail, tomail=tomail, cc=ccto, reference=reference[:128]
+                        frommail=frommail, tomail=tomail, cc=ccto, reference=reference[:256]
                     )
                     # set Disposition-Notification-To: ask/ask not a a MDN?
                     if botslib.checkconfirmrules(
@@ -1003,7 +1003,7 @@ class _comsession(object):
                 ta_from.update(
                     frommail=frommail,
                     tomail=tomail,
-                    reference=reference[:128],  # 20220131  for now field 'reference' is max 128
+                    reference=reference[:256],  # 20220131  for now field 'reference' is max 256
                     contenttype=contenttype,
                     frompartner=frompartner,
                     topartner=topartner,
@@ -2124,13 +2124,13 @@ class sftp(_comsession):
 
         # setup logging if required
         if self.debug is None:
-            self.debug = botsglobal.ini.getint('settings', 'ftpdebug', 0)
-        if  self.debug > 0:
+            self.debug = botsglobal.ini.getint('settings', 'ftpdebug', 0) or None
+        if self.debug is not None:
             # log_file = botslib.join(botsglobal.ini.get('directories', 'logging'), 'sftp.log')
-            # paramiko.util.log_to_file(log_file, 30 - (self.debug * 10))
+            # paramiko.util.log_to_file(log_file, (5 - self.debug) * 10)
             logger = logging.getLogger('paramiko')
-            # Convert debug level to paramiko logging level (1=20=info, 2=10=debug)
-            logger.setLevel(30 - (min(self.debug, 3) * 10))
+            # Convert debug level to logging level (1=40=error, 2=30=warn, 3=20=info, 4=10=debug)
+            logger.setLevel((5 - self.debug) * 10)
             # Add bots logger handlers to paramiko logger handlers
             for handler in botsglobal.logger.handlers:
                 logger.addHandler(handler)
@@ -2903,18 +2903,19 @@ class http(_comsession):
             sep = None
             if '&' in parameters:
                 sep = '&'
-            elif ' ' in parameters:
-                sep = ' '
-            elif ',' in parameters:
-                sep = ','
             elif ';' in parameters:
                 sep = ';'
+            elif ',' in parameters:
+                sep = ','
+            elif ' ' in parameters:
+                sep = ' '
             if sep:
                 parameters = parameters.split(sep)
                 for param in parameters:
                     if '=' in param:
                         param = param.split('=')
                         self.params[param[0]] = param[1]
+        return self.params
 
     @botslib.log_session
     def incommunicate(self):
