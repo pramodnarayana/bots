@@ -149,7 +149,7 @@ make_plugin_nogrammar.allowed_permissions = ('make_plugin',)
 
 
 class BotsAdmin(admin.ModelAdmin):
-    """all classes in this module are sub-classed from BotsAdmin."""
+    """Bots admin class"""
     list_per_page = 30
     if hasattr(botsglobal.ini, 'getint'):
         list_per_page = botsglobal.ini.getint(
@@ -175,29 +175,11 @@ class BotsAdmin(admin.ModelAdmin):
 
     def get_actions(self, request):
         actions = super(BotsAdmin, self).get_actions(request)
+        if 'active' in self.list_display and self.has_change_permission(request):
+            actions['activate'] = (self.activate, 'activate', self.activate.short_description)
         if request.user.is_superuser:
             if not 'domein' in self.list_display:
                 actions['make_plugin'] = (make_plugin, 'make_plugin', make_plugin.short_description)
-            if 'idroute' in self.list_display:
-                actions['make_plugin_notranslate'] = (
-                    make_plugin_notranslate,
-                    'make_plugin_notranslate',
-                    make_plugin_notranslate.short_description)
-                if self.has_change_permission(request):
-                    actions['disable_dirmonitor'] = (
-                        self.disable_dirmonitor, 'disable_dirmonitor',
-                        self.disable_dirmonitor.short_description)
-            elif 'tscript' in self.list_display:
-                actions['make_plugin_nogrammar'] = (
-                    make_plugin_nogrammar,
-                    'make_plugin_nogrammar',
-                    make_plugin_nogrammar.short_description)
-                actions['make_grammar_plugin'] = (
-                    make_grammar_plugin,
-                    'make_grammar_plugin',
-                    make_grammar_plugin.short_description)
-        if 'active' in self.list_display and self.has_change_permission(request):
-            actions['activate'] = (self.activate, 'activate', self.activate.short_description)
         return actions
 
     def changelist_view(self, request, extra_context=None):
@@ -213,6 +195,7 @@ class BotsAdmin(admin.ModelAdmin):
 # *************************************************************************************************
 @admin.register(models.ccodetrigger)
 class CcodetriggerAdmin(BotsAdmin):
+    """Bots ccodetrigger admin"""
     save_on_top = False
     list_display = ('ccodeid', 'ccodeid_desc')
     list_display_links = ('ccodeid',)
@@ -222,6 +205,7 @@ class CcodetriggerAdmin(BotsAdmin):
 
 @admin.register(models.ccode)
 class CcodeAdmin(BotsAdmin):
+    """Bots ccode admin"""
     list_display = (
         'ccodeid',
         'leftcode',
@@ -305,6 +289,7 @@ class ChannelAdminForm(forms.ModelForm):
 
 @admin.register(models.channel)
 class ChannelAdmin(BotsAdmin):
+    """Bots channel admin"""
 
     def secret_(self, obj):
         return ('*' * len(obj.secret))[:8] if obj.secret else ''
@@ -468,6 +453,7 @@ class ConfirmruleAdminForm(forms.ModelForm):
 
 @admin.register(models.confirmrule)
 class ConfirmruleAdmin(BotsAdmin):
+    """Bots confirmrule admin"""
     form = ConfirmruleAdminForm
     list_display = (
         'active',
@@ -524,6 +510,7 @@ class MailInline(admin.TabularInline):
 
 @admin.register(models.partner)
 class PartnerAdmin(BotsAdmin):
+    """Bots partner admin"""
     filter_horizontal = ('group',)
     inlines = (MailInline,)
     list_display = (
@@ -681,6 +668,8 @@ class RouteAdminForm(forms.ModelForm):
 
 @admin.register(models.routes)
 class RoutesAdmin(BotsAdmin):
+    """Bots routes admin"""
+
     form = RouteAdminForm
 
     def get_dirmonitored_route(self, obj):
@@ -713,6 +702,19 @@ class RoutesAdmin(BotsAdmin):
 
     activate.short_description = _('activate/de-activate')
     activate.allowed_permissions = ('change',)
+
+    def get_actions(self, request):
+        actions = super(RoutesAdmin, self).get_actions(request)
+        if request.user.is_superuser:
+            actions['make_plugin_notranslate'] = (
+                make_plugin_notranslate,
+                'make_plugin_notranslate',
+                make_plugin_notranslate.short_description)
+        if self.has_change_permission(request):
+            actions['disable_dirmonitor'] = (
+                self.disable_dirmonitor, 'disable_dirmonitor',
+                self.disable_dirmonitor.short_description)
+        return actions
 
     list_display = [
         'active',
@@ -920,7 +922,22 @@ class TranslateAdminForm(forms.ModelForm):
 
 @admin.register(models.translate)
 class TranslateAdmin(BotsAdmin):
+    """Bots translate admin"""
+
     form = TranslateAdminForm
+
+    def get_actions(self, request):
+        actions = super(TranslateAdmin, self).get_actions(request)
+        if request.user.is_superuser:
+            actions['make_plugin_nogrammar'] = (
+                make_plugin_nogrammar,
+                'make_plugin_nogrammar',
+                make_plugin_nogrammar.short_description)
+            actions['make_grammar_plugin'] = (
+                make_grammar_plugin,
+                'make_grammar_plugin',
+                make_grammar_plugin.short_description)
+        return actions
 
     list_display = [
         'active',
@@ -999,7 +1016,8 @@ class TranslateAdmin(BotsAdmin):
 
 @admin.register(models.uniek)
 class UniekAdmin(BotsAdmin):
-    """Bots counters"""
+    """Bots counters admin"""
+
     def has_add_permission(self, request):
         """no adding counters permission"""
         return False
