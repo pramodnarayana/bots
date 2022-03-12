@@ -1,6 +1,14 @@
 CHANGELOG
 =========
 
+3.7.6 (2022-03-12)
+------------------
+- admin.py: Routes/Channel: title with filter values in change_list
+- bots.css: botslink: Use default color: var(--link-fg)
+- User shortcuts: Fix perms & exclude other user shortcuts
+- communication.py: Updates & fixes reference[:128] > [:256]
+- admin.py: Clean fix actions, more docsting
+
 3.7.5 (2022-03-10)
 ------------------
 - dirmonitor.linux_event_handler: Better events catch
