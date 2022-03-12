@@ -186,9 +186,7 @@ class BotsAdmin(admin.ModelAdmin):
         """Set title with bots model._meta.verbose_name_plural"""
         extra_context = extra_context or {}
         if not extra_context.get('title'):
-            model = self.form._meta.model if hasattr(self.form, '_meta') else getattr(
-                models, self.__class__.__name__.split('Admin')[0].lower())
-            extra_context['title'] = 'Bots %s' % model._meta.verbose_name_plural.title()
+            extra_context['title'] = 'Bots %s' % self.model._meta.verbose_name_plural.title()
         return super(BotsAdmin, self).changelist_view(request, extra_context=extra_context)
 
 
@@ -206,6 +204,14 @@ class CcodetriggerAdmin(BotsAdmin):
 @admin.register(models.ccode)
 class CcodeAdmin(BotsAdmin):
     """Bots ccode admin"""
+
+    def get_queryset(self, request):
+        if not request.user.is_superuser:
+            # usershortcuts = self.model.objects.all(ccodeid='shortcut', attr8=request.user.id)
+            otherusers = [u.id for u in User.objects.exclude(id=request.user.id)]
+            return self.model.objects.exclude(ccodeid='shortcut', attr8__in=otherusers + [''])
+        return self.model.objects.all()
+
     list_display = (
         'ccodeid',
         'leftcode',
