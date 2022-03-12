@@ -332,7 +332,9 @@ a.botslink {
     cursor: pointer;
     white-space: nowrap;
     text-decoration: none;
-    color: #5b80b2;
+/*
+    color: var(--link-fg);
+*/
 }
 a.botslink:hover {
     background-color: rgba(0,0,0,0.6);
