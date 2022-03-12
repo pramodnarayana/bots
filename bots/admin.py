@@ -417,6 +417,18 @@ class ChannelAdmin(BotsAdmin):
     comscript_.admin_order_field = 'idchannel'
     comscript_.short_description = _('Script')
 
+    def changelist_view(self, request, extra_context=None):
+        """Set title with bots model._meta.verbose_name_plural"""
+        extra_context = extra_context or {}
+        extra_context['title'] = 'Bots %s' % self.model._meta.verbose_name_plural.title()
+        inorout = request.GET.get('inorout__exact')
+        if inorout:
+            extra_context['title'] += ': %s' % _(inorout)
+        channel_type = request.GET.get('type__exact')
+        if channel_type:
+            extra_context['title'] += ': %s' % channel_type
+        return super(ChannelAdmin, self).changelist_view(request, extra_context=extra_context)
+
 
 class ConfirmruleAdminForm(forms.ModelForm):
     """customs form for route for additional checks"""
@@ -890,6 +902,14 @@ class RoutesAdmin(BotsAdmin):
         return super(RoutesAdmin, self).change_view(
             request, object_id, form_url, extra_context=extra_context)
 
+    def changelist_view(self, request, extra_context=None):
+        """Set title with bots model._meta.verbose_name_plural"""
+        extra_context = extra_context or {}
+        extra_context['title'] = 'Bots %s' % self.model._meta.verbose_name_plural.title()
+        idroute = request.GET.get('idroute')
+        if idroute:
+            extra_context['title'] += ': %s' % idroute
+        return super(RoutesAdmin, self).changelist_view(request, extra_context=extra_context)
 
 class TranslateAdminForm(forms.ModelForm):
     """
