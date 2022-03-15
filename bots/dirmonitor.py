@@ -269,10 +269,7 @@ def start():
     # ***command line arguments**************************
     usage = """
     This is "%(name)s" version %(version)s,
-    part of Bots open source edi translator (http://bots.sourceforge.net).
-    A utility to generate the index file of a plugin;
-    this can be seen as a database dump of the configuration.
-    This is eg useful for version control.
+    bots-dirmonitor run a specific route when new file(s) arrived in a configured directory
     Usage:
         %(name)s  -c<directory>
     Options:
