@@ -163,6 +163,17 @@ CONFIRMTYPELIST = [DEFAULT_ENTRY] + CONFIRMTYPE
 EDITYPESLIST = [DEFAULT_ENTRY] + EDITYPES
 
 
+# dirmonitor
+def dirmonitor_trigger(cmd):
+    """Write request to bots-dirmonitor daemon trigger."""
+    open(botsglobal.ini.get('dirmonitor', 'trigger'), 'w').write(cmd)
+
+
+def reload_dirmonitor():
+    """Send reload request to bots-dirmonitor daemon."""
+    return dirmonitor_trigger('reload')
+
+
 # ***Functions that produced codelists.**********************************************
 def getroutelist():  # needed because the routeid is needed (and this is not theprimary key
     return [DEFAULT_ENTRY] + [
@@ -645,6 +656,19 @@ class channel(models.Model):
     def __str__(self):
         return self.idchannel + ' (' + self.type + ')'
 
+    def save(self, *args, **kwargs):
+        dirmonitored = False
+        if self.pk:
+            # Get dirmonitor route
+            dirmonitored = routes.objects.filter(
+                active=True, dirmonitor=True, fromchannel=self).first()
+            ori = channel.objects.get(pk=self.pk) if dirmonitored else None
+        super(channel, self).save(*args, **kwargs)
+        if dirmonitored:
+            if ori.path != self.path or ori.filename != self.filename:
+                # reload bots-dirmonitor
+                reload_dirmonitor()
+
 
 class partner(models.Model):
     idpartner = StripCharField(
@@ -1027,11 +1051,15 @@ class routes(models.Model):
         dirmonitored = False
         if self.pk:
             # Get dirmonitor route
-            dirmonitored = bool(routes.objects.filter(pk=self.pk, active=True, dirmonitor=True))
+            dirmonitored = routes.objects.filter(pk=self.pk, active=True, dirmonitor=True).first()
         super(routes, self).save(*args, **kwargs)
-        if self.active and self.dirmonitor or dirmonitored:
-            # (De)activate dirmonitor for this route, reload bots-dirmonitor
-            open(botsglobal.ini.get('dirmonitor', 'trigger'), 'w').write('reload')
+        if self.dirmonitor and self.active and dirmonitored \
+                and dirmonitored.fromchannel == self.fromchannel:
+            return
+        if self.dirmonitor and self.active or dirmonitored:
+            # (De)activate dirmonitor for this route
+            # reload bots-dirmonitor
+            reload_dirmonitor()
 
     @property
     def routescript(self):
