@@ -485,7 +485,7 @@ def filterquery(query, org_cleaned_data, **kwargs):
             continue
         if key in ['idta', 'reportidta', 'retransmit']:
             continue
-        if key in ['refresh', 'selection', 'selection_name', 'popup', 'sortedasc']:
+        if key in ['refresh', 'selection', 'selection_name', 'popup', 'sortedasc', 'allstatus']:
             cleaned_data.pop(key, None)
             continue
         if key in ['frompartner', 'topartner']:

@@ -404,6 +404,7 @@ class DocumentForm(BotsForm):
         coerce=int,
         label=_('Phase'),
     )
+    allstatus = django.forms.BooleanField(required=False, initial=False, label=_('All Status'))
     idroute = django.forms.ChoiceField(choices=[], required=False, initial='', label=_('Route'))
     fromchannel = django.forms.ChoiceField(choices=[], required=False, label=_('From channel'))
     frompartner = django.forms.ChoiceField(choices=[], required=False, label=_('From partner'))
@@ -421,6 +422,10 @@ class DocumentForm(BotsForm):
         required=False, label=_('Reference'), max_length=512,
         widget=django.forms.Textarea(),
     )
+    filename = django.forms.CharField(
+        required=False, label=_('Filename'), max_length=512,
+        widget=django.forms.Textarea(),
+    )
     lastrun = django.forms.BooleanField(required=False, initial=False)
 
     contenttype.widget.attrs.update(
@@ -434,9 +439,16 @@ class DocumentForm(BotsForm):
         title=REFERENCE_WIDGET_TITLE,
         onkeydown="if (event.keyCode == 13) { this.form.submit(); return false; }",
     )
+    filename.widget.attrs.update(
+        placeholder=_('Filename'),
+        rows=1, cols=22,
+        onkeydown="if (event.keyCode == 13) { this.form.submit(); return false; }",
+    )
 
     def __init__(self, *args, **kwargs):
         super(DocumentForm, self).__init__(*args, **kwargs)
+        if self.initial.get('allstatus') or args and args[0].get('allstatus'):
+            self.fields['status'].choices = [models.DEFAULT_ENTRY] + models.STATUS[1:]
         getmessagetypes = models.getallmessagetypes
         if self.initial.get('status') == SPLITUP:
             getmessagetypes = models.getinmessagetypes
@@ -459,7 +471,7 @@ class ViewDocument(View, DocumentForm):
         self.fields['reference'].widget.attrs.update(autofocus=True)
         for field in [
                 'status', 'idroute', 'fromchannel', 'frompartner', 'topartner',
-                'editype', 'messagetype', 'confirmtype', 'lastrun']:
+                'editype', 'messagetype', 'confirmtype', 'lastrun', 'allstatus']:
             self.fields[field].widget.attrs['onchange'] = 'this.form.submit();'
 
 

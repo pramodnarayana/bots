@@ -500,17 +500,20 @@ input.filteredfield:hover {
     content: attr(after);
     padding-left: 0.1em;
 }
+#id_allstatus,
 #id_lastrun,
 #id_popup,
 #id_admlink {
     display: none;
 }
+#selectform #id_allstatus,
 #selectform #id_lastrun,
 #selectform #id_popup,
 #selectform #id_admlink {
     display: inherit;
 }
 
+#id_allstatus + label,
 #id_lastrun + label,
 #id_popup + label,
 #id_admlink + label {
@@ -518,11 +521,13 @@ input.filteredfield:hover {
     border: 1px solid var(--body-fg);
     background-color: var(--button-bg);
 }
+#id_allstatus + label:hover,
 #id_lastrun + label:hover,
 #id_popup + label:hover,
 #id_admlink + label:hover {
     box-shadow: -1px 2px 30px rgba(240, 240, 240, 0.6) inset;
 }
+#id_allstatus:checked + label,
 #id_lastrun:checked + label,
 #id_popup:checked + label,
 #id_admlink:checked + label {

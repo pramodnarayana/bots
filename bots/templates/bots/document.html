@@ -6,6 +6,7 @@
 {% endblock %}
 
 {% block bots_submit %}{{ block.super }}
+{% if form.allstatus %}{% include 'bots/botstable/checkbox_field.html' with field=form.allstatus %}{% endif %}
 {% if not perms.bots.change_mutex %}
     {% include 'bots/botstable/hidden_field.html' with field=form.idroute %}
     {% include 'bots/botstable/hidden_field.html' with field=form.fromchannel %}
@@ -36,7 +37,7 @@
         {% include 'bots/botstable/thead/filtered.html' with field=form.status get_field_display=True icon="ico-doc" cssclass=form.status.value %}
         {% include 'bots/botstable/thead/datefields.html' %}
         {% include 'bots/botstable/thead/textfield.html' with field=form.reference %}
-        <th></th>
+        {% include 'bots/botstable/thead/textfield.html' with field=form.filename %}
         {% include 'bots/botstable/thead/textfield.html' with field=form.contenttype %}
         {% include 'bots/botstable/thead/filtered.html' with field=form.editype %}
         {% include 'bots/botstable/thead/filtered.html' with field=form.messagetype %}
@@ -44,7 +45,7 @@
             {% include 'bots/botstable/thead/filtered.html' with field=form.idroute %}
             {% include 'bots/botstable/thead/filtered.html' with field=form.fromchannel %}
         {% endif %}
-        {% include 'bots/botstable/thead/filtered.html' with field=form.confirmtype %}
+        {% include 'bots/botstable/thead/filtered.html' with field=form.confirmtype get_field_display=True %}
         <th></th>
         {% include 'bots/botstable/thead/filtered.html' with field=form.frompartner %}
         {% include 'bots/botstable/thead/filtered.html' with field=form.topartner %}
@@ -54,13 +55,14 @@
 <tbody class="documents">{% for row in queryset.object_list %}
     <tr class="{% cycle 'row1' 'row2' %}">
         <td><div class="dropdown">
-            {% if perms.bots.view_ta %}<a href="{% url 'bots:detail' %}/?outidta={{ row.idta }}" name="bots_detail_{{ row.idta }}" onclick="return popup(this, 1200, 600, '&popup=1')" title="{% trans 'View details' %}: {{ row.idta }}" class="button ico-doc{{ row.status }}">{{ row.get_status_display }}</a>
+            {% if perms.bots.view_ta %}<a href="{% url 'bots:detail' %}/?{% if row.status == 200 %}in{% else %}out{% endif %}idta={{ row.idta }}" name="bots_detail_{{ row.idta }}" onclick="return popup(this, 1200, 600, '&popup=1')" title="{% trans 'View details' %}: {{ row.idta }}" class="button ico-doc{{ row.status }}">{{ row.get_status_display }}</a>
 	    {% else %}<button class="button ico-doc{{ row.status }}">{{ row.get_status_display }}</button>{% endif %}
             <ul>
                 {% if row.status == 320 and perms.bots.change_mutex %}{# document-in #}
                     <li><button type="submit" name="rereceive" value="{{ row.idta }}" class="ico-rereceive">{% trans 'Rereceive' %}</button></li>
                 {% elif row.status == 330 %}{# document-out #}
                 {% endif %}
+		{# include "bots/botstable/dropdown/filters.html" with field=form.status get_status=True #}
             </ul>
         </div></td>
         {% include 'bots/botstable/td/ts.html' %}
@@ -74,10 +76,7 @@
             {% include 'bots/botstable/td/fromchannel.html' %}
         {% endif %}
         {% include 'bots/botstable/td/confirmtype.html' %}
-        <td>
-            {% if row.confirmidta > 0 %}{% include 'bots/link/filer.html' with idta=row.confirmidta %}
-            {% elif row.confirmidta %}{% trans 'Manual confirm' %}{% endif %}
-        </td>
+        <td>{% include 'bots/link/confirmation.html' with ta=row %}</td>
         {% include 'bots/botstable/td/frompartner.html' %}
         {% include 'bots/botstable/td/topartner.html' %}
         <td>{% if row.filesize %}{{ row.filesize|filesizeformat }}{% endif %}</td>

@@ -637,10 +637,14 @@ def document(request):
         viewlib.handlepagination(request.POST, formin)
         cleaned_data = formin.cleaned_data
 
-    # normal document-query with parameters
-    query = models.ta.objects.filter(
-        django.db.models.Q(status=SPLITUP) | django.db.models.Q(status=TRANSLATED)
-    )
+    if cleaned_data['allstatus']:
+        # All ta in query except PROCESS
+        query = models.ta.objects.exclude(status=PROCESS)
+    else:
+        # normal document-query with parameters
+        query = models.ta.objects.filter(
+            django.db.models.Q(status=SPLITUP) | django.db.models.Q(status=TRANSLATED)
+        )
     context['queryset'] = pquery = viewlib.filterquery(query, cleaned_data, context=context)
     viewlib.trace_document(pquery)
     context['form'] = form = forms.ViewDocument(initial=cleaned_data, request=request)

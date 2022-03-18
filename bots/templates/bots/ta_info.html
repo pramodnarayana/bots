@@ -21,6 +21,13 @@
     <tr><td class="ico-tochannel">{% trans 'ToChannel' %}</td><td>{% include 'bots/link/channel.html' with idchannel=ta.tochannel fromto="to" channel_type=ta.tochannel|get_channel_type:channels_types %}</td></tr>
     <tr><th class="ico-frompartner">{% trans 'Frompartner' %}</th><td>{% include 'bots/link/partner.html' with idpartner=ta.frompartner fromto="from" %}</td></tr>
     <tr><th class="ico-topartner">{% trans 'Topartner' %}</th><td>{% include 'bots/link/partner.html' with idpartner=ta.topartner fromto="to" %}</td></tr>
+    {% if ta.confirmasked %}<tr>
+        <td>{% trans 'Confirmation' %}</td>
+	<td>{% include 'bots/link/confirm.html' %}
+            {% if ta.confirmed %}<b>{% trans 'Confirmed' %}</b>{% endif %}
+            {% include 'bots/link/confirmation.html' %}
+        </td>
+    </tr>{% endif %}
     <tr><td>{% trans 'Nrmessages' %}</td><td>{{ ta.nrmessages }}</td></tr>
     <tr><td>{% trans 'Filesize' %}</td><td>{{ ta.filesize|filesizeformat }}</td></tr>
     <tr><td>{% trans 'Charset' %}</td><td>{{ ta.charset }}</td></tr>

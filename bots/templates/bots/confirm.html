@@ -44,7 +44,7 @@
         {% include 'bots/botstable/thead/datefields.html' %}
         {% include 'bots/botstable/thead/textfield.html' with field=form.filename %}
         {% include 'bots/botstable/thead/textfield.html' with field=form.reference %}
-        {% include 'bots/botstable/thead/filtered.html' with field=form.confirmtype %}
+        {% include 'bots/botstable/thead/filtered.html' with field=form.confirmtype get_field_display=True %}
         <th></th>
         {% include 'bots/botstable/thead/filtered.html' with field=form.editype %}
         {% include 'bots/botstable/thead/filtered.html' with field=form.messagetype %}
