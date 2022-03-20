@@ -185,8 +185,7 @@ class BotsAdmin(admin.ModelAdmin):
     def changelist_view(self, request, extra_context=None):
         """Set title with bots model._meta.verbose_name_plural"""
         extra_context = extra_context or {}
-        if not extra_context.get('title'):
-            extra_context['title'] = 'Bots %s' % self.model._meta.verbose_name_plural.title()
+        extra_context.setdefault('title', 'Bots %s' % self.model._meta.verbose_name_plural.title())
         return super(BotsAdmin, self).changelist_view(request, extra_context=extra_context)
 
 
@@ -911,6 +910,7 @@ class RoutesAdmin(BotsAdmin):
             extra_context['title'] += ': %s' % idroute
         return super(RoutesAdmin, self).changelist_view(request, extra_context=extra_context)
 
+
 class TranslateAdminForm(forms.ModelForm):
     """
     customs form for translations to check if entry exists
@@ -1038,6 +1038,15 @@ class TranslateAdmin(BotsAdmin):
             extra_context['tscripts'] = repr(get_mappings())
         return super(TranslateAdmin, self).change_view(
             request, object_id, form_url, extra_context=extra_context)
+
+    def changelist_view(self, request, extra_context=None):
+        """Set title with bots model._meta.verbose_name_plural"""
+        extra_context = extra_context or {}
+        extra_context['title'] = 'Bots %s' % self.model._meta.verbose_name_plural.title()
+        fromeditype = request.GET.get('fromeditype__exact')
+        if fromeditype:
+            extra_context['title'] += ': %s' % fromeditype
+        return super(TranslateAdmin, self).changelist_view(request, extra_context=extra_context)
 
 
 @admin.register(models.uniek)

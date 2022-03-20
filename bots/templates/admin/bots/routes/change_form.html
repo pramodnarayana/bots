@@ -1,5 +1,4 @@
 {% extends "admin/bots/change_form.html" %}
-{% load static %}
 
 {% block footer %}{{ block.super }}
 {% if perms.bots.change_translate %}
@@ -16,6 +15,5 @@
     // Update selected values (first load)
     onchange_editype(fromeditype);
     onchange_editype(toeditype);
-</script>
-{% endif %}
+</script>{% endif %}
 {% endblock %}

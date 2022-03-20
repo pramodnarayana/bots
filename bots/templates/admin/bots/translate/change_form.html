@@ -1,5 +1,6 @@
 {% extends "admin/bots/change_form.html" %}
-{% load static %}
+
+{% block content_title %}<h1 class="ico-{{ opts.model_name }}">{{ opts.app_config.name|capfirst }}{% if original %} {{ opts.verbose_name|capfirst }} {{ original.fromeditype }}{% endif %}</h1>{% endblock %}
 
 {% block footer %}{{ block.super }}
 {% if perms.bots.change_translate %}
@@ -18,6 +19,5 @@
     // Update selected values (first load)
     onchange_editype(fromeditype);
     onchange_editype(toeditype);
-</script>
-{% endif %}
+</script>{% endif %}
 {% endblock %}
