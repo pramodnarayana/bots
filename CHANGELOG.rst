@@ -1,6 +1,17 @@
 CHANGELOG
 =========
 
+
+3.7.7 (2022-03-22)
+------------------
+- bots/select*.html: Add clear all filters button
+- Update confirmations: confirmed, unconfirmed, pending ...
+- admin: change_form title: channel: Add type, translate: Add fromeditype
+- bots/js/vars.html-> bots/js/urls.html
+- forms.DocumentForm: Add allstatus and filename
+- models.py: Update for dirmonitor, add reload_dirmonitor(), ...
+- dirmonitor.py: Update usage()
+
 3.7.6 (2022-03-12)
 ------------------
 - admin.py: Routes/Channel: title with filter values in change_list
