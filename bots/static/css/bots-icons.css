@@ -50,6 +50,7 @@
   --ico-logout: '\23FB'; /* ⏻ */
   --ico-warn: '\26A0'; /* ⚠ */
   --ico-confirmed: '\1F44D'; /* 👍 */
+  --ico-unconfirmed: '\1F44E'; /* 👎 */
   --ico-reload: '\1F5D8'; /* 🗘 */
   --ico-star: '\1F7CA'; /* 🟊 */
   --ico-up: '\2B06'; /* ⬆ */
@@ -314,6 +315,13 @@ tr.model-confirmrule th a:before,
     line-height: 0;
     padding-right: .4em;
 }
+.ico-confirmedFalse:before,
+.ico-confirmed0:before,
+.ico-unconfirmed:before {
+    content: var(--ico-unconfirmed);
+    line-height: 0;
+    padding-right: .4em;
+}
 .field-domein > a:before,
 .field-domein label:before,
 tr.model-uniek th a:before,
@@ -471,8 +479,6 @@ tr.model-partnergroep th a:before,
     line-height: 0;
     padding: var(--padding-ico);
 }
-.ico-confirmedFalse:before,
-.ico-confirmed0:before,
 .ico-pending:before {
     content: var(--ico-pending);
     line-height: 0;

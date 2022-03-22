@@ -5,8 +5,9 @@
 <h1 class="ico-docs{% if form.status.value %}{{ form.status.value }}{% endif %}"><a href="#" title="{% trans 'Top' %}">{{ title }}</a> {% include "bots/selector.html" %}</h1>
 {% endblock %}
 
-{% block bots_submit %}{{ block.super }}
+{% block bots_submit %}
 {% if form.allstatus %}{% include 'bots/botstable/checkbox_field.html' with field=form.allstatus %}{% endif %}
+{{ block.super }}
 {% if not perms.bots.change_mutex %}
     {% include 'bots/botstable/hidden_field.html' with field=form.idroute %}
     {% include 'bots/botstable/hidden_field.html' with field=form.fromchannel %}
@@ -28,7 +29,7 @@
             {% include 'bots/botstable/thead/field.html' with field=form.fromchannel %}
         {% endif %}
         {% include 'bots/botstable/thead/field.html' with field=form.confirmtype %}
-        <th id="th_confirmidta"><button class="botsheader ico-file" name="order" value="confirmidta">{% trans 'ConfirmFile' %}</button></th>
+        {% include 'bots/botstable/thead/field.html' with field=form.confirmidta %}
         {% include 'bots/botstable/thead/field.html' with field=form.frompartner %}
         {% include 'bots/botstable/thead/field.html' with field=form.topartner %}
         <th id="th_filesize"><button class="botsheader" name="order" value="filesize">{% trans 'Size' %}</button></th>
@@ -46,7 +47,7 @@
             {% include 'bots/botstable/thead/filtered.html' with field=form.fromchannel %}
         {% endif %}
         {% include 'bots/botstable/thead/filtered.html' with field=form.confirmtype get_field_display=True %}
-        <th></th>
+        {% include 'bots/botstable/thead/filtered.html' with field=form.confirmidta %}
         {% include 'bots/botstable/thead/filtered.html' with field=form.frompartner %}
         {% include 'bots/botstable/thead/filtered.html' with field=form.topartner %}
         <th></th>

@@ -23,8 +23,8 @@
     <tr><th class="ico-topartner">{% trans 'Topartner' %}</th><td>{% include 'bots/link/partner.html' with idpartner=ta.topartner fromto="to" %}</td></tr>
     {% if ta.confirmasked %}<tr>
         <td>{% trans 'Confirmation' %}</td>
-	<td>{% include 'bots/link/confirm.html' %}
-            {% if ta.confirmed %}<b>{% trans 'Confirmed' %}</b>{% endif %}
+        <td>{% include 'bots/link/confirm.html' %}
+          <b>{% if row.confirmidta > 0 %}{% if row.confirmed %}{% trans 'Confirmed' %}{% else %}{% trans 'Unconfirmed' %}{% endif %}{% endif %}</b>
             {% include 'bots/link/confirmation.html' %}
         </td>
     </tr>{% endif %}

@@ -1,3 +1,2 @@
-{% load i18n %}{% if ta.confirmidta > 0 %}
-{% include 'bots/link/filer.html' with idta=ta.confirmidta %}
-{% elif row.confirmidta %}{% trans 'Manual confirm' %}{% endif %}
+{% load i18n %}{% if ta.confirmidta > 0 %}{% include 'bots/link/filer.html' with idta=ta.confirmidta %}
+{% elif ta.confirmidta < 0 %}{% trans 'Manual confirm' %}{% else %}{% trans 'Pending ...' %}{% endif %}

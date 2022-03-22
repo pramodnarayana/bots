@@ -414,6 +414,7 @@ class DocumentForm(BotsForm):
     confirmtype = django.forms.ChoiceField(
         choices=CONFIRMTYPELIST, required=False, initial='',
     )
+    confirmidta = django.forms.IntegerField(required=False, label=_('ConfirmFile'))
     contenttype = django.forms.CharField(
         required=False, label=_('Content-Type'), max_length=70,
         widget=django.forms.Textarea(),
@@ -428,6 +429,10 @@ class DocumentForm(BotsForm):
     )
     lastrun = django.forms.BooleanField(required=False, initial=False)
 
+    confirmidta.widget.attrs.update(
+        title=confirmidta.label, placeholder=confirmidta.label,
+        onkeydown="if (event.keyCode == 13) { this.form.submit(); return false;}",
+    )
     contenttype.widget.attrs.update(
         placeholder=_('text/xml'),
         rows=1, cols=16,
@@ -616,11 +621,16 @@ class ConfirmForm(BotsForm):
         label=_('Confirm Type'),
     )
     confirmed = django.forms.ChoiceField(
-        choices=[models.DEFAULT_ENTRY, ('0', _('Pending ...')), ('1', _('Confirmed'))],
+        choices=[
+            models.DEFAULT_ENTRY,
+            ('0', _('Unconfirmed')),
+            ('1', _('Confirmed')),
+        ],
         required=False,
         initial='',
         label=_('Confirmation'),
     )
+    confirmidta = django.forms.IntegerField(required=False, label=_('ConfirmFile'))
     idroute = django.forms.ChoiceField(choices=[], required=False, initial='', label=_('Route'))
     editype = django.forms.ChoiceField(choices=EDITYPESLIST, required=False)
     messagetype = django.forms.ChoiceField(choices=[], required=False)
@@ -637,6 +647,10 @@ class ConfirmForm(BotsForm):
         widget=django.forms.Textarea(),
     )
 
+    confirmidta.widget.attrs.update(
+        title=confirmidta.label, placeholder=confirmidta.label,
+        onkeydown="if (event.keyCode == 13) { this.form.submit(); return false;}",
+    )
     filename.widget.attrs.update(
         placeholder=_('File'),
         rows=1, cols=18,

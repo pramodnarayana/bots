@@ -2,12 +2,14 @@
 {% load i18n botsfilters %}
 
 {% block bots_title %}
-<h1 class="ico-confirmed{{ form.confirmed.value }}"><a href="#" title="{% trans 'Top' %}">{{ title }}</a> {% include "bots/selector.html" %}</h1>
+<h1 class="ico-{% if form.confirmidta.value == 0 %}pending{% else %}confirmed{{ form.confirmed.value }}{% endif %}"><a href="#" title="{% trans 'Top' %}">{{ title }}</a> {% include "bots/selector.html" %}</h1>
 {% endblock %}
 
 {% block bots_submit %}
 <button class="button ico-incoming" name="2incoming">{% trans 'Incoming (same selection)' %}</button>
 <button class="button ico-outgoing" name="2outgoing">{% trans 'Outgoing (same selection)' %}</button>
+<button class="button ico-pending" onclick="document.getElementById('id_confirmidta').value=0;">{% trans 'Pending (same selection)' %}</button>
+<button class="button ico-confirmed" onclick="document.getElementById('id_confirmidta').value=-1;">{% trans 'Manual confirm' %}</button>
 {{ block.super }}
 {% if not perms.bots.change_mutex %}
     {% include 'bots/botstable/hidden_field.html' with field=form.idroute %}
@@ -26,7 +28,7 @@
         <th id="th_filename"><button class="botsheader ico-file" name="order" value="filename" >{% trans 'File' %}</button></th>
         <th id="th_reference"><button class="botsheader" name="order" value="reference" >{% trans 'Reference' %}</button></th>
         {% include 'bots/botstable/thead/field.html' with field=form.confirmtype %}
-        <th><button class="botsheader ico-file" >{% trans 'ConfirmFile' %}</button></th>
+        {% include 'bots/botstable/thead/field.html' with field=form.confirmidta %}
         {% include 'bots/botstable/thead/field.html' with field=form.editype %}
         {% include 'bots/botstable/thead/field.html' with field=form.messagetype %}
         {% if perms.bots.change_mutex %}
@@ -45,7 +47,7 @@
         {% include 'bots/botstable/thead/textfield.html' with field=form.filename %}
         {% include 'bots/botstable/thead/textfield.html' with field=form.reference %}
         {% include 'bots/botstable/thead/filtered.html' with field=form.confirmtype get_field_display=True %}
-        <th></th>
+        {% include 'bots/botstable/thead/filtered.html' with field=form.confirmidta %}
         {% include 'bots/botstable/thead/filtered.html' with field=form.editype %}
         {% include 'bots/botstable/thead/filtered.html' with field=form.messagetype %}
         {% if perms.bots.change_mutex %}
@@ -61,9 +63,9 @@
     <tr class="{% cycle 'row1' 'row2' %}">
         {% include 'bots/botstable/td/sel.html' %}
         <td><div class="dropdown">
-            {% if perms.bots.view_ta %}<a href="{% url 'bots:detail' %}/?outidta={{ row.idta }}" name="bots_detail_{{ row.idta }}" onclick="return popup(this, 1200, 600, '&popup=1')" title="{% trans 'View details' %}: {{ row.idta }}" class="button ico-confirmed{{ row.confirmed }}">{{ row.idta }}</a>
-	    {% else %}<button type="button" class="button ico-confirmed{{ row.confirmed }}">{{ row.idta }}</button>{% endif %}
-            {% if not row.confirmed and perms.bots.change_ta %}<ul>
+            {% if perms.bots.view_ta %}<a href="{% url 'bots:detail' %}/?outidta={{ row.idta }}" name="bots_detail_{{ row.idta }}" onclick="return popup(this, 1200, 600, '&popup=1')" title="{% trans 'View details' %}: {{ row.idta }}" class="button ico-{% if row.confirmidta == 0 %}pending{% else %}confirmed{{ row.confirmed }}{% endif %}">{{ row.idta }}</a>
+            {% else %}<button type="button" class="button ico-confirmed{{ row.confirmed }}">{{ row.idta }}</button>{% endif %}
+            {% if not row.confirmidta and perms.bots.change_ta %}<ul>
               <li><button value="{{ row.idta }}" class="ico-confirmed" onclick="if (!confirm(this.innerText + ': ' + this.value)){return false;}; this.name = 'confirm';">{% trans 'Confirm manual' %}</button></li>
             </ul>{% endif %}
         </div></td>

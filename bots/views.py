@@ -922,7 +922,7 @@ def confirm(request):
                 impossible = []
                 for idta in idtas:
                     ta_object = get_object_or_404(models.ta, idta=idta)
-                    if not ta_object.confirmed and ta_object.confirmtype.startswith('ask'):
+                    if not ta_object.confirmidta and ta_object.confirmtype.startswith('ask'):
                         ta_object.confirmed = True
                         # to indicate a manual confirmation
                         ta_object.confirmidta = '-1'
@@ -945,8 +945,14 @@ def confirm(request):
     query = models.ta.objects.filter(confirmasked=True)
     context['queryset'] = viewlib.filterquery(query, cleaned_data, context=context)
     context['form'] = form = forms.ViewConfirm(initial=cleaned_data, request=request)
-    if cleaned_data.get('confirmed') == '0':
+    if cleaned_data.get('confirmidta') == -1:
+        context['title'] += ' - %s' % _('Manual')
+    elif cleaned_data.get('confirmidta'):
+        context['title'] += ': %s' % cleaned_data.get('confirmidta')
+    elif cleaned_data.get('confirmidta') == 0:
         context['title'] += ' - %s' % _('Pending ...')
+    elif cleaned_data.get('confirmed') == '0':
+        context['title'] += ' - %s' % _('Unconfirmed')
     elif cleaned_data.get('confirmed') == '1':
         context['title'] += ' - %s' % _('Confirmed')
     return django.shortcuts.render(request, form.template, context)

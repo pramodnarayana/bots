@@ -483,7 +483,7 @@ def filterquery(query, org_cleaned_data, **kwargs):
                 # Negative int value is for query.exclude()
                 query = query.exclude(**{key: -cleaned_data.pop(key)})
             continue
-        if key in ['idta', 'reportidta', 'retransmit']:
+        if key in ['idta', 'reportidta', 'retransmit', 'confirmidta']:
             continue
         if key in ['refresh', 'selection', 'selection_name', 'popup', 'sortedasc', 'allstatus']:
             cleaned_data.pop(key, None)

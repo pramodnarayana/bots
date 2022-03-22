@@ -8,9 +8,13 @@
 <ul>
 {% endif %}
     <li><hr/></li>
-    <li><a href="{% url 'bots:confirm' %}" class="ico-confirmrule">{% trans 'Confirmations' %}</a></li>
-    <li><a href="{% url 'bots:confirm' %}?confirmed=0" class="ico-pending">{% trans 'Confirmations' %} {% trans 'Pending ...' %}</a></li>
-    <li><a href="{% url 'bots:confirm' %}?confirmed=1" class="ico-confirmed">{% trans 'Confirmations' %} {% trans 'Confirmed' %}</a></li>
+    <li><a href="{% url 'bots:confirm' %}" class="ico-confirmrule">{% trans 'Confirmations' %}</a>
+    <ul>
+        <li><a href="{% url 'bots:confirm' %}?confirmed=1" class="ico-confirmed">{% trans 'Confirmed' %}</a></li>
+        <li><a href="{% url 'bots:confirm' %}?confirmed=0" class="ico-unconfirmed">{% trans 'Unconfirmed' %}</a></li>
+        <li><a href="{% url 'bots:confirm' %}?confirmidta=-1" class="ico-confirmed">{% trans 'Manual confirm' %}</a></li>
+    </li></ul>
+    <li><a href="{% url 'bots:confirm' %}?confirmidta=0" class="ico-pending">{% trans 'Pending ...' %}</a></li>
     <li><a href="{% url 'bots:confirm' %}/?select" class="ico-search">{% trans 'Select confirmations' %}</a></li>
     <li><hr/></li>
     <li><a href="{% url 'bots:process' %}/?all" class="icon-err">{% trans 'Process Errors' %}</a></li>
