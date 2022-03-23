@@ -404,7 +404,7 @@ class DocumentForm(BotsForm):
         coerce=int,
         label=_('Phase'),
     )
-    allstatus = django.forms.BooleanField(required=False, initial=False, label=_('All Status'))
+    allstatus = django.forms.BooleanField(required=False, initial=False, label=_('All Phases'))
     idroute = django.forms.ChoiceField(choices=[], required=False, initial='', label=_('Route'))
     fromchannel = django.forms.ChoiceField(choices=[], required=False, label=_('From channel'))
     frompartner = django.forms.ChoiceField(choices=[], required=False, label=_('From partner'))

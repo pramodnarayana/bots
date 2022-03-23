@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Bots Open Source EDI Translator\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2022-02-22 09:31+0100\n"
+"POT-Creation-Date: 2022-03-23 13:56+0100\n"
 "PO-Revision-Date: 2013-12-28 17:40+0100\n"
 "Last-Translator: Ludovic WATTEAUX <l.watteaux@free.fr>\n"
 "Language-Team: French <LL@li.org>\n"
@@ -27,12 +27,12 @@ msgstr "Voir %(model)s %(obj)s"
 msgid "Directory not found: %s"
 msgstr ""
 
-#: admin.py:97 views.py:1346
+#: admin.py:97 views.py:1356
 #, python-format
 msgid "Start writing plugin \"%(file)s\"."
 msgstr "Début d'écriture du plugin \"%(file)s\"."
 
-#: admin.py:110 views.py:1354
+#: admin.py:110 views.py:1364
 #, python-format
 msgid "Plugin \"%(file)s\" created successful."
 msgstr "Plugin \"%(file)s\" créé."
@@ -53,140 +53,162 @@ msgstr ""
 msgid "Make translate plugin (mapping(s) without grammars)"
 msgstr ""
 
-#: admin.py:170
+#: admin.py:170 admin.py:722
 msgid "activate/de-activate"
 msgstr "(de)activer"
 
-#: admin.py:275
+#: admin.py:268
 msgid "For description of user code lists and usage in mapping: see"
 msgstr ""
 
-#: admin.py:298
+#: admin.py:291
 #, python-format
 msgid "HOST field is mandatory for %s channel"
 msgstr ""
 
-#: admin.py:308
+#: admin.py:302
 msgid "Password"
 msgstr "Mot de passe"
 
-#: admin.py:316
+#: admin.py:310
 msgid "Idchannel"
 msgstr ""
 
-#: admin.py:324 models.py:472
+#: admin.py:318 models.py:483
 msgid "in/out"
 msgstr "direction"
 
-#: admin.py:392
+#: admin.py:386
 msgid "Email specific"
 msgstr "Paramètres email"
 
-#: admin.py:396
+#: admin.py:390
 msgid "FTP specific"
 msgstr "Paramètres FTP"
 
-#: admin.py:400
+#: admin.py:394
 msgid "Safe writing & file locking"
 msgstr "Ecriture prudente & fichier verrou"
 
-#: admin.py:402
+#: admin.py:396
 msgid "For more info see"
 msgstr "Pour plus d'info voir"
 
-#: admin.py:406
+#: admin.py:400
 msgid "Other"
 msgstr "Autre"
 
-#: admin.py:423 admin.py:791
+#: admin.py:417 admin.py:859
 msgid "Script"
 msgstr ""
 
-#: admin.py:440
+#: admin.py:446
 msgid "For ruletype \"route\" it is required to indicate a route."
 msgstr ""
 
-#: admin.py:445
+#: admin.py:451
 msgid "For ruletype \"channel\" it is required to indicate a channel."
 msgstr ""
 
-#: admin.py:450
+#: admin.py:456
 msgid "For ruletype \"frompartner\" it is required to indicate a frompartner."
 msgstr ""
 
-#: admin.py:455
+#: admin.py:461
 msgid "For ruletype \"topartner\" it is required to indicate a topartner."
 msgstr ""
 
-#: admin.py:460
+#: admin.py:466
 msgid "For ruletype \"messagetype\" it is required to indicate a messagetype."
 msgstr ""
 
-#: admin.py:579
+#: admin.py:587
 msgid "Address"
 msgstr "Adresse"
 
-#: admin.py:593
+#: admin.py:601
 msgid "Is in groups"
 msgstr "Est dans le groupe"
 
-#: admin.py:597
+#: admin.py:605
 msgid "User defined"
 msgstr "Définie par l'utilisateur"
 
-#: admin.py:651
+#: admin.py:661
 msgid ""
 "Please specify a \"file\" fromchannel to activate dirmonitor for this route."
 msgstr ""
+"Veuillez renseigner un canal entrant (fichier) pour activer dirmonitor sur "
+"cette route."
 
-#: admin.py:654
+#: admin.py:664
 #, python-format
 msgid ""
-"\"Dirmonitor doesn't work with fromchannel type \"%s\", must be a \"file\" "
-"fromchannel."
+"\"Dirmonitor doesn't work with fromchannel type \"%(fromchannel_type)s\", "
+"must be a fromchannel type %(dirmonitor_types)s"
 msgstr ""
+"\"Dirmonitor ne fonctionne pas avec un canal entrant de type "
+"\"%(fromchannel_type)s\", il doit être du type %(dirmonitor_types)s"
 
-#: admin.py:660
+#: admin.py:673
 #, python-format
 msgid ""
 "Dirmonitor already active for fromchannel %(fromchannel)s route: %(route)s"
 msgstr ""
 
-#: admin.py:670
+#: admin.py:683
 msgid ""
 "When using an inchannel and not pass-through, both \"fromeditype\" and "
 "\"frommessagetype\" are required."
 msgstr ""
 
-#: admin.py:748
+#: admin.py:710
+#, python-format
+msgid "Could not activate dirmonitored route: %s, "
+msgstr "Impossible d'activer la route dirmonitorée: %s, "
+
+#: admin.py:712
+#, python-format
+msgid ""
+"Dirmonitor already active for fromchannel %(fromchannel)s with route: "
+"%(route)s"
+msgstr ""
+"Dirmonitor déja actif pour le canal entrant %(fromchannel)s avec la route: "
+"%(route)s"
+
+#: admin.py:806
 msgid "Filtering for outchannel"
 msgstr "Filtré par canal sortant"
 
-#: admin.py:758
+#: admin.py:816
 msgid "Advanced"
 msgstr "Avancée"
 
-#: admin.py:785 templates/bots/nav/config.html:32
+#: admin.py:843 templates/bots/nav/config.html:32
 msgid "Dirmonitor"
 msgstr ""
 
-#: admin.py:799 models.py:881
+#: admin.py:852
+msgid "Disable dirmonitor"
+msgstr "Désactiver dirmonitor"
+
+#: admin.py:867 models.py:905
 msgid "incoming channel"
 msgstr "canal entrant"
 
-#: admin.py:807 models.py:905
+#: admin.py:875 models.py:929
 msgid "outgoing channel"
 msgstr "canal sortant"
 
-#: admin.py:815
+#: admin.py:883
 msgid "From Partner"
 msgstr "Du Partenaire"
 
-#: admin.py:823
+#: admin.py:891
 msgid "To Partner"
 msgstr "Vers Partenaire"
 
-#: admin.py:869
+#: admin.py:946
 msgid ""
 "Combination of fromeditype, frommessagetype, alt, frompartner, topartner "
 "already exists."
@@ -194,7 +216,7 @@ msgstr ""
 "Combinaison (fromeditype, frommessagetype, alt, frompartner, topartner) déjà "
 "existante."
 
-#: admin.py:929
+#: admin.py:1021
 msgid "Multiple translations per editype/messagetype"
 msgstr "Traduction multiple pour editype/messagetype"
 
@@ -287,7 +309,7 @@ msgstr "Statut en ERREUR avec des process fils restant  (idta: %(idta)s)."
 msgid "Severe error: found statust OPEN for idta: %(idta)s."
 msgstr "Erreur critique: status trouvé (idta: %(idta)s)."
 
-#: bots_context.py:115
+#: bots_context.py:108
 msgid "Shortcuts"
 msgstr "Raccourcis"
 
@@ -397,55 +419,55 @@ msgstr "La maintenance ne peut supprimer le fichier."
 msgid "Cleanup could not remove directory"
 msgstr "La maintenance ne peut supprimer le répertoire."
 
-#: cleanup.py:216 models.py:1221
+#: cleanup.py:216 models.py:1256
 #, python-format
 msgid "Could not remove file: %s"
 msgstr "Ne peut supprimer le fichier: %s"
 
-#: communication.py:88
+#: communication.py:90
 #, python-format
 msgid "Start communication channel %(inorout)s: %(idchannel)s (%(type)s)"
 msgstr ""
 
-#: communication.py:154
+#: communication.py:156
 #, python-format
 msgid "Finished communication channel %(inorout)s: %(idchannel)s (%(type)s)"
 msgstr ""
 
-#: communication.py:162
+#: communication.py:164
 #, python-format
 msgid "Channel \"%(idchannel)s\" is unknown."
 msgstr "Canal \"%(idchannel)s\" inconnu."
 
-#: communication.py:228
+#: communication.py:230
 #, python-format
 msgid "Out channel connected: %s"
 msgstr ""
 
-#: communication.py:234
+#: communication.py:236
 #, python-format
 msgid ""
 "Outgoing connection failure %(connect_tries)s on channel %(channel)s: %(exc)s"
 msgstr ""
 
-#: communication.py:284
+#: communication.py:286
 #, python-format
 msgid ""
 "Communication try %(connect_tries)s error on channel %(channel)s: %(exc)s"
 msgstr ""
 
-#: communication.py:301
+#: communication.py:303
 #, python-format
 msgid ""
 "Communication failure %(nr_failures)s/%(maxfailures)s on channel "
 "%(channel)s: %(exc)s"
 msgstr ""
 
-#: communication.py:785 communication.py:793
+#: communication.py:787 communication.py:795
 msgid "Received email-MDN with errors."
 msgstr "email-MDN reçu contient des erreurs."
 
-#: communication.py:950
+#: communication.py:952
 #, python-format
 msgid ""
 "\"From\" emailaddress(es) %(email)s not authorised/unknown for channel "
@@ -453,7 +475,7 @@ msgid ""
 msgstr ""
 "Email(s) %(email)s non authorisé / inconnu pour ce canal.\"%(idchannel)s\"."
 
-#: communication.py:987
+#: communication.py:989
 #, python-format
 msgid ""
 "\"To\" emailaddress(es) %(email)s not authorised/unknown for channel "
@@ -462,15 +484,15 @@ msgstr ""
 "\"To\" de(s) l'address(es) email %(email)s non authorisé / inconnu pour ce "
 "canal \"%(idchannel)s\"."
 
-#: communication.py:1025
+#: communication.py:1027
 msgid "No valid attachment in received email"
 msgstr "Piéce jointe invalide dans l'email reçu."
 
-#: communication.py:1055
+#: communication.py:1057
 msgid "Email header invalid - probably issues with characterset."
 msgstr ""
 
-#: communication.py:1111
+#: communication.py:1113
 #, python-format
 msgid ""
 "No mail-address for partner \"%(partner)s\" (channel \"%(idchannel)s\")."
@@ -478,34 +500,34 @@ msgstr ""
 "Pas d'adresse email pour ce partner \"%(partner)s\" (canal \"%(idchannel)s"
 "\")."
 
-#: communication.py:1177 engine2.py:533
+#: communication.py:1179 engine2.py:533
 #, python-format, python-brace-format
 msgid "Error in format of \"{filename}\": unknown format: \"%(format)s\"."
 msgstr ""
 
-#: communication.py:1206
+#: communication.py:1208
 #, python-format
 msgid ""
 "Error in formatting outgoing filename \"%(filename)s\". Error: \"%(error)s\"."
 msgstr ""
 
-#: communication.py:1256 communication.py:1334
+#: communication.py:1258 communication.py:1336
 msgid "Can not do a systemlock on this platform"
 msgstr "Impossible d'effectuer un bloquage systeme sur cette plateforme"
 
-#: communication.py:1463
+#: communication.py:1465
 msgid "Pop3 connection not OK"
 msgstr "Pop3 communication KO"
 
-#: communication.py:1467
+#: communication.py:1469
 msgid "QUIT command to POP3 server failed"
 msgstr ""
 
-#: communication.py:1661
+#: communication.py:1663
 msgid "SMTP server did not accept user/password combination."
 msgstr "Le serveur STMP/email n'accepte pas les connexions authentifiées."
 
-#: communication.py:1666
+#: communication.py:1668
 #, python-format
 msgid ""
 "SMTP login failed. Error:\n"
@@ -514,136 +536,150 @@ msgstr ""
 "Echec d'authentification SMTP. Erreur:\n"
 "%(txt)s"
 
-#: communication.py:1980
+#: communication.py:1982
 msgid "ftps is not supported by your python version, use >=2.7"
 msgstr ""
 "ftps n'est pas supporté par votre version de python, utilisé python >=2.7"
 
-#: communication.py:2073
+#: communication.py:2075
 msgid "ftpis is not supported by your python version, use >=2.7"
 msgstr ""
 "ftpis n'est pas supporté par votre version de python, utilisé python  >=2.7"
 
-#: communication.py:2115
+#: communication.py:2117
 msgid ""
 "Dependency failure: communicationtype \"sftp\" requires python library "
 "\"paramiko\"."
 msgstr ""
 
-#: communication.py:2446
+#: communication.py:2448
 #, python-format
 msgid ""
 "Channel \"%(idchannel)s\" is type \"db\", but no communicationscript exists."
 msgstr ""
 
-#: communication.py:2453
+#: communication.py:2455
 #, python-format
 msgid ""
 "No function \"connect\" in imported communicationscript "
 "\"%(communicationscript)s\"."
 msgstr ""
 
-#: communication.py:2461
+#: communication.py:2463
 #, python-format
 msgid ""
 "No function \"incommunicate\" in imported communicationscript "
 "\"%(communicationscript)s\"."
 msgstr ""
 
-#: communication.py:2469
+#: communication.py:2471
 #, python-format
 msgid ""
 "No function \"outcommunicate\" in imported communicationscript "
 "\"%(communicationscript)s\"."
 msgstr ""
 
-#: communication.py:2476
+#: communication.py:2478
 #, python-format
 msgid ""
 "No function \"disconnect\" in imported communicationscript "
 "\"%(communicationscript)s\"."
 msgstr ""
 
-#: communication.py:2641
+#: communication.py:2643
 #, python-format
 msgid ""
 "Channel \"%(idchannel)s\" is type \"communicationscript\", but no "
 "communicationscript exists."
 msgstr ""
 
-#: communication.py:2878
+#: communication.py:2880
 msgid ""
 "Dependency failure: communicationtype \"http(s)\" requires python library "
 "\"requests\"."
 msgstr ""
 
-#: communication.py:2956
+#: communication.py:2959
 #, python-format
 msgid "%(scheme)s receive error, response code: \"%(status_code)s\"."
 msgstr ""
 
-#: communication.py:3086
+#: communication.py:3089
 #, python-format
 msgid "%(scheme)s send error, response code: \"%(status_code)s\"."
 msgstr ""
 
-#: dirmonitor.py:36
+#: dirmonitor.py:38
 #, python-format
-msgid "Send job to queue: \"%(path)s %(config)s %(task)s\"."
+msgid "Sending job to queue: \"%(path)s %(config)s %(task)s\"."
 msgstr ""
 
-#: dirmonitor.py:50
+#: dirmonitor.py:61
 msgid "Looking for files in watched directories ..."
 msgstr ""
 
-#: dirmonitor.py:80
+#: dirmonitor.py:72
+#, python-format
+msgid "dirminitor trigger file could not be deleted: %s"
+msgstr ""
+
+#: dirmonitor.py:101
 msgid ""
 "Dependency failure: bots directory monitoring requires python library "
 "\"Python Win32 Extensions\" on windows."
 msgstr ""
 
-#: dirmonitor.py:152
+#: dirmonitor.py:174
 msgid ""
 "Dependency failure: bots directory monitoring requires python library "
 "\"pyinotify\" on linux."
 msgstr ""
 
-#: dirmonitor.py:243 job2queue.py:101 jobqueueserver.py:271
+#: dirmonitor.py:289 job2queue.py:102 jobqueueserver.py:271
 msgid "Error: configuration directory indicated, but no directory name."
 msgstr "Erreur: Configuration de répertoire spécifié sans nom"
 
-#: dirmonitor.py:254 job2queue.py:130 jobqueueserver.py:281
+#: dirmonitor.py:302 job2queue.py:131 jobqueueserver.py:281
 #, python-format
 msgid "Error: bots jobqueue is not enabled in %(configdir)s/bots.ini"
 msgstr "Erreur: bots jobqueue n'est pas activé dans %(configdir)s/bots.ini"
 
-#: dirmonitor.py:264 jobqueueserver.py:287 webserver.py:62
+#: dirmonitor.py:319
+msgid "bots dirmonitor reload task sent"
+msgstr ""
+
+#: dirmonitor.py:324 jobqueueserver.py:287 webserver.py:62
 msgid "Starting ..."
 msgstr "Démarrage ..."
 
-#: dirmonitor.py:267 jobqueueserver.py:290 webserver.py:109
+#: dirmonitor.py:327 jobqueueserver.py:290 webserver.py:109
 #, python-format
 msgid "configdir: \"%(configdir)s\"."
 msgstr "Répertoire de configuration: \"%(configdir)s\"."
 
-#: dirmonitor.py:331
-msgid "Nothing to watch!"
-msgstr "Rien à scruter!"
+#: dirmonitor.py:397
+msgid "No directory to monitor found."
+msgstr ""
 
-#: dirmonitor.py:359
+#: dirmonitor.py:436
 msgid "Started."
 msgstr "Démarré"
 
-#: dirmonitor.py:388
+#: dirmonitor.py:482
+#, python-format
+msgid "Unknown request: %s"
+msgstr ""
+
+#: dirmonitor.py:487
 #, python-format
 msgid "Error in running task: \"%(exc)s\"."
 msgstr "Erreur pendant le traitement: \"%(exc)s\"."
 
-#: dirmonitor.py:395
+#: dirmonitor.py:493
 msgid "time difference to small."
 msgstr ""
 
-#: dirmonitor.py:400 jobqueueserver.py:333
+#: dirmonitor.py:499 jobqueueserver.py:334 webserver.py:132
 msgid "Exiting ..."
 msgstr "Arrêt ..."
 
@@ -837,17 +873,17 @@ msgstr ""
 msgid "Enter reference(s): (several values possible: 123456 -12345678 ...)"
 msgstr ""
 
-#: forms.py:72 forms.py:73 forms.py:305 forms.py:475 forms.py:482
+#: forms.py:72 forms.py:73 forms.py:305 forms.py:492 forms.py:499
 #: templates/bots/detail.html:18 templates/bots/detail.html:30
 msgid "Status"
 msgstr "Statut"
 
-#: forms.py:73 forms.py:325 forms.py:476 forms.py:499 forms.py:567 forms.py:573
+#: forms.py:73 forms.py:325 forms.py:493 forms.py:516 forms.py:584 forms.py:590
 #: models.py:51 templates/bots/process.html:30 templates/bots/reports.html:18
 msgid "Error"
 msgstr "Erreur"
 
-#: forms.py:73 forms.py:476 models.py:53
+#: forms.py:73 forms.py:493 models.py:53
 msgid "Done"
 msgstr "Ok"
 
@@ -896,13 +932,13 @@ msgstr "Etat"
 msgid "New"
 msgstr "Nouveau"
 
-#: forms.py:230 forms.py:477 forms.py:503 forms.py:545 models.py:54
+#: forms.py:230 forms.py:494 forms.py:520 forms.py:562 models.py:54
 #: templates/bots/outgoing.html:82 templates/bots/outgoing.html:92
 msgid "Resend"
 msgstr "Réenvoie"
 
-#: forms.py:231 forms.py:380 templates/bots/document.html:61
-#: templates/bots/incoming.html:85
+#: forms.py:231 forms.py:380 templates/bots/document.html:63
+#: templates/bots/incoming.html:86
 msgid "Rereceive"
 msgstr "Rejouer"
 
@@ -918,7 +954,7 @@ msgstr ""
 msgid "Commandline"
 msgstr "Ligne de commande"
 
-#: forms.py:243 forms.py:505
+#: forms.py:243 forms.py:522
 msgid "True"
 msgstr ""
 
@@ -944,24 +980,24 @@ msgstr "Supprimer les rapport(s) & entrée/sortie"
 msgid "Report"
 msgstr "Rapport"
 
-#: forms.py:307 forms.py:407 forms.py:484 forms.py:563 forms.py:612
+#: forms.py:307 forms.py:408 forms.py:501 forms.py:580 forms.py:634
 #: models.py:132 templates/bots/detail.html:23 templates/bots/ta_info.html:17
 msgid "Route"
 msgstr ""
 
-#: forms.py:308 forms.py:408 forms.py:564 forms.py:617
+#: forms.py:308 forms.py:409 forms.py:581 forms.py:639
 msgid "From channel"
 msgstr "Canal entrant"
 
-#: forms.py:309 forms.py:485 forms.py:565 forms.py:618
+#: forms.py:309 forms.py:502 forms.py:582 forms.py:640
 msgid "To channel"
 msgstr "Canal sortant"
 
-#: forms.py:310 forms.py:409 forms.py:486 forms.py:615
+#: forms.py:310 forms.py:410 forms.py:503 forms.py:637
 msgid "From partner"
 msgstr "Du partenaire"
 
-#: forms.py:311 forms.py:410 forms.py:487 forms.py:616
+#: forms.py:311 forms.py:411 forms.py:504 forms.py:638
 msgid "To partner"
 msgstr "Vers partenaire"
 
@@ -969,7 +1005,7 @@ msgstr "Vers partenaire"
 msgid "InFile"
 msgstr "Fichier entrant"
 
-#: forms.py:321 forms.py:491 templates/bots/incoming.html:44
+#: forms.py:321 forms.py:508 templates/bots/incoming.html:44
 #: templates/bots/outgoing.html:36
 msgid "OutFile"
 msgstr "Fichier Sortant"
@@ -994,11 +1030,11 @@ msgstr "Fichier entrant"
 msgid "Outgoing filename"
 msgstr "fichier sortant"
 
-#: forms.py:356 forms.py:523
+#: forms.py:356 forms.py:540
 msgid "Error text"
 msgstr "Erreur text"
 
-#: forms.py:358 forms.py:525
+#: forms.py:358 forms.py:542
 msgid "Search error"
 msgstr "Recherche erreur"
 
@@ -1006,264 +1042,278 @@ msgstr "Recherche erreur"
 msgid "Select incoming"
 msgstr "Recherche sur les entrées"
 
-#: forms.py:378 templates/bots/incoming.html:86 templates/bots/reports.html:39
+#: forms.py:378 templates/bots/incoming.html:87 templates/bots/reports.html:39
 msgid "Delete"
 msgstr ""
 
-#: forms.py:400 models.py:63 templates/bots/nav/incoming.html:11 views.py:648
+#: forms.py:400 models.py:63 templates/bots/nav/incoming.html:11 views.py:652
 msgid "Document-in"
 msgstr "Documents reçus"
 
-#: forms.py:401 models.py:64 templates/bots/nav/outgoing.html:11 views.py:650
+#: forms.py:401 models.py:64 templates/bots/nav/outgoing.html:11 views.py:654
 msgid "Document-out"
 msgstr "Documents émis"
 
 #: forms.py:405 templates/bots/detail.html:29
 msgid "Phase"
-msgstr "Phase"
+msgstr ""
 
-#: forms.py:417
+#: forms.py:407
+msgid "All Phases"
+msgstr "Toutes Phases"
+
+#: forms.py:417 forms.py:633
+msgid "ConfirmFile"
+msgstr "Fichier de confirmation"
+
+#: forms.py:419
 msgid "Content-Type"
 msgstr ""
 
-#: forms.py:421 forms.py:495 forms.py:624 templates/bots/confirm.html:27
-#: templates/bots/detail.html:38 templates/bots/document.html:20
+#: forms.py:423 forms.py:512 forms.py:646 templates/bots/confirm.html:29
+#: templates/bots/detail.html:38 templates/bots/document.html:22
 #: templates/bots/outgoing.html:46 templates/bots/ta_info.html:14
 msgid "Reference"
 msgstr "Référence"
 
-#: forms.py:427
+#: forms.py:427 forms.py:448
+msgid "Filename"
+msgstr "Fichier"
+
+#: forms.py:437
 msgid "text/xml"
 msgstr ""
 
-#: forms.py:432 forms.py:517 forms.py:635
+#: forms.py:442 forms.py:534 forms.py:661
 msgid "Enter reference"
 msgstr "Référence"
 
-#: forms.py:449 templates/bots/nav/incoming.html:13
+#: forms.py:466 templates/bots/nav/incoming.html:13
 #: templates/bots/nav/outgoing.html:13
 msgid "Select document"
 msgstr "Recherche de document"
 
-#: forms.py:477 models.py:55
+#: forms.py:494 models.py:55
 msgid "No retry"
 msgstr "Pas de réessai"
 
-#: forms.py:507 templates/bots/detail.html:44 templates/bots/ta_info.html:27
+#: forms.py:524 templates/bots/detail.html:44 templates/bots/ta_info.html:34
 msgid "Test"
 msgstr ""
 
-#: forms.py:511
+#: forms.py:528
 msgid "Enter filename"
 msgstr "fichier"
 
-#: forms.py:535 templates/bots/nav/outgoing.html:8
+#: forms.py:552 templates/bots/nav/outgoing.html:8
 msgid "Select outgoing"
 msgstr "Recherche sur les sorties"
 
-#: forms.py:546 templates/bots/outgoing.html:83
+#: forms.py:563 templates/bots/outgoing.html:83
 msgid "No automatic retry"
 msgstr "Pas de réessaie automatique"
 
-#: forms.py:575
+#: forms.py:592
 msgid "Search process error"
 msgstr "Rechercher erreur process"
 
-#: forms.py:581 templates/bots/nav/allruns.html:18
+#: forms.py:598 templates/bots/nav/allruns.html:22
 msgid "Select process errors"
 msgstr "Rechercher les process en erreurs"
 
-#: forms.py:604
+#: forms.py:621
 msgid "Confirm Type"
 msgstr "Type de confirmation"
 
-#: forms.py:607 templates/bots/botstable/td/confirmed.html:4
-#: templates/bots/nav/allruns.html:12 views.py:945
-msgid "Pending ..."
-msgstr "En attente ..."
+#: forms.py:626 templates/bots/botstable/td/confirmed.html:5
+#: templates/bots/detail.html:53 templates/bots/nav/allruns.html:14
+#: templates/bots/ta_info.html:27 views.py:955
+msgid "Unconfirmed"
+msgstr "Deconfirmé"
 
-#: forms.py:607 templates/bots/botstable/td/confirmed.html:3
+#: forms.py:627 templates/bots/botstable/td/confirmed.html:4
 #: templates/bots/detail.html:53 templates/bots/nav/allruns.html:13
-#: views.py:947
+#: templates/bots/ta_info.html:27 views.py:957
 msgid "Confirmed"
 msgstr "Confirmé"
 
-#: forms.py:610 templates/bots/link/confirm.html:2
+#: forms.py:631 templates/bots/link/confirm.html:2
+#: templates/bots/ta_info.html:25
 msgid "Confirmation"
 msgstr ""
 
-#: forms.py:620 forms.py:629 templates/bots/confirm.html:26
-#: templates/bots/detail.html:31 templates/bots/document.html:21
+#: forms.py:642 forms.py:655 templates/bots/confirm.html:28
+#: templates/bots/detail.html:31 templates/bots/document.html:23
 #: templates/bots/ta_info.html:6
 msgid "File"
 msgstr "Fichier"
 
-#: forms.py:647 templates/bots/nav/allruns.html:14
+#: forms.py:673 templates/bots/nav/allruns.html:18
 msgid "Select confirmations"
 msgstr "Rechercher des confirmations"
 
-#: forms.py:656 templates/bots/confirm.html:67
+#: forms.py:682 templates/bots/confirm.html:69
 msgid "Confirm manual"
 msgstr "Confirmation manuel"
 
-#: forms.py:668
+#: forms.py:694
 msgid "Plugin to read"
 msgstr "Plugin à importer"
 
-#: forms.py:681
+#: forms.py:707
 msgid "Database configuration"
 msgstr "Configuration de la base de données"
 
-#: forms.py:682
+#: forms.py:708
 msgid "Routes, channels, translations, partners, etc. from the database."
 msgstr "Routes, canaux, traductions, partenaires, etc."
 
-#: forms.py:687
+#: forms.py:713
 msgid "User code lists"
 msgstr "Codes list utilisateur"
 
-#: forms.py:688
+#: forms.py:714
 msgid "Your user code data from the database."
 msgstr "Données des codes list utilisateur."
 
-#: forms.py:693
+#: forms.py:719
 msgid "Script files"
 msgstr "Scripts"
 
-#: forms.py:694
+#: forms.py:720
 msgid "[bots/usersys] Grammars, mapping scrips, routes scripts, etc."
 msgstr ""
 
-#: forms.py:699
+#: forms.py:725
 msgid "Input files"
 msgstr "Fichiers entrants"
 
-#: forms.py:700
+#: forms.py:726
 msgid "[bots/botssys/infile] Example/test edi files."
 msgstr ""
 
-#: forms.py:705
+#: forms.py:731
 msgid "Edifact character sets"
 msgstr ""
 
-#: forms.py:706
+#: forms.py:732
 msgid "[bots/usersys/charsets] Seldom needed, only if changed."
 msgstr ""
 
-#: forms.py:711
+#: forms.py:737
 msgid "Database transactions"
 msgstr "Transaction base de données"
 
-#: forms.py:713
+#: forms.py:739
 msgid ""
 "Transaction details of all bots runs from the database. Only for support "
 "purposes, on request. May generate a very large plugin!"
 msgstr ""
 
-#: forms.py:721
+#: forms.py:747
 msgid "All transaction files"
 msgstr "Tous les fichiers de la transaction"
 
-#: forms.py:723
+#: forms.py:749
 msgid ""
 "[bots/botssys/data] Copies of all incoming, intermediate and outgoing files. "
 "Only for support purposes, on request. May generate a very large plugin!"
 msgstr ""
 
-#: forms.py:731
+#: forms.py:757
 msgid "Log files"
 msgstr "Fichiers de log"
 
-#: forms.py:733
+#: forms.py:759
 msgid ""
 "[bots/botssys/logging] Log files from engine, webserver etc. Only for "
 "support purposes, on request."
 msgstr ""
 
-#: forms.py:740
+#: forms.py:766
 msgid "Configuration files"
 msgstr "Fichiers de configuration"
 
-#: forms.py:742
+#: forms.py:768
 msgid ""
 "[bots/config] Your customised configuration files. Only for support "
 "purposes, on request."
 msgstr ""
 
-#: forms.py:749
+#: forms.py:775
 msgid "SQLite database"
 msgstr ""
 
-#: forms.py:751
+#: forms.py:777
 msgid ""
 "[bots/botssys/sqlitedb] Entire database file. Only for support purposes, on "
 "request."
 msgstr ""
 
-#: forms.py:763
+#: forms.py:789
 msgid "Delete transactions in acceptance testing"
 msgstr "Effacer les transactions des tests d'acceptances"
 
-#: forms.py:766
+#: forms.py:792
 msgid ""
 "Delete runs, reports, incoming, outgoing, data files from acceptance testing."
 msgstr ""
 
-#: forms.py:771
+#: forms.py:797
 msgid "Delete transactions"
 msgstr "Effacer les transactions"
 
-#: forms.py:773
+#: forms.py:799
 msgid "Delete runs, reports, incoming, outgoing, data files."
 msgstr "Effacer rapports, entrants, sortants, fichiers de données"
 
-#: forms.py:777
+#: forms.py:803
 msgid "Delete botssys/outfiles"
 msgstr "Effacer botssys/outfiles"
 
-#: forms.py:779
+#: forms.py:805
 msgid "Delete files in botssys/outfile."
 msgstr "Effacer les fichiers dans botssys/outfile."
 
-#: forms.py:783
+#: forms.py:809
 msgid "Delete user code lists"
 msgstr "Effacer les code lists utilisateur"
 
-#: forms.py:785
+#: forms.py:811
 msgid "Delete user code lists."
 msgstr "Effacer les code lists utilisateur."
 
-#: forms.py:789
+#: forms.py:815
 msgid "Delete all user scripts"
 msgstr "Effacer tous les scripts utilisateurs"
 
-#: forms.py:791
+#: forms.py:817
 msgid "Delete all scripts in usersys (grammars, mappings etc) except charsets."
 msgstr ""
 "Effacer tous les scripts dans usersys (grammars, mappings etc) excepté les "
 "charsets."
 
-#: forms.py:795
+#: forms.py:821
 msgid "Delete botssys/infiles"
 msgstr "Effacer botssys/infiles"
 
-#: forms.py:797
+#: forms.py:823
 msgid "Delete files in botssys/infile."
 msgstr "Effacer les fichiers dans botssys/infile."
 
-#: forms.py:801
+#: forms.py:827
 msgid "Delete configuration"
 msgstr "Effacer la configuration"
 
-#: forms.py:803
+#: forms.py:829
 msgid "Delete routes, channels, translations, partners etc."
 msgstr "Effacer routes, canaux, traductions, partenaires, etc."
 
-#: forms.py:807
+#: forms.py:833
 msgid "Delete persist"
 msgstr "Effacer persist"
 
-#: forms.py:809
+#: forms.py:835
 msgid "Delete the persist information."
 msgstr "Effacer l'information de persist."
 
@@ -2240,7 +2290,7 @@ msgstr ""
 msgid "Duplicate, job already in queue, not added."
 msgstr ""
 
-#: job2queue.py:111
+#: job2queue.py:112
 msgid "Error: priority should be numeric (1=highest, 9=lowest)."
 msgstr ""
 
@@ -2589,7 +2639,7 @@ msgstr "Ouvert"
 msgid "Stuck"
 msgstr "Bloqué"
 
-#: models.py:58 templates/bots/process.html:22 views.py:659
+#: models.py:58 templates/bots/process.html:22 views.py:663
 msgid "Process"
 msgstr "Traitements"
 
@@ -2873,86 +2923,86 @@ msgstr "Passe plat"
 msgid "Parse & Pass-through"
 msgstr "Annalyse & passe plat"
 
-#: models.py:315
+#: models.py:326
 msgid "Enter valid e-mail address(es) separated by commas."
 msgstr "Entrer une adesse email valide, séparer par des commas."
 
-#: models.py:364
+#: models.py:375
 msgid "One or more e-mail address(es),separated by \",\"."
 msgstr "Une ou plusieurs adresse emails séparer par  \",\"."
 
-#: models.py:381
+#: models.py:392
 msgid ""
 "Use to exclude. Bots first checks positive rules, than negative rules. Eg "
 "include certain channel, exclude partner XXX."
 msgstr ""
 
-#: models.py:400 models.py:1062
+#: models.py:411 models.py:1040
 msgid "route"
 msgstr ""
 
-#: models.py:402 models.py:642 models.py:734
+#: models.py:413 models.py:653 models.py:758
 #: templates/bots/link/change_channel.html:2
 msgid "channel"
 msgstr "canal"
 
-#: models.py:408
+#: models.py:419
 msgid "Eg \"850004010\" (x12) or \"ORDERSD96AUN\" (edifact)."
 msgstr ""
 
-#: models.py:418
+#: models.py:429
 msgid "confirm rule"
 msgstr "règle de confirmation"
 
-#: models.py:419
+#: models.py:430
 msgid "confirm rules"
 msgstr "règles de confirmation"
 
-#: models.py:433 models.py:447
+#: models.py:444 models.py:458
 msgid "Type of user code"
 msgstr "Type de code utilisateur"
 
-#: models.py:434 models.py:571 models.py:691 models.py:789 models.py:983
+#: models.py:445 models.py:582 models.py:715 models.py:813 models.py:1007
 msgid "Description"
 msgstr ""
 
-#: models.py:441
+#: models.py:452
 msgid "user code type"
 msgstr "code type utilisateur"
 
-#: models.py:465
+#: models.py:476
 msgid "user code"
 msgstr "code utilisateur"
 
-#: models.py:479
+#: models.py:490
 msgid "username"
 msgstr "utilisateur"
 
-#: models.py:480
+#: models.py:491
 msgid "password"
 msgstr "mot de passe"
 
-#: models.py:483
+#: models.py:494
 msgid "No check from-address"
 msgstr "Pas de control émetteur"
 
-#: models.py:484
+#: models.py:495
 msgid "Do not check if incoming \"from\" email addresses is known."
 msgstr "Ne pas vérifier si l'émetteur de l'email est connue."
 
-#: models.py:488
+#: models.py:499
 msgid "No check to-address"
 msgstr "Pas de contrôle du destinataire"
 
-#: models.py:489
+#: models.py:500
 msgid "Do not check if incoming \"to\" email addresses is known."
 msgstr "Ne pas vérifier si le destinataire de l'email est connue."
 
-#: models.py:493
+#: models.py:504
 msgid "remove"
 msgstr "supprimer"
 
-#: models.py:495
+#: models.py:506
 msgid ""
 "Delete incoming edi files after reading.<br>Use in production else files are "
 "read again and again."
@@ -2960,188 +3010,188 @@ msgstr ""
 "Effacer les fichiers entrants après lecture.<br>A utiliser en production, "
 "sinon les fichiers seront traités encore et encore."
 
-#: models.py:500
+#: models.py:511
 msgid "path"
 msgstr "chemin"
 
-#: models.py:505
+#: models.py:516
 msgid "filename"
 msgstr "fichier"
 
-#: models.py:506
+#: models.py:517
 msgid "Incoming: use wild-cards eg: \"*.edi\"."
 msgstr ""
 
-#: models.py:506
+#: models.py:517
 msgid "Outgoing: many options, see"
 msgstr ""
 
-#: models.py:508
+#: models.py:519
 msgid ""
 "Advised: use \"*\" in filename (is replaced by unique counter per channel)."
 msgstr ""
 
-#: models.py:514
+#: models.py:525
 msgid "Lock-file"
 msgstr "Fichier-verrou"
 
-#: models.py:516
+#: models.py:527
 msgid ""
 "Directory locking: if lock-file exists in directory, directory is locked for "
 "reading/writing."
 msgstr ""
 
-#: models.py:521
+#: models.py:532
 msgid "System locks"
 msgstr "Verrou systême"
 
-#: models.py:522
+#: models.py:533
 msgid "Use system file locks for reading or writing edi files (windows, *nix)."
 msgstr ""
 "Utiliser le verrou de fichier systême pour lire et écrire les fichiers "
 "(windows, *nix)."
 
-#: models.py:526 templates/bots/selectform.html:18
+#: models.py:537 templates/bots/selectform.html:18
 msgid "Parameters"
 msgstr "Paramètres"
 
-#: models.py:527
+#: models.py:538
 msgid "For use in user communication scripting."
 msgstr "Pour utiliser un script de communication."
 
-#: models.py:532
+#: models.py:543
 msgid "ftp account"
 msgstr "compte ftp"
 
-#: models.py:533
+#: models.py:544
 msgid "FTP accounting information; note that few systems implement this."
 msgstr ""
 
-#: models.py:537
+#: models.py:548
 msgid "ftp active mode"
 msgstr "ftp actif"
 
-#: models.py:538
+#: models.py:549
 msgid "Passive mode is used unless this is ticked."
 msgstr "Desactive le mode passif."
 
-#: models.py:542
+#: models.py:553
 msgid "ftp binary transfer mode"
 msgstr "Transfert ftp binaire"
 
-#: models.py:543
+#: models.py:554
 msgid "File transfers are ASCII unless this is ticked."
 msgstr ""
 
-#: models.py:546
+#: models.py:557
 msgid "mime encoding"
 msgstr ""
 
-#: models.py:552
+#: models.py:563
 msgid "as body or attachment"
 msgstr "disposition"
 
-#: models.py:557
+#: models.py:568
 msgid "Tmp-part file name"
 msgstr "Nom du fichier temporaire"
 
-#: models.py:559
+#: models.py:570
 msgid ""
 "Write file than rename. Bots renames to filename without this tmp-part."
 "<br>Eg first write \"myfile.edi.tmp\", tmp-part is \".tmp\", rename to "
 "\"myfile.edi\"."
 msgstr ""
 
-#: models.py:566
+#: models.py:577
 msgid "Archive path"
 msgstr "Répertoire d'archivage"
 
-#: models.py:567
+#: models.py:578
 msgid "Write edi files to an archive."
 msgstr "Ecrire les fichiers edi dans une archive"
 
-#: models.py:567
+#: models.py:578
 msgid "See"
 msgstr "Voir"
 
-#: models.py:576
+#: models.py:587
 msgid "Max failures"
 msgstr "Max échecs"
 
-#: models.py:578
+#: models.py:589
 msgid ""
 "Max number of connection failures of incommunication before this is reported "
 "as a processerror (default: direct report)."
 msgstr ""
 
-#: models.py:585
+#: models.py:596
 msgid "Max seconds"
 msgstr "Max secondes"
 
-#: models.py:587
+#: models.py:598
 msgid ""
 "Max seconds for in-communication channel to run. Purpose: limit incoming edi "
 "files; for large volumes it is better read more often than all files in one "
 "time."
 msgstr ""
 
-#: models.py:594
+#: models.py:605
 msgid "Max days archive"
 msgstr "Maximum de jours archiver"
 
-#: models.py:596
+#: models.py:607
 msgid ""
 "Max number of days files are kept in archive.<br>Overrules global setting in "
 "bots.ini."
 msgstr ""
 
-#: models.py:603
+#: models.py:614
 msgid "Private key file"
 msgstr "Clef privée"
 
-#: models.py:604
+#: models.py:615
 msgid "Path to file that contains PEM formatted private key."
 msgstr "Répertoire des clefs privées aux format PEM "
 
-#: models.py:610
+#: models.py:621
 msgid "Certificate chain file"
 msgstr "Certificat maitre"
 
-#: models.py:611
+#: models.py:622
 msgid "Path to file that contains PEM formatted certificate chain."
 msgstr "Répertoire des clefs maitre aux format PEM "
 
-#: models.py:616
+#: models.py:627
 msgid "Acceptance test path"
 msgstr "Répertoire du test d'acceptance"
 
-#: models.py:617
+#: models.py:628
 msgid "Path used during acceptance tests, see"
 msgstr ""
 
-#: models.py:623
+#: models.py:634
 msgid "Debug level"
 msgstr ""
 
-#: models.py:624
+#: models.py:635
 msgid ""
-"Channel communication debug level: ftp(0,1,2), smtp(0,1), pop3(0,1,2), "
-"imap4(0,1,2,3,4,5), http(0,1)"
+"Channel communication debug level: ftp (0 > 2), smtp (0, 1), pop3 (0 > 2), "
+"imap4 (0 > 5), http (0 > 5)"
 msgstr ""
 
-#: models.py:637
+#: models.py:648
 msgid "User script"
 msgstr "Script utilisateur"
 
-#: models.py:643
+#: models.py:654
 msgid "channels"
 msgstr "canaux"
 
-#: models.py:651
+#: models.py:675
 msgid "partner identification"
 msgstr "Identifiant partenaire"
 
-#: models.py:657
+#: models.py:681
 msgid ""
 "Indicate if normal partner or a partner group. Partners can be assigned to "
 "partner groups."
@@ -3149,235 +3199,235 @@ msgstr ""
 "Indique s'il s'agit d'un partenaire normal ou d'un groupe de parntenaire. Un "
 "partenaire peut appartenir à un groupe de partenaire."
 
-#: models.py:665
+#: models.py:689
 msgid "Multiple CC-addresses supported (comma-separated)."
 msgstr ""
 "Plusieurs adresses supporté sépararé par virgule (xxx@yyy.zz,abc@def.ghi)"
 
-#: models.py:693
+#: models.py:717
 msgid "attr1"
 msgstr ""
 
-#: models.py:695
+#: models.py:719
 msgid "attr2"
 msgstr ""
 
-#: models.py:696
+#: models.py:720
 msgid "attr3"
 msgstr ""
 
-#: models.py:697
+#: models.py:721
 msgid "attr4"
 msgstr ""
 
-#: models.py:698
+#: models.py:722
 msgid "attr5"
 msgstr ""
 
-#: models.py:703 models.py:733 templates/bots/link/add_partner.html:2
+#: models.py:727 models.py:757 templates/bots/link/add_partner.html:2
 #: templates/bots/link/change_partner.html:2
 msgid "partner"
 msgstr "partenaire"
 
-#: models.py:704
+#: models.py:728
 msgid "partners"
 msgstr "partenaires"
 
-#: models.py:722
+#: models.py:746
 msgid "partnergroup"
 msgstr "groupe de partenaires"
 
-#: models.py:723
+#: models.py:747
 msgid "partnergroups"
 msgstr "groupes de partenaires"
 
-#: models.py:744 models.py:745
+#: models.py:768 models.py:769
 msgid "email address per channel"
 msgstr "adresse email par canal"
 
-#: models.py:754
+#: models.py:778
 msgid "Editype to translate from."
 msgstr "Type du fichier entrant (Editype)"
 
-#: models.py:756
+#: models.py:780
 msgid "Messagetype to translate from."
 msgstr "Type du message entrant (Messagetype)"
 
-#: models.py:761 models.py:924
+#: models.py:785 models.py:948
 msgid "Alternative translation"
 msgstr "Traduction alternative"
 
-#: models.py:762
+#: models.py:786
 msgid "Do translation only for this alternative translation."
 msgstr "Traduction uniquement pour la traduction alternative."
 
-#: models.py:770
+#: models.py:794
 msgid "Do translation only for this frompartner."
 msgstr "Traduction uniquement pour DuPartner."
 
-#: models.py:778
+#: models.py:802
 msgid "Do translation only for this topartner."
 msgstr "Traduction uniquement pour VersPartner."
 
-#: models.py:782 models.py:806 templates/bots/incoming.html:48
+#: models.py:806 models.py:830 templates/bots/incoming.html:48
 #: templates/bots/ta_info.html:19
 msgid "Mapping Script"
 msgstr "Script de traduction"
 
-#: models.py:783
+#: models.py:807
 msgid "Mappingscript to use in translation."
 msgstr "Script à utiliser pour la traduction."
 
-#: models.py:786
+#: models.py:810
 msgid "Editype to translate to."
 msgstr "Editype à traduire vers."
 
-#: models.py:788
+#: models.py:812
 msgid "Messagetype to translate to."
 msgstr "Messages à traduire vers "
 
-#: models.py:844
+#: models.py:868
 msgid "translation rule"
 msgstr "règle de traduction"
 
-#: models.py:845
+#: models.py:869
 msgid "translation rules"
 msgstr "règles de traduction"
 
-#: models.py:863
+#: models.py:887
 msgid ""
 "Identification of route; a composite route consists of multiple parts having "
 "the same \"idroute\"."
 msgstr ""
 
-#: models.py:869
+#: models.py:893
 msgid "Sequence"
 msgstr "Séquence"
 
-#: models.py:871
+#: models.py:895
 msgid ""
 "For routes consisting of multiple parts, this indicates the order these "
 "parts are run."
 msgstr ""
 
-#: models.py:874
+#: models.py:898
 msgid "Bots-engine only uses active routes."
 msgstr "Bots-engine utilise seulement les routes actives."
 
-#: models.py:883
+#: models.py:907
 msgid "Receive edi files via this communication channel."
-msgstr "Recevoire les fichiers edi par ce canal."
+msgstr "Recevoir les fichiers edi par ce canal."
 
-#: models.py:889
+#: models.py:913
 msgid "Editype of the incoming edi files."
 msgstr "edi-type du fichier entrant"
 
-#: models.py:895
+#: models.py:919
 msgid ""
 "Messagetype of incoming edi files. For edifact: messagetype=edifact; for "
 "x12: messagetype=x12."
 msgstr ""
 
-#: models.py:907
+#: models.py:931
 msgid "Send edi files via this communication channel."
 msgstr "Envoyer les fichiers edi par ce canal."
 
-#: models.py:913
+#: models.py:937
 msgid "Filter edi files of this editype for outgoing channel."
 msgstr "Filtrer les fichiers edi de cet editype pour les canaux sortants."
 
-#: models.py:918
+#: models.py:942
 msgid "Filter edi files of this messagetype for outgoing channel."
 msgstr "Filtrer les fichiers edi de ce messagetype pour les canaux sortants."
 
-#: models.py:926
+#: models.py:950
 msgid ""
 "Only use if there is more than one \"translation\" for the same editype and "
 "messagetype."
 msgstr ""
 
-#: models.py:936
+#: models.py:960
 msgid "The frompartner of the incoming edi files."
 msgstr "DuPartenaire des fichiers edi entrants"
 
-#: models.py:945
+#: models.py:969
 msgid "The topartner of the incoming edi files."
 msgstr "VersPartenaire des fichiers edi entrants"
 
-#: models.py:953 models.py:961
+#: models.py:977 models.py:985
 msgid "Filter edi files of this partner/partnergroup for outgoing channel"
 msgstr ""
 "Filtrer les fichiers edi avec ce partenaire/group pour les canaux sortants."
 
-#: models.py:966
+#: models.py:990
 msgid "Filter edi files with this test-indicator for outgoing channel."
 msgstr ""
 "Filtrer les fichiers edi avec cet indicateur de test pour les canaux "
 "sortants."
 
-#: models.py:971
+#: models.py:995
 msgid "translate"
 msgstr "Traduire"
 
-#: models.py:972
+#: models.py:996
 msgid "Indicates what to do with incoming files for this route(part)."
 msgstr "Indiquer quoi faire avec les fichiers entrant par cette route(part)"
 
-#: models.py:977 templates/bots/nav/config.html:27
+#: models.py:1001 templates/bots/nav/config.html:27
 msgid "Not in default run"
 msgstr "Pas dans le démarrage par défaut."
 
-#: models.py:979
+#: models.py:1003
 msgid ""
 "Do not use this route in a normal run. Advanced, related to scheduling "
 "specific routes or not."
 msgstr "Ne pas inclure dans les démarrages par défaut."
 
-#: models.py:989
+#: models.py:1013
 msgid "Defer"
 msgstr "Différer"
 
-#: models.py:991
+#: models.py:1015
 msgid ""
 "Set ready for communication, defer actual communication. Communication is "
 "done later in another route(-part)."
 msgstr ""
 
-#: models.py:999
+#: models.py:1023
 msgid "Incoming zip-file handling"
 msgstr "Dezipper"
 
-#: models.py:1000
+#: models.py:1024
 msgid "Unzip received files."
 msgstr "Dezipper les fichiers entrants"
 
-#: models.py:1006
+#: models.py:1030
 msgid "Outgoing zip-file handling"
 msgstr "Zipper les fichiers sortants"
 
-#: models.py:1007
+#: models.py:1031
 msgid "Send files as zip-files."
 msgstr "Envoyer les fichiers zipper"
 
-#: models.py:1012
-msgid ""
-"Monitor fromchannel (file) with bots-dirmonitor to trigger this route. Note "
-"that bots-dirmonitor need to be restarted !"
+#: models.py:1035
+msgid "Monitor fromchannel (file) with bots-dirmonitor to trigger this route."
 msgstr ""
+"Scruter le répertoire du canal entrant (fichier) avec bots-dirmonitor pour "
+"déclencher cette route."
 
-#: models.py:1058 templates/bots/nav/config.html:22
+#: models.py:1102 templates/bots/nav/config.html:22
 msgid "Default run"
 msgstr "Démarrage par défaut"
 
-#: models.py:1289
+#: models.py:1324
 msgid "Counter domain"
 msgstr "Compteur du domaine"
 
-#: models.py:1290
+#: models.py:1325
 msgid "Last used number"
 msgstr "Dernier numéro utilisé"
 
-#: models.py:1294
+#: models.py:1329
 msgid "counter"
 msgstr "compteur"
 
@@ -3961,6 +4011,7 @@ msgid "Exclude"
 msgstr ""
 
 #: templates/bots/botstable/dropdown/filter.html:1
+#: templates/bots/incoming.html:85
 msgid "Filter"
 msgstr ""
 
@@ -3988,6 +4039,17 @@ msgstr "Voir Traducteur"
 #: templates/bots/botstable/submit.html:2 templates/bots/paginator.html:33
 msgid "Submit"
 msgstr "Envoyer"
+
+#: templates/bots/botstable/td/confirmed.html:3 templates/bots/confirm.html:12
+#: templates/bots/link/confirmation.html:2 templates/bots/nav/allruns.html:15
+msgid "Manual confirm"
+msgstr "Confimation manuel"
+
+#: templates/bots/botstable/td/confirmed.html:6
+#: templates/bots/link/confirmation.html:2 templates/bots/nav/allruns.html:17
+#: views.py:953
+msgid "Pending ..."
+msgstr "En attente ..."
 
 #: templates/bots/botstable/td/frompartner.html:2 templates/bots/detail.html:63
 #: templates/bots/ta_info.html:11
@@ -4056,18 +4118,18 @@ msgstr "Entrées"
 msgid "Outgoing (same selection)"
 msgstr "Sorties"
 
-#: templates/bots/confirm.html:25 templates/bots/document.html:19
+#: templates/bots/confirm.html:11
+msgid "Pending (same selection)"
+msgstr "En attente"
+
+#: templates/bots/confirm.html:27 templates/bots/document.html:21
 #: templates/bots/incoming.html:32 templates/bots/outgoing.html:34
 #: templates/bots/process.html:24 templates/bots/reports.html:13
 #: templates/bots/ta_info.html:4
 msgid "Date/time"
 msgstr "Date/heure"
 
-#: templates/bots/confirm.html:29 templates/bots/document.html:30
-msgid "ConfirmFile"
-msgstr "Fichier de confirmation"
-
-#: templates/bots/confirm.html:64 templates/bots/document.html:57
+#: templates/bots/confirm.html:66 templates/bots/document.html:59
 #: templates/bots/process.html:47
 msgid "View details"
 msgstr "Voir détails"
@@ -4109,32 +4171,28 @@ msgstr "DuPartenaire"
 msgid "ToPartner"
 msgstr "VersPartenaire"
 
-#: templates/bots/detail.html:39 templates/bots/document.html:33
+#: templates/bots/detail.html:39 templates/bots/document.html:35
 #: templates/bots/incoming.html:42 templates/bots/reports.html:17
 msgid "Size"
 msgstr "Taille"
 
 #: templates/bots/detail.html:40 templates/bots/outgoing.html:47
-#: templates/bots/ta_info.html:26
+#: templates/bots/ta_info.html:33
 msgid "Charset"
 msgstr ""
 
 #: templates/bots/detail.html:41 templates/bots/outgoing.html:48
-#: templates/bots/ta_info.html:28
+#: templates/bots/ta_info.html:35
 msgid "Contenttype"
 msgstr ""
 
-#: templates/bots/detail.html:42 templates/bots/ta_info.html:30
+#: templates/bots/detail.html:42 templates/bots/ta_info.html:37
 msgid "Alt"
 msgstr ""
 
 #: templates/bots/detail.html:43
 msgid "Mapping"
 msgstr "Traducteur"
-
-#: templates/bots/document.html:79 templates/bots/link/confirmation.html:3
-msgid "Manual confirm"
-msgstr "Confimation manuel"
 
 #: templates/bots/filer.html:25
 msgid "Previous"
@@ -4187,7 +4245,11 @@ msgstr "Voir rapport"
 msgid "View log"
 msgstr "Voir log"
 
-#: templates/bots/incoming.html:86
+#: templates/bots/incoming.html:85 templates/bots/reports.html:39
+msgid "report"
+msgstr "rapport"
+
+#: templates/bots/incoming.html:87
 msgid "incoming"
 msgstr "réception"
 
@@ -4209,7 +4271,7 @@ msgstr "Voir"
 msgid "confirmation"
 msgstr ""
 
-#: templates/bots/link/detail.html:2 views.py:800
+#: templates/bots/link/detail.html:2 views.py:804
 msgid "Details"
 msgstr "Détails"
 
@@ -4298,16 +4360,15 @@ msgstr "Rapport en erreurs"
 msgid "Select report"
 msgstr "Rechercher rapport"
 
-#: templates/bots/nav/allruns.html:11 templates/bots/nav/allruns.html:12
-#: templates/bots/nav/allruns.html:13 views.py:815
+#: templates/bots/nav/allruns.html:11 views.py:819
 msgid "Confirmations"
 msgstr ""
 
-#: templates/bots/nav/allruns.html:16
+#: templates/bots/nav/allruns.html:20
 msgid "Process Errors"
 msgstr "Process en erreurs"
 
-#: templates/bots/nav/allruns.html:17
+#: templates/bots/nav/allruns.html:21
 msgid "Last process errors"
 msgstr "Derniers process en erreurs"
 
@@ -4407,7 +4468,7 @@ msgstr "Renvoyer communications en erreurs"
 msgid "Run cleanup"
 msgstr "Démarrer le nettoyage"
 
-#: templates/bots/nav/shortcuts.html:1 templates/bots/nav/shortcuts.html:10
+#: templates/bots/nav/shortcuts.html:1 templates/bots/nav/shortcuts.html:9
 msgid "Manage shortcuts"
 msgstr "Organiser les raccourcis"
 
@@ -4419,7 +4480,7 @@ msgstr "Ajouter un raccourci vers cette page"
 msgid "Add custom shortcut"
 msgstr "Ajouter un raccourci"
 
-#: templates/bots/nav/shortcuts.html:13
+#: templates/bots/nav/shortcuts.html:12
 msgid "Create shortcuts menu"
 msgstr ""
 
@@ -4580,10 +4641,6 @@ msgstr "Voir les entrées"
 msgid "View out-communication"
 msgstr "Voir les communication sortantes"
 
-#: templates/bots/reports.html:39
-msgid "report"
-msgstr "rapport"
-
 #: templates/bots/reports.html:45
 msgid "View outgoing"
 msgstr "Voir les sorties"
@@ -4620,7 +4677,7 @@ msgstr "Voir les communication sortantes en erreurs"
 msgid "Permanent link"
 msgstr ""
 
-#: templates/bots/selectform.html:26 templates/bots/selection.html:4
+#: templates/bots/selectform.html:26 templates/bots/selection.html:5
 msgid "Show selection"
 msgstr "Afficher la selection"
 
@@ -4639,6 +4696,10 @@ msgstr "Enregistrer la selection"
 #: templates/bots/selection.html:3
 msgid "Save"
 msgstr "Enregister"
+
+#: templates/bots/selection.html:4 templates/bots/selector.html:1
+msgid "Clear all filters"
+msgstr "Effacer tous les filtres"
 
 #: templates/bots/selector.html:1
 msgid "Change selection"
@@ -4660,27 +4721,27 @@ msgstr "DuCanal"
 msgid "ToChannel"
 msgstr "VersCanal"
 
-#: templates/bots/ta_info.html:24
+#: templates/bots/ta_info.html:31
 msgid "Nrmessages"
 msgstr "Nbr messages"
 
-#: templates/bots/ta_info.html:25
+#: templates/bots/ta_info.html:32
 msgid "Filesize"
 msgstr "Taille"
 
-#: templates/bots/ta_info.html:29
+#: templates/bots/ta_info.html:36
 msgid "Botskey"
 msgstr ""
 
-#: templates/bots/ta_info.html:31
+#: templates/bots/ta_info.html:38
 msgid "Merge"
 msgstr ""
 
-#: templates/bots/ta_info.html:32
+#: templates/bots/ta_info.html:39
 msgid "Envelope"
 msgstr "Enveloppe"
 
-#: templates/bots/ta_info.html:33
+#: templates/bots/ta_info.html:40
 msgid "Envelope data"
 msgstr "Enveloppe data"
 
@@ -4834,150 +4895,154 @@ msgstr "Opération non authorisée"
 msgid "Documents"
 msgstr ""
 
-#: views.py:931
+#: views.py:935
 #, python-format
 msgid "Manual confirmed: %s"
 msgstr "Confirmation manuel: %s"
 
-#: views.py:934
+#: views.py:938
 #, python-format
 msgid "Manual confirm not possible: %s"
 msgstr "Confirmation manuel impossible: %s"
 
-#: views.py:965 views.py:1092 views.py:1132 views.py:1184
+#: views.py:949
+msgid "Manual"
+msgstr "Manuel"
+
+#: views.py:975 views.py:1102 views.py:1142 views.py:1194
 msgid "No such file."
 msgstr "Pas de fichier."
 
-#: views.py:1068
+#: views.py:1078
 msgid "No file available for display."
 msgstr "Pas de fichier à afficher."
 
-#: views.py:1113
+#: views.py:1123
 #, python-format
 msgid "File too big exceed %(max_size)s: %(src)s"
 msgstr ""
 
-#: views.py:1128
+#: views.py:1138
 #, python-format
 msgid "File not found: %s"
 msgstr "Fichier non trouvé: %s"
 
-#: views.py:1178
+#: views.py:1188
 msgid "Empty log file."
 msgstr "Fichier de log vide."
 
-#: views.py:1180
+#: views.py:1190
 #, python-format
 msgid "Error occured when reading log %(log)s: %(exc)s"
 msgstr "Erreur pendant la lecture du fichier log %(log)s: %(exc)s"
 
-#: views.py:1224
+#: views.py:1234
 msgid "Overwritten existing files."
 msgstr "Ecrasement des fichiers existants."
 
-#: views.py:1226
+#: views.py:1236
 #, python-format
 msgid "Error occured while reading plugin \"%(name)s\": %(exc)s"
 msgstr "Erreur pendant la lecture du plugin: \"%(name)s\": %(exc)s"
 
-#: views.py:1233
+#: views.py:1243
 #, python-format
 msgid "Plugin \"%s\" is read successful."
 msgstr "Plugin \"%s\" lue."
 
-#: views.py:1240
+#: views.py:1250
 msgid "No plugin read."
 msgstr "Aucun plugin lu."
 
-#: views.py:1258
+#: views.py:1268
 #, python-format
 msgid "Error occured while reading configuration index file: \"%s\"."
 msgstr "Erreur pendant la lecture de l'index de configuration: \"%s\"."
 
-#: views.py:1262
+#: views.py:1272
 msgid "Configuration index file is read successful."
 msgstr "Configuration index correctement importé."
 
-#: views.py:1274
+#: views.py:1284
 #, python-format
 msgid "Start writing configuration index file \"%(file)s\"."
 msgstr "Début de création du fichier de configuration  \"%(file)s\"."
 
-#: views.py:1284
+#: views.py:1294
 #, python-format
 msgid "Error writing configuration index file: \"%s\"."
 msgstr "Fin d'écriture du fichier \"%s\"."
 
-#: views.py:1288
+#: views.py:1298
 #, python-format
 msgid "Configuration index file \"%s\" is written successful."
 msgstr "Backup-plugin \"%s\" écrit."
 
-#: views.py:1307
+#: views.py:1317
 #, python-format
 msgid "Start writing backup plugin \"%(file)s\"."
 msgstr "Début d'écriture du plugin de sauvegarde \"%(file)s\"."
 
-#: views.py:1323
+#: views.py:1333
 #, python-format
 msgid "Error writing backup plugin: \"%s\"."
 msgstr "Erreur lors de l'écrire du plugin de sauvegarde: \"%s\"."
 
-#: views.py:1327
+#: views.py:1337
 #, python-format
 msgid "Backup plugin \"%s\" is written successful."
 msgstr "Backup-plugin \"%s\" écrit."
 
-#: views.py:1383
+#: views.py:1393
 msgid "Start deleting in configuration."
 msgstr "Début de l'éffacement de configuration"
 
-#: views.py:1392 views.py:1393
+#: views.py:1402 views.py:1403
 msgid "Transactions are deleted."
 msgstr "Transactions supprimées."
 
-#: views.py:1403
+#: views.py:1413
 msgid "Data files are deleted."
 msgstr "Fichiers de données supprimés."
 
-#: views.py:1448
+#: views.py:1458
 msgid "Transactions from acceptance-testing deleted."
 msgstr "Transactions des tests d'acceptances supprimées."
 
-#: views.py:1458
+#: views.py:1468
 msgid "Database configuration is deleted."
 msgstr "Configuration dans la base de données est supprimée."
 
-#: views.py:1468
+#: views.py:1478
 msgid "User code lists are deleted."
 msgstr "Code lists utilisateur supprimés."
 
-#: views.py:1475
+#: views.py:1485
 msgid "Persist data is deleted."
 msgstr "Donnée Persistante supprimée."
 
-#: views.py:1483
+#: views.py:1493
 msgid "Files in botssys/infile are deleted."
 msgstr "Fichiers dans botssys/infile supprimés."
 
-#: views.py:1491
+#: views.py:1501
 msgid "Files in botssys/outfile are deleted."
 msgstr "Fichiers contenus dans botssys/outfile supprimés."
 
-#: views.py:1504
+#: views.py:1514
 msgid "User scripts are deleted (in usersys)."
 msgstr "Scripts utilisateurs supprimés (dans usersys)."
 
-#: views.py:1507
+#: views.py:1517
 msgid "Finished deleting in configuration."
 msgstr "Suppression de configuration terminé."
 
-#: views.py:1548
+#: views.py:1558
 #, python-format
 msgid "Run bots-engine with parameters: \"%(parameters)s\""
 msgstr "Bots-engine démarrré avec les paramètres: \"%(parameters)s\""
 
-#: views.py:1557
+#: views.py:1567
 msgid ""
 "Trying to run \"bots-engine\", but another instance of \"bots-engine\" is "
 "running. Please try again later."
@@ -4985,16 +5050,16 @@ msgstr ""
 "Essai de démmarage de \"bots-engine\", mais une autre instance de \"bots-"
 "engine\" est en cours ... Veuillez essayer plus tard."
 
-#: views.py:1572
+#: views.py:1582
 #, python-format
 msgid "Errors while trying to run bots-engine: \"%s\"."
 msgstr "Erreurs pendant le démarrage de bots-engine: \"%s\"."
 
-#: views.py:1576
+#: views.py:1586
 msgid "Bots-engine is started."
 msgstr "Bots-engine démarré."
 
-#: views.py:1590
+#: views.py:1600
 msgid ""
 "Trying to send test mail, but in bots.ini, section [settings], "
 "\"sendreportiferror\" is not \"True\"."
@@ -5002,19 +5067,19 @@ msgstr ""
 "Essaie d'envoie d'un email de test, mais la configuration [settings], "
 "\"sendreportiferror\" n'est pas \"True\"."
 
-#: views.py:1598
+#: views.py:1608
 msgid "testsubject"
 msgstr "sujet du test"
 
-#: views.py:1598
+#: views.py:1608
 msgid "test content of report"
 msgstr "test rapport"
 
-#: views.py:1601
+#: views.py:1611
 msgid "Sending test mail failed."
 msgstr "Echec de l'émission email de test."
 
-#: views.py:1602
+#: views.py:1612
 #, python-format
 msgid ""
 "Sending test mail failed, error:\n"
@@ -5023,7 +5088,7 @@ msgstr ""
 "Envoie de l'email de test a échoué:\n"
 "%(txt)s"
 
-#: views.py:1605
+#: views.py:1615
 msgid "Sending test mail succeeded."
 msgstr "Envoie de l'email de test réussi."
 
@@ -5044,6 +5109,9 @@ msgstr "protocole http (sans ssl)."
 #, python-format
 msgid "Serving at port: \"%(port)s\"."
 msgstr "Démarré sur le port: \"%(port)s\"."
+
+#~ msgid "Nothing to watch!"
+#~ msgstr "Rien à scruter!"
 
 #~ msgid ""
 #~ "*****Javascript is not enabled. Bots works better with javascript*****"
