@@ -2,6 +2,13 @@ CHANGELOG
 =========
 
 
+3.7.8 (2022-03-23)
+------------------
+- Update locale/fr
+- botstable/td/confirmed.html: Update for manual confirm
+- bots/link/confirmation.html: Fix pending displayed for not confirmasked docs
+- models.routes.dirmonitor: Update help_text
+
 3.7.7 (2022-03-22)
 ------------------
 - bots/select*.html: Add clear all filters button
