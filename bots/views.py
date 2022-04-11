@@ -637,7 +637,7 @@ def document(request):
         viewlib.handlepagination(request.POST, formin)
         cleaned_data = formin.cleaned_data
 
-    if cleaned_data['allstatus']:
+    if cleaned_data.get('allstatus'):
         # All ta in query except PROCESS
         query = models.ta.objects.exclude(status=PROCESS)
     else:
