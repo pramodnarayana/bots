@@ -27,7 +27,7 @@ if sys.version_info[0] > 2:
 def logging_exit():
     """Shutown logging and move log file if requested"""
     logging.shutdown()
-    if botsglobal.ini.get('settings', 'log_file_number', None) == 'idta' \
+    if botsglobal.ini.get('settings', 'log_when', None) == 'report' \
             and getattr(botsglobal.currentrun, 'minta4query', None):
         # Not for classic logging, dailly or rotating
         # Rename engine.log with "botsglobal.currentrun.minta4query
@@ -119,7 +119,7 @@ def start():
     # **************initialise logging******************************
     botsglobal.logger = botsinit.initenginelogging(__name__)
     atexit.register(logging_exit)
-    if botsglobal.ini.get('settings', 'log_file_number', None) != 'daily':
+    if botsglobal.ini.get('settings', 'log_when', None) != 'daily':
         bots_infos = os.linesep + '---------- [Bots Environment] ----------' + os.linesep
         bots_infos += os.linesep.join(
             ['    %-22s: %s' % (key, value) for key, value in botslib.botsinfo()\

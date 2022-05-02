@@ -102,7 +102,7 @@ def start():
     # **************initialise logging******************************
     botsglobal.logger = botsinit.initenginelogging(__name__)
     atexit.register(logging_exit)
-    if botsglobal.ini.get('settings', 'log_file_number', None) != 'daily':
+    if botsglobal.ini.get('settings', 'log_when', None) != 'daily':
         bots_infos = os.linesep + '---------- [Bots Environment] ----------' + os.linesep
         bots_infos += os.linesep.join(
             ['    %-22s: %s' % (key, value) for key, value in botslib.botsinfo()\

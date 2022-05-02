@@ -171,6 +171,7 @@ def generalinit(configdir=None):
     botsglobal.ini.set('directories', 'users', botslib.join(botssys, '.users'))
     # dirmonitor trigger
     botsglobal.ini.set('dirmonitor', 'trigger', botslib.join(botssys, '.dirmonitor.trigger'))
+    botsglobal.ini['settings'].setdefault('log_when', 'report')
     ############################################################################
     # other inits ##############################################################
     # values in bots.ini are also used in setting up cherrypy
@@ -315,25 +316,21 @@ def initenginelogging(logname):
     proc_name = logname.replace('%s.' % __package__, '')
     logdir = os.path.join(botsglobal.ini.get('directories', 'logging'), proc_name)
     botslib.dirshouldbethere(logdir)
-    log_file_number = botsglobal.ini.get('settings', 'log_file_number', None)
-    if log_file_number == 'daily':
+    log_when = botsglobal.ini.get('settings', 'log_when', None)
+    if log_when == 'daily':
         handler = logging.handlers.TimedRotatingFileHandler(
             os.path.join(logdir, proc_name + '.log'),
             when='midnight',
-            backupCount=10,
-        )
-    elif log_file_number == 'idta':
-        handler = logging.handlers.RotatingFileHandler(
-            os.path.join(logdir, proc_name + '.log'),
-            backupCount=10,
+            backupCount=botsglobal.ini.getint('settings', 'log_file_number', 30),
         )
     else:
         handler = logging.handlers.RotatingFileHandler(
             os.path.join(logdir, proc_name + '.log'),
-            backupCount=log_file_number,
+            backupCount=botsglobal.ini.getint('settings', 'log_file_number', 10),
         )
-        # each run a new log file is used; old one is rotated for old behaviour
-        handler.doRollover()
+        if log_when is None:
+            # each run a new log file is used; old one is rotated
+            handler.doRollover()
     fileformat = logging.Formatter(
         '%(asctime)s [%(name)s] %(levelname)-9s: %(message)s', '%Y.%m.%d %H:%M:%S'
     )
@@ -380,7 +377,8 @@ def initserverlogging(logname):
     handler = logging.handlers.TimedRotatingFileHandler(
         os.path.join(logdir, proc_name + '.log'),
         when='midnight',
-        backupCount=10,
+        backupCount=botsglobal.ini.getint(
+            proc_name, 'log_file_number', botsglobal.ini.getint('settings', 'log_file_number', 30)),
     )
     fileformat = logging.Formatter(
         '%(asctime)s [%(name)s] %(levelname)-9s: %(message)s', '%Y.%m.%d %H:%M:%S'
