@@ -1585,6 +1585,9 @@ def runengine(request):
             else:
                 messages.add_message(request, messages.INFO, _('Bots-engine is started.'))
 
+        if request.user.has_perm('bots.view_report'):
+            return django.shortcuts.redirect('bots:reports')
+
     return django.shortcuts.redirect('bots:home')
 
 
