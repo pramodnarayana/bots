@@ -1540,16 +1540,16 @@ def runengine(request):
         if botsglobal.ini.getboolean('jobqueue', 'enabled', False):
             # run bots-engine via jobqueue-server; reports back if job is queued
             terug = job2queue.send_job_to_jobqueue(lijst)
+            txt = '%s: %s' % (job2queue.JOBQUEUEMESSAGE2TXT[terug], lijst[-1])
             if terug == 0:
-                messages.add_message(request, messages.INFO, job2queue.JOBQUEUEMESSAGE2TXT[terug])
-                botsglobal.logger.info(job2queue.JOBQUEUEMESSAGE2TXT[terug])
+                messages.add_message(request, messages.INFO, txt)
+                botsglobal.logger.info(txt)
             elif terug == 1:
-                messages.add_message(request, messages.ERROR, job2queue.JOBQUEUEMESSAGE2TXT[terug])
-                botsglobal.logger.error(job2queue.JOBQUEUEMESSAGE2TXT[terug])
+                messages.add_message(request, messages.ERROR, txt)
+                botsglobal.logger.error(txt)
             else:
-                messages.add_message(
-                    request, messages.WARNING, job2queue.JOBQUEUEMESSAGE2TXT[terug])
-                botsglobal.logger.warning(job2queue.JOBQUEUEMESSAGE2TXT[terug])
+                messages.add_message(request, messages.WARNING, txt)
+                botsglobal.logger.warning(txt)
         else:
             # run bots-engine direct.
             # reports back if bots-engine is started succesful.
