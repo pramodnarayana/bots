@@ -42,8 +42,13 @@ def add_job(task):
             'task': task,
         },
     )
-    ret = job2queue.send_job_to_jobqueue(
-        [BOTSENGINEPATH, '-c' + botsglobal.configdir, task])
+    task_args = ['bots-engine']
+    if os.path.dirname(BOTSENGINEPATH) not in os.environ['PATH'].split(':'):
+        task_args = [BOTSENGINEPATH]
+    task_args.append('-c%s' % botsglobal.configdir)
+    task_args.append(task)
+    logger.debug('task args: %s', task_args)
+    ret = job2queue.send_job_to_jobqueue(*task_args)
     if ret == 0:
         logger.info(job2queue.JOBQUEUEMESSAGE2TXT[ret])
     elif ret == 1:
@@ -249,7 +254,7 @@ else:
                 path=dir_watch['path'].split('*')[0],
                 mask=mask,
                 rec=dir_watch['rec'],
-                auto_add=True if '*' in dir_watch['path'] else False,
+                auto_add='*' in dir_watch['path'],
                 do_glob=True
             )
         handler = LinuxEventHandler(
@@ -371,7 +376,7 @@ def dirmonitoring(tasks):
         logger.info('Monitored route found: %s', route)
         watch_data = {
             'path': route.fromchannel.path,
-            'rec': True if '*' in route.fromchannel.path else False,
+            'rec': '*' in route.fromchannel.path,
             'filemask': route.fromchannel.filename,
             'route': route.idroute,
         }
