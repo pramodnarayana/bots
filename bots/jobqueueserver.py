@@ -242,12 +242,6 @@ def start():
     # Use of the job queue is optional and must be configured in bots.ini (jobqueue section):
         enabled = True
 
-    # Log level of jobs stderr output: (DEBUG (default), INFO, STARTINFO, 0 (not logged))
-        log_stderr2level = INFO
-
-    # Log level of jobs stdout output: (DEBUG (default), INFO, STARTINFO, 0 (not logged))
-        log_stdout2level = INFO
-
     # To authorize custom task to be launched, add in bots.ini (jobqueue section):
         authorized_tasks = /path/bin/custom /path/bin/custom2
 
