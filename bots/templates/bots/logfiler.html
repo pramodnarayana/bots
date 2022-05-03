@@ -15,13 +15,14 @@ h2 .button {font-size: 13px;}
 {% endblock %}
 
 {% block content_subtitle %}
-{% if log %}<h2>{{ log }}&nbsp;&nbsp;&nbsp;&nbsp;<a class="button ico-save va-bottom" href="{% url 'bots:logfiler' %}?{{ logname }}={{ log }}&amp;action=download" title="{% trans 'Download' %} Bots-{{ logname }} {{ log }}">{% trans 'Download' %}</a>
+{% if log %}<h2>{{ log }}&nbsp;&nbsp;&nbsp;&nbsp;
+{% if log == logname|add:".log" %}<button onclick="window.location.reload()" class="button ico-reload va-bottom pad4" title="{% trans 'Refresh' %}"></button>{% endif %}
+<a class="button ico-save va-bottom" href="{% url 'bots:logfiler' %}?{{ logname }}={{ log }}&amp;action=download" title="{% trans 'Download' %} Bots-{{ logname }} {{ log }}">{% trans 'Download' %}</a>
 &nbsp;{% if logname == 'engine' %}
 <a class="button ico-reports" href="{% url 'bots:reports' %}?popup=1&idta={{ log }}" target="_blank">{% trans 'Report' %}</a>
 <a class="button ico-incoming" href="{% url 'bots:incoming' %}?popup=1&reportidta={{ log }}" target="_blank">{% trans 'Incoming' %}</a>
 <a class="button ico-outgoing" href="{% url 'bots:outgoing' %}?popup=1&reportidta={{ log }}" target="_blank">{% trans 'Outgoing' %}</a>
 {% endif %}
-{% if log == logname|add:".log" %}<button onclick="window.location.reload()" class="button ico-reload va-bottom pad4" title="{% trans 'Refresh' %}"></button>{% endif %}
 {% include 'bots/button_back_close.html' with cssclass="va-bottom pad4" %}
 </h2>{% endif %}
 {% endblock %}
