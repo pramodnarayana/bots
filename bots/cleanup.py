@@ -204,14 +204,14 @@ def _deletereport(sql, data):
            WHERE idta IN %s
         """ % reportids
     )
-    if botsglobal.ini.get('settings', 'log_file_number', None) == 'idta':
-        # Clean relative logging/engine/idta
-        logdir = botslib.join(botsglobal.ini.get('directories', 'logging'), 'engine')
-        logfiles = [os.path.join(logdir, i) for i in reports]
-        for logfile in logfiles:
-            if os.path.isfile(logfile):
-                try:
-                    os.remove(logfile)
-                except Exception as exc:
-                    botsglobal.logger.erreur(_('Could not remove file: %s', logfile))
-                    botsglobal.logger.exception(exc)
+    # Clean relative logging/engine/reportidta
+    # if botsglobal.ini.get('settings', 'log_when', None) == 'report':
+    logdir = botslib.join(botsglobal.ini.get('directories', 'logging'), 'engine')
+    logfiles = [os.path.join(logdir, i) for i in reports]
+    for logfile in logfiles:
+        if os.path.isfile(logfile):
+            try:
+                os.remove(logfile)
+            except Exception as exc:
+                botsglobal.logger.erreur(_('Could not remove file: %s', logfile))
+                botsglobal.logger.exception(exc)

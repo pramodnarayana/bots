@@ -1244,16 +1244,15 @@ class report(models.Model):
                 procerrs.delete()
 
         # engine log by report idta
-        if botsglobal.ini.get('settings', 'log_file_number', None) == 'idta':
-            logfile = os.path.join(
-                botsglobal.ini.get('directories', 'logging'), 'engine', str(self.idta),
-            )
-            if os.path.isfile(logfile):
-                if os.access(logfile, os.W_OK):
-                    os.remove(logfile)
-                    botsglobal.logger.debug('Report %s: log file deleted.', self.idta)
-                else:
-                    botsglobal.logger.error(_('Could not remove file: %s'), logfile)
+        logfile = os.path.join(
+            botsglobal.ini.get('directories', 'logging'), 'engine', str(self.idta),
+        )
+        if os.path.isfile(logfile):
+            if os.access(logfile, os.W_OK):
+                os.remove(logfile)
+                botsglobal.logger.debug('Report %s: log file deleted.', self.idta)
+            else:
+                botsglobal.logger.error(_('Could not remove file: %s'), logfile)
         super(report, self).delete(*args, **kwargs)
 
 
