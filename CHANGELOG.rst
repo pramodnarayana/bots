@@ -2,6 +2,14 @@ CHANGELOG
 =========
 
 
+3.7.9 (2022-05-02)
+------------------
+- views.runengine: Add redirect to reports
+- views.runengine: Clean/update log and message
+- bots.ini: Add log_when: daily, report (default - replace log_file_number = idta)
+- bots.ini: log_file_number could be specified for [webserver, jobqueue, dirmonitor]
+- views.document: Fix allstatus catch when idta is specified
+
 3.7.8 (2022-03-23)
 ------------------
 - Update locale/fr
