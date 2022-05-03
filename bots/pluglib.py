@@ -762,7 +762,7 @@ def plugout_files(cleaned_data):
     if cleaned_data.get('database'):
         files2return.extend(
             plugout_files_bydir(os.path.join(botssys, 'sqlitedb'), 'botssys/sqlitedb.copy')
-        )  # yeah...readign a plugin with a new database will cause a crash...do this manually...
+        )  # yeah...reading a plugin with a new database will cause a crash...do this manually...
     if cleaned_data.get('infiles'):
         files2return.extend(plugout_files_bydir(os.path.join(botssys, 'infile'), 'botssys/infile'))
     if cleaned_data.get('logfiles'):
