@@ -64,10 +64,10 @@ def add_job(task):
 def process_existing_files(dir_watch_data):
     """Launch route of watching directories if files are found in it."""
     logger.info(_('Looking for files in watched directories ...'))
-    dirmonitor_trigger = botsglobal.ini.get('dirmonitor', 'trigger')
     for dir_watch in dir_watch_data:
         match = False
         if dir_watch['route'] == 'dirmonitor-trigger':
+            dirmonitor_trigger = botsglobal.ini.get('dirmonitor', 'trigger')
             if os.path.isfile(dirmonitor_trigger):
                 # Clear dirmonitor_trigger
                 if os.access(dirmonitor_trigger, os.W_OK):
@@ -169,10 +169,12 @@ if os.name == 'nt':
                         break
 
     # end of windows-specific #####################################################################
-else:
+
+elif os.name == 'posix':
     # linux specific ##############################################################################
     try:
         import pyinotify
+
     except ImportError:
         raise ImportError(
             _(
@@ -241,22 +243,35 @@ else:
                         break
 
 
+    MASK = (
+        pyinotify.IN_CLOSE_WRITE
+        | pyinotify.IN_MOVED_TO
+        # | pyinotify.IN_MODIFY
+        | pyinotify.IN_CREATE
+    )
+
+
+    class WatchManager(pyinotify.WatchManager):
+        """
+        Init a pyinotify.WatchManager() and add watch to each path in data_watch_data arg.
+        """
+
+        def __init__(self, dir_watch_data, *args, **kwargs):
+            super(WatchManager, self).__init__(*args, **kwargs)
+            for dir_watch in dir_watch_data:
+                logger.info(_('Watched directory: %s'), dir_watch['path'])
+                self.add_watch(
+                    path=dir_watch['path'].split('*')[0],
+                    mask=MASK,
+                    rec=dir_watch['rec'],
+                    auto_add='*' in dir_watch['path'],
+                    do_glob=True
+                )
+
+
     def linux_event_handler(dir_watch_data, cond, tasks):
-        watch_manager = pyinotify.WatchManager()
-        mask = (
-            pyinotify.IN_CLOSE_WRITE
-            | pyinotify.IN_MOVED_TO
-            # | pyinotify.IN_MODIFY
-            | pyinotify.IN_CREATE
-        )
-        for dir_watch in dir_watch_data:
-            watch_manager.add_watch(
-                path=dir_watch['path'].split('*')[0],
-                mask=mask,
-                rec=dir_watch['rec'],
-                auto_add='*' in dir_watch['path'],
-                do_glob=True
-            )
+        """Function to watch and notify watched paths. (Obsolete)"""
+        watch_manager = WatchManager(dir_watch_data)
         handler = LinuxEventHandler(
             dir_watch_data=dir_watch_data,
             cond=cond,
@@ -267,6 +282,9 @@ else:
         notifier.loop()
 
     # end of linux-specific #######################################################################
+
+else:
+    raise Exception(_('Unsupported operating system: %s') % os.name)
 
 
 def start():
@@ -416,6 +434,7 @@ def dirmonitoring(tasks):
 
     if os.name == 'nt':
         # for windows: start a thread per directory watcher
+        dir_watch_threads = []
         for dir_watch in dir_watch_data:
             dir_watch_thread = threading.Thread(
                 target=windows_event_handler,
@@ -424,8 +443,10 @@ def dirmonitoring(tasks):
             # do not wait for thread when exiting
             dir_watch_thread.daemon = True
             dir_watch_thread.start()
+            dir_watch_threads.append(dir_watch_thread)
     else:
-        # for linux: one watch-thread, but multiple watches.
+        """
+        # Old linux: one watch-thread, but multiple watches.
         dir_watch_thread = threading.Thread(
             target=linux_event_handler,
             args=(dir_watch_data, cond, tasks),
@@ -433,6 +454,15 @@ def dirmonitoring(tasks):
         # do not wait for thread when exiting
         dir_watch_thread.daemon = True
         dir_watch_thread.start()
+        """
+        watch_manager = WatchManager(dir_watch_data)
+        event_handler = LinuxEventHandler(
+            dir_watch_data=dir_watch_data,
+            cond=cond,
+            tasks=tasks,
+        )
+        notifier = pyinotify.ThreadedNotifier(watch_manager, event_handler)
+        notifier.start()
 
     # this main thread get the results from the watch-thread(s).
     active_receiving = False
@@ -480,8 +510,16 @@ def dirmonitoring(tasks):
                                             for todo in todos:
                                                 if todo == 'reload':
                                                     # Reload dirmonitor
-                                                    cond.release()
                                                     logger.info('Reloading dirmonitor ...')
+                                                    if os.name == 'posix':
+                                                        notifier.stop()
+                                                        if task in tasks:
+                                                            tasks.remove(task)
+                                                    elif os.name == 'nt':
+                                                        for dir_watch_thread in dir_watch_threads:
+                                                            dir_watch_thread.do_run = False
+                                                            dir_watch_thread.join()
+                                                    cond.release()
                                                     return True
                                                 if todo:
                                                     logger.error(_('Unknown request: %s'), todo)
@@ -502,7 +540,10 @@ def dirmonitoring(tasks):
         sys.stderr.write(os.linesep)
 
     logger.info(_('Exiting ...'))
-    cond.release()
+    if os.name == 'posix':
+        notifier.stop()
+    if cond._is_owned():
+        cond.release()
 
 
 if __name__ == '__main__':
