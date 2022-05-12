@@ -2,6 +2,10 @@ CHANGELOG
 =========
 
 
+3.7.10 (2022-05-12)
+------------------
+- dirmonitor.py: Linux Fixes/updates thread notifier and reload
+
 3.7.9 (2022-05-02)
 ------------------
 - views.runengine: Add redirect to reports
@@ -43,7 +47,6 @@ CHANGELOG
 - botsinit.generalinit(): Add djediint.bots init
 - dirmonitor: Update admin activation with others dirmonitored routes
 
-
 3.7.4 (2022-03-07)
 ------------------
 - config/settings.py: Default botssys is now in ~/.bots/env/$USER/botssys
@@ -51,7 +54,6 @@ CHANGELOG
 - incoming.html: Add filter by reportidta in dropdown menu
 - admin.ChannelAdmin.list_filter: Add 'debug'
 - communication.LoggerPipe: Better log display (imap4(s), smtp(s))
-
 
 3.7.3 (2022-02-22)
 ------------------
@@ -70,12 +72,10 @@ CHANGELOG
 - models.ta.reference: max_length 128 > 256
 - bots/filer.html: Better display for html/pdf content (full height)
 
-
 3.7.2 (2022-02-11)
 ------------------
 - botsinit.py: LOG_LEVELS: Add START: 25, DONE: 26, STARTINFO: 25 > 27
 - envelope.envelope(): Fix json.loads() with empty ta_info['rsrv5']
-
 
 3.7.1 (2022-02-10)
 ------------------
@@ -86,7 +86,6 @@ CHANGELOG
 - job2queue: Update & Fix start bug introduce with I18N JOBQUEUEMESSAGE2TXT
 - admin.routes: Better display of dirmonitor in list_display
 - logfiler.html: Add refresh button for current log (process.log)
-
 
 3.7.0 (2022-02-08)
 ------------------
@@ -128,7 +127,6 @@ CHANGELOG
    - Select several lines (incoming, outgoing, confirm) to run action:
      delete, rereceive, resend, manual confirm.
 
-
 3.6.1 (2021-12-27)
 ------------------
 - bots-icons.css: Change ico-run
@@ -138,7 +136,6 @@ CHANGELOG
 - botstable/checkbox_field.html: checkbox button style (lastrun, admlink, popup)
 - clear_*.html: Update delete icons, now displayed with css class
 - forms.py, outgoing.html: Add testindicator filter field
-
 
 3.6.0 (2021-12-24)
 ------------------
@@ -177,23 +174,19 @@ CHANGELOG
 - Fix arg sep link (; > &) in nav/(in-out)xoming.html,
   Django doen't support ';' arg request separator anymore.
 
-
 3.5.3 (2021-09-10)
 ------------------
 - Update usertools and userlinks blocks in templates/
 - Fix password_change
 
-
 3.5.2 (2021-09-05)
 ------------------
 - change_form: Update for Django > 3.2 with new subtitle block
-
 
 3.5.1 (2021-09-05)
 ------------------
 - change_form: Better title with app name, model.verbose_name and entry name
 - change_list: Better title with app_name and model._meta.verbose_name_plural
-
 
 3.5.0 (2021-09-03)
 ------------------
@@ -212,14 +205,12 @@ CHANGELOG
    - Add from/to partner filters in routes and translate admin view
    - add from/to messagetype, tscript, alt filters to translate admin view
 
-
 3.4.8 (2021-05-23)
 ------------------
 - Add make bots plugin admin actions:
    - route without translate
    - grammar plugin
    - translate plugin without grammar (entries and mappings scripts only)
-
 
 3.4.7 (2021-05-17)
 ------------------
@@ -229,7 +220,6 @@ CHANGELOG
 - log level for exception up to ERROR for botslib.log_session
 - Fix security in views.srfiler()
 - Fix botslib.botsinfo() with sqlite db settings without user, host
-
 
 3.4.6 (2021-01-14)
 ------------------
@@ -248,7 +238,6 @@ CHANGELOG
 - Add popup to all views: add _popup field in BotsForm
 - Fix & Update logger.level
 
-
 3.4.5 (2020-11-26)
 ------------------
 - Add bots.apps for django apps config
@@ -256,12 +245,10 @@ CHANGELOG
 - Update for django.setup() in botsinit.generalinit()
 - Update bots-menu with bots-nav templates
 
-
 3.4.4 (2020-11-10)
 ------------------
 - Update bots environment infos display by engine log
 - Fixes for Py2, super() call in class need class xxx(object)
-
 
 3.4.3 (2020-09-21)
 ------------------
@@ -270,7 +257,6 @@ CHANGELOG
 - Change/Fix botsinit.BotsConfig().get()
 - Update config/settings.py install/settings.py
 
-
 3.4.2 (2020-09-09)
 ------------------
 - Cleaning logging: logger.name = __name__
@@ -278,53 +264,32 @@ CHANGELOG
    - 'bots.jobqueueserver'
    - 'bots.dirmonitor'
    - ...
-
 - Console log with timestamp
-
 - Fix LOGIN_REDIRECT_URL = /bots/home in settings.py
-
 
 3.4.1 (2020-09-03)
 ------------------
 - Prefix bots views urls path: /bots/(in..,out..,report,...) 
-
 - Now auth_patterns could be imported from bots.urls
-
 - [UI] Fix bots menu integration with others nav bar (Django 3, ...)
-
 - Update for Django 4 ugettext() > gettext()
-
 - Django 3 compatibility, remove python_2_unicode_compatible in models.py
-
 - Clean/add fields in all bots.ini
-
    log_file_number = idta
    compatibility_mailbag = False
    nr_threads = 1
    unow = utf_8
-
 - Delete counter in admin are now allowed execept internals
-
 - [ui] remove save_on_top for Ccodetrigger and Uniek in admin.py
-
 - [ui] Fix title in link/logfiler.html
-
 - [ui] Better menu, config>* submenus (routes, chan, ...)
-
 - Add fromchannel, tochannel to routes list_filter in admin.py
-
 - Add clear_filter for date fields when value
-
 - node.display*() now use logger.info() instead of print()
-
 - Add verification for imported settings in generalinit()
-
 - Fix xml2botsgrammar with python3
-
 - Fix & clean whatched recursive directories in dirmonitor.py
-
 - Fix for Node, cast part results to string if enhancedget with list
-
 
 3.4.0 (2020-03-02)
 ------------------
