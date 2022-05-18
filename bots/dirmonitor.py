@@ -48,7 +48,7 @@ def add_job(task):
     task_args.append('-c%s' % botsglobal.configdir)
     task_args.append(task)
     logger.debug('task args: %s', task_args)
-    ret = job2queue.send_job_to_jobqueue(*task_args)
+    ret = job2queue.send_job_to_jobqueue(task_args)
     if ret == 0:
         logger.info(job2queue.JOBQUEUEMESSAGE2TXT[ret])
     elif ret == 1:
@@ -329,7 +329,7 @@ def start():
         sys.exit(1)
 
     # Verify if jobqueue server is up
-    if job2queue.send_job_to_jobqueue([]) == 1:
+    if job2queue.send_job_to_jobqueue(['isup']) == 1:
         print(job2queue.JOBQUEUEMESSAGE2TXT[1].split('. ')[-1])
         sys.exit(1)
 

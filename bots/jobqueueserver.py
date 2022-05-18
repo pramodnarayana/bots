@@ -67,6 +67,9 @@ class Jobqueue(object):
         if not task:
             logger.error(_('No task specified.'))
             return 2
+        if task[0] == 'isup':
+            logger.info(_('%s is up.'), __name__)
+            return 0
         # Filter dangerous task, as non-bots-tasks might be started ...
         # authorise only bots tasks.
         if task[0] not in AUTHORIZED_TASKS:
