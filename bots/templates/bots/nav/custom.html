@@ -2,8 +2,8 @@
 <li><a>{{ custom_menuname }}</a>
     <ul>
     {% for key,value in custom_menus %}
-	{% ifequal '---' value %}<li><hr/></li>
-	{% else %}<li><a href="{{ value }}" >{{ key }}</a></li>{% endifequal %}
+	{% if value == '---' %}<li><hr/></li>
+	{% else %}<li><a href="{{ value }}" >{{ key }}</a></li>{% endif %}
     {% endfor %}
     </ul>
 </li>
