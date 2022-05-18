@@ -1170,7 +1170,7 @@ def logfiler(request):
             logfiles = glob.glob(os.path.join(logdir, '*'))
             logfiles.sort(key=os.path.getmtime, reverse=True)
             if logname == 'engine' and botsglobal.ini.get(
-                    'settings', 'log_file_number', None) == 'idta':
+                    'settings', 'log_when', None) == 'report':
                 logfiles = logfiles[:25]
             context['logfiles'] = [os.path.basename(l) for l in logfiles]
             log = request.GET.get(logname, '').split(os.sep)[-1]
