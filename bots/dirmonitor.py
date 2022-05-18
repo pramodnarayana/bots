@@ -66,7 +66,7 @@ def process_existing_files(dir_watch_data):
     logger.info(_('Looking for files in watched directories ...'))
     for dir_watch in dir_watch_data:
         match = False
-        if dir_watch['route'] == 'dirmonitor-trigger':
+        if dir_watch['idroute'] == 'dirmonitor-trigger':
             dirmonitor_trigger = botsglobal.ini.get('dirmonitor', 'trigger')
             if os.path.isfile(dirmonitor_trigger):
                 # Clear dirmonitor_trigger
@@ -75,6 +75,12 @@ def process_existing_files(dir_watch_data):
                 else:
                     logger.critical(
                         _('dirminitor trigger file could not be deleted: %s'), dirmonitor_trigger)
+            continue
+        # Verify if route.fromchannel remove files
+        if dir_watch.get('route') and not dir_watch['route'].fromchannel.remove:
+            logger.info(
+                _('Skip processing (not removed) files from file channel : %s'),
+                dir_watch['route'].fromchannel)
             continue
         if dir_watch['rec']:
             for key in os.walk(dir_watch['path']):
@@ -93,7 +99,7 @@ def process_existing_files(dir_watch_data):
                     break
         if match:
             logger.debug('File(s) in directory: %s', dir_watch['path'])
-            add_job(dir_watch['route'])
+            add_job(dir_watch['idroute'])
 
 
 if os.name == 'nt':
@@ -162,7 +168,7 @@ if os.name == 'nt':
                     if action in [1, 3, 5] and filename in glob.glob(
                             os.path.join(dir_watch['path'], dir_watch['filemask'])):
                         cond.acquire()
-                        tasks.add(dir_watch['route'])
+                        tasks.add(dir_watch['idroute'])
                         cond.notify()
                         cond.release()
                         # the route is triggered, do not need to trigger more often
@@ -235,9 +241,9 @@ elif os.name == 'posix':
                         # if os.path.isfile(event.pathname):
                         logger.info(
                             'New file for route %s: %s',
-                            dir_watch['route'], event.pathname)
+                            dir_watch['idroute'], event.pathname)
                         self.cond.acquire()
-                        self.tasks.add(dir_watch['route'])
+                        self.tasks.add(dir_watch['idroute'])
                         self.cond.notify()
                         self.cond.release()
                         break
@@ -369,24 +375,24 @@ def dirmonitoring(tasks):
                 'path': botsglobal.ini.get(section, 'path'),
                 'rec': botsglobal.ini.getboolean(section, 'recursive', False),
                 'filemask': botsglobal.ini.get(section, 'filemask', '*'),
-                'route': botsglobal.ini.get(section, 'route', ''),
+                'idroute': botsglobal.ini.get(section, 'route', ''),
             }
             watched_path.setdefault(watch_data['path'], {})
             if watched_path.get(watch_data['path']):
                 if watched_path[watch_data['path']].get(watch_data['filemask']):
                     logger.warning(
                         'Skipping already watched path for route "%s": %s%s%s',
-                        watch_data['route'], watch_data['path'], os.sep, watch_data['filemask'])
-                    if watched_path[watch_data['path']][watch_data['filemask']] != watch_data['route']:
+                        watch_data['idroute'], watch_data['path'], os.sep, watch_data['filemask'])
+                    if watched_path[watch_data['path']][watch_data['filemask']] != watch_data['idroute']:
                         logger.error(
                             'Several routes to run for same watched path/filemask: "%s" != "%s"',
-                            watch_data['route'],
+                            watch_data['idroute'],
                             watched_path[watch_data['path']][watch_data['filemask']])
                     continue
             logger.info(
                 'Watched path added for route "%s": %s',
-                watch_data['route'], os.path.join(watch_data['path'], watch_data['filemask']))
-            watched_path[watch_data['path']][watch_data['filemask']] = watch_data['route']
+                watch_data['idroute'], os.path.join(watch_data['path'], watch_data['filemask']))
+            watched_path[watch_data['path']][watch_data['filemask']] = watch_data['idroute']
             dir_watch_data.append(watch_data)
 
     # Add dirmonitored route with fromchannel (file)
@@ -396,7 +402,8 @@ def dirmonitoring(tasks):
             'path': route.fromchannel.path,
             'rec': '*' in route.fromchannel.path,
             'filemask': route.fromchannel.filename,
-            'route': route.idroute,
+            'idroute': route.idroute,
+            'route': route,
         }
         watched_path.setdefault(watch_data['path'], {})
         if watched_path.get(watch_data['path']):
@@ -413,7 +420,7 @@ def dirmonitoring(tasks):
         logger.info(
             'Watched path added for route "%s": %s',
             watch_data['route'], os.path.join(watch_data['path'], watch_data['filemask']))
-        watched_path[watch_data['path']][watch_data['filemask']] = watch_data['route']
+        watched_path[watch_data['path']][watch_data['filemask']] = watch_data['idroute']
         dir_watch_data.append(watch_data)
 
     if not dir_watch_data:
@@ -425,7 +432,7 @@ def dirmonitoring(tasks):
         'path': os.path.dirname(dirmonitor_trigger),
         'rec': False,
         'filemask': os.path.basename(dirmonitor_trigger),
-        'route': 'dirmonitor-trigger',
+        'idroute': 'dirmonitor-trigger',
     })
 
     # process existings files before watcher
