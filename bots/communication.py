@@ -2129,8 +2129,14 @@ class sftp(_comsession):
             # log_file = botslib.join(botsglobal.ini.get('directories', 'logging'), 'sftp.log')
             # paramiko.util.log_to_file(log_file, (5 - self.debug) * 10)
             logger = logging.getLogger('paramiko')
-            # Convert debug level to logging level (1=40=error, 2=30=warn, 3=20=info, 4=10=debug)
-            logger.setLevel((5 - self.debug) * 10)
+            # Convert debug level to logging level:
+            # (0=nolog, 1=50=critical, 2=40=error, 3=30=warn, 4=20=info, 5=10=debug)
+            if self.debug == 0:
+                level = 0
+            else:
+                level = (6 - self.debug) * 10
+            logger.setLevel(level)
+
             # Add bots logger handlers to paramiko logger handlers
             for handler in botsglobal.logger.handlers:
                 logger.addHandler(handler)

@@ -632,7 +632,7 @@ class channel(models.Model):
         null=True, blank=True,
         choices=[(0, 0), (1, 1), (2, 2), (3, 3), (4, 4), (5, 5)],
         verbose_name=_('Debug level'),
-        help_text=_('Channel communication debug level: ftp (0 > 2), smtp (0, 1), pop3 (0 > 2), imap4 (0 > 5), http (0 > 5)')
+        help_text=_('Channel communication debug level: ftp (0 > 2), pop3 (0 > 2), imap4 (0 > 5), http (0 > 5), sftp (0=nolog, 1=critical, 2=error, 3=warn, 4=info, 5=debug)')
     )  # added 20220119
 
     @property
