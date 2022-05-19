@@ -33,7 +33,7 @@ if sys.version_info[0] > 2:
 else:
     from urllib import quote as urllib_quote
 
-if django.get_version() > '2':
+if django.VERSION[0] > 2:
     from django.urls import reverse_lazy
 else:
     from django.core.urlresolvers import reverse_lazy

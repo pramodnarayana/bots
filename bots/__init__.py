@@ -1,5 +1,7 @@
 """
 Bots EDI Translator __init__.py
 """
+import django
 
-default_app_config = 'bots.apps.Config'
+if django.VERSION[0] < 4:
+    default_app_config = 'bots.apps.Config'
