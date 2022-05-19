@@ -2,6 +2,17 @@ CHANGELOG
 =========
 
 
+3.7.11 (2022-05-19)
+------------------
+- __init__.py: default_app_config is no more used in Django >= 4
+- link/confirmation.html: Add refresh button for pending confirmation
+- views.logfiler: Fix max engine log files displayed (25) with log_when=report
+- logfiler.html: Add link to top in subtitle
+- communication.sftp: Fix paramiko.logger.level from channel.debug
+- dirmonitor.process_existing_files(): Skip route.fromchannel not removed files
+- dirmonitor/jobqueueserver: Verify if jobqueue is running with 'isup' task
+- templates/bots/nav/[custom,shortcuts] Fixes for Django 4
+
 3.7.10 (2022-05-12)
 ------------------
 - dirmonitor.py: Linux Fixes/updates thread notifier and reload
