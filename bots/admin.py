@@ -652,6 +652,7 @@ class RouteAdminForm(forms.ModelForm):
         if self.fields:
             self.fields['fromeditype'].widget.attrs['onchange'] = "onchange_editype(this);"
             self.fields['toeditype'].widget.attrs['onchange'] = "onchange_editype(this);"
+            self.fields['translateind'].widget.attrs['onchange'] = "onchange_translateind();"
 
     def clean_dirmonitor(self):
         if self.cleaned_data.get('dirmonitor'):
@@ -761,13 +762,14 @@ class RoutesAdmin(BotsAdmin):
     ]
 
     def get_list_display(self, request, **kwargs):
+        list_display = self.list_display[:]
         if request.user.has_perm('bots.change_translate'):
-            list_display = self.list_display[:]
             list_display[list_display.index('routescript_icon')] = 'routescript_link'
             list_display[list_display.index('frommessagetype')] = 'frommessagetype_link'
             list_display[list_display.index('tomessagetype')] = 'tomessagetype_link'
-            return list_display
-        return self.list_display
+        if request.user.has_perm('bots.view_translate'):
+            list_display[list_display.index('translt')] = 'translt_'
+        return list_display
 
     list_display_links = ('idroute',)
     list_filter = (
@@ -797,7 +799,7 @@ class RoutesAdmin(BotsAdmin):
                 ('idroute', 'seq'),
                 ('fromchannel', 'dirmonitor'),
                 ('fromeditype', 'frommessagetype'),
-                'translateind',
+                ('translateind', 'alt'),
                 'tochannel',
                 'desc',
             ],
@@ -815,7 +817,6 @@ class RoutesAdmin(BotsAdmin):
         }),
         (_('Advanced'), {
             'fields': (
-                'alt',
                 'frompartner',
                 'topartner',
                 'defer',
@@ -857,6 +858,13 @@ class RoutesAdmin(BotsAdmin):
 
     routescript_icon.admin_order_field = 'idroute'
     routescript_icon.short_description = _('Script')
+
+    @mark_safe
+    def translt_(self, obj):
+        return '%s &nbsp; %s' % (obj.translt(), obj.translate_link())
+
+    translt_.admin_order_field = 'translateind'
+    translt_.short_description = _('Translate')
 
     def fromchannel_(self, obj):
         if obj.fromchannel:
@@ -1045,9 +1053,15 @@ class TranslateAdmin(BotsAdmin):
         """Set title with bots model._meta.verbose_name_plural"""
         extra_context = extra_context or {}
         extra_context['title'] = 'Bots %s' % self.model._meta.verbose_name_plural.title()
+        fromessagetype = request.GET.get('frommessagetype')
+        if fromessagetype:
+            extra_context['title'] += ': %s' % fromessagetype
         fromeditype = request.GET.get('fromeditype__exact')
         if fromeditype:
-            extra_context['title'] += ': %s' % fromeditype
+            extra_context['title'] += ' (%s)' % fromeditype
+        alt = request.GET.get('alt')
+        if alt:
+            extra_context['title'] += ': %s' % alt
         return super(TranslateAdmin, self).changelist_view(request, extra_context=extra_context)
 
 

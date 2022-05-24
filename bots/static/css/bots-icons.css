@@ -129,6 +129,9 @@
 .icon-star:before {
     background-image: var(--icon-star);
 }
+.icon-add:before {
+    background-image: var(--icon-addlink);
+}
 .icon-translt0:before,
 .icon-translt1:before,
 .icon-translt2:before,
@@ -143,6 +146,7 @@
 .icon-alert:before,
 .icon-no:before,
 .icon-err:before,
+.icon-add:before,
 .icon-viewlink:before,
 .icon-yes:before {
     content: '';

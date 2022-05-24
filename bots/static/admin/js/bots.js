@@ -85,11 +85,31 @@ function set_tscript(script) {
 function set_frommessagetype(msgtype) {
     frommessagetype.value = msgtype;
     display_span_frommessagetype();
+    onchange_translateind();
 }
 
 function set_tomessagetype(msgtype) {
     tomessagetype.value = msgtype;
     display_span_tomessagetype();
+}
+
+
+function onchange_translateind() {
+    var span = document.getElementById('span_translateind');
+    var fieldbox_alt = document.querySelector("div.fieldBox.field-alt");
+    if (translateind.value == '1') {
+        var a = span.firstElementChild;
+        a.href = get_translate_url() + '_popup';
+        a.title = a.getAttribute('data-title') + ': ' + fromeditype.value;
+        if (['edifact', 'x12'].indexOf(fromeditype.value) < 0) {
+            a.title += ' ' + frommessagetype.value;
+        }
+        span.style.display = '';
+        fieldbox_alt.style.display = '';
+    } else {
+        span.style.display = 'none';
+        fieldbox_alt.style.display = 'none';
+    }
 }
 
 
@@ -139,6 +159,7 @@ function onchange_editype(editype) {
                 sel_frommessagetype.disabled = true;
             }
             display_span_frommessagetype();
+            onchange_translateind();
             return;
         }
         display_span_frommessagetype();

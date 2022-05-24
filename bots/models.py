@@ -1101,6 +1101,56 @@ class routes(models.Model):
     indefaultrun.boolean = True
     indefaultrun.short_description = _('Default run')
 
+    @mark_safe
+    def translate_link(self, **kwargs):
+        if self.translateind == 1:
+            query = translate.objects.all()
+            hargs = '?'
+            title = ''
+            if self.fromeditype:
+                query = query.filter(fromeditype=self.fromeditype)
+                hargs += 'fromeditype__exact=%s&' % self.fromeditype
+                title = '%s' % self.fromeditype
+            if self.frommessagetype and self.frommessagetype not in ['edifact', 'x12']:
+                query = query.filter(frommessagetype=self.frommessagetype)
+                hargs += 'frommessagetype=%s&' % self.frommessagetype
+                title = '%s %s' % (self.fromeditype, self.frommessagetype)
+            if self.alt:
+                query = query.filter(alt=self.alt)
+                hargs += 'alt=%s&' % self.alt
+                title += ' %s' % self.alt
+
+            kwargs.setdefault('icon', 'ico-translate pad2')
+            if len(query) > 1:
+                kwargs['title'] = '%s: %s' % (_('View translates'), title)
+                href = "%s%s" % (reverse_lazy('admin:bots_translate_changelist'), hargs)
+                kwargs['icon'] += ' button'
+            else:
+                if query:
+                    # len(query) == 1:
+                    obj = query.first()
+                    href = '%s?' % reverse_lazy('admin:bots_translate_change', args=[obj.pk])
+                    kwargs['title'] = '%s %s: %s' % (_('View translate'), obj.pk, obj)
+                    kwargs['icon'] += ' botsheader'
+                else:
+                    kwargs['title'] = _('Add translate')
+                    if title:
+                        kwargs['title'] += ': %s' % title
+                    kwargs['icon'] = 'icon-add'
+                    href = '%s%s' % (
+                        reverse_lazy('admin:bots_translate_add'), hargs.replace('__exact', ''))
+                href += '_popup'
+                href += '''" onclick="window.open(this.href, this.href, 'width=1100, height=600');return false;'''
+
+            kwargs['href'] = href
+            return (
+                '<a href="%(href)s" target="_blank" class="%(icon)s" '
+                'title="%(title)s"></a>') % kwargs
+        return ''
+
+    translate_link.admin_order_field = 'translateind'
+    translate_link.short_description = ''
+
     def translt(self):
         if self.translateind in [0, 1, 2, 3]:
             return mark_safe(
@@ -1111,6 +1161,7 @@ class routes(models.Model):
         return ''
 
     translt.admin_order_field = 'translateind'
+    translt.short_description = _('Translate')
 
 
 # ***********************************************************************************

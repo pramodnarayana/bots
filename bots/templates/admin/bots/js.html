@@ -10,6 +10,8 @@ const frommessagetype = document.getElementById('id_frommessagetype');
 const toeditype = document.getElementById('id_toeditype');
 const tomessagetype = document.getElementById('id_tomessagetype');
 const tscript = document.getElementById('id_tscript');
+const translateind = document.getElementById('id_translateind');
+const alt = document.getElementById('id_alt');
 
 
 function get_grammarsrc_url(editype, messagetype) {
@@ -33,5 +35,19 @@ function get_mapping_url() {
         return false;
     }
     return "{% url 'bots:srcfiler' %}/?src=mappings/" + fromeditype.value + '/' + tscript.value + '.py';
+}
+
+function get_translate_url() {
+    var href = "{% url 'admin:bots_translate_changelist' %}?";
+    if (fromeditype.value) {
+        href += "fromeditype__exact=" + fromeditype.value + "&";
+    }
+    if (frommessagetype.value && ['edifact', 'x12'].indexOf(fromeditype.value) == -1) {
+        href += "frommessagetype=" + frommessagetype.value + "&";
+    }
+    if (alt.value) {
+        href += "alt=" + alt.value + "&";
+    }
+    return href;
 }
 </script>
