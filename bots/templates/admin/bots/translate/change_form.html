@@ -1,6 +1,6 @@
 {% extends "admin/bots/change_form.html" %}
 
-{% block content_title %}<h1 class="ico-{{ opts.model_name }}">{{ opts.app_config.name|capfirst }}{% if original %} {{ opts.verbose_name|capfirst }} {{ original.fromeditype }}{% endif %}</h1>{% endblock %}
+{% block obj_title %}{{ block.super }}{% if original %} {{ original.fromeditype }}{% endif %}{% endblock %}
 
 {% block footer %}{{ block.super }}
 {% if perms.bots.change_translate %}
