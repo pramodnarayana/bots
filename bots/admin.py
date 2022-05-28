@@ -356,6 +356,8 @@ class ChannelAdmin(BotsAdmin):
         list_display = self.list_display[:]
         if request.user.has_perm('bots.change_translate'):
             list_display[list_display.index('comscript_')] = 'comscript_link'
+        if request.user.has_perm('bots.view_routes'):
+            list_display.insert(list_display.index('remove') + 1, 'routes_link')
         return list_display
 
     list_filter = ('inorout', 'type', 'debug')

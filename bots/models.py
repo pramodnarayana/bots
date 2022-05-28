@@ -635,18 +635,6 @@ class channel(models.Model):
         help_text=_('Channel communication debug level: ftp (0 > 2), pop3 (0 > 2), imap4 (0 > 5), http (0 > 5), sftp (0=nolog, 1=critical, 2=error, 3=warn, 4=info, 5=debug)')
     )  # added 20220119
 
-    @property
-    def communicationscript(self):
-        return os.path.join(
-            botsglobal.ini.get('directories', 'usersysabs'),
-            'communicationscripts', self.idchannel + '.py')
-
-    def comscript_link(self):
-        return script_viewlink(self.communicationscript)
-
-    comscript_link.admin_order_field = 'idchannel'
-    comscript_link.short_description = _('User script')
-
     class Meta:
         ordering = ['idchannel']
         db_table = 'channel'
@@ -668,6 +656,57 @@ class channel(models.Model):
             if ori.path != self.path or ori.filename != self.filename:
                 # reload bots-dirmonitor
                 reload_dirmonitor()
+
+    @property
+    def communicationscript(self):
+        return os.path.join(
+            botsglobal.ini.get('directories', 'usersysabs'),
+            'communicationscripts', self.idchannel + '.py')
+
+    def comscript_link(self):
+        return script_viewlink(self.communicationscript)
+
+    comscript_link.admin_order_field = 'idchannel'
+    comscript_link.short_description = _('User script')
+
+    @mark_safe
+    def routes_link(self, **kwargs):
+        # Routes admin link
+        if self.inorout == 'in':
+            title = _('incoming channel')
+            query = self.rfromchannel.all()
+            hargs = '?fromchannel__idchannel__exact=%s&' % self.idchannel
+        elif self.inorout == 'out':
+            title = _('outgoing channel')
+            query = self.rtochannel.all()
+            hargs = '?tochannel__idchannel__exact=%s&' % self.idchannel
+
+        kwargs.setdefault('icon', 'ico-routes pad2')
+        if len(query) > 1:
+            kwargs['title'] = '%s: %s' % (_('Routes'), ', '.join([r.__str__() for r in query]))
+            href = "%s%s" % (reverse_lazy('admin:bots_routes_changelist'), hargs)
+            kwargs['icon'] += ' button'
+        else:
+            if query:
+                # len(query) == 1:
+                obj = query.first()
+                kwargs['title'] = '%s: %s' % (_('Route'), obj)
+                kwargs['icon'] += ' botsheader'
+                href = '%s?' % reverse_lazy('admin:bots_routes_change', args=[obj.pk])
+            else:
+                kwargs['title'] = '%s: %s %s' % (_('Add route'), title, self)
+                kwargs['icon'] = 'icon-add'
+                href = '%s%s' % (
+                    reverse_lazy('admin:bots_routes_add'), hargs.replace('__idchannel__exact', ''))
+            href += '_popup'
+            href += '''" onclick="window.open(this.href, this.href, 'width=1100, height=600');return false;'''
+
+        kwargs['href'] = href
+        return (
+            '<a href="%(href)s" target="_blank" class="%(icon)s" '
+            'title="%(title)s"></a>') % kwargs
+
+    routes_link.short_description = _('Routes')
 
 
 class partner(models.Model):
