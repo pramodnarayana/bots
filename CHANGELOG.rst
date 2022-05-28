@@ -2,6 +2,15 @@ CHANGELOG
 =========
 
 
+3.7.12 (2022-05-28)
+------------------
+- bots.css: Add botsstatus4 text color for dark scheme
+- models.channel.routes_link(): Added, in admin channel list_display
+- channel/change_form.html: Hide remove field for out channel
+- admin/bots/change_form.html: Add obj_title block in content_title block
+  This fix title in add translate and channel admin view.
+- admin routes: Add link to translates
+
 3.7.11 (2022-05-19)
 ------------------
 - __init__.py: default_app_config is no more used in Django >= 4
