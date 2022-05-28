@@ -283,6 +283,11 @@ class ChannelAdminForm(forms.ModelForm):
         model = models.channel
         exclude = []
 
+    def __init__(self, *args, **kwargs):
+        super(ChannelAdminForm, self).__init__(*args, **kwargs)
+        if 'inorout' in self.fields:
+            self.fields['inorout'].widget.attrs['onchange'] = "onchange_inorout()"
+
     def clean_host(self):
         # If http auth is set and credentials are missing raise error
         if not self.cleaned_data.get('type') in ['file', 'mimefile', 'trash', 'communicationscript']:
@@ -348,11 +353,10 @@ class ChannelAdmin(BotsAdmin):
     ]
 
     def get_list_display(self, request, **kwargs):
+        list_display = self.list_display[:]
         if request.user.has_perm('bots.change_translate'):
-            list_display = self.list_display[:]
             list_display[list_display.index('comscript_')] = 'comscript_link'
-            return list_display
-        return self.list_display
+        return list_display
 
     list_filter = ('inorout', 'type', 'debug')
     ordering = ('idchannel',)
@@ -988,12 +992,11 @@ class TranslateAdmin(BotsAdmin):
     ]
 
     def get_list_display(self, request, **kwargs):
+        list_display = self.list_display[:]
         if request.user.has_perm('bots.change_translate'):
-            list_display = self.list_display[:]
             for field in ['frommessagetype', 'tscript', 'tomessagetype']:
                 list_display[list_display.index(field)] = '%s_link' % field
-            return list_display
-        return self.list_display
+        return list_display
 
     list_display_links = ('fromeditype',)
     list_filter = (

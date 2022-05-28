@@ -3,3 +3,22 @@
 {% block obj_title %}{{ block.super }}{% if original %} {{ original.get_type_display }}{% endif %}{% endblock %}
 
 {% block content_subtitle %}{% if subtitle %}<h2{% if original %} class="ico-{{ original.inorout }}{{ opts.model_name }}"{% endif %}>{{ subtitle }}</h2>{% endif %}{% endblock %}
+
+{% block footer %}{{ block.super }}
+<script>
+const formrow_remove = document.querySelector("div.form-row.field-remove");
+{% if perms.bots.change_channel %}
+const inorout = document.getElementById('id_inorout');
+
+function onchange_inorout() {
+    if (inorout.value == 'out') {
+        formrow_remove.style.display = 'none';
+    } else {
+        formrow_remove.style.display = '';
+    }
+}{% endif %}
+{% if original.inorout == 'out' %}
+formrow_remove.style.display = 'none';
+{% endif %}
+</script>
+{% endblock %}
