@@ -29,6 +29,10 @@
     --filteredfield-hover-bg: rgba(255,255,255,0.8);
     --filteredfield-hover-fg: #000;
   }
+  .botsstatus4,
+  .botstrstatus4 {
+    color: #000;
+  }
   div#logo {
       filter: invert(100%) sepia(0%) saturate(100%) hue-rotate(106deg) brightness(100%) contrast(100%);
   }
