@@ -10,17 +10,18 @@ from bots.botsinit import BotsConfig
 
 
 BOTS_PATH = bots.__path__[0]
+
+# BOTSENV
+BOTSENV = os.environ.get('BOTSENV') or os.environ.get('USER') or 'default'
 BOTS_CONFIG_DIR = os.path.abspath(os.path.dirname(__file__))
 
 # BOTSSYS
 config = BotsConfig()
 config.read(os.path.join(BOTS_CONFIG_DIR, 'bots.ini'))
 BOTSSYS = config.get('directories', 'botssys', 'botssys')
-# Abs botssys path
-BOTSSYS = BOTSSYS if os.path.sep in BOTSSYS else os.path.join(BOTS_PATH, BOTSSYS)
-
-# BOTSENV
-BOTSENV = config.get('webserver', 'environment_text', 'default')
+if not os.path.sep in BOTSSYS:
+    # Set absolute botssys path
+    BOTSSYS = os.path.join(BOTS_PATH, BOTSSYS)
 
 HOSTNAME = platform.node()
 
@@ -61,7 +62,7 @@ DATABASES = {
         #~ 'OPTIONS': {'use_unicode':True,'charset':'utf8','init_command': 'SET storage_engine=INNODB'},
     #~ }
 #~ }
-#~ #PostgreSQL:
+# PostgreSQL:
 # DATABASES = {
 #     'default': {
 #         'ENGINE': 'django.db.backends.postgresql_psycopg2',

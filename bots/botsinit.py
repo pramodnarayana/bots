@@ -1,10 +1,11 @@
-from __future__ import unicode_literals
+from __future__ import unicode_literals, print_function
 
 import codecs
 import encodings
 import logging
 import logging.handlers
 import os
+import shutil
 import sys
 
 import django
@@ -48,20 +49,101 @@ class BotsConfig(configparser.RawConfigParser, object):
         return default
 
 
+def initbotsenv(**kwargs):
+    """
+    Initialise bots user env (config, botssys, usersys) with bots directories bots.[config,...]
+    if configdir doesn't exist.
+    By default bots env is in:
+        ~/.bots/env/$USER
+
+    You can specify a different bots env with env var $BOTSENV:
+        ~/.bots/env/$BOTSENV
+
+    :param botsenv:
+        - With only botsenv specified, botsenv_path = ~/.bots/env/botsenv/
+
+    :param configdir:
+        This will install bots config dir in specified path.
+        Note if no botsenv_path arg is specified, botsenv_path will be in ~/.bots/env/?botsenv
+
+    :param botsenv_path:
+
+    ex:
+    >>> initbotsenv(botsenv_path='/path/to/botsenv')
+    # Will Create:
+        /path/to/botsenv/config
+        /path/to/botsenv/botsys
+        /path/to/botsenv/usersys
+    """
+    botsenv = kwargs.get('botsenv') or os.environ.get('BOTSENV') \
+        or os.environ.get('USER') or 'default'
+    botsenv_path = kwargs.get('botsenv_path') \
+        or os.path.join(os.path.expanduser('~'), '.bots', 'env', botsenv)
+    configdir = kwargs.get('configdir') or os.path.join(botsenv_path, 'config')
+
+    if os.sep in configdir and not os.path.isdir(configdir):
+        bots_path = os.path.dirname(__file__)
+        # Setup new bots env
+        print('Installation of bots env:', botsenv_path, file=sys.stderr)
+        if kwargs.get('interactive'):
+            confirm = input('Confirm creation of bots env: %s (y/n) ? ' % botsenv_path)
+            if confirm.lower() not in ['y', 'yes']:
+                print('Bots env creation canceled.', file=sys.stderr)
+                return
+        try:
+            # config
+            print('Installing bots config:', configdir, file=sys.stderr)
+            os.makedirs(configdir)
+            # Copy bots.ini and settings.py from bots/install/ in configdir/
+            for configfile in ['bots.ini', 'settings.py']:
+                shutil.copy(os.path.join(bots_path, 'install', configfile), configdir)
+            # botssys
+            botssys = os.path.join(botsenv_path, 'botssys')
+            if not os.path.exists(botssys):
+                print('Installing botssys:', botssys, file=sys.stderr)
+                sqlitedb = os.path.join(botssys, 'sqlitedb')
+                os.makedirs(sqlitedb)
+                shutil.copy(os.path.join(bots_path, 'install', 'botsdb'), sqlitedb)
+            # usersys
+            usersys = os.path.join(botsenv_path, 'usersys')
+            if not os.path.exists(usersys):
+                print('Installing bots usersys:', usersys, file=sys.stderr)
+                shutil.copytree(os.path.join(bots_path, 'usersys'), usersys)
+
+            # bots.ini: Set botssys and usersys path
+            botsini = open(os.path.join(configdir, 'bots.ini'), 'r').read()
+            open(os.path.join(configdir, 'bots.ini'), 'w').write(botsini.replace(
+                'botssys = botssys', 'botssys = %s' % botssys).replace(
+                'usersys = usersys', 'usersys = %s' % usersys))
+
+        except Exception as exc:
+            raise botslib.PanicError(
+                'Error while installing bots config "%s" : %s' % (configdir, exc))
+
+    return configdir
+
+
 def generalinit(configdir=None):
-    ##########################################################################
-    # Configdir: settings.py & bots.ini #######################################
-    # Configdir MUST be importable. So configdir is relative to PYTHONPATH.
-    # Try several options for this import.
-    botsenv = os.environ.get('BOTSENV') or os.environ.get('USER') or 'default'
+    """Load bots config from config dir."""
     if not configdir:
         if os.environ.get('BOTS_CONFIG_DIR'):
+            # config dir set from env var $BOTS_CONFIG_DIR
             configdir = os.path.normpath(os.environ.get('BOTS_CONFIG_DIR'))
+            # if not os.path.isdir(configdir):
+            #     raise botslib.PanicError(_("Bots config dir doesn't exist: %s") % configdir)
         else:
-            configdir = os.path.join(os.path.expanduser('~'), '.bots', 'env', botsenv, 'config')
-            if not os.path.isdir(configdir):
-                configdir = 'config'
+            # config dir set in user space ~/.bots/env/$BOTSENV/config
+            botsenv = os.environ.get('BOTSENV') or os.environ.get('USER') or 'default'
+            botsenv_path = os.path.join(os.path.expanduser('~'), '.bots', 'env', botsenv)
+            configdir = os.path.join(botsenv_path, 'config')
+            initbotsenv(**locals())
+
     botsglobal.configdir = configdir = configdir.rstrip(os.path.sep)
+
+    ##########################################################################
+    # Configdir: settings.py & bots.ini ######################################
+    # Configdir MUST be importable. So configdir is relative to PYTHONPATH.
+    # Try several options for this import.
     try:
         # first check if is configdir outside bots-directory: import configdir.settings.py
         os.environ['DJANGO_SETTINGS_MODULE'] = importnameforsettings = os.path.normpath(
@@ -160,14 +242,6 @@ def generalinit(configdir=None):
     # Botssys ##################################################################
     # 'directories','botssys': absolute path for config botssys
     botssys = botsglobal.ini.get('directories', 'botssys', 'botssys')
-    if not os.path.sep in botssys:
-        botssys = os.path.join(os.path.expanduser('~'), '.bots', 'env', botsenv, 'botssys')
-        botsdb = os.path.join(botssys, 'sqlitedb', 'botsdb')
-        if not os.path.isfile(botsdb):
-            botslib.dirshouldbethere(os.path.dirname(botsdb))
-            # copy bots/botssys/sqlitedb/botsdb to ~/.bots/env/xxx/botssys/sqlitedb/botsdb
-            open(botsdb, 'wb').write(open(os.path.join(botsglobal.ini.get(
-                'directories', 'botspath'), 'botssys', 'sqlitedb', 'botsdb'), 'rb').read())
     # store original botssys setting
     botsglobal.ini.set('directories', 'botssys_org', botssys)
     # use absolute path

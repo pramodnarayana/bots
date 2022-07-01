@@ -12,16 +12,16 @@ from bots.botsinit import BotsConfig
 BOTS_PATH = bots.__path__[0]
 
 # BOTSENV
-BOTSENV = os.environ.get('BOTSENV', os.environ.get('USER', 'default'))
+BOTSENV = os.environ.get('BOTSENV') or os.environ.get('USER') or 'default'
 BOTS_CONFIG_DIR = os.path.abspath(os.path.dirname(__file__))
 
 # BOTSSYS
 config = BotsConfig()
 config.read(os.path.join(BOTS_CONFIG_DIR, 'bots.ini'))
 BOTSSYS = config.get('directories', 'botssys', 'botssys')
-# Abs botssys path
 if not os.path.sep in BOTSSYS:
-    BOTSSYS = os.path.join(os.path.expanduser('~'), '.bots', 'env', BOTSENV, 'botssys')
+    # Set absolute botssys path
+    BOTSSYS = os.path.join(BOTS_PATH, BOTSSYS)
 
 HOSTNAME = platform.node()
 
