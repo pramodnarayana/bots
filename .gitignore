@@ -11,13 +11,10 @@
 # bots-specific
 bots/botssys*
 bots/config?*
+!bots/configure.py
 bots/usersys?*
-bots/djangolink/
-bots/installwin/
 bots/profile.tmp
-bots-webserver_dev.pid
 bots/usersys/index.py
-copy*
 
 # Byte-compiled / optimized / DLL files
 __pycache__

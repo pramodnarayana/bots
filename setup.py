@@ -125,6 +125,7 @@ setuptools.setup(
             'bots-jobqueueserver = bots.jobqueueserver:start',
             'bots-plugoutindex = bots.plugoutindex:start',
             'bots-updatedb = bots.botsupdatedb:start',
+            'bots-configure = bots.configure:start',
             'bots-webserver = bots.webserver:start',
             'bots-xml2botsgrammar = bots.xml2botsgrammar:start',
         ]
