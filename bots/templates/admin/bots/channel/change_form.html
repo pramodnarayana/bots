@@ -11,14 +11,13 @@ const formrow_remove = document.querySelector("div.form-row.field-remove");
 const inorout = document.getElementById('id_inorout');
 
 function onchange_inorout() {
-    if (inorout.value == 'out') {
-        formrow_remove.style.display = 'none';
-    } else {
+    if (inorout.value == 'in') {
         formrow_remove.style.display = '';
+    } else {
+        formrow_remove.style.display = 'none';
     }
 }{% endif %}
-{% if original.inorout == 'out' %}
-formrow_remove.style.display = 'none';
-{% endif %}
+
+onchange_inorout();
 </script>
 {% endblock %}
