@@ -45,12 +45,12 @@
     <li><a href="{{ url_bots_channel }}" class="ico-channel">{% trans 'Channels' %}</a>
     <ul>
         <li><a href="{{ url_bots_channel }}?inorout__exact=in" class="ico-fromchannel">{% trans 'in'|title %}</a>
-        <ul>{% for channeltype, channeltype_title in channeltypes %}
+        <ul>{% if perms.bots.add_channel %}<li><a href="{% url 'admin:bots_channel_add' %}?inorout=in" class="ico-add">{% trans 'Add' %} {% trans 'incoming channel' %}</a></li>{% endif %}{% for channeltype, channeltype_title in channeltypes %}
             <li title="{{ channeltype_title }}"><a href="{{ url_bots_channel }}?inorout__exact=in&type__exact={{ channeltype }}" >{{ channeltype_title }}</a></li>{% endfor %}
         </ul>
         </li>
         <li><a href="{{ url_bots_channel }}?inorout__exact=out" class="ico-tochannel">{% trans 'out'|title %}</a>
-        <ul>{% for channeltype, channeltype_title in channeltypes %}
+        <ul>{% if perms.bots.add_channel %}<li><a href="{% url 'admin:bots_channel_add' %}?inorout=out" class="ico-add">{% trans 'Add' %} {% trans 'outgoing channel' %}</a></li>{% endif %}{% for channeltype, channeltype_title in channeltypes %}
             <li title="{{ channeltype_title }}"><a href="{{ url_bots_channel }}?inorout__exact=out&type__exact={{ channeltype }}">{{ channeltype_title }}</a></li>{% endfor %}
         </ul>
         </li>
