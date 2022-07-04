@@ -201,8 +201,10 @@ class View(BotsForm):
     def __init__(self, *args, **kwargs):
         super(View, self).__init__(*args, **kwargs)
         self.fields['actions'].choices = [models.DEFAULT_ENTRY]
-        for field in ['page', 'limit', 'refresh', 'idta', 'admlink', 'popup']:
-            self.fields[field].widget.attrs.update(onchange='this.form.submit();')
+        for field in ['page', 'limit', 'idta', 'admlink', 'popup']:
+            self.fields[field].widget.attrs.update(onchange='this.form.submit()')
+        self.fields['refresh'].widget.attrs.update(
+            onchange='if (!this.value) {return false;}this.form.submit()')
         self.fields['selection'].widget.attrs.update(
             onchange="document.location.href='%s?selection=' + this.value;" % self.action)
         if 'frompartner' in self.fields:
