@@ -2,6 +2,16 @@ CHANGELOG
 =========
 
 
+3.7.13 (2022-07-04)
+------------------
+- bots/nav/config.html: Add channel/[in,out]/Add [in,out] channel
+- bots/channel/change_form.html: Fix remove field display for add channel
+- refresh.html: Stop refresh page when selector is set with no value
+   - This avoid refreshing page when selector change to no value
+- bots-configure: Init and display user Bots config environment
+- botsinit: initbotsenv() added, called in generalinit()
+   - Now clean bots env is created at first run
+
 3.7.12 (2022-05-28)
 ------------------
 - bots.css: Add botsstatus4 text color for dark scheme
@@ -88,7 +98,7 @@ CHANGELOG
 - communication.py: http debug log content and response depend on level
 - admin.py: Add debug in channel list_display
 - communication.py: Add stderr2log(): All debug log > engine.log
-  - Now communication debug log are logged into engine.log
+   - Now communication debug log are logged into engine.log
 - models.ta.reference: max_length 128 > 256
 - bots/filer.html: Better display for html/pdf content (full height)
 
