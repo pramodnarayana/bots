@@ -110,6 +110,8 @@ ALLOWED_HOSTS = ['*']
 SESSION_EXPIRE_AT_BROWSER_CLOSE = True      #True: always log in when browser is closed
 SESSION_COOKIE_AGE = 3600                   #seconds a user needs to login when no activity
 SESSION_SAVE_EVERY_REQUEST = True           #if True: SESSION_COOKIE_AGE is interpreted as: since last activity
+SESSION_COOKIE_NAME = 'bots_sessionid_%s' % BOTSENV
+CSRF_COOKIE_NAME = 'bots_csrftoken_%s' % BOTSENV
 
 # set in bots.ini
 #~ DEBUG = True
