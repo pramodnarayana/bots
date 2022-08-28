@@ -216,6 +216,7 @@ div.dropright table {
 div.dropright table {
     color: var(--body-fg);
     border: 1px solid var(--body-fg);
+    box-shadow: 6px 6px 2px 1px var(--filteredfield-hover-bg);
 }
 .paginatop {
      margin-top: -.5em;
