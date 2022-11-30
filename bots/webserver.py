@@ -25,6 +25,20 @@ except ImportError:
     )
 
 
+def error_page(status, message, traceback, version):
+    return """\
+<!DOCTYPE html>
+<html>
+<head>
+<title>%(status)s</title>
+</head>
+<body>
+<h2>%(status)s</h2>
+<p>%(message)s</p>
+</body>
+</html>""" % locals()
+
+
 def start():
     # NOTE: bots directory should always be on PYTHONPATH - otherwise it will not start.
     # ***command line arguments**************************
@@ -69,6 +83,8 @@ def start():
             'server.environment': botsglobal.ini.get('webserver', 'environment', 'production')
         }
     })
+    # error 404
+    cherrypy.config.update({'error_page.404': error_page})
 
     # /static
     static_root = settings.STATIC_ROOT.rstrip(os.path.sep)
