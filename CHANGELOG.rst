@@ -1,6 +1,12 @@
-CHANGELOG
-=========
+Bots - CHANGELOG
+================
 
+
+3.7.14 (2022-12-01)
+------------------
+- locale/fr: Update
+- webserver.py: Add custom CherryPy error 404 page for static path
+- bots/install/settings.py: Add [session,CSRF]_COOKIE_NAME
 
 3.7.13 (2022-07-04)
 ------------------
