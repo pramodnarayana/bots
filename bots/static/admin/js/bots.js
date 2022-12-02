@@ -8,16 +8,6 @@ function insertAfter(ref, elem) {
 }
 
 
-function open_window(href, title) {
-    if (!href) {
-        return false;
-    }
-    if (!title) {
-        title = href;
-    }
-    return window.open(href, title, 'width=1200, height=600');
-}
-
 function get_frommessagesrc_url() {
     return get_grammarsrc_url(fromeditype.value, frommessagetype.value);
 }
@@ -31,7 +21,7 @@ function create_span(elem) {
     // Add span and view source link
     var span = document.createElement("span");
     span.id = "span_" + elem.name;
-    span.innerHTML = ' <a id="a_' + elem.name + '" href="#" target="_blank" class="nowrap icon-viewlink botsheader" title="View source" onclick="open_window(this.href);return false;"> View</a>';
+    span.innerHTML = ' <a id="a_' + elem.name + '" href="#" target="_blank" class="nowrap icon-viewlink botsheader" title="View source" onclick="return popup(this)"> View</a>';
     insertAfter(elem, span);
 }
 

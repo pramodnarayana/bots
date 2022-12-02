@@ -1,3 +1,3 @@
 {% load i18n %}{% if perms.bots.view_filereport and idta %}
-<a href="{% url 'bots:incoming' %}?idta={{ idta }}" target="_blank" name="bots_incoming_{{ idta }}" onclick="return popup(this, 1200, 600, '&popup=1');" title="Bots {% trans 'Incoming' %} {{ idta }}" class="button ico-in {{ cssclass|default:"pad2" }}">{{ text|default:idta }}</a>
+<a href="{% url 'bots:incoming' %}?idta={{ idta }}" target="_blank" name="bots_incoming_{{ idta }}" onclick="return popup(this, '95%', '60%', '&popup=1')" title="Bots {% trans 'Incoming' %} {{ idta }}" class="button ico-in {{ cssclass|default:"pad2" }}">{{ text|default:idta }}</a>
 {% else %}{{ text|default:idta }}{% endif %}

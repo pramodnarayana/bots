@@ -1,2 +1,2 @@
 {% load i18n %}{% if perms.bots.view_ta and ta %}
-<a class="button pad8" title="Bots {% trans 'Details' %} {{ ta.idta }}" href="{% url 'bots:detail' %}/?{% if ta.has_previous %}outidta{% else %}inidta{% endif %}={{ ta.idta }}&popup=1" target="_blank" onclick="window.open(this.href,  this.title, 'width=1200, height=600'); return false;">{% trans 'details' %}</a>{% endif %}
+<a class="button pad8" title="Bots {% trans 'Details' %} {{ ta.idta }}" href="{% url 'bots:detail' %}/?{% if ta.has_previous %}outidta{% else %}inidta{% endif %}={{ ta.idta }}&popup=1" target="_blank" onclick="return popup(this, '95%', '75%')">{% trans 'details' %}</a>{% endif %}

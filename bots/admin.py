@@ -32,11 +32,17 @@ def admin_link(obj, **kwargs):
     cssclass = kwargs.get('cssclass', 'button nowrap')
     if kwargs.get('cssicon'):
         cssclass += ' %s' % kwargs.get('cssicon')
+    popup_args = ''
+    if isinstance(obj, models.channel):
+        popup_args = ", '55%', '90%'"
+    elif isinstance(obj, models.partner):
+        popup_args = ", '60%', '80%'"
     return mark_safe(
         """<a class="%(cssclass)s" href="%(href)s" name="%(name)s" """
-        """onclick="window.open(this.href, this.name, 'width=920, height=600'); return false;" """
+        """onclick="return popup(this%(popup_args)s)" """
         """title="%(title)s">%(text)s</a>""" % {
             'href': get_admin_url(obj) + '?_popup=1',
+            'popup_args': popup_args,
             'title': _('View %(model)s %(obj)s') % {'model': obj._meta.model_name, 'obj': obj},
             'name': '%s_%s_%s' % (obj._meta.app_label, obj._meta.model_name, obj.pk),
             'text': obj,

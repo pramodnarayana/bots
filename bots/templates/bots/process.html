@@ -44,7 +44,7 @@
 <tbody class="process">{% for row in queryset.object_list %}
     <tr class="{% cycle 'row1' 'row2' %} botstrstatus{{ row.statust }}">
         <td><div class="dropdown">
-            {% if perms.bots.view_ta %}<a href="{% url 'bots:detail' %}/?inidta={{ row.idta }}" name="bots_detail_{{ row.idta }}" onclick="return popup(this, 1200, 600, '&popup=1')" title="{% trans 'View details' %}: {{ row.idta }}" class="button icon-err">{{ row.filename }}</a>
+            {% if perms.bots.view_ta %}<a href="{% url 'bots:detail' %}/?inidta={{ row.idta }}" name="bots_detail_{{ row.idta }}" onclick="return popup(this, '95%', '75%', '&popup=1')" title="{% trans 'View details' %}: {{ row.idta }}" class="button icon-err">{{ row.filename }}</a>
 	    {% else %}<button class="button">{{ row.filename }}</button>{% endif %}
         </div></td>
         <td class="botsstatus{{ row.statust }}">{{ row.get_statust_display }}</td>

@@ -1,14 +1,23 @@
 /*!
 * Bots ui javascript functions
+* Lu
 */
 
-function _popup(href, width=1200, height=600, name='') {
-    window.open(href, name||href, 'width=' + width + ', height=' + height);
+function _popup(href, width='80%', height='80%', target='') {
+    if (typeof(width) == 'string' && width.indexOf('%') > -1) {
+        width = window.screen.width * Number(width.split('%')[0]) * 0.01;
+    }
+    if (typeof(height) == 'string' && height.indexOf('%') > -1) {
+        height = window.screen.height * Number(height.split('%')[0]) * 0.01;
+    }
+    window.open(href, target||href, 'width=' + width + ', height=' + height);
 }
 
 
-function popup(elm, width=1200, height=600, args='') {
-    _popup(elm.href + args, width, height, elm.name);
+function popup(a, width='80%', height='80%', args='') {
+    if (a.href) {
+        _popup(a.href + args, width, height, a.name);
+    }
     return false;
 }
 

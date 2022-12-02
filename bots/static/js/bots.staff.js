@@ -1,32 +1,29 @@
 /* Bots staff & admin */
 
-function view_partner(elem, width=800, height=600, args='?_popup') {
+function view_partner(elem, width='60%', height='80%', args='?_popup') {
     if (!elem.href) {
         var idpartner = get_value(elem);
         elem.href = url_bots_partner + idpartner + '/change/' + args;
     }
-    _popup(elem.href, width, height);
-    return false;
+    return popup(elem, width, height);
 }
 
 
-function add_partner(elem, width=800, height=600, args='&_popup') {
+function add_partner(elem, width='60%', height='80%', args='&_popup') {
     if (!elem.href) {
         var idpartner = get_value(elem);
         elem.href = url_bots_partner_add + '?idpartner=' + idpartner + '&name=' + idpartner + args;
     }
-    _popup(elem.href, width, height);
-    return false;
+    return popup(elem, width, height);
 }
 
 
-function view_channel(elem, width=800, height=600, args='?_popup') {
+function view_channel(elem, width='55%', height='80%', args='?_popup') {
     if (!elem.href) {
         var idchannel = get_value(elem);
         elem.href = url_bots_channel + idchannel + '/change/' + args;
     }
-    _popup(elem.href, width, height);
-    return false;
+    return popup(elem, width, height);
 }
 
 

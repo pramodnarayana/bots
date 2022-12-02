@@ -340,7 +340,7 @@ def script_link(script, linktext, **kwargs):
             attrs = ' class="botslink"'
         return (
             '<a href="%(url)s/?src=%(src)s" target="_blank" title="%(text)s"%(attrs)s'
-            ' onclick="window.open(this.href, this.href, \'width=1200, height=600\'); return false;">'
+            ' onclick="return popup(this)">'
             '%(text)s</a>'
             % {
                 'url': reverse_lazy('bots:srcfiler'),
@@ -362,7 +362,7 @@ def script_viewlink(script, **kwargs):
             botsglobal.ini.get('directories', 'usersysabs'))[1].lstrip(os.path.sep)
         return (
             '<a href="%s/?src=%s" target="_blank" class="nowrap icon-viewlink botsheader" title="%s"'
-            ' onclick="window.open(this.href, this.href, \'width=1200, height=600\');return false;">%s</a>'
+            ' onclick="return popup(this)">%s</a>'
             % (
                 reverse_lazy('bots:srcfiler'),
                 urllib_quote(script.encode("utf-8")),
@@ -699,7 +699,7 @@ class channel(models.Model):
                 href = '%s%s' % (
                     reverse_lazy('admin:bots_routes_add'), hargs.replace('__idchannel__exact', ''))
             href += '_popup'
-            href += '''" onclick="window.open(this.href, this.href, 'width=1100, height=600');return false;'''
+            href += '" onclick="return popup(this)'
 
         kwargs['href'] = href
         return (
@@ -1158,7 +1158,6 @@ class routes(models.Model):
                 query = query.filter(alt=self.alt)
                 hargs += 'alt=%s&' % self.alt
                 title += ' %s' % self.alt
-
             kwargs.setdefault('icon', 'ico-translate pad2')
             if len(query) > 1:
                 kwargs['title'] = '%s: %s' % (_('View translates'), title)
@@ -1179,7 +1178,7 @@ class routes(models.Model):
                     href = '%s%s' % (
                         reverse_lazy('admin:bots_translate_add'), hargs.replace('__exact', ''))
                 href += '_popup'
-                href += '''" onclick="window.open(this.href, this.href, 'width=1100, height=600');return false;'''
+                href += '''" onclick="return popup(this, '60%', '80%')'''
 
             kwargs['href'] = href
             return (
