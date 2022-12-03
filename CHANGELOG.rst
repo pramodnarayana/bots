@@ -2,6 +2,18 @@ Bots - CHANGELOG
 ================
 
 
+3.7.15 (2022-12-03)
+------------------
+- [UI] Fix unclickable link in translate change_list page opened from a route change_form
+- [UI] bots(-nav).css:
+    - Fix nav-bar border
+    - Add box-shadow
+- [UI] *filer.css:
+    - Add background-color filer and source content
+    - Add css/dark_mode.css
+    - Add & update colors
+- [UI] Scale new window open by popup()
+
 3.7.14 (2022-12-01)
 ------------------
 - locale/fr: Update
