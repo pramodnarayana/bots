@@ -1,6 +1,6 @@
 /**
  * Bots admin javascript library
- * Copyright (C) 2021 © Ludovic WATTEAUX
+ * Copyright (C) 2021-2022 © Ludovic WATTEAUX
 **/
 
 function insertAfter(ref, elem) {
@@ -89,7 +89,8 @@ function onchange_translateind() {
     var fieldbox_alt = document.querySelector("div.fieldBox.field-alt");
     if (translateind.value == '1') {
         var a = span.firstElementChild;
-        a.href = get_translate_url() + '_popup';
+        a.href = get_translate_url();
+	// a.href += '_popup';
         a.title = a.getAttribute('data-title') + ': ' + fromeditype.value;
         if (['edifact', 'x12'].indexOf(fromeditype.value) < 0) {
             a.title += ' ' + frommessagetype.value;
