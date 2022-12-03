@@ -1,10 +1,27 @@
 /* Bots srcfiler css */
-.linenum {color: lightgray;}
-.defname {color: black;}
+.linenum {color: gray;}
+.defname {color: darkblue;}
 .definition {color: blue; font-weight: bold;}
 .keyword {color: blue;}
-.string {color: magenta;}
+.string {color: darkgoldenrod;}
 .builtin {color: olive;}
 .operator {color: brown;}
 .comment {color: forestgreen;}
 .docstring {color: forestgreen; font-style: italic;}
+pre {
+  padding: 4px;
+  color: var(--body-fg);
+  background-color: var(--selected-bg);
+}
+
+@media (prefers-color-scheme: dark) {
+  .builtin {color: #a4b9ff;}
+  .keyword,
+  .definition {color: #fce94f;}
+  .defname {color: lightblue;}
+  .string {color: #d96bcc;}
+  .comment {color: #bcb5e8;}
+  pre {
+    color: #ddd;
+  }
+}
