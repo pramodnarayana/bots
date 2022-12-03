@@ -13,6 +13,7 @@
   --filteredfield-hover-fg: #fff;
   --filteredth-bg: rgb(224 224 224 / 44%);
   --filteredth-fg: var(--selected-fg);
+  --shadow: rgba(0, 0, 0, 0.51);
 /*
   --filteredth-bg: var(--selected-bg);
 */
@@ -28,6 +29,7 @@
     --filteredfield-fg: #000;
     --filteredfield-hover-bg: rgba(255,255,255,0.8);
     --filteredfield-hover-fg: #000;
+    --shadow: rgba(255, 255, 255, 0.31);
   }
   .botsstatus4,
   .botstrstatus4 {
@@ -216,7 +218,13 @@ div.dropright table {
 div.dropright table {
     color: var(--body-fg);
     border: 1px solid var(--body-fg);
-    box-shadow: 6px 6px 2px 1px var(--filteredfield-hover-bg);
+}
+#bots-nav ul li > ul,
+.dropdown ul,
+.tainfo table,
+div.dropright table,
+.shadow {
+    box-shadow: 6px 6px 4px 1px var(--shadow);
 }
 .paginatop {
      margin-top: -.5em;

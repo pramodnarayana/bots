@@ -79,12 +79,11 @@
     background-color: var(--nav-bg);
 }
 #bots-nav ul ul ul {
-    border: 0px;
+    left: 100%;
+    top: -1px;
 }
 #bots-nav ul ul ul li {
     position: relative;
-    top: -24px;
-    left: 100%;
 }
 /*
 li > a:after { content:  ''; }
