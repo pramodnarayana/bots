@@ -104,7 +104,7 @@ def reports(request):
             context['is_popup'] = True
         cleaned_data = viewlib.load_selection(request, forms.SelectReports)
         if cleaned_data:
-            cleaned_data.update({k: v for k, v in request.GET.items()})
+            cleaned_data.update(request.GET.items())
             if cleaned_data.get(IS_POPUP_VAR):
                 context['is_popup'] = True
             context['form'] = formin = forms.SelectReports(cleaned_data, request=request)
@@ -117,7 +117,7 @@ def reports(request):
             context['form'] = form = forms.SelectReports(request=request)
             if len(request.GET) > 1:
                 form.initial.update(form.initials)
-                form.initial.update({k: v for k, v in request.GET.items()})
+                form.initial.update(request.GET.items())
                 context['form'] = form = forms.SelectReports(form.initial, request=request)
                 form.is_valid()
             # go to the SelectReports form
@@ -129,7 +129,7 @@ def reports(request):
             cleaned_data = form.initials
             if len(request.GET) > 0:
                 form.initial.update(form.initials)
-                form.initial.update({k: v for k, v in request.GET.items()})
+                form.initial.update(request.GET.items())
                 context['form'] = formin = forms.ViewReports(form.initial, request=request)
                 if not formin.is_valid():
                     return django.shortcuts.render(request, formin.template, context)
@@ -222,7 +222,7 @@ def incoming(request):
             context['is_popup'] = True
         cleaned_data = viewlib.load_selection(request, forms.SelectIncoming)
         if cleaned_data:
-            cleaned_data.update({k: v for k, v in request.GET.items()})
+            cleaned_data.update(request.GET.items())
             if cleaned_data.get(IS_POPUP_VAR):
                 context['is_popup'] = True
             context['form'] = formin = forms.SelectIncoming(cleaned_data, request=request)
@@ -235,7 +235,7 @@ def incoming(request):
             context['form'] = form = forms.SelectIncoming(request=request)
             if len(request.GET) > 1:
                 form.initial.update(form.initials)
-                form.initial.update({k: v for k, v in request.GET.items()})
+                form.initial.update(request.GET.items())
                 context['form'] = form = forms.SelectIncoming(form.initial, request=request)
                 form.is_valid()
             # go to the SelectIncoming form
@@ -247,7 +247,7 @@ def incoming(request):
             cleaned_data = form.initials
             if len(request.GET) > 0:
                 form.initial.update(form.initials)
-                form.initial.update({k: v for k, v in request.GET.items()})
+                form.initial.update(request.GET.items())
                 context['form'] = formin = forms.ViewIncoming(form.initial, request=request)
                 if not formin.is_valid():
                     return django.shortcuts.render(request, formin.template, context)
@@ -396,7 +396,7 @@ def outgoing(request):
             context['is_popup'] = True
         cleaned_data = viewlib.load_selection(request, forms.SelectOutgoing)
         if cleaned_data:
-            cleaned_data.update({k: v for k, v in request.GET.items()})
+            cleaned_data.update(request.GET.items())
             if cleaned_data.get(IS_POPUP_VAR):
                 context['is_popup'] = True
             context['form'] = formin = forms.SelectOutgoing(cleaned_data, request=request)
@@ -409,7 +409,7 @@ def outgoing(request):
             context['form'] = form = forms.SelectOutgoing(request=request)
             if len(request.GET) > 1:
                 form.initial.update(form.initials)
-                form.initial.update({k: v for k, v in request.GET.items()})
+                form.initial.update(request.GET.items())
                 context['form'] = form = forms.SelectOutgoing(form.initial, request=request)
                 form.is_valid()
             return django.shortcuts.render(request, form.template, context)
@@ -420,7 +420,7 @@ def outgoing(request):
             cleaned_data = form.initials
             if len(request.GET) > 0:
                 form.initial.update(form.initials)
-                form.initial.update({k: v for k, v in request.GET.items()})
+                form.initial.update(request.GET.items())
                 context['form'] = formin = forms.ViewOutgoing(form.initial, request=request)
                 if not formin.is_valid():
                     return django.shortcuts.render(request, formin.template, context)
@@ -545,7 +545,7 @@ def document(request):
             context['is_popup'] = True
         cleaned_data = viewlib.load_selection(request, forms.SelectDocument)
         if cleaned_data:
-            cleaned_data.update({k: v for k, v in request.GET.items()})
+            cleaned_data.update(request.GET.items())
             if cleaned_data.get(IS_POPUP_VAR):
                 context['is_popup'] = True
             context['form'] = formin = forms.SelectDocument(cleaned_data, request=request)
@@ -558,7 +558,7 @@ def document(request):
             context['form'] = form = forms.SelectDocument(request=request)
             if len(request.GET) > 1:
                 form.initial.update(form.initials)
-                form.initial.update({k: v for k, v in request.GET.items()})
+                form.initial.update(request.GET.items())
                 context['form'] = form = forms.SelectDocument(form.initial, request=request)
                 form.is_valid()
             return django.shortcuts.render(request, form.template, context)
@@ -568,7 +568,7 @@ def document(request):
             cleaned_data = form.initials
             if len(request.GET) > 0:
                 form.initial.update(form.initials)
-                form.initial.update({k: v for k, v in request.GET.items()})
+                form.initial.update(request.GET.items())
                 context['form'] = formin = forms.ViewDocument(form.initial, request=request)
                 if not formin.is_valid():
                     return django.shortcuts.render(request, formin.template, context)
@@ -666,7 +666,7 @@ def process(request):
             context['is_popup'] = True
         cleaned_data = viewlib.load_selection(request, forms.SelectProcess)
         if cleaned_data:
-            cleaned_data.update({k: v for k, v in request.GET.items()})
+            cleaned_data.update(request.GET.items())
             if cleaned_data.get(IS_POPUP_VAR):
                 context['is_popup'] = True
             context['form'] = formin = forms.SelectProcess(cleaned_data, request=request)
@@ -679,7 +679,7 @@ def process(request):
             context['form'] = form = forms.SelectProcess(request=request)
             if len(request.GET) > 1:
                 form.initial.update(form.initials)
-                form.initial.update({k: v for k, v in request.GET.items()})
+                form.initial.update(request.GET.items())
                 context['form'] = form = forms.SelectProcess(form.initial, request=request)
                 form.is_valid()
             return django.shortcuts.render(request, form.template, context)
@@ -690,7 +690,7 @@ def process(request):
             cleaned_data = form.initials
             if len(request.GET) > 0:
                 form.initial.update(form.initials)
-                form.initial.update({k: v for k, v in request.GET.items()})
+                form.initial.update(request.GET.items())
                 context['form'] = formin = forms.ViewProcess(form.initial, request=request)
                 if not formin.is_valid():
                     return django.shortcuts.render(request, formin.template, context)
@@ -822,7 +822,7 @@ def confirm(request):
             context['is_popup'] = True
         cleaned_data = viewlib.load_selection(request, forms.SelectConfirm)
         if cleaned_data:
-            cleaned_data.update({k: v for k, v in request.GET.items()})
+            cleaned_data.update(request.GET.items())
             if cleaned_data.get(IS_POPUP_VAR):
                 context['is_popup'] = True
             context['form'] = formin = forms.SelectConfirm(cleaned_data, request=request)
@@ -835,7 +835,7 @@ def confirm(request):
             context['form'] = form = forms.SelectConfirm(request=request)
             if len(request.GET) > 1:
                 form.initial.update(form.initials)
-                form.initial.update({k: v for k, v in request.GET.items()})
+                form.initial.update(request.GET.items())
                 context['form'] = form = forms.SelectConfirm(form.initial, request=request)
                 form.is_valid()
             return django.shortcuts.render(request, form.template, context)
@@ -846,7 +846,7 @@ def confirm(request):
             cleaned_data = form.initials
             if len(request.GET) > 0:
                 form.initial.update(form.initials)
-                form.initial.update({k: v for k, v in request.GET.items()})
+                form.initial.update(request.GET.items())
                 context['form'] = formin = forms.ViewConfirm(form.initial, request=request)
                 if not formin.is_valid():
                     return django.shortcuts.render(request, formin.template, context)
@@ -1050,6 +1050,7 @@ def filer(request):
                     talijst = list(models.ta.objects.filter(idta=currentta.child))
                 else:
                     talijst = list(models.ta.objects.filter(parent=currentta.idta))
+            channels = []
             for ta_object in talijst:
                 # determine if file could be displayed
                 if ta_object.filename and ta_object.filename.isdigit():
@@ -1086,7 +1087,7 @@ def filer(request):
                     ta_object.has_next = False
                 else:
                     ta_object.has_next = True
-            channels = [ta_object.fromchannel, ta_object.tochannel]
+                channels = [ta_object.fromchannel, ta_object.tochannel]
             channels_types = models.get_channels_types(idchannel__in=channels) if channels else {}
             return django.shortcuts.render(
                 request, 'bots/filer.html', {
@@ -1219,35 +1220,39 @@ def logfiler(request):
 @user_passes_test(lambda u: u.is_superuser, login_url='/')
 def plugin(request):
     """Load bots plugin"""
+
+    template = 'bots/plugin.html'
+
     if request.method == 'GET':
         form = forms.UploadFileForm()
-        return django.shortcuts.render(request, 'bots/plugin.html', {'form': form})
+        return django.shortcuts.render(request, template, {'form': form})
 
     if 'submit' in request.POST:
         formin = forms.UploadFileForm(request.POST, request.FILES)
-        if formin.is_valid():
-            # write backup plugin first
-            plugout_backup_core(request)
-            # read the plugin
-            try:
-                if pluglib.read_plugin(request.FILES['file'].temporary_file_path()):
-                    messages.add_message(request, messages.INFO, _('Overwritten existing files.'))
-            except Exception as exc:
-                notification = _('Error occured while reading plugin "%(name)s": %(exc)s') % {
-                    'name': request.FILES['file'].name, 'exc': exc}
-                botsglobal.logger.error(notification)
-                messages.add_message(request, messages.ERROR, notification)
-                request.FILES['file'].close()
-                return django.shortcuts.render(request, 'bots/plugin.html', {'form': formin})
-            else:
-                notification = _('Plugin "%s" is read successful.') % request.FILES['file'].name
-                botsglobal.logger.info(notification)
-                messages.add_message(request, messages.INFO, notification)
-            finally:
-                request.FILES['file'].close()
-                # seems to be needed according to django docs.
-        else:
+        if not formin.is_valid():
             messages.add_message(request, messages.INFO, _('No plugin read.'))
+            return django.shortcuts.render(request, template, {'form': formin})
+
+        # write backup plugin first
+        plugout_backup_core(request)
+
+        # read the plugin
+        try:
+            if pluglib.read_plugin(request.FILES['file'].temporary_file_path()):
+                messages.add_message(request, messages.INFO, _('Overwritten existing files.'))
+            notification = _('Plugin "%s" is read successful.') % request.FILES['file'].name
+            botsglobal.logger.info(notification)
+            messages.add_message(request, messages.INFO, notification)
+
+        except Exception as exc:
+            notification = _('Error occured while reading plugin "%(name)s": %(exc)s') % {
+                'name': request.FILES['file'].name, 'exc': exc}
+            botsglobal.logger.error(notification)
+            messages.add_message(request, messages.ERROR, notification)
+
+        # request.FILES['file'].close() are not needed since django 1.7
+        return django.shortcuts.render(request, template, {'form': formin})
+
     return django.shortcuts.redirect('bots:home')
 
 
@@ -1261,23 +1266,26 @@ def plugin_index(request):
     if 'submit' in request.POST:
         # write backup plugin first
         plugout_backup_core(request)
+
         # read the plugin
         try:
             pluglib.read_index('index')
+            notification = _('Configuration index file is read successful.')
+            botsglobal.logger.info(notification)
+            messages.add_message(request, messages.INFO, notification)
+
         except Exception as exc:
             notification = _('Error occured while reading configuration index file: "%s".') % unicode(exc)
             botsglobal.logger.error(notification)
             messages.add_message(request, messages.ERROR, notification)
-        else:
-            notification = _('Configuration index file is read successful.')
-            botsglobal.logger.info(notification)
-            messages.add_message(request, messages.INFO, notification)
+
     return django.shortcuts.redirect('bots:home')
 
 
 @login_required
 @user_passes_test(lambda u: u.is_superuser, login_url='/')
 def plugout_index(request):
+    """Write bots database config entries in usersys/index.py"""
     if request.method == 'GET':
         filename = botslib.join(botsglobal.ini.get('directories', 'usersysabs'), 'index.py')
         botsglobal.logger.info(
@@ -1290,14 +1298,13 @@ def plugout_index(request):
                 'databasetransactions': False,
             }
             pluglib.make_index(dummy_for_cleaned_data, filename)
+            notification = _('Configuration index file "%s" is written successful.') % filename
+            botsglobal.logger.info(notification)
+            messages.add_message(request, messages.INFO, notification)
         except Exception as exc:
             notification = _('Error writing configuration index file: "%s".') % unicode(exc)
             botsglobal.logger.error(notification)
             messages.add_message(request, messages.ERROR, notification)
-        else:
-            notification = _('Configuration index file "%s" is written successful.') % filename
-            botsglobal.logger.info(notification)
-            messages.add_message(request, messages.INFO, notification)
         return django.shortcuts.redirect('bots:home')
 
 
@@ -1329,14 +1336,14 @@ def plugout_backup_core(request):
             'database': False,
         }
         pluglib.make_plugin(dummy_for_cleaned_data, filename)
+        notification = _('Backup plugin "%s" is written successful.') % filename
+        botsglobal.logger.info(notification)
+        messages.add_message(request, messages.INFO, notification)
+
     except Exception as exc:
         notification = _('Error writing backup plugin: "%s".') % unicode(exc)
         botsglobal.logger.error(notification)
         messages.add_message(request, messages.ERROR, notification)
-    else:
-        notification = _('Backup plugin "%s" is written successful.') % filename
-        botsglobal.logger.info(notification)
-        messages.add_message(request, messages.INFO, notification)
 
 
 @login_required
@@ -1356,10 +1363,6 @@ def plugout(request):
             botsglobal.logger.info(_('Start writing plugin "%(file)s".'), {'file': filename})
             try:
                 pluglib.make_plugin(formin.cleaned_data, filename)
-            except botslib.PluginError as exc:
-                botsglobal.logger.error(exc)
-                messages.add_message(request, messages.ERROR, exc)
-            else:
                 botsglobal.logger.info(
                     _('Plugin "%(file)s" created successful.'), {'file': filename}
                 )
@@ -1371,6 +1374,11 @@ def plugout(request):
                 response['Content-Disposition'] %= os.path.basename(filename)
                 os.remove(filename)
                 return response
+
+            except botslib.PluginError as exc:
+                botsglobal.logger.error(exc)
+                messages.add_message(request, messages.ERROR, exc)
+
     return django.shortcuts.redirect('bots:home')
 
 
