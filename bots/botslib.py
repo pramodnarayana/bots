@@ -565,8 +565,10 @@ def botsimport(*args):
         raise BotsImportError(
             _('No import of module "%(modulefile)s".'), {'modulefile': modulefile}
         )
+
     try:
         module = botsbaseimport(modulepath)
+
     except ImportError as exc:
         botsglobal.not_import.add(modulepath)
         botsglobal.logger.debug(
@@ -579,6 +581,7 @@ def botsimport(*args):
         )
         _exception.__cause__ = None
         raise _exception
+
     except Exception as exc:
         botsglobal.logger.debug(
             _('Error in import of module "%(modulefile)s": %(txt)s.'),
@@ -590,9 +593,9 @@ def botsimport(*args):
         )
         _exception.__cause__ = None
         raise _exception
-    else:
-        botsglobal.logger.debug('Imported "%(modulefile)s".', {'modulefile': modulefile})
-        return module, modulefile
+
+    botsglobal.logger.debug('Imported "%(modulefile)s".', {'modulefile': modulefile})
+    return module, modulefile
 
 
 # **********************************************************/**
