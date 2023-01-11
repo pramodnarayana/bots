@@ -1179,7 +1179,7 @@ class xml(Grammar):
         'checkcharsetin': 'strict',  # strict, ignore or botsreplace (replace with char as set in bots.ini).
         'checkcharsetout': 'strict',  # strict, ignore or botsreplace (replace with char as set in bots.ini).
         'checkunknownentities': True,
-        'contenttype': 'text/xml ',
+        'contenttype': 'text/xml',
         'decimaal': '.',
         'DOCTYPE': '',  # doctype declaration to use in xml header. 'DOCTYPE': 'mydoctype SYSTEM "mydoctype.dtd"'  will lead to: <!DOCTYPE mydoctype SYSTEM "mydoctype.dtd">
         'envelope': '',
@@ -1220,7 +1220,7 @@ class xmlnocheck(xml):
         'checkcharsetin': 'strict',  # strict, ignore or botsreplace (replace with char as set in bots.ini).
         'checkcharsetout': 'strict',  # strict, ignore or botsreplace (replace with char as set in bots.ini).
         'checkunknownentities': False,
-        'contenttype': 'text/xml ',
+        'contenttype': 'text/xml',
         'decimaal': '.',
         'DOCTYPE': '',  # doctype declaration to use in xml header. DOCTYPE = 'mydoctype SYSTEM "mydoctype.dtd"'  will lead to: <!DOCTYPE mydoctype SYSTEM "mydoctype.dtd">
         'envelope': '',
@@ -1259,7 +1259,7 @@ class templatehtml(Grammar):
         'charset': 'utf-8',
         'checkcharsetin': 'strict',  # strict, ignore or botsreplace (replace with char as set in bots.ini).
         'checkcharsetout': 'strict',  # strict, ignore or botsreplace (replace with char as set in bots.ini).
-        'contenttype': 'text/xml',
+        'contenttype': 'text/html',
         'decimaal': '.',
         'envelope': 'templatehtml',
         'envelope-template': '',
