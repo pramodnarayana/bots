@@ -2064,8 +2064,7 @@ class x12(var):
                 raise botslib.InMessageError(
                     _('[A61]: Edi file contains only whitespace.')
                 )
-            else:
-                raise botslib.InMessageError(_('[A62]: Expect X12 file but envelope is not right.'))
+            raise botslib.InMessageError(_('[A62]: Expect X12 file but envelope is not right.'))
         # Note: reserve=repeating separator.
         # Since ISA version 00403 used as repeat sep.
         # Some partners use ISA version above 00403 but do not use repeats.
@@ -2225,7 +2224,7 @@ class x12(var):
             # always send back same messageversion.
             confirm_GS = False
             for nodest in GS.getloop({'BOTSID': 'GS'}, {'BOTSID': 'ST'}):
-                if not botslib.checkconfirmrules(
+                if botslib.checkconfirmrules(
                         confirmtype,
                         idroute=self.ta_info['idroute'],
                         idchannel=self.ta_info['fromchannel'],
