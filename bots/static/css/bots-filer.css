@@ -26,6 +26,7 @@ pre {
   top: 0;
   width: 100%;
   background-color: var(--body-bg);
+  z-index: 10;
 }
 .padnav {
   padding-left: 15px !important;
@@ -36,4 +37,33 @@ pre {
   pre {
     color: #ddd;
   }
+}
+
+
+pre.numbered {
+    padding: 5px 5px;
+    margin-top: 4px;
+    border-radius: 2px;
+    -moz-box-shadow: inset 0 0 4px var(--body-loud-color);
+    box-shadow: inset 0 0 4px var(--body-loud-color);
+    counter-reset: line;
+}
+
+pre.numbered span {
+    counter-increment: line;
+    display: block;
+    line-height: 1.0rem;
+}
+
+pre.numbered span:before {
+    content: counter(line);
+    display: inline-block;
+    border-right: 1px solid;
+    padding: 0 .5em;
+    margin-right: .5em;
+    color: var(--body-fg);
+    background-color: var(--body-bg);
+    min-width: 1.5rem;
+    text-align: right;
+    opacity: 60%;
 }

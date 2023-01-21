@@ -1093,6 +1093,8 @@ def filer(request):
                 request, 'bots/filer.html', {
                     'idtas': talijst,
                     'display': request.GET.get('display', ''),
+                    'numbered': request.GET.get('numbered') or botsglobal.ini.get(
+                        'webserver', 'filer_numbered', '1'),
                     'admlink': True,
                     'partners': models.getactivepartners(),
                     'inactive_partners': models.getinactivepartners(),

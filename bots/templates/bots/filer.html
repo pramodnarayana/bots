@@ -15,20 +15,46 @@
 <script src="{% static "js/bots.js" %}"></script>
 <script src="{% static "js/botstable.js" %}"></script>
 {% if user.is_staff and perms.bots %}<script src="{% static "js/bots.staff.js" %}"></script>{% endif %}
+<script>
+var ta_contents = [];
+
+function fill_ta_content(num) {
+  var ta_content = document.querySelector('#ta_content' + num);
+  ta_contents[num].replaceAll('\r\n', '\n').split('\n').forEach((line) => {
+      var span = document.createElement('span');
+      span.innerText = line;
+      ta_content.appendChild(span);
+  });
+}
+
+function numbered(cbx, num) {
+    var href = document.location.href.replace('&numbered=0', '').replace('&numbered=1', '');
+    if (document.location.href.indexOf('&numbered=') == -1) {
+        href += '&numbered=';
+        if (cbx.checked) {
+            href += '1';
+        } else {
+            href += '0';
+        }
+    }
+    document.location.href = href;
+}
+</script>
 </head>
 <body>
 {% if error_content %}{{ error_content }}
 {% else %}<div id="container">{% for ta in idtas %}
 <div id="navbar{{ forloop.counter }}" class="navbar">
-    <table border="1" cellpadding="3" cellspacing="0" class="nowrap">
+  <table border="1" cellpadding="3" cellspacing="0" class="nowrap">
     <tr>
     <td class="pad0"><button class="button ico-close pad8" onclick="window.close();" title="{% trans 'Close window' %}">{% trans 'Close' %}</button></td>
-    <td  width="30px" align="center">{% if ta.has_previous %}<a class="button pad8 padnav" href="{% url 'bots:filer' %}/?action=previous{% if display %}&amp;display={{ display }}{% endif %}&amp;idta={{ ta.idta }}" title="{% trans 'Previous' %}">&lt;</a>{% endif %}</td>
+    <td  width="30px" align="center">{% if ta.has_previous %}<a class="button pad8 padnav" href="{% url 'bots:filer' %}/?action=previous&amp;idta={{ ta.idta }}{% if display %}&amp;display={{ display }}{% endif %}{% if '&numbered=' in request.get_full_path %}&amp;numbered={{ numbered }}{% endif %}" title="{% trans 'Previous' %}">&lt;</a>{% endif %}</td>
     <td width="125px" align="center" class="botsstatus{{ ta.statust }} phase">
 	{% include 'bots/link/inorout.html' with cssclass=" pad8" %}
         <div class="tainfo" align="center">{% include 'bots/ta_info.html' with admlink=True cssclass="pad1" %}</div>
     </td>
-    <td width="30px" align="center">{% if ta.has_next %}<a class="button pad8 padnav" href="{% url 'bots:filer' %}/?action=next{% if display %}&amp;display={{ display }}{% endif %}&amp;idta={{ ta.idta }}" title="{% trans 'Next' %}">&gt;</a>{% endif %}</td>
+    <td width="30px" align="center">{% if ta.has_next %}<a class="button pad8 padnav" href="{% url 'bots:filer' %}/?action=next&amp;idta={{ ta.idta }}{% if display %}&amp;display={{ display }}{% endif %}{% if '&numbered=' in request.get_full_path %}&amp;numbered={{ numbered }}{% endif %}" title="{% trans 'Next' %}">&gt;</a>{% endif %}</td>
+    <td><input type="checkbox" title="{% trans 'Numbered' %}" onchange="numbered(this, {{ forloop.counter }})"{% if numbered == '1' %} checked{% endif %}></td>
     <td title="Content-Type: {{ ta.contenttype }}">{% if ta.contenttype == 'text/html' %}
     {% if display != 'raw' %}<a href="{% url 'bots:filer' %}/?action=this&amp;idta={{ ta.idta }}&amp;display=raw" title="{% trans 'Show raw html' %}">{{ ta.contenttype }}</a>
     {% else %}<a href="{% url 'bots:filer' %}/?action=this&amp;idta={{ ta.idta }}" title="{% trans 'Display html' %}">{{ ta.contenttype }}</a>
@@ -39,26 +65,31 @@
     {% if perms.bots.view_ta %}<td>{% include 'bots/link/detail.html' %}</td>{% endif %}
     {% if ta.reference %}<td title="{% trans 'reference' %}: {{ ta.reference }}">{% include 'bots/link/reference.html' %}</td>{% endif %}
     </tr>
-    </table>
-    </div>
-    <div class="content">
-    {% if not ta.has_file %}
-        <pre>{{ ta.content }}</pre>
-    {% elif ta.contenttype == 'text/html' and display != 'raw' %}
-        <iframe style="height: 100vh; width: 100%;" srcdoc='{{ ta.content }}'></iframe>
-    {% elif ta.contenttype == 'application/pdf' %}
-        <object type="application/pdf" style="height: 100vh; width: 100%" data="data:application/pdf;base64,{{ ta.content|safe }}">
-        <iframe style="height: 100vh; width: 100%;" src="data:application/pdf;base64,{{ ta.content|safe }}">
-            This browser does not support PDFs. Please download the PDF to view it:
-            <a href="{% url 'bots:filer' %}/?action=downl&amp;idta={{ ta.idta }}">{% trans 'Download' %} PDF</a>
-        </iframe>
-        </object>
-    {% else %}
-        <pre>{{ ta.content }}</pre>
-    {% endif %}
-    <hr />
-</div>{% endfor %}
+  </table>
 </div>
+<div class="content">
+{% if not ta.has_file %}
+  <pre>{{ ta.content }}</pre>
+{% elif ta.contenttype == 'text/html' and display != 'raw' %}
+  <iframe style="height:100vh; width:100%;" srcdoc="{{ ta.content }}"></iframe>
+{% elif ta.contenttype == 'application/pdf' %}
+  <object type="{{ ta.contenttype }}" style="height:100vh; width:100%" data="data:{{ ta.contenttype }};base64,{{ ta.content|safe }}">
+    <iframe style="height:100vh; width:100%;" src="data:{{ ta.contenttype }};base64,{{ ta.content|safe }}">
+      This browser does not support PDFs. Please download the PDF to view it:
+      <a href="{% url 'bots:filer' %}/?action=downl&amp;idta={{ ta.idta }}">{% trans 'Download' %} PDF</a>
+    </iframe>
+  </object>
+{% elif numbered == '1' %}
+  <pre id="ta_content{{ forloop.counter }}" class="numbered"></pre>
+  <script>
+  ta_contents[{{ forloop.counter }}] = '{{ ta.content|safe|escapejs }}';
+  fill_ta_content({{ forloop.counter }});
+  </script>
+{% else %}
+  <pre>{{ ta.content }}</pre>
 {% endif %}
+<hr />
+</div>{% endfor %}
+</div>{% endif %}
 </body>
 </html>
