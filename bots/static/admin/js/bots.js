@@ -1,6 +1,6 @@
 /**
  * Bots admin javascript library
- * Copyright (C) 2021-2022 © Ludovic WATTEAUX
+ * Copyright (C) 2021-2023 © Ludovic Watteaux
 **/
 
 function insertAfter(ref, elem) {
@@ -104,7 +104,7 @@ function onchange_translateind() {
 }
 
 
-function onchange_editype(editype) {
+function onchange_editype(editype, onload=false) {
     if (editype == fromeditype) {
         var messagetype = frommessagetype;
         var sel_messagetype = sel_frommessagetype;
@@ -113,6 +113,10 @@ function onchange_editype(editype) {
         var sel_messagetype = sel_tomessagetype;
     } else {
         return;
+    }
+    if (!onload) {
+        messagetype.value = '';
+        sel_messagetype.value = '';
     }
     if (!message_types[editype.value]) {
         messagetype.style.display = '';
@@ -142,12 +146,11 @@ function onchange_editype(editype) {
     }
     if (editype == fromeditype) {
         if (!tscript) {
-            // from routes admin change_form
-            sel_frommessagetype.disabled = false;
-            if (['edifact', 'x12'].indexOf(fromeditype.value) > -1) {
+            // for routes admin change_form only
+            // Set default frommessagetype for normalised edifact and x12 messages
+            if (!onload && ['edifact', 'x12'].indexOf(fromeditype.value) > -1 && message_types[fromeditype.value].indexOf(fromeditype.value) > -1) {
                 sel_frommessagetype.value = fromeditype.value;
                 frommessagetype.value = fromeditype.value;
-                sel_frommessagetype.disabled = true;
             }
             display_span_frommessagetype();
             onchange_translateind();

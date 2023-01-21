@@ -240,9 +240,16 @@ def gettochannels():
 
 
 def get_grammarpath(editype, messagetype):
-    return os.path.join(
+    """Return bots grammar python path.
+    :param editype:
+        edifact, x12, xml, json, csv, ...
+    :param messagetype:
+        ORDERD96A, 850005010, ...
+        could accept subdirectory like UBL21.Invoice, 005010.997, ...
+    """
+    return '%s.py' % os.path.join(
         botsglobal.ini.get('directories', 'usersysabs'),
-        'grammars', editype, messagetype + '.py')
+        'grammars', editype, *messagetype.split('.'))
 
 
 def delete_from_ta(ta_object):
@@ -858,9 +865,10 @@ class translate(models.Model):
         """return full path of mapping script.
            subdirs allowed if '.' in self.tscript
         """
-        return os.path.join(
-            botsglobal.ini.get('directories', 'usersysabs'), 'mappings', self.fromeditype,
-            self.tscript.replace('.', os.sep) + '.py') if self.tscript else None
+        if self.tscript:
+            return '%s.py' % os.path.join(
+                botsglobal.ini.get('directories', 'usersysabs'), 'mappings',
+                self.fromeditype, *self.tscript.split('.'))
 
     def tscript_link(self):
         return script_link(self.mappingscript, self.tscript, as_link=True)

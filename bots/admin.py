@@ -2,6 +2,7 @@
 from __future__ import unicode_literals
 
 import copy
+import glob
 import os
 import time
 
@@ -60,20 +61,18 @@ def list_userscripts(dirname, editypes):
         if not os.path.isdir(scriptdir):
             botsglobal.logger.warning(_('Directory not found: %s'), scriptdir)
             continue
-        scripts[editype] += [val for val in [
-            os.path.splitext(val)[0]
-            for val in sorted(os.listdir(scriptdir)) if os.path.splitext(val)[1] == '.py'
-            ] if val not in ['__init__']]
+        scripts[editype] += [
+            os.path.splitext(scriptname.split(scriptdir)[1].lstrip(os.sep))[0].replace(os.sep, '.')
+            for scriptname in glob.iglob(os.path.join(scriptdir, '**', '*.py'), recursive=True) \
+                    if not scriptname.endswith('__init__.py')
+        ]
     return scripts
 
 
 def get_grammars(editypes=None):
-    """return: dict of editypes containing list of grammar files found."""
+    """return: dict of editypes keys containing list of grammar files found."""
     editypes = editypes or GRAMMAR_TYPES
     grammars = list_userscripts('grammars', editypes)
-    for editype in ['edifact', 'x12']:
-        if editype in editypes and not editype in grammars[editype]:
-            grammars[editype].append(editype)
     return grammars
 
 

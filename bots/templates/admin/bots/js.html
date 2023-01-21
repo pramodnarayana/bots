@@ -21,7 +21,7 @@ function get_grammarsrc_url(editype, messagetype) {
     if (!message_types[editype]) {
         return false;
     }
-    return "{% url 'bots:srcfiler' %}/?src=grammars/" + editype + '/' + messagetype + '.py';
+    return "{% url 'bots:srcfiler' %}/?src=grammars/" + editype + '/' + messagetype.replace('.', '/') + '.py';
 }
 
 function get_mapping_url() {
@@ -34,7 +34,7 @@ function get_mapping_url() {
     if (tscripts[fromeditype.value].indexOf(tscript.value) == -1) {
         return false;
     }
-    return "{% url 'bots:srcfiler' %}/?src=mappings/" + fromeditype.value + '/' + tscript.value + '.py';
+    return "{% url 'bots:srcfiler' %}/?src=mappings/" + fromeditype.value + '/' + tscript.value.replace('.', '/') + '.py';
 }
 
 function get_translate_url() {
