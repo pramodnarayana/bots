@@ -559,38 +559,31 @@ def botsimport(*args):
     # check if previous import failed (no need to try again).
     # This eliminates eg lots of partner specific imports.
     if modulepath in botsglobal.not_import:
-        botsglobal.logger.debug(
-            _('No import of module "%(modulefile)s".'), {'modulefile': modulefile}
-        )
-        raise BotsImportError(
-            _('No import of module "%(modulefile)s".'), {'modulefile': modulefile}
-        )
+        errs = [_('No import of module "%(modulefile)s".'), {'modulefile': modulefile}]
+        botsglobal.logger.debug(*errs)
+        raise BotsImportError(*errs)
 
     try:
         module = botsbaseimport(modulepath)
 
     except ImportError as exc:
         botsglobal.not_import.add(modulepath)
-        botsglobal.logger.debug(
+        errs = [
             _('No import of module "%(modulefile)s": %(txt)s.'),
             {'modulefile': modulefile, 'txt': exc},
-        )
-        _exception = BotsImportError(
-            _('No import of module "%(modulefile)s": %(txt)s'),
-            {'modulefile': modulefile, 'txt': exc},
-        )
+        ]
+        botsglobal.logger.debug(*errs)
+        _exception = BotsImportError(*errs)
         _exception.__cause__ = None
         raise _exception
 
     except Exception as exc:
-        botsglobal.logger.debug(
-            _('Error in import of module "%(modulefile)s": %(txt)s.'),
-            {'modulefile': modulefile, 'txt': exc},
-        )
-        _exception = ScriptImportError(
+        errs = [
             _('Error in import of module "%(modulefile)s":\n%(txt)s'),
             {'modulefile': modulefile, 'txt': exc},
-        )
+        ]
+        botsglobal.logger.debug(*errs)
+        _exception = ScriptImportError(*errs)
         _exception.__cause__ = None
         raise _exception
 
