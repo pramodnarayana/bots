@@ -493,7 +493,7 @@ def filterquery(query, org_cleaned_data, **kwargs):
             continue
         if key.startswith('rsrv') or key in [
                 'infilename', 'outfilename', 'filename', 'divtext',
-                'reference', 'errortext', 'contenttype']:
+                'reference', 'errortext', 'contenttype', 'testindicator']:
             query = filterquery_contains(query, cleaned_data, key)
             continue
         if value.startswith('-'):

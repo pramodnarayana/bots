@@ -520,10 +520,8 @@ class OutgoingForm(BotsForm):
     )
     lastrun = django.forms.BooleanField(required=False, initial=False)
     retransmit = django.forms.BooleanField(required=False, initial=False, label=_('Resend'))
-    testindicator = django.forms.ChoiceField(
-        choices=[('', 'False'), ('1', _('True'))],
-        required=False, initial='',
-        label=_('Test'),
+    testindicator = django.forms.CharField(
+        required=False, initial='', max_length=12, label=_('Test'),
     )
 
     filename.widget.attrs.update(
@@ -542,6 +540,11 @@ class OutgoingForm(BotsForm):
         placeholder=_('Error text'),
         rows=1, cols=20,
         title=_('Search error'),
+        onkeydown="if (event.keyCode == 13) { this.form.submit(); return false; }",
+    )
+    testindicator.widget.attrs.update(
+        size=1,
+        title=_('Test indicator'),
         onkeydown="if (event.keyCode == 13) { this.form.submit(); return false; }",
     )
 
