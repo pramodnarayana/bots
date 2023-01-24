@@ -1,9 +1,8 @@
 /** Bots Icons 
- *  Copyright (C) 2021-2022 © Ludovic WATTEAUX
+ *  Copyright (C) 2021-2023 © Ludovic WATTEAUX
 **/
-
-/* Bitmaps & svg Icons */
 :root {
+  /* Bitmaps & svg Icons */
   --icon-bots: url("../images/bots.ico");
   --icon-alert: url("../admin/img/icon-alert.svg");
   --icon-yes: url("../admin/img/icon-yes.svg");
@@ -18,6 +17,7 @@
   --icon-star: url("../images/star.png");
   /* UTF-8 Icons */
   --padding-ico: 0 .3em 0 .1em;
+  --letter-spacing-ico: -8px;
   --weight-ico: bold;
   --ico-add: '+';
   --ico-yes: '\2714'; /* ✔ */
@@ -74,6 +74,8 @@
   --ico-cross: '\2716'; /* ✖ */
   --ico-info: '\1F6C8'; /* 🛈 */
   --ico-wheelofdharma: '\2638'; /* ☸ */
+  --ico-user: '\1F464'; /* 👤 */
+  --ico-group: '\1F465'; /* 👥 */
 /*
   --ico-incoming: '\2350'; /* ⍐ */
 /*
@@ -95,6 +97,13 @@
   --ico-inbox: '📥';
   --ico-outbox: '📤';
 */
+}
+
+/* Mozilla Firefox */
+@-moz-document url-prefix() {
+  :root {
+    --letter-spacing-ico: 0px;
+  }
 }
 
 .icon-statust0:before,
@@ -482,6 +491,7 @@ tr.model-partnergroep th a:before,
     content: var(--ico-partner) var(--ico-partner);
     line-height: 0;
     padding: var(--padding-ico);
+    letter-spacing: var(--letter-spacing-ico);
 }
 .ico-pending:before {
     content: var(--ico-pending);
@@ -595,6 +605,16 @@ tr.model-routes th a:before,
     line-height: 0;
     padding: var(--padding-ico);
 }
+.model-user #content h1:before,
+tr.model-user th a:before,
+.ico-user:before {
+    content: var(--ico-user);
+}
+.model-group #content h1:before,
+tr.model-group th a:before,
+.ico-group:before {
+    content: var(--ico-group);
+}
 
 .sorted:before,
 .sortedasc:before,
@@ -609,6 +629,7 @@ tr.model-routes th a:before,
 .ico-doc:before,
 .ico-docs:before,
 .ico-flag:before,
+.ico-group:before,
 .ico-home:before,
 .ico-in:before,
 .ico-link:before,
@@ -631,6 +652,7 @@ tr.model-routes th a:before,
 .ico-sendmail:before,
 .ico-time:before,
 .ico-trash:before,
+.ico-user:before,
 .ico-write:before {
     line-height: 0;
     padding: var(--padding-ico);
@@ -674,30 +696,34 @@ div.app-bots tr th a {
 div.app-bots tr th a:before {
     position: absolute;
     line-height: inherit;
+    margin-left: -2.0em;
 }
 div.app-bots tr.model-ccode th a:before,
 div.app-bots tr.model-ccodetrigger th a:before {
-    margin-left: -1.65em;
+    margin-left: -1.7em;
 }
 div.app-bots tr.model-channel th a:before {
     margin-left: -1.4em;
 }
-div.app-bots tr.model-confirmrule th a:before {
-    margin-left: -1.8em;
-}
-div.app-bots tr.model-partner th a:before {
-    margin-left: -1.8em;
-}
 div.app-bots tr.model-partnergroep th a:before {
-    margin-left: -2.0em;
+    margin-left: -2.4em;
 }
 div.app-bots tr.model-routes th a:before {
     margin-left: -1.6em;
 }
 div.app-bots tr.model-translate th a:before {
-    margin-left: -2em;
     margin-top: -2px;
 }
-div.app-bots tr.model-uniek th a:before {
+
+/* Admin app-auth */
+body.app-auth #content h1:before {
+    padding: var(--padding-ico);
+}
+div.app-auth tr th a {
+    padding-left: 2em;
+}
+div.app-auth tr th a:before {
+    position: absolute;
+    line-height: inherit;
     margin-left: -2.0em;
 }

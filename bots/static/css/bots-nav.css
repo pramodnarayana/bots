@@ -147,9 +147,11 @@ li > a:only-child:after { content: ''; }
 #bots-nav ul ul .ico-partner:before {
     margin-left: -1.4em;
 }
-#bots-nav ul ul .ico-no:before,
-#bots-nav ul ul .ico-partnergroep:before {
+#bots-nav ul ul .ico-no:before {
     margin-left: -1.7em;
+}
+#bots-nav ul ul .ico-partnergroep:before {
+    margin-left: -2em;
 }
 #bots-nav ul ul .ico-privatekey:before,
 #bots-nav ul ul .ico-key:before {
@@ -197,4 +199,10 @@ li > a:only-child:after { content: ''; }
 #bots-nav ul ul .ico-outgoing:before {
     margin-top: 0.5em;
     margin-left: -1.15em;
+}
+
+@-moz-document url-prefix() {
+  #bots-nav ul ul .ico-partnergroep:before {
+    margin-left: -1.8em;
+  }
 }

@@ -2,6 +2,7 @@
   --primary: #407b9b;
   --secondary: #417690;
   --header-bg: #fff;
+  --header-branding-color: #333;
   --header-link-color: #fff;
   --header-hover-bg: rgba(0,0,0, 0.6);
   --body-quiet-color: #333;
@@ -21,6 +22,7 @@
 @media (prefers-color-scheme: dark) {
   :root {
     --header-bg: var(--body-bg);
+    --header-branding-color: #f5dd5d;
     --header-hover-bg: rgba(225,255,255, 0.9);
     --body-quiet-color: inherit;
     --breadcrumbs-bg: var(--darkened-bg);
@@ -92,8 +94,8 @@ table#about {
     left: 10%;
 }
 div.breadcrumbs {
-    padding-top: 1.8em;
-    padding-bottom: 0;
+    padding-top: 2.0em;
+    padding-bottom: 0.2em;
     padding-left: 10px;
 }
 div#content h1 {
@@ -105,6 +107,9 @@ div#content h1 {
 
 /***********************************************************************/
 /**ACTION**************************************************************/
+#selcount {
+    margin-left: 0.5em;
+}
 .fielddown {
     width: 100%;
 }
@@ -219,6 +224,7 @@ div.dropright table {
     color: var(--body-fg);
     border: 1px solid var(--body-fg);
 }
+body.popup .submit-row,
 #bots-nav ul li > ul,
 .dropdown ul,
 .tainfo table,
