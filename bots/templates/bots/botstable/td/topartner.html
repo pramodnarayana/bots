@@ -1,9 +1,9 @@
 {% load i18n %}{% with field=form.topartner idpartner=row.topartner fromto="to" partners=form.partners inactive_partners=form.inactive_partners %}
-<td{% if row.tomail %} title="{% trans 'To' %}: {{ row.tomail }}"{% endif %}>{% if row.topartner %}
+<td{% if row.tomail %} title="{% trans 'To' %}: {{ row.tomail }}"{% endif %}>{% if row.topartner and row.topartner.0 != '(' %}
 <div class="dropdown">{% include 'bots/link/partner.html' %}
   <ul>{% if idpartner in partners %}
     {% include "bots/botstable/dropdown/filters.html" %}{% endif %}
     {% include "bots/botstable/dropdown/partner.html" %}
   </ul>
-</div>{% endif %}
+</div>{% else %}{{ row.topartner }}{% endif %}
 </td>{% endwith %}

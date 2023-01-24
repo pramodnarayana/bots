@@ -1,4 +1,7 @@
-/* Bots staff & admin */
+/* Bots staff & admin javascript functions
+*
+* Author: Ludovic Watteaux
+*/
 
 function view_partner(elem, width='60%', height='80%', args='?_popup') {
     if (!elem.href) {
@@ -47,8 +50,10 @@ function view_translate(elem, args='') {
     if (td.getAttribute('name').substring(0, 3) == 'out') {
         var outeditype = tr.querySelector("[name='outeditype']");
         var outmessagetype = tr.querySelector("[name='outmessagetype']");
-        elem.href += '?toeditype__exact=' + outeditype.innerText;
-        if (td.getAttribute('name') == 'outmessagetype') {
+        if (outeditype.innerText[0] != '(') {
+            elem.href += '?toeditype__exact=' + outeditype.innerText;
+        }
+        if (td.getAttribute('name') == 'outmessagetype' && outmessagetype.innerText[0] != '(') {
             elem.href += '&tomessagetype=' + outmessagetype.innerText;
         }
         return;
@@ -67,7 +72,7 @@ function view_translate(elem, args='') {
     if (td != ineditype) {
         elem.href += '&frommessagetype=' + inmessagetype.innerText;
     }
-    if (td == tscript) {
+    if (td == tscript && tscript.innerText[0] != '(') {
         elem.href += '&tscript=' + tscript.innerText;
     }
     elem.href += args
@@ -94,13 +99,13 @@ function get_msgtype(elem) {
 }
 
 
-function view_src(elem, args='') {
+function view_grammarsrc(elem, args='') {
     if (elem.href) {
         return;
     }
     var msgtype = get_msgtype(elem);
     elem.href = url_bots_srcfiler;
-    elem.href += '/?src=grammars/' + msgtype[0] + '/' + msgtype[1] + '.py';
+    elem.href += '/?src=grammars/' + msgtype[0] + '/' + msgtype[1].replace('.', '/') + '.py';
     elem.href += args
     elem.target = '_blank';
 }

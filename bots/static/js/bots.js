@@ -1,6 +1,7 @@
 /*!
 * Bots ui javascript functions
-* Lu
+*
+* Author: Ludovic Watteaux
 */
 
 function _popup(href, width='80%', height='80%', target='') {
