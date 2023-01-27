@@ -1,3 +1,3 @@
-{% load i18n %}
-{% if is_popup %}<button type="button" class="button ico-close {{ cssclass }}" onclick="window.close();" title="{% trans 'Close window' %}">{% trans 'Close' %}</button>
-{% else %}<button type="button" class="button ico-back {{ cssclass }}" onclick="history.back();" title="{% trans 'Go Back' %}">{% trans 'Back' %}</button>{% endif %}
+{% if is_popup %}{% include 'bots/button_close.html' %}
+{% else %}{% include 'bots/button_back.html' %}
+{% endif %}

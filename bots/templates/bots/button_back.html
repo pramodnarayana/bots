@@ -1,0 +1,11 @@
+{% load i18n %}<button type="button" class="button ico-back {{ cssclass }}" onclick="history.back()" title="{% trans 'Go Back' %}">{% trans 'Back' %}</button>
+<script>
+if (history.length < 2) {
+    var button = document.querySelector('.button.ico-back');
+    button.classList.remove('ico-back');
+    button.classList.add('ico-close');
+    button.innerText = "{% trans 'Close' %}";
+    button.onclick = function() { window.close(); };
+    button.title = "{% trans 'Close this window' %}";
+}
+</script>

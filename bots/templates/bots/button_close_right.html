@@ -1,2 +1,3 @@
-{% load i18n %}
-{% if is_popup %}<button type="button" class="button ico-close {{ cssclass|default:"action-top" }}" onclick="window.close();" title="{% trans 'Close' %}" style="float:right;cursor:pointer;">{% trans 'Close' %}</button>{% endif %}
+{% if is_popup %}{% load i18n %}
+<button type="button" class="button ico-close {{ cssclass|default:"action-top" }}" onclick="window.close();" title="{% trans 'Close this window' %}" style="float:right;cursor:pointer;">{% trans 'Close' %}</button>
+{% endif %}
