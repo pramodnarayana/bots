@@ -7,6 +7,8 @@
 {% if user.is_staff and perms.bots %}<script src="{% static "js/bots.staff.js" %}"></script>{% endif %}
 {% endblock %}
 
+{% block bodyclass %}{{ block.super }} detail{% endblock %}
+
 {% block content_title %}<h1 class="ico-detail"><a href="#" title="{% trans 'Top' %}">{{ title }}</a> &nbsp;&nbsp;{% include 'bots/button_back_close.html' with cssclass="pad3 va-top" %}</h1>{% endblock %}
 
 {% block content %}

@@ -11,7 +11,7 @@
 <link rel="stylesheet" type="text/css" href="{% static "css/bots-icons.css" %}">
 <link rel="stylesheet" type="text/css" href="{% static "css/bots-srcfiler.css" %}">
 </head>
-<body>
+<body class="bots srcfiler">
 {% if error_content %}{{ error_content }}{% else %}
 <div id="content">
 <h1 class="ico-translate">{{ src }} {% include "bots/button_close_right.html" with is_popup=True %}</h1>

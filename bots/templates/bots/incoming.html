@@ -1,6 +1,8 @@
 {% extends "bots/base.html" %}
 {% load i18n botsfilters %}
 
+{% block bodyclass %}{{ block.super }} incoming{% endblock %}
+
 {% block bots_title %}<h1 class="ico-incoming"><a href="#" title="{% trans 'Top' %}">{{ title }}</a> {% include "bots/selector.html" %}</h1>{% endblock %}
 
 {% block bots_submit %}

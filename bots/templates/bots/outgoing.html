@@ -1,6 +1,8 @@
 {% extends "bots/base.html" %}
 {% load i18n botsfilters %}
 
+{% block bodyclass %}{{ block.super }} outgoing{% endblock %}
+
 {% block bots_title %}
 <h1 class="ico-outgoing"><a href="#" title="{% trans 'Top' %}">{{ title }}</a> {% include "bots/selector.html" %}</h1>
 {% endblock %}
