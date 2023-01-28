@@ -204,7 +204,9 @@ class View(BotsForm):
         for field in ['page', 'limit', 'idta', 'admlink', 'popup']:
             self.fields[field].widget.attrs.update(onchange='this.form.submit()')
         self.fields['refresh'].widget.attrs.update(
-            onchange='if (!this.value) {return false;}this.form.submit()')
+            onchange='if (!this.value) {return false;}this.form.submit()',
+            title=_('Refresh page timer'),
+        )
         self.fields['selection'].widget.attrs.update(
             onchange="document.location.href='%s?selection=' + this.value;" % self.action)
         if 'frompartner' in self.fields:
