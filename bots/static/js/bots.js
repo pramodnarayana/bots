@@ -17,7 +17,7 @@ function _popup(href, width='80%', height='80%', target='') {
 
 function popup(a, width='80%', height='80%', args='') {
     if (a.href) {
-        _popup(a.href + args, width, height, a.name);
+        _popup(a.href + args, width, height, a.name||a.target);
     }
     return false;
 }
