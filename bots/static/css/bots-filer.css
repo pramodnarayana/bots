@@ -1,4 +1,8 @@
 /* Bots filer css */
+:root {
+  --numbered-fg: var(--primary);
+  --numbered-bg: #ffffffcc;
+}
 #container {
   height: unset;
 }
@@ -33,13 +37,6 @@ pre {
   padding-right: 15px !important;
 }
 
-@media (prefers-color-scheme: dark) {
-  pre {
-    color: #ddd;
-  }
-}
-
-
 pre.numbered {
     padding: 5px 5px;
     margin-top: 4px;
@@ -61,9 +58,17 @@ pre.numbered span:before {
     border-right: 1px solid;
     padding: 0 .5em;
     margin-right: .5em;
-    color: var(--body-fg);
-    background-color: var(--body-bg);
     min-width: 1.5rem;
     text-align: right;
-    opacity: 60%;
+    color: var(--numbered-fg);
+    background: var(--numbered-bg);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --numbered-bg: var(--body-bg);
+  }
+  pre {
+    color: #ddd;
+  }
 }
