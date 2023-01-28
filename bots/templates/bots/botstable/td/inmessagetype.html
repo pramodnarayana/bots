@@ -1,5 +1,5 @@
 {% with field=form.inmessagetype editype=row.ineditype messagetype=row.inmessagetype %}
-<td name="{{ field.name }}">{% if row.inmessagetype %}
+<td name="{{ field.name }}">{% if messagetype %}
 <div class="dropdown">{% include 'bots/link/messagetype.html' with as_link=True %}
   <ul>
     {% include "bots/botstable/dropdown/filters.html" %}
