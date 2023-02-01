@@ -39,6 +39,8 @@ else:
     from django.core.urlresolvers import reverse_lazy
 
 
+BOTS_DOCS_URL = 'https://bots.readthedocs.io/en/latest'
+
 ICON_YES = '<span class="icon-yes"></span>'
 ICON_NO = '<span class="icon-no"></span>'
 ICON_STATUST = '<span class="icon-statust%(statust)s" title="%(title)s"></span>'
@@ -346,9 +348,8 @@ def script_link(script, linktext, **kwargs):
         if kwargs.get('as_link'):
             attrs = ' class="botslink"'
         return (
-            '<a href="%(url)s/?src=%(src)s" target="_blank" title="%(text)s"%(attrs)s'
-            ' onclick="return popup(this)">'
-            '%(text)s</a>'
+            '<a href="%(url)s/?src=%(src)s" title="%(text)s"%(attrs)s'
+            ' onclick="return popup(this)">%(text)s</a>'
             % {
                 'url': reverse_lazy('bots:srcfiler'),
                 'src': urllib_quote(script.encode("utf-8")),
@@ -368,7 +369,7 @@ def script_viewlink(script, **kwargs):
         script = script.split(
             botsglobal.ini.get('directories', 'usersysabs'))[1].lstrip(os.path.sep)
         return (
-            '<a href="%s/?src=%s" target="_blank" class="nowrap icon-viewlink botsheader" title="%s"'
+            '<a href="%s/?src=%s" class="nowrap icon-viewlink botsheader" title="%s"'
             ' onclick="return popup(this)">%s</a>'
             % (
                 reverse_lazy('bots:srcfiler'),
@@ -522,7 +523,7 @@ class channel(models.Model):
         blank=True,
         verbose_name=_('filename'),
         help_text=_('Incoming: use wild-cards eg: "*.edi".') + '<br>' + _('Outgoing: many options, see') + \
-            ' <a target="_blank" href="https://bots.readthedocs.io/en/latest/configuration/channel/filenames/">wiki</a>.<br>' + \
+            ' <a target="_blank" href="%s/configuration/channel/filenames/">wiki</a>.<br>' % BOTS_DOCS_URL + \
             _('Advised: use "*" in filename (is replaced by unique counter per channel).') + \
             '<br>eg "D_*.edi" gives D_1.edi, D_2.edi, etc.',
     )
@@ -583,7 +584,7 @@ class channel(models.Model):
         blank=True,
         verbose_name=_('Archive path'),
         help_text=_('Write edi files to an archive.') + '<br>' + _('See') + \
-            '<a target="_blank" href="https://bots.readthedocs.io/en/latest/deployment/archiving/">wiki</a>.' + \
+            '<a target="_blank" href="%s/deployment/archiving/">wiki</a>.' % BOTS_DOCS_URL + \
             ' Eg: "C:/edi/archive/mychannel".',
     )  # added 20091028
     desc = models.TextField(max_length=256, null=True, blank=True, verbose_name=_('Description'))
@@ -633,7 +634,7 @@ class channel(models.Model):
         blank=True,
         verbose_name=_('Acceptance test path'),
         help_text=_('Path used during acceptance tests, see') + \
-            ' <a target="_blank" href="https://bots.readthedocs.io/en/latest/deployment/change-management/#isolated-acceptance-testing">wiki</a>.',
+            ' <a target="_blank" href="%s/deployment/change-management/#isolated-acceptance-testing">wiki</a>.' % BOTS_DOCS_URL,
     )  # added 20120111
     debug = models.IntegerField(
         null=True, blank=True,
