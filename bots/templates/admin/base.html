@@ -5,13 +5,13 @@
 
 {% block extrastyle %}{{ block.super }}
 {% block favicon %}
-<link rel="icon" type="image/png" href="{% static "images/bots.ico" %}">
+<link rel="icon" type="image/png" href="{% static "img/bots.ico" %}">
 {% endblock favicon %}
 {% endblock %}
 
 {% block extrahead %}{{ block.super }}
-<link rel="stylesheet" type="text/css" href="{% static "css/bots.css" %}">
-<link rel="stylesheet" type="text/css" href="{% static "css/bots-icons.css" %}">
+<link rel="stylesheet" href="{% static "css/bots.css" %}">
+<link rel="stylesheet" href="{% static "css/bots-icons.css" %}">
 {% if user.is_authenticated %}<script src="{% static "js/bots.js" %}"></script>{% endif %}
 {% endblock %}
 

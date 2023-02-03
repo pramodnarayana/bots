@@ -8,6 +8,7 @@
 .operator {color: brown;}
 .comment {color: forestgreen;}
 .docstring {color: forestgreen; font-style: italic;}
+
 pre {
   padding: 4px;
   color: var(--body-fg);

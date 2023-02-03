@@ -18,10 +18,10 @@ function get_tomessagesrc_url() {
 
 
 function create_span(elem) {
-    // Add span and view source link
+    // Add span and srcfiler link
     var span = document.createElement("span");
     span.id = "span_" + elem.name;
-    span.innerHTML = ' <a id="a_' + elem.name + '" href="#" target="_blank" class="nowrap icon-viewlink botsheader" title="View source" onclick="return popup(this)"> View</a>';
+    span.innerHTML = ' <a id="a_' + elem.name + '" href="#" class="icon-py nowrap botsheader" title="View source" onclick="return popup(this)">View</a>';
     insertAfter(elem, span);
 }
 

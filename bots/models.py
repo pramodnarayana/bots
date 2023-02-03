@@ -344,9 +344,9 @@ def script_link(script, linktext, **kwargs):
     if script and os.path.exists(script):
         script = script.split(
             botsglobal.ini.get('directories', 'usersysabs'))[1].lstrip(os.path.sep)
-        attrs = ' class="button botslink"'
+        attrs = ' class="button botslink icon-py"'
         if kwargs.get('as_link'):
-            attrs = ' class="botslink"'
+            attrs = ' class="botslink icon-py"'
         return (
             '<a href="%(url)s/?src=%(src)s" title="%(text)s"%(attrs)s'
             ' onclick="return popup(this)">%(text)s</a>'
@@ -369,7 +369,7 @@ def script_viewlink(script, **kwargs):
         script = script.split(
             botsglobal.ini.get('directories', 'usersysabs'))[1].lstrip(os.path.sep)
         return (
-            '<a href="%s/?src=%s" class="nowrap icon-viewlink botsheader" title="%s"'
+            '<a href="%s/?src=%s" class="nowrap icon-py botsheader" title="%s"'
             ' onclick="return popup(this)">%s</a>'
             % (
                 reverse_lazy('bots:srcfiler'),

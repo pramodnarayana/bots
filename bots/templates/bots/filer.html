@@ -5,53 +5,29 @@
 <meta charset="{{ ta.charset }}" />
 {% endwith %}
 <meta Http-Equiv="Pragma" Content="no-cache" />
-<link rel="icon" type="image/png" href="{% static "images/bots.ico" %}">
-<link rel="stylesheet" type="text/css" href="{% static "admin/css/base.css" %}">
-<link rel="stylesheet" type="text/css" href="{% static "admin/css/dark_mode.css" %}">
-<link rel="stylesheet" type="text/css" href="{% static "css/bots.css" %}">
-<link rel="stylesheet" type="text/css" href="{% static "css/bots-icons.css" %}">
-<link rel="stylesheet" type="text/css" href="{% static "css/bots-filer.css" %}">
+<link rel="icon" type="image/png" href="{% static "img/bots.ico" %}">
+<link rel="stylesheet" href="{% static "admin/css/base.css" %}">
+<link rel="stylesheet" href="{% static "admin/css/dark_mode.css" %}">
+<link rel="stylesheet" href="{% static "css/bots.css" %}">
+<link rel="stylesheet" href="{% static "css/bots-icons.css" %}">
+<link rel="stylesheet" href="{% static "css/bots-filer.css" %}">
 {% include "bots/js/urls.html" %}
 <script src="{% static "js/bots.js" %}"></script>
 <script src="{% static "js/botstable.js" %}"></script>
+<script src="{% static "js/bots.filer.js" %}"></script>
 {% if user.is_staff and perms.bots %}<script src="{% static "js/bots.staff.js" %}"></script>{% endif %}
-<script>
-var ta_contents = [];
-
-function fill_ta_content(num) {
-  var ta_content = document.querySelector('#ta_content' + num);
-  ta_contents[num].replaceAll('\r\n', '\n').split('\n').forEach((line) => {
-      var span = document.createElement('span');
-      span.innerText = line;
-      ta_content.appendChild(span);
-  });
-}
-
-function numbered(cbx, num) {
-    var href = document.location.href.replace('&numbered=0', '').replace('&numbered=1', '');
-    if (document.location.href.indexOf('&numbered=') == -1) {
-        href += '&numbered=';
-        if (cbx.checked) {
-            href += '1';
-        } else {
-            href += '0';
-        }
-    }
-    document.location.href = href;
-}
-</script>
 </head>
 <body class="bots filer">
 {% if error_content %}{{ error_content }}
 {% else %}<div id="container">{% for ta in idtas %}
 <div id="navbar{{ forloop.counter }}" class="navbar">
   <table border="1" cellpadding="3" cellspacing="0" class="nowrap">
-    <tr>
-    <td class="pad0"><button class="button ico-close pad8" onclick="window.close();" title="{% trans 'Close window' %}">{% trans 'Close' %}</button></td>
+   <tr>
+    <td class="pad0">{% include 'bots/button_back_close.html' with cssclass="pad8" %}</td>
     <td  width="30px" align="center">{% if ta.has_previous %}<a class="button pad8 padnav" href="{% url 'bots:filer' %}/?action=previous&amp;idta={{ ta.idta }}{% if display %}&amp;display={{ display }}{% endif %}{% if '&numbered=' in request.get_full_path %}&amp;numbered={{ numbered }}{% endif %}" title="{% trans 'Previous' %}">&lt;</a>{% endif %}</td>
     <td width="125px" align="center" class="botsstatus{{ ta.statust }} phase">
 	{% include 'bots/link/inorout.html' with cssclass=" pad8" %}
-        <div class="tainfo" align="center">{% include 'bots/ta_info.html' with admlink=True cssclass="pad1" %}</div>
+        <div class="tainfo" align="center">{% include 'bots/ta_info.html' with admlink=True cssclass="pad1" is_popup=True %}</div>
     </td>
     <td width="30px" align="center">{% if ta.has_next %}<a class="button pad8 padnav" href="{% url 'bots:filer' %}/?action=next&amp;idta={{ ta.idta }}{% if display %}&amp;display={{ display }}{% endif %}{% if '&numbered=' in request.get_full_path %}&amp;numbered={{ numbered }}{% endif %}" title="{% trans 'Next' %}">&gt;</a>{% endif %}</td>
     <td><input type="checkbox" title="{% trans 'Numbered' %}" onchange="numbered(this, {{ forloop.counter }})"{% if numbered == '1' %} checked{% endif %}></td>
@@ -64,7 +40,7 @@ function numbered(cbx, num) {
     {% if ta.has_file %}<td align="center"><a class="button ico-save pad8" href="{% url 'bots:filer' %}/?action=downl&amp;idta={{ ta.idta }}">{% trans 'Download' %}</a></td>{% endif %}
     {% if perms.bots.view_ta %}<td>{% include 'bots/link/detail.html' %}</td>{% endif %}
     {% if ta.reference %}<td title="{% trans 'reference' %}: {{ ta.reference }}">{% include 'bots/link/reference.html' %}</td>{% endif %}
-    </tr>
+   </tr>
   </table>
 </div>
 <div class="content">

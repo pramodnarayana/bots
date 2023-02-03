@@ -1,3 +1,4 @@
+/* Bots EDI Translator main CSS */
 :root {
   --primary: #407b9b;
   --secondary: #417690;
@@ -15,9 +16,6 @@
   --filteredth-bg: rgb(224 224 224 / 44%);
   --filteredth-fg: var(--selected-fg);
   --shadow: rgba(0, 0, 0, 0.51);
-/*
-  --filteredth-bg: var(--selected-bg);
-*/
 }
 @media (prefers-color-scheme: dark) {
   :root {
@@ -105,14 +103,15 @@ div#content h1 {
     color: var(--body-quiet-color);
 }
 
-/***********************************************************************/
-/**ACTION**************************************************************/
+/************* ACTION ******************/
 #selcount {
     margin-left: 0.5em;
 }
 .fielddown {
     width: 100%;
 }
+
+/************* dropdown ******************/
 .tainfo,
 .fielddown,
 .dropdown {
@@ -128,6 +127,7 @@ div#content h1 {
 .dropdown button {
     display: block;
     padding: 5px;
+    padding-left: 0.5em;
     width: 100%;
     text-align: left;
     border-style: none;
@@ -139,6 +139,13 @@ div#content h1 {
     transition: none;
     line-height: normal;
     text-decoration: none;
+    padding-left: 2.4em;
+}
+.dropdown ul a:before,
+.dropdown ul button:before {
+    position: absolute;
+    line-height: inherit;
+    margin-left: -1.8em;
 }
 .dropdown ul {
     list-style-type: none;
@@ -150,6 +157,7 @@ div#content h1 {
     visibility: hidden;
     background: var(--darkened-bg);
     border: 1px solid var(--body-fg);
+    border-radius: 0 10px 10px 0;
 }
 .dropdown ul ul {
     display: none;
@@ -194,12 +202,8 @@ td.phase:hover,
     top: 100%;
     left: 0;
 }
-.dropdown ul a:before,
-.dropdown ul button:before {
-    padding-right: .8em;
-}
-/***********************************************************************/
-/**INFO**************************************************************/
+
+/************* INFO ******************/
 .tainfo table {
     position: absolute;
     visibility: hidden;
@@ -237,7 +241,7 @@ div.dropright table,
      margin-bottom: 0.1em;
 }
 
-/* Sticky elements */
+/************* Sticky elements ******************/
 div#content h1,
 .sticky-title,
 .sticky1 {
@@ -269,10 +273,8 @@ div#content h1,
     right: 1em;
 }
 */
-/* Admin change_form submit line */
-/*
-table#result_list thead tr:first-child th,
-*/
+
+/************* Admin change_form submit line ******************/
 div#content h1 + h2,
 .change-form div#content h1 + h2 {
     position: sticky;
@@ -319,10 +321,9 @@ table#botstable thead tr:nth-child(2) th {
     padding-bottom: 6px;
 }
 */
-/* End sticky elems part */
+/*** End sticky elems part ***/
 
-/***********************************************************************/
-/**other ***************************************************************/
+/************* other ******************/
 .botsheader {
     border-style: none;
     margin: 0em;
@@ -401,7 +402,7 @@ td[name="outfilename"] .dropdown {
 }
 */
 
-/*nicer layout for sort boxes in admin for django1.4*/
+/*** nicer layout for sort boxes in admin for django1.4 ***/
 table thead th .text span {
     padding: 15px 5px 2px 5px;
     display: block;
@@ -412,7 +413,7 @@ table thead th .text a {
     padding: 15px 5px 2px 5px;
 }
 
-/* ***** input, button, a, **** */
+/************* input, button, a, ... ******************/
 table .button {
     display: inline;
 }
@@ -445,12 +446,6 @@ input[type=button],
     padding: 8px 14px;
 }
 
-.login .button,
-.login input[type=submit],
-.login input[type=button] {
-    padding: 10px 15px;
-}
-
 table button.button,
 a.button {
     padding: 4px 5px;
@@ -458,7 +453,9 @@ a.button {
 #botstable .reports a.button {
     padding: 2px 3px;
 }
-#botstable .documents .dropdown,
+#botstable .documents .dropdown {
+    padding: 3px 0 3px 0;
+}
 #botstable .reports .dropdown {
     padding: 2px 0 2px 0;
 }
@@ -481,7 +478,7 @@ a.button {
     padding: 0px 3px !important;
 }
 
-/* Filtered fields */
+/************* Filtered fields ******************/
 div.fielddown:hover,
 .sortedby {
     background: var(--selected-bg);
@@ -574,7 +571,8 @@ input.filteredfield:hover {
 .pad8 {padding: 8px !important;}
 .pad9 {padding: 9px !important;}
 .pad10 {padding: 10px !important;}
-/************** Icons *********************/
+
+/************* Icons ******************/
 .icon,
 .delete_icon {
     width: 20px;
@@ -612,8 +610,9 @@ input.filteredfield:hover {
 .float-right {
     float: right;
 }
-/************** Status *********************/
-/*** File report Status 0:Open, 1:Error, 2:Stuck, 3:Done, 4:Resend ****/
+
+/************* Status *****************/
+/*** File report Status 0:Open, 1:Error, 2:Stuck, 3:Done, 4:Resend ***/
 .botsstatus0,
 .botsstatus1,
 .botsstatus2,
@@ -641,7 +640,7 @@ input.filteredfield:hover {
 }
 .botsstatus4,
 .botstrstatus4 {
-    background: #fcff44 !important;
+    background: #e5a688 !important;
 }
 .botsstatus5,
 .botstrstatus5 {
@@ -652,9 +651,14 @@ input.filteredfield:hover {
     white-space: pre-wrap;
 }
 
-/* Django admin */
-/***********************************************************************/
-/**FILTER***************************************************************/
+/* selectform */
+.bots.selectform th,
+.bots.selectform td {
+  padding: 4px;
+}
+
+/************* Django admin **************/
+/** FILTER ******************************/
 .change-list .filtered .results, .change-list .filtered .paginator,
 .filtered #toolbar, .filtered div.xfull {
     margin-right: 0;

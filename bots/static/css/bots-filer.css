@@ -55,7 +55,7 @@ pre.numbered span {
 pre.numbered span:before {
     content: counter(line);
     display: inline-block;
-    border-right: 1px solid;
+    border-right: 1px solid var(--numbered-fg);
     padding: 0 .5em;
     margin-right: .5em;
     min-width: 1.5rem;

@@ -2,8 +2,8 @@
  *  Copyright (C) 2021-2023 © Ludovic WATTEAUX
 **/
 :root {
-  /* Bitmaps & svg Icons */
-  --icon-bots: url("../images/bots.ico");
+  /* Bitmap & svg Icons */
+  --icon-bots: url("../img/bots.ico");
   --icon-alert: url("../admin/img/icon-alert.svg");
   --icon-yes: url("../admin/img/icon-yes.svg");
   --icon-no: url("../admin/img/icon-no.svg");
@@ -12,9 +12,11 @@
   --icon-deletelink: url("../admin/img/icon-deletelink.svg");
   --icon-viewlink: url("../admin/img/icon-viewlink.svg");
   --inline-delete: url("../admin/img/inline-delete.svg");
-  --icon-pass: url("../images/icon-pass.gif");
-  --icon-pass-parse: url("../images/icon-pass_parse.gif");
-  --icon-star: url("../images/star.png");
+  --icon-pass: url("../img/icon-pass.gif");
+  --icon-pass-parse: url("../img/icon-pass_parse.gif");
+  --icon-funnel: url("../img/funnel.svg");
+  --icon-py: url("../img/python.svg");
+  --icon-star: url("../img/star.png");
   /* UTF-8 Icons */
   --padding-ico: 0 .3em 0 .1em;
   --letter-spacing-ico: -8px;
@@ -46,6 +48,9 @@
   --ico-routes: '\26D5'; /* ⛕ */
   --ico-gear: '\2699'; /* ⚙ */
   --ico-admin: var(--ico-gear);
+  --ico-link: '\1F517'; /* 🔗 */
+  --ico-paperclip: '\1F4CE'; /* 📎 */
+  --ico-paperlink: '\1F587'; /* 🖇 */
   --ico-login: '\2386'; /* ⎆ */
   --ico-logout: '\23FB'; /* ⏻ */
   --ico-warn: '\26A0'; /* ⚠ */
@@ -56,17 +61,17 @@
   --ico-up: '\2B06'; /* ⬆ */
   --ico-down: '\2B07'; /* ⬇ */
   --ico-trash: '\1F5D1'; /* 🗑 */
-  --ico-floppy: '\1F5AB'; /* 🖫 */
+  --ico-floppy: '\1F4BE'; /* 💾 */
   --ico-save: var(--ico-floppy);
   --ico-rereceive: '\2B6F'; /* ⭯ */
   --ico-resend: '\2B6E'; /* ⭮ */
   --ico-flag: '\2691'; /* ⚑ */
   --ico-poweron: '\23FC'; /* ⏼ */
   --ico-run: var(--ico-poweron);
-  --ico-log: '\1F5D2'; /* 🗒 */
+  --ico-log: '\1F4DC'; /* 📜 */
   --ico-pager: '\1F4DF'; /* 📟 */
   --ico-search: '\1F50D'; /* 🔍 */
-  --ico-book: '\1F56E'; /* 🕮  */
+  --ico-openbook: '\1F56E'; /* 🕮  */
   --ico-write: '\1F589'; /* 🖉 */
   --ico-bell: '\1F56D'; /* 🕭 */
   --ico-ccode: '\1F588'; /* 🖈 */
@@ -76,27 +81,21 @@
   --ico-wheelofdharma: '\2638'; /* ☸ */
   --ico-user: '\1F464'; /* 👤 */
   --ico-group: '\1F465'; /* 👥 */
-/*
-  --ico-incoming: '\2350'; /* ⍐ */
-/*
-  --ico-outgoing: '\2357'; /* ⍗ */
-/*
-  --ico-resend: '\21BB'; /* ↻ */
-/*
-  --ico-star: '\235F'; /* ⍟ */
+  --ico-globe: '\1F310'; /* 🌐 */
+  --ico-mpclock: '\1F570'; /* 🕰 */
+  --ico-electricplug: '\1F50C'; /* 🔌 */
+  --ico-package: '\1F4E6'; /* 📦 */
+  --ico-db: '\26C1'; /* ⛁ */
+  --ico-inbox: '\1F4E5'; /* 📥 */
+  --ico-outbox: '\1F4E4'; /* 📤 */
 /*
   --ico-docs: '\1F5D0'; /* 🗐 */
-/*
-  --ico-floppy: '\1F5AA'; /* 🖪 */
-/*
-  --ico-helm: '\2388'; /* ⎈ */
-/*
-  --ico-file: '🗎';
-  --ico-doc: '🖹';
-  --ico-calc: '🖩';
-  --ico-inbox: '📥';
-  --ico-outbox: '📤';
-*/
+}
+
+@media (prefers-color-scheme: dark) {
+  .icon-filter:before {
+      filter: invert(100%) sepia(0%) saturate(100%) hue-rotate(106deg) brightness(100%) contrast(100%);
+  }
 }
 
 /* Mozilla Firefox */
@@ -104,6 +103,33 @@
   :root {
     --letter-spacing-ico: 0px;
   }
+}
+
+/* Bitmap & svg Icons */
+.icon-translt0:before,
+.icon-translt1:before,
+.icon-translt2:before,
+.icon-translt3:before,
+.icon-statust0:before,
+.icon-statust1:before,
+.icon-statust2:before,
+.icon-statust3:before,
+.icon-statust4:before,
+.icon-statust5:before,
+.icon-filter:before,
+.icon-py:before,
+.icon-star:before,
+.icon-alert:before,
+.icon-no:before,
+.icon-err:before,
+.icon-add:before,
+.icon-viewlink:before,
+.icon-yes:before {
+    content: '';
+    background-repeat: no-repeat;
+    background-size: 16px 16px;
+    background-position: left;
+    padding: 10px;
 }
 
 .icon-statust0:before,
@@ -135,34 +161,18 @@
 .icon-pass-parse:before {
     background-image: var(--icon-pass-parse);
 }
+.icon-filter:before {
+    background-image: var(--icon-funnel);
+    background-size: 15px 15px;
+}
+.icon-py:before {
+    background-image: var(--icon-py);
+}
 .icon-star:before {
     background-image: var(--icon-star);
 }
 .icon-add:before {
     background-image: var(--icon-addlink);
-}
-.icon-translt0:before,
-.icon-translt1:before,
-.icon-translt2:before,
-.icon-translt3:before,
-.icon-statust0:before,
-.icon-statust1:before,
-.icon-statust2:before,
-.icon-statust3:before,
-.icon-statust4:before,
-.icon-statust5:before,
-.icon-star:before,
-.icon-alert:before,
-.icon-no:before,
-.icon-err:before,
-.icon-add:before,
-.icon-viewlink:before,
-.icon-yes:before {
-    content: '';
-    background-repeat: no-repeat;
-    background-size: 16px 16px;
-    background-position: center;
-    padding: 10px;
 }
 h1.icon-err:before {
     background-size: 22px 22px;
@@ -180,6 +190,9 @@ button.filteredfield:hover:after,
     background-position: center;
     padding: 5px 8px 5px 8px;
     vertical-align: middle;
+}
+.icon-delete:before {
+    background-position: left;
 }
 
 .ico-del-ha:hover:after,
@@ -210,12 +223,6 @@ button.filteredfield:hover:after {
     content: var(--ico-sortedasc);
 }
 
-/*
-.ico-home:before {
-    content: '⌂';
-    font-size: 140%;
-}
-*/
 .ico-botsstatust0:before,
 .ico-yes:before {
     content: var(--ico-yes);
@@ -420,7 +427,6 @@ tr.model-uniek th a:before,
 .ico-log:before,
 .ico-logs:before {
     content: var(--ico-log);
-    font-size: 120%;
 }
 .ico-no:before {
     content: var(--ico-no);
@@ -445,9 +451,11 @@ tr.model-uniek th a:before,
 .ico-out:before {
     content: var(--ico-out);
 }
-.ico-link:before,
-.ico-paperlinks:before {
-    content: '\1F587'; /* 🖇 */
+.ico-link:before {
+    content: var(--ico-link);
+}
+.ico-shortcut:before {
+    content: var(--ico-paperclip);
 }
 
 .ico-add-partner:before {
@@ -498,14 +506,16 @@ tr.model-partnergroep th a:before,
     line-height: 0;
     padding: var(--padding-ico);
     vertical-align: middle;
-    font-size: 115%;
+    font-size: 110%;
 }
-.ico-plugout:before,
+.ico-plugout:before {
+    content: var(--ico-package);
+}
 .ico-plugin:before {
-    content: '\26C1'; /* ⛁ */
+    content: var(--ico-electricplug);
 }
 .ico-read:before {
-    content: var(--ico-book);
+    content: var(--ico-openbook);
 }
 .ico-reports:before {
     content: var(--ico-time);
@@ -577,6 +587,7 @@ tr.model-routes th a:before,
 .ico-time:before {
     content: var(--ico-time);
 }
+.ico-dirmonitor:before,
 .label-dirmonitor:before,
 .model-routes .column-dirmonitor_ .text a:before,
 .field-dirmonitor label:before,
@@ -584,6 +595,9 @@ tr.model-routes th a:before,
     content: var(--ico-eye);
     line-height: 0;
     padding: var(--padding-ico);
+}
+.button.ico-view:before {
+    padding-right: 0.6em;
 }
 .ico-write:before {
     content: var(--ico-write);
@@ -615,6 +629,14 @@ tr.model-group th a:before,
 .ico-group:before {
     content: var(--ico-group);
 }
+.ico-jobqueue:before,
+.ico-mpclock:before {
+    content: var(--ico-mpclock);
+}
+.ico-webserver:before,
+.ico-globe:before {
+    content: var(--ico-globe);
+}
 
 .sorted:before,
 .sortedasc:before,
@@ -630,8 +652,10 @@ tr.model-group th a:before,
 .ico-docs:before,
 .ico-flag:before,
 .ico-group:before,
+.ico-globe:before,
 .ico-home:before,
 .ico-in:before,
+.ico-jobqueue:before,
 .ico-link:before,
 .ico-log:before,
 .ico-logs:before,
@@ -648,26 +672,16 @@ tr.model-group th a:before,
 .ico-resend:before,
 .ico-save:before,
 .ico-search:before,
+.ico-shortcut:before,
 .ico-star:before,
 .ico-sendmail:before,
 .ico-time:before,
 .ico-trash:before,
 .ico-user:before,
+.ico-webserver:before,
 .ico-write:before {
     line-height: 0;
     padding: var(--padding-ico);
-/*
-    font-weight: var(--weight-ico);
-*/
-}
-
-.field-fromeditype > a:before {
-    padding-right: 1em;
-}
-
-.label-fromchannel:before,
-.label-tochannel:before {
-    padding-right: .1em;
 }
 
 .ico-140:before {
@@ -678,18 +692,8 @@ tr.model-group th a:before,
 }
 
 
-/* Bots admin change_list and change_form */
-.icon-bots:before,
-div.app-bots caption a:before,
-h1.ico-translate:before {
-    background-size: 26px 26px;
-    padding-top: 12px;
-    padding-left: 0;
-    padding-right: 32px;
-    line-height: inherit;
-}
-
-/* Bots admin app_index */
+/* Bots admin */
+/* Bots admin - app_index */
 div.app-bots tr th a {
     padding-left: 2em;
 }
@@ -715,7 +719,33 @@ div.app-bots tr.model-translate th a:before {
     margin-top: -2px;
 }
 
-/* Admin app-auth */
+
+/* Bots admin - change_list, change_form */
+.icon-bots:before,
+div.app-bots caption a:before,
+h1.ico-translate:before {
+    background-size: 26px 26px;
+    padding-top: 12px;
+    padding-left: 0;
+    padding-right: 32px;
+    line-height: inherit;
+}
+
+.change-list .icon-py:before,
+.model-translate .field-tscript label:before,
+.field-fromeditype > a:before {
+    padding-right: 1em;
+}
+.label-fromchannel:before,
+.label-tochannel:before {
+    padding-right: .1em;
+}
+.change-form .icon-py:before {
+    margin-left: 0.2em;
+}
+
+
+/* Admin - app-auth */
 body.app-auth #content h1:before {
     padding: var(--padding-ico);
 }
@@ -726,4 +756,55 @@ div.app-auth tr th a:before {
     position: absolute;
     line-height: inherit;
     margin-left: -2.0em;
+}
+
+
+/* Dropdown */
+.dropdown ul .ico-rereceive:before,
+.dropdown ul .ico-resend:before,
+.dropdown ul .ico-trash:before {
+    margin-top: -1px;
+}
+.dropdown ul .ico-no:before {
+    margin-top: -2px;
+}
+.dropdown ul .ico-tochannel:before,
+.dropdown ul .ico-fromchannel:before {
+    margin-top: -2px;
+    margin-left: -1.5em;
+}
+.dropdown ul .ico-divtext:before,
+.dropdown ul .ico-translate:before {
+    margin-top: -3px;
+}
+.dropdown ul .icon-py:before {
+    margin-top: -3px;
+}
+.dropdown ul .icon-filter:before {
+    margin-top: -3px;
+}
+.dropdown ul .ico-idroute:before {
+    margin-top: -4px;
+    margin-left: -1.5em;
+}
+.dropdown ul .ico-infilename:before,
+.dropdown ul .ico-outfilename:before {
+    margin-left: -2em;
+}
+.dropdown ul .ico-incoming:before,
+.dropdown ul .ico-outgoing:before {
+    margin-top: -8px;
+    margin-left: -1.3em;
+}
+.dropdown ul .ico-add-partner:before {
+    margin-left: -2.2em;
+}
+.dropdown ul .ico-frompartner:before,
+.dropdown ul .ico-topartner:before {
+    margin-left: -2.4em;
+}
+.dropdown ul .icon-delete:before {
+    margin-top: -2px;
+    margin-left: -2em;
+    padding: 10px;
 }

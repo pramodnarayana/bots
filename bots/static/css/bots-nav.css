@@ -1,4 +1,7 @@
-/** Bots Nav Bar **/
+/** Bots Nav Bar
+ *
+ *  Author: Ludovic Watteaux
+**/
 :root {
   --nav-bg: #bdbdbd;
   --nav-fg: var(--body-fg);
@@ -66,6 +69,8 @@
     position: absolute;
     top: 25px;
     border: 1px solid #999;
+    background-color: var(--nav-bg);
+    border-radius: 0 0 10px 10px;
 }
 
 #bots-nav ul li:hover > ul {
@@ -76,7 +81,6 @@
     float: none;
     display: list-item;
     position: relative;
-    background-color: var(--nav-bg);
 }
 #bots-nav ul ul ul {
     left: 100%;
@@ -139,8 +143,7 @@ li > a:only-child:after { content: ''; }
 #bots-nav ul ul .ico-save:before {
     margin-left: -1.5em;
 }
-#bots-nav ul ul .ico-run:before,
-#bots-nav ul ul .ico-logs:before {
+#bots-nav ul ul .ico-run:before {
     margin-top: 0.7em;
     margin-left: -1.4em;
 }
@@ -165,7 +168,6 @@ li > a:only-child:after { content: ''; }
 #bots-nav ul ul .ico-expired:before,
 #bots-nav ul ul .ico-pending:before {
     margin-top: 0.8em;
-    margin-left: -1.4em;
 }
 #bots-nav ul ul .ico-messagesIN:before,
 #bots-nav ul ul .ico-messagesOUT:before {
@@ -181,8 +183,8 @@ li > a:only-child:after { content: ''; }
 #bots-nav ul ul .ico-sendmail:before {
     margin-left: -1.8em;
 }
-#bots-nav ul ul .ico-link:before {
-    margin-left: -1.45em;
+#bots-nav ul ul .ico-shortcut:before {
+    margin-left: -1.7em;
 }
 #bots-nav ul ul .ico-admin:before {
     margin-top: 0.75em;
