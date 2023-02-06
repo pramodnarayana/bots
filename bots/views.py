@@ -98,7 +98,11 @@ def home(request):
 @login_required
 @permission_required('bots.view_report', login_url='/')
 def reports(request):
-    context = {'title': _('Reports')}
+    context = {
+        'title': _('Reports'),
+        'verbose_name': _('Report'),
+        'verbose_name_plural': _('Reports'),
+    }
     if request.method == 'GET':
         if IS_POPUP_VAR in request.GET:
             context['is_popup'] = True
@@ -216,7 +220,11 @@ def reports(request):
 @login_required
 @permission_required('bots.view_filereport', login_url='/')
 def incoming(request):
-    context = {'title': _('Incoming')}
+    context = {
+        'title': _('Incoming'),
+        'verbose_name': _('Incoming'),
+        'verbose_name_plural': _('Incomings'),
+    }
     if request.method == 'GET':
         if IS_POPUP_VAR in request.GET:
             context['is_popup'] = True
@@ -390,7 +398,11 @@ def incoming(request):
 @login_required
 @permission_required('bots.view_filereport', login_url='/')
 def outgoing(request):
-    context = {'title': _('Outgoing')}
+    context = {
+        'title': _('Outgoing'),
+        'verbose_name': _('Outgoing'),
+        'verbose_name_plural': _('Outgoings'),
+    }
     if request.method == 'GET':
         if IS_POPUP_VAR in request.GET:
             context['is_popup'] = True
@@ -539,7 +551,11 @@ def outgoing(request):
 @login_required
 @permission_required('bots.view_ta', login_url='/')
 def document(request):
-    context = {'title': _('Documents')}
+    context = {
+        'title': _('Documents'),
+        'verbose_name': _('Document'),
+        'verbose_name_plural': _('Documents'),
+    }
     if request.method == 'GET':
         if IS_POPUP_VAR in request.GET:
             context['is_popup'] = True
@@ -660,7 +676,11 @@ def document(request):
 @login_required
 @permission_required('bots.view_filereport', login_url='/')
 def process(request):
-    context = {'title': _('Process')}
+    context = {
+        'title': _('Process'),
+        'verbose_name': _('Process'),
+        'verbose_name_plural': _('Processes'),
+    }
     if request.method == 'GET':
         if IS_POPUP_VAR in request.GET:
             context['is_popup'] = True
@@ -1095,7 +1115,6 @@ def filer(request):
                     'display': request.GET.get('display', ''),
                     'numbered': request.GET.get('numbered') or botsglobal.ini.get(
                         'webserver', 'filer_numbered', '1'),
-                    'admlink': True,
                     'partners': models.getactivepartners(),
                     'inactive_partners': models.getinactivepartners(),
                     'channels_types': channels_types,

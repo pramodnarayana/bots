@@ -1,6 +1,8 @@
 /*!
-* Botstable javascript functions
-*/
+ * Botstable javascript functions
+ *
+ * Author: Ludovic Watteaux
+ */
 
 /* Botstable actions */
 function sorted() {
@@ -35,9 +37,11 @@ function update_selcount() {
     var selected = get_selected();
     var selcount = document.getElementById('selcount');
     if (selected.length) {
-        selcount.innerHTML = '(' + selected.length + ')';
+        selcount.innerHTML = selected.length;
+        selcount.classList.remove('noafter');
     } else {
         selcount.innerHTML = '';
+        selcount.classList.add('noafter');
     }
 }
 
@@ -70,15 +74,15 @@ function checkall(checkbox, name) {
 function confirmaction() {
     var actions = document.getElementById('id_actions');
     if (actions.value) {
-        if (['delete', 'confirm'].indexOf(actions.value) == -1) {
-            return true;
-        }
         var selected = get_selected();
-        var idtas = '';
-        selected.forEach(function(sel) {
-            idtas += sel.value + ', ';
-        });
-        if (idtas.length) {
+        if (selected.length) {
+            if (['delete', 'confirm'].indexOf(actions.value) == -1) {
+                return true;
+            }
+            var idtas = '';
+            selected.forEach(function(sel) {
+                idtas += sel.value + ', ';
+            });
             return confirm(actions.selectedOptions[0].innerText + ' (' + selected.length + ') : ' + idtas.slice(0, -2));
         }
     }
@@ -101,7 +105,6 @@ function get_parent_tr(elem) {
 
 
 function get_parent_td(elem) {
-    // while (!elem.classList.contains('dropdown')) {
     return get_parent('TD', elem);
 }
 
