@@ -512,9 +512,12 @@ input.filteredfield:hover {
     background-color: var(--filteredfield-hover-bg) !important;
     color: var(--filteredfield-hover-fg) !important;
 }
-.after:after {
-    content: attr(after);
+[data-after]:after {
+    content: attr(data-after);
     padding-left: 0.1em;
+}
+.noafter:after {
+    content: '';
 }
 #id_allstatus,
 #id_lastrun,
