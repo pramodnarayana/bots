@@ -245,6 +245,7 @@ tr.model-translate th a:before,
 .ico-divtext:before,
 .ico-tscript:before, 
 .ico-translate:before,
+.ico-engine:before,
 .ico-bots:before,
 .icon-bots:before {
     content: '';
