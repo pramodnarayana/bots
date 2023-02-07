@@ -1,0 +1,9 @@
+/* LOGIN CSS */
+
+.login .button,
+.login input,
+.login input[type="password"],
+.login input[type="text"] {
+    padding: 10px 15px;
+    border-radius: 15px;
+}
