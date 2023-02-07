@@ -1,8 +1,9 @@
-{% with field=form.infilename %}
-<td name="{{ field.name }}">{% if row.infilename %}
-<div class="dropdown">{% include 'bots/link/filer.html' with idta=row.idta filename=row.infilename %}
+{% with field=form.infilename filename=row.infilename idta=row.idta %}
+<td name="{{ field.name }}">{% if filename %}
+<div class="dropdown">{% include 'bots/link/filer.html' %}
   <ul>
     {% include "bots/botstable/dropdown/filters.html" %}
+    {% include "bots/botstable/dropdown/downlfile.html" %}
   </ul>
 </div>{% endif %}
 </td>{% endwith %}
