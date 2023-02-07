@@ -1,7 +1,8 @@
-/* Bots staff & admin javascript functions
-*
-* Author: Ludovic Watteaux
-*/
+/*!
+ * Bots staff & admin javascript functions
+ *
+ * Author: Ludovic Watteaux
+ */
 
 function view_partner(elem, width='60%', height='80%', args='?_popup') {
     if (!elem.href) {
@@ -92,20 +93,53 @@ function get_msgtype(elem) {
         var editype = tr.querySelector("[name='editype']");
         var messagetype = tr.querySelector("[name='messagetype']");
     }
-    if (!editype || !messagetype) {
-        return;
+    if (editype && messagetype) {
+        return [editype.innerText, messagetype.innerText];
     }
-    return [editype.innerText, messagetype.innerText];
 }
 
 
-function view_grammarsrc(elem, args='') {
+function view_grammarsrc(elem) {
+    /* Used by botstable/dropdown/messagetype */
     if (elem.href) {
-        return;
+        return view_src(elem);
     }
     var msgtype = get_msgtype(elem);
-    elem.href = url_bots_srcfiler;
-    elem.href += '/?src=grammars/' + msgtype[0] + '/' + msgtype[1].replace('.', '/') + '.py';
-    elem.href += args
-    elem.target = '_blank';
+    if (msgtype) {
+        elem.title = elem.getAttribute('data-after');
+        return view_src(elem, 'grammars', msgtype[0], msgtype[1]);
+    }
+    var err = 'Message type not found !';
+    elem.title = err;
+    alert(err);
+    console.error(err);
+}
+
+
+function view_src(elem) {
+    /* Set href of input link element with bots source filer url and arguments:
+     * args[0]: link element
+     * args[1]: ('grammars', 'mappings', ...)
+     * args[2]: editype: ('xml', 'x12', 'edifact', ...)
+     * args[3]: messagetype: ('ORDERD96A', '850005010', 'UBL21.Invoice', ...)
+     */
+    if (!elem.href) {
+        var args = Array.prototype.slice.call(arguments, 1);
+        if (args.length < 2) {
+            var err = 'Not enought arguments to format href.';
+            alert(err);
+            console.error(err);
+            return false;
+        }
+        args[args.length -1] = args[args.length -1].replace('.', '/') + '.py';
+        elem.title += ': ' + args.join('/');
+        elem.href = url_bots_srcfiler + '/?src=' + args.join('/');
+        elem.target = elem.href;
+    }
+    if (event.type == 'click') {
+        if (!window.menubar.visible && elem.getAttribute('onclick').indexOf('popup(') == -1) {
+            return popup(elem);
+        }
+    }
+    return elem.href;
 }

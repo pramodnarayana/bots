@@ -39,13 +39,13 @@ def admin_link(obj, **kwargs):
     elif isinstance(obj, models.partner):
         popup_args = ", '60%', '80%'"
     return mark_safe(
-        """<a class="%(cssclass)s" href="%(href)s" name="%(name)s" """
+        """<a class="%(cssclass)s" href="%(href)s" target="%(target)s" """
         """onclick="return popup(this%(popup_args)s)" """
         """title="%(title)s">%(text)s</a>""" % {
             'href': get_admin_url(obj) + '?_popup=1',
             'popup_args': popup_args,
             'title': _('View %(model)s %(obj)s') % {'model': obj._meta.model_name, 'obj': obj},
-            'name': '%s_%s_%s' % (obj._meta.app_label, obj._meta.model_name, obj.pk),
+            'target': '%s_%s_%s' % (obj._meta.app_label, obj._meta.model_name, obj.pk),
             'text': obj,
             'cssclass': cssclass,
         })

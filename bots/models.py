@@ -336,7 +336,7 @@ def multiple_email_validator(value):
 
 
 @mark_safe
-def script_link(script, linktext, **kwargs):
+def script_link(script, text='', **kwargs):
     """
     if script exists return a plain text name as link; else return "no" icon, plain text name
     used in translate (all scripts should exist, missing script is an error).
@@ -344,19 +344,23 @@ def script_link(script, linktext, **kwargs):
     if script and os.path.exists(script):
         script = script.split(
             botsglobal.ini.get('directories', 'usersysabs'))[1].lstrip(os.path.sep)
-        attrs = ' class="button botslink icon-py"'
-        if kwargs.get('as_link'):
-            attrs = ' class="botslink icon-py"'
+        attrs = kwargs.get(
+            'attrs',
+            {'class': kwargs.get(
+                'classes',
+                'botslink icon-py' if kwargs.get('as_link') else 'button botslink icon-py',
+            )})
         return (
-            '<a href="%(url)s/?src=%(src)s" title="%(text)s"%(attrs)s'
+            '<a href="%(url)s/?src=%(src)s" title="%(title)s"%(attrs)s'
             ' onclick="return popup(this)">%(text)s</a>'
             % {
                 'url': reverse_lazy('bots:srcfiler'),
                 'src': urllib_quote(script.encode("utf-8")),
-                'text': linktext,
-                'attrs': kwargs.get('attrs', attrs)
+                'text': text,
+                'title': '%s: %s' % (_('View source'), script),
+                'attrs': ''.join((' %s="%s"' % (k, v) for k, v in attrs.items())),
             })
-    return '%s %s' % (ICON_NO, linktext)
+    return '%s %s' % (ICON_NO, kwargs.get('noscript_text', text))
 
 
 @mark_safe
@@ -365,17 +369,9 @@ def script_viewlink(script, **kwargs):
     if script exists return "yes" icon + view link; else return "no" icon
     used in routes, channels (scripts are optional)
     """
-    if script and os.path.exists(script):
-        script = script.split(
-            botsglobal.ini.get('directories', 'usersysabs'))[1].lstrip(os.path.sep)
-        return (
-            '<a href="%s/?src=%s" class="nowrap icon-py botsheader" title="%s"'
-            ' onclick="return popup(this)">%s</a>'
-            % (
-                reverse_lazy('bots:srcfiler'),
-                urllib_quote(script.encode("utf-8")),
-                script, kwargs.get('text', ' view')))
-    return ICON_NO
+    kwargs.setdefault('noscript_text', '')
+    return script_link(
+        script, kwargs.pop('text', _('View')), classes='icon-py nowrap botsheader', **kwargs)
 
 
 class MultipleEmailField(models.CharField):

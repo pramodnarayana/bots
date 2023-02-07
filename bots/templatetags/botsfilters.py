@@ -4,6 +4,8 @@ from __future__ import unicode_literals
 import os
 
 from django import template
+from django.utils.translation import gettext as _
+
 from bots import models
 
 
@@ -13,28 +15,25 @@ register = template.Library()
 @register.filter
 def shortpath(path):
     if path:
+        if isinstance(path, int):
+            return str(path)
         # url path
         if '://' in path:
             return path
-        terug = os.path.basename(path)
-        if terug:
-            return terug
-        # In some cases, there is no good filename.....
-        return '(file)'
+        return os.path.basename(path) or '(%s)' % _('file')  # In some cases, there is no good filename.....
     return ''
 
 
 def adminlinkfilter(query, key, field=None):
     path = '?e=1'
     if query:
-        c = query.count()
-        if c == 1:
-            path = '%s/change/?' % query.first().pk
-        elif c >> 1:
+        count = query.count()
+        if count == 1:
+            return '%s/change/?' % query.first().pk
+        if count >> 1:
             if field:
-                path = '?%s=%s&' % (field, key)
-            else:
-                path = '?q=%s&' % key
+                return '?%s=%s&' % (field, key)
+            return '?q=%s&' % key
     return path
 
 

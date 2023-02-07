@@ -49,14 +49,14 @@
     <tbody>{% for row in detaillist %}
         <tr class="{% cycle 'row1' 'row2' %} botstrstatus{{ row.statust }}">
             <td>{{ row.ind }}</td>
-            <td class="phase"><div class="tainfo dropright">{% include 'bots/ta_info.html' with ta=row admlink=True cssclass="pad1" %}</div>
+            <td class="phase"><div class="tainfo dropright">{% include 'bots/ta_info.html' with ta=row admlink=True cssclass="pad1" downllink=True %}</div>
               {% include 'bots/link/inorout.html' with ta=row %}<br />
               {% if row.confirmasked %}{% include 'bots/link/confirm.html' with ta=row %}
               <b>{% if row.confirmidta > 0 %}{% if row.confirmed %}{% trans 'Confirmed' %}{% else %}{% trans 'Unconfirmed' %}{% endif %}{% endif %}</b>
               {% include 'bots/link/confirmation.html' with ta=row %}{% endif %}
             </td>
             <td{% if row.statust == 1 %} class="botsstatus{{ row.statust }}"{% endif %}>{{ row.statust_icon }}{% if row.statust != 3 %} {{ row.get_statust_display }}{% endif %}</td>
-            <td>{% if row.status == 220 %}{% include 'bots/link/filer.html' with idta=row.idta filename=row.divtext|default:row.filename popup=True %}{% else %}{% include 'bots/link/filer.html' with idta=row.idta filename=row.filename popup=True %}{% endif %}</td>
+            <td>{% if row.status == 220 %}{% include 'bots/link/filer.html' with idta=row.idta filename=row.divtext|default:row.filename popup=True downllink=True %}{% else %}{% include 'bots/link/filer.html' with idta=row.idta filename=row.filename popup=True downllink=True %}{% endif %}</td>
             <td>{{ row.nrmessages }}</td>
             <td>{{ row.editype }}</td>
             <td>{% include 'bots/link/messagetype.html' with editype=row.editype messagetype=row.messagetype as_link=True %}</td>
