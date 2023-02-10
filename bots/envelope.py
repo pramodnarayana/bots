@@ -205,7 +205,7 @@ def envelope(ta_info, ta_list):
     info_from_mapping = simplejson.loads(ta_info['rsrv5']) if ta_info['rsrv5'] else {}
     env = classtocall(
         ta_info, ta_list, userscript, scriptname,
-        info_from_mapping.get('envelope_content') or {},
+        info_from_mapping.get('envelope_content') or [{}, {}, {}, {}],
         info_from_mapping.get('syntax') or {},
     )
     env.run()
