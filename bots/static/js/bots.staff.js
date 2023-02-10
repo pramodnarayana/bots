@@ -131,7 +131,7 @@ function view_src(elem) {
             console.error(err);
             return false;
         }
-        args[args.length -1] = args[args.length -1].replace('.', '/') + '.py';
+        args[args.length -1] = args[args.length -1].replaceAll('.', '/') + '.py';
         elem.title += ': ' + args.join('/');
         elem.href = url_bots_srcfiler + '/?src=' + args.join('/');
         elem.target = elem.href;
