@@ -1,12 +1,16 @@
 {# 2019.05.03 LWA - https://github.com/xdan/datetimepicker #}
 {% load i18n static %}{% get_current_language as LANGUAGE_CODE %}
-<link rel="stylesheet" type="text/css" href="{% static "css/jquery.datetimepicker.min.css" %}">
+<link rel="stylesheet" href="{% static "css/jquery.datetimepicker.min.css" %}">
 <script src="{% static "admin/js/vendor/jquery/jquery.min.js" %}"></script>
 <script src="{% static "js/jquery.datetimepicker.full.min.js" %}"></script>
 <script>jQuery.datetimepicker.setLocale('{{ LANGUAGE_CODE }}');</script>
 <script>{# datetimepicker vars #}
-var mindate = '{{ bots_mindate|date:"Y-m-d" }}';
-var maxdate = '{{ bots_maxdate|date:"Y-m-d" }}';
+{# datetime_input_format|default:"Y-m-d H:i:s" #}
+var datetime_input_format = '{{ datetime_input_format }}';
+var date_input_format = '{{ date_input_format }}';
+var time_input_format = '{{ time_input_format }}';
+var mindate = '{{ bots_mindate|date:date_input_format }}';
+var maxdate = '{{ bots_maxdate|date:date_input_format }}';
 var year_start = '{{ bots_mindate|date:"Y" }}';
 var year_end = '{{ bots_maxdate|date:"Y" }}';
 </script>

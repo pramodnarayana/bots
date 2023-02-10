@@ -12,7 +12,7 @@ TEMPLATES = [{
 """
 from __future__ import unicode_literals
 
-import datetime
+from django.utils import formats
 
 from . import botsglobal
 from . import models
@@ -55,6 +55,14 @@ def set_context(request):
         CONTEXT['editypes'] = models.EDITYPES
         CONTEXT['channeltypes'] = models.CHANNELTYPE
 
+        # Date/Time input formats 'Y-m-d H:i:s'
+        # Format used for javascript and templates without '%' (not python datetime format)
+        for key in ['datetime_input_format', 'date_input_format', 'time_input_format']:
+            # (DATE/TIME)_INPUT_FORMATS
+            idx = -1 if key.startswith('time') else 0
+            CONTEXT[key] = formats.get_format_lazy("%sS" % key.upper())[idx].replace(
+                '%', '').replace('M', 'i').replace('S', 's')
+
     # in bots.ini can be indicated that all routes (in config->routes, if route is activated)
     # can be run individually via menu
     if botsglobal.ini.get('webserver', 'menu_all_routes', '') == 'notindefaultrun':
@@ -86,12 +94,10 @@ def set_context(request):
         bots_http_path = 'home'
     CONTEXT['bots_http_path'] = bots_http_path
 
-    CONTEXT['bots_mindate'] = datetime.datetime.strptime(
-        viewlib.datetimefrom(), viewlib.DT_FORMAT
-    )
-    CONTEXT['bots_maxdate'] = datetime.datetime.strptime(
-        viewlib.datetimeuntil(), viewlib.DT_FORMAT
-    )
+    # mindate/maxdate
+    CONTEXT['bots_mindate'] = viewlib.datetimefrom()
+    CONTEXT['bots_maxdate'] = viewlib.datetimeuntil()
+
     # Shortcuts
     CONTEXT['shortcuts_menuname'] = ''
     shortcuttrigger = models.ccodetrigger.objects.filter(ccodeid='shortcut').first()

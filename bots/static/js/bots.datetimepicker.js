@@ -2,9 +2,9 @@
 $(function() {
     $("#id_datefrom").datetimepicker({
         allowBlank:true,
-        format: 'Y-m-d H:i:s',
-        formatDate: 'Y-m-d',
-        formatTime: 'H:i',
+        format: datetime_input_format,
+        formatDate: date_input_format,
+        formatTime: time_input_format,
         step: 15,
         yearStart: year_start,
         yearEnd: year_end,
@@ -34,9 +34,9 @@ $(function() {
     });
     $("#id_dateuntil").datetimepicker({
         allowBlank: true,
-        format: 'Y-m-d H:i:s',
-        formatDate: 'Y-m-d',
-        formatTime: 'H:i',
+        format: datetime_input_format,
+        formatDate: date_input_format,
+        formatTime: time_input_format,
         step: 15,
         yearStart: year_start,
         yearEnd: year_end,

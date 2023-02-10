@@ -274,7 +274,7 @@ div#content h1,
 }
 */
 
-/************* Admin change_form submit line ******************/
+/************* Sticky: Admin change_form submit line ******************/
 div#content h1 + h2,
 .change-form div#content h1 + h2 {
     position: sticky;
@@ -287,6 +287,7 @@ div#content h1 + h2,
     top: 2.6em;
     z-index: 9;
 }
+/************* Sticky: Botstable ******************/
 table#botstable thead tr:first-child th {
     position: sticky;
     top: 5.6em;
@@ -352,9 +353,6 @@ a.botslink {
     cursor: pointer;
     white-space: nowrap;
     text-decoration: none;
-/*
-    color: var(--link-fg);
-*/
 }
 a.botslink:hover {
     background-color: rgba(0,0,0,0.6);
@@ -375,11 +373,15 @@ table#botstable td {
     white-space: nowrap;
 }
 
+/**** tainfo *****/
 .tainfo th {
     padding: 4px;
 }
 .tainfo td {
     padding: 3px;
+}
+.tainfo th.ico-ts + td {
+    font-size: 110%;
 }
 .td-ts {
     padding-left: 1em !important;
@@ -394,13 +396,6 @@ img.action {
     background: var(--darkened-bg);
 }
 
-/*
-td[name="filename"] .dropdown,
-td[name="infilename"] .dropdown,
-td[name="outfilename"] .dropdown {
-    width: 100%;
-}
-*/
 
 /*** nicer layout for sort boxes in admin for django1.4 ***/
 table thead th .text span {
@@ -574,6 +569,26 @@ input.filteredfield:hover {
 .pad8 {padding: 8px !important;}
 .pad9 {padding: 9px !important;}
 .pad10 {padding: 10px !important;}
+
+
+/************* .bots.detail ******************/
+.bots.detail h1 + table td,
+.bots.detail h1 + table th {
+    padding: 8px 20px;
+    font-size: 104%;
+    white-space: nowrap;
+}
+.bots.detail h1 + table th:nth-child(1) {
+    padding: 8px 0;
+}
+.bots.detail h1 + table th:nth-child(2) {
+    padding-left: 1px;
+}
+/************* Fonts ******************/
+.fs-100 {font-size: 100%;}
+.fs-110 {font-size: 110%;}
+.fs-115 {font-size: 115%;}
+.fs-120 {font-size: 120%;}
 
 /************* Icons ******************/
 .icon,

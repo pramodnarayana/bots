@@ -7,22 +7,21 @@
 {% if user.is_staff and perms.bots %}<script src="{% static "js/bots.staff.js" %}"></script>{% endif %}
 {% endblock %}
 
-{% block bodyclass %}{{ block.super }} detail{% endblock %}
+{% block bodyclass %}{{ block.super }} bots detail{% endblock %}
 
 {% block content_title %}<h1 class="ico-detail"><a href="#" title="{% trans 'Top' %}">{{ title }}</a> &nbsp;&nbsp;{% include 'bots/button_back_close.html' with cssclass="pad3 va-top" %}</h1>{% endblock %}
 
 {% block content %}
-<table>
-    <tr><th class="ico-date">{% trans 'Date' %}</th><td class="nowrap" title="{{ rootta.ts|date:'D d M Y  H:i:s' }}">{{ rootta.ts|date:'D d M Y' }}</td></tr>
-    <tr><th class="ico-time">{% trans 'Time' %}</th><td class="nowrap" title="{{ rootta.ts|date:'D d M Y  H:i:s' }}">{{ rootta.ts|date:'H:i:s' }}</td></tr>
-    {% with detaillist|last as lastta %}
-    <tr>
+<table>{% with dt=rootta.ts|date:datetime_input_format %}
+    <tr title="{{ dt }}"><th><span class="ico-date"></span></th><th>{% trans 'Date' %}</th><td>{{ rootta.ts|date:'DATE_FORMAT' }}</td></tr>
+    <tr title="{{ dt }}"><th><span class="ico-time"></span></th><th>{% trans 'Time' %}</th><td>{{ rootta.ts|date:'H:i:s' }}</td></tr>{% endwith %}
+    <tr>{% with detaillist|last as lastta %}
+        <th></th>
         <th>{% trans 'Status' %}</th>
         {% if lastta.statust == 3 %}<td>{{ lastta.statust_icon }}</td>
         {% else %}<td class="botsstatus{{ lastta.statust }}">{{ lastta.statust_icon }} <b>{{ lastta.get_statust_display }}</b></td>{% endif %}
-    </tr>
-    {% endwith %}
-    <tr><th class="ico-idroute">{% trans 'Route' %}</th><th>{% include 'bots/link/change_route.html' with idroute=rootta.idroute %}</th></tr>
+    </tr>{% endwith %}
+    <tr><th><span class="ico-idroute"></span></th><th>{% trans 'Route' %}</th><th>{% include 'bots/link/change_route.html' with idroute=rootta.idroute %}</th></tr>
 </table>
 <table id="botstable" class="detail">
     <thead>

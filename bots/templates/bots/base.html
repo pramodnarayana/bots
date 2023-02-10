@@ -3,44 +3,38 @@
 
 {% block extrahead %}{{ block.super }}
 {% include "bots/js/urls.html" %}
-{% include "bots/js/timepicker.html" %}
+{% include "bots/js/datetimepicker.html" %}
 <script src="{% static "js/botstable.js" %}"></script>
 {% if user.is_staff and perms.bots %}<script src="{% static "js/bots.staff.js" %}"></script>{% endif %}
 <script>window.onload = sorted;</script>
 {% endblock %}
 
-{% block bodyclass %}bots{% endblock %}
+{% block bodyclass %}{{ block.super }} bots{% endblock %}
 
 {% block content_title %}{% endblock %}
 
 {% block content %}
 <form action="{{ form.action }}" id="viewform" method="post">{% csrf_token %}
-    {% block bots_title %}{% endblock %}
-    {% include "bots/paginator.html" %}
-    {% include 'bots/button_back_close.html' %}
-    {% block bots_submit %}
-    {% if perms.bots.change_mutex and not form.admlink.is_hidden %}{% include 'bots/botstable/checkbox_field.html' with field=form.admlink %}{% endif %}
-    {% if form.popup %}{% include 'bots/botstable/checkbox_field.html' with field=form.popup %}{% endif %}
-    {% if form.lastrun %}{% include 'bots/botstable/checkbox_field.html' with field=form.lastrun %}{% endif %}
-    {% if form.idta.is_hidden %}{% include 'bots/botstable/hidden_field.html' with field=form.idta %}{% endif %}
-    {% endblock %}
-    {% for hidden in form.hidden_fields %}{{ hidden }}
-    {% endfor %}
-    {{ form.errors }}
-    <div>
-    <table id="botstable">
-    {% block botstable %}
-        <thead>
-        </thead>
-        <tbody>
-        {% for row in queryset.object_list %}
-        <tr class="{% cycle 'row1' 'row2' %} botstrstatus{{ row.statust }}">
-        </tr>
-        {% endfor %}
-        </tbody>
-    {% endblock %}
-    </table>
-    </div>
+{% block bots_title %}{% endblock %}
+{% include "bots/paginator.html" %}
+{% include 'bots/button_back_close.html' %}
+{% block bots_submit %}
+{% if perms.bots.change_mutex and not form.admlink.is_hidden %}{% include 'bots/botstable/checkbox_field.html' with field=form.admlink %}{% endif %}
+{% if form.popup %}{% include 'bots/botstable/checkbox_field.html' with field=form.popup %}{% endif %}
+{% if form.lastrun %}{% include 'bots/botstable/checkbox_field.html' with field=form.lastrun %}{% endif %}
+{% if form.idta.is_hidden %}{% include 'bots/botstable/hidden_field.html' with field=form.idta %}{% endif %}
+{% endblock %}{% for hidden in form.hidden_fields %}{{ hidden }}
+{% endfor %}{{ form.errors }}
+<div>
+<table id="botstable">
+{% block botstable %}
+  <thead></thead>
+  <tbody>{% for row in queryset.object_list %}
+    <tr class="{% cycle 'row1' 'row2' %} botstrstatus{{ row.statust }}"></tr>
+    {% endfor %}</tbody>
+{% endblock %}
+</table>
+</div>
 <br />
 {# include "bots/paginator.html" with footer=True #}
 </form>

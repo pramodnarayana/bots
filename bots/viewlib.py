@@ -19,7 +19,9 @@ from . import models
 from . models import urllib_quote
 
 
-DT_FORMAT = '%Y-%m-%d %H:%M:%S'
+DATE_FORMAT = '%Y-%m-%d'
+TIME_FORMAT = '%H:%M:%S'
+DATETIME_FORMAT = '%s %s' % (DATE_FORMAT, TIME_FORMAT)
 
 
 def get_selection_dir(form):
@@ -386,12 +388,14 @@ def datetimefrom():
     terug = datetime.datetime.today() - datetime.timedelta(
         days=botsglobal.ini.getint('settings', 'maxdays', 30)
     )
-    return terug.strftime('%Y-%m-%d 00:00:00')
+    return datetime.datetime.strptime(
+        terug.strftime('%s 00:00:00'% DATE_FORMAT), DATETIME_FORMAT)
 
 
 def datetimeuntil():
     terug = datetime.datetime.today()
-    return terug.strftime('%Y-%m-%d 23:59:59')
+    return datetime.datetime.strptime(
+        terug.strftime('%s 23:59:59'% DATE_FORMAT), DATETIME_FORMAT)
 
 
 def handlepagination(requestpost, formin):

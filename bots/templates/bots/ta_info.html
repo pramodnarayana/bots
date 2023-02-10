@@ -1,7 +1,7 @@
 {% load i18n static botsfilters %}
 <table>
     <tr><th>{{ ta.get_status_display }}</th><th class="botsstatus{{ ta.statust }}">{{ ta.get_statust_display }}</th></tr>
-    <tr><th class="ico-ts">{% trans 'Date/time' %}</th><td>{{ ta.ts|date:"Y-m-d H:i:s" }}</td></tr>
+    <tr title="{{ ta.ts|date:date_input_format }}"><th class="ico-ts">{% trans 'Date/time' %}</th><td>{{ ta.ts|date:"SHORT_DATE_FORMAT" }}&nbsp;&nbsp;{{ ta.ts|date:'H:i:s' }}</td></tr>
     <tr><td>{% trans 'Index' %}</td><td>{% if ta.status == 200 %}{% include 'bots/link/incoming.html' with idta=ta.idta %}{% elif ta.status == 520 %}{% include 'bots/link/outgoing.html' with idta=ta.idta %}{% else %}{{ ta.idta }}{% endif %}</td></tr>
     <tr><th class="ico-file">{% trans 'File' %}</th><td title="{{ ta.filename }}">{% with idta=ta.idta popup=True filename=ta.filename|shortpath %}
       {% if ta.status == 220 and ta.divtext %}{% with filename=ta.divtext %}
