@@ -1,5 +1,5 @@
-"""functions for reading and making plugins.
-    Reading an making functions are separate functions.
+"""
+Functions for reading and writing bots plugins.
 """
 from __future__ import unicode_literals
 
@@ -26,10 +26,10 @@ if sys.version_info[0] > 2:
 ### See: https://docs.djangoproject.com/en/dev/topics/db/transactions/#managing-transactions
 # if no exception raised: commit, else rollback.
 @django.db.transaction.non_atomic_requests
-def read_index(filename):
+def read_index(filename='index'):
     """process index file in default location."""
     try:
-        importedbotsindex, scriptname = botslib.botsimport('index')
+        importedbotsindex, scriptname = botslib.botsimport(filename)
         pluglist = importedbotsindex.plugins[:]
         if importedbotsindex.__name__ in sys.modules:
             del sys.modules[importedbotsindex.__name__]
@@ -39,9 +39,8 @@ def read_index(filename):
             _('Error in configuration index file. Nothing is written. Error:\n%(txt)s'),
             {'txt': txt},
         )
-    else:
-        botsglobal.logger.info(_('Configuration index file is OK.'))
-        botsglobal.logger.info(_('Start writing to database.'))
+    botsglobal.logger.info(_('Configuration index file is OK.'))
+    botsglobal.logger.info(_('Start writing to database.'))
 
     # write content of index file to the bots database
     try:
@@ -52,8 +51,7 @@ def read_index(filename):
             _('Error writing configuration index to database. Nothing is written. Error:\n%(txt)s'),
             {'txt': txt},
         )
-    else:
-        botsglobal.logger.info(_('Writing to database is OK.'))
+    botsglobal.logger.info(_('Writing to database is OK.'))
 
 
 # if no exception raised: commit, else rollback.
@@ -62,7 +60,7 @@ def read_plugin(pathzipfile):
     """process uploaded plugin."""
     # test if valid zipfile
     if not zipfile.is_zipfile(pathzipfile):
-        raise botslib.PluginError(_('Plugin is not a valid file.'))
+        raise botslib.PluginError(_('Plugin is not a valid zip file.'))
 
     # read index file
     try:
@@ -71,14 +69,17 @@ def read_plugin(pathzipfile):
         pluglist = importedbotsindex.plugins[:]
         if 'botsindex' in sys.modules:
             del sys.modules['botsindex']
-    except:
-        txt = botslib.txtexc()
+    except Exception as exc:
+        if isinstance(exc, zipimport.ZipImportError):
+            txt = str(exc)
+        else:
+            txt = botslib.txtexc()
         raise botslib.PluginError(
             _('Error in plugin. Nothing is written. Error:\n%(txt)s'), {'txt': txt}
         )
-    else:
-        botsglobal.logger.info(_('Plugin is OK.'))
-        botsglobal.logger.info(_('Start writing to database.'))
+
+    botsglobal.logger.info(_('Plugin is OK.'))
+    botsglobal.logger.info(_('Start writing to database.'))
 
     # write content of index file to the bots database
     try:
@@ -88,8 +89,8 @@ def read_plugin(pathzipfile):
         raise botslib.PluginError(
             _('Error writing plugin to database. Nothing is written. Error:\n%(txt)s'), {'txt': txt}
         )
-    else:
-        botsglobal.logger.info(_('Writing to database is OK.'))
+
+    botsglobal.logger.info(_('Writing to database is OK.'))
 
     # write files to the file system.
     botsglobal.logger.info(_('Start writing to files'))
@@ -160,10 +161,10 @@ def read_plugin(pathzipfile):
             _('Error writing files to system. Nothing is written to database. Error:\n%(txt)s'),
             {'txt': txt},
         )
-    else:
-        myzip.close()
-        botsglobal.logger.info(_('Writing files to filesystem is OK.'))
-        return warnrenamed
+
+    myzip.close()
+    botsglobal.logger.info(_('Writing files to filesystem is OK.'))
+    return warnrenamed
 
 
 # PLUGINCOMPARELIST: for filtering and sorting the plugins.
@@ -405,13 +406,14 @@ def make_plugin(cleaned_data, filename):
     pluginzipfilehandler.close()
 
 
-def file4plugout(filename, plugdir, files2return=[]):
-    if not os.path.isfile(filename):
-        return
-    file2add = [filename, os.path.join(plugdir, os.path.basename(filename))]
-    if file2add not in files2return:
-        files2return.append(file2add)
-        return file2add
+def file4plugout(filename, plugdir, files2return=None):
+    if files2return is None:
+        files2return = []
+    if os.path.isfile(filename):
+        file2add = [filename, os.path.join(plugdir, os.path.basename(filename))]
+        if file2add not in files2return:
+            files2return.append(file2add)
+            return file2add
 
 
 def get_imported_files(pyfile):
@@ -464,8 +466,10 @@ def get_imported_files(pyfile):
     return imported_files
 
 
-def add_translate_grammarsfiles(translate, files2return=[]):
+def add_translate_grammarsfiles(translate, files2return=None):
     """Return list of grammars files"""
+    if files2return is None:
+        files2return = []
     usersys = botsglobal.ini.get('directories', 'usersysabs')
     # Grammar files
     if translate.fromeditype not in ['edifact', 'x12']:
@@ -503,31 +507,46 @@ def all_database2plug(cleaned_data):
     usersys = botsglobal.ini.get('directories', 'usersysabs')
 
     def find_alt_translation(translate):
-        # Find mapping script
+        """Search chained and alt translation in mapping script."""
         tscript = os.path.join(
             usersys,
             'mappings', translate.fromeditype, '%s.py' % translate.tscript)
         if not os.path.isfile(tscript):
-            return False
+            return
         # Find alternative translation with 'out_as_inn' and 'alt' return in mapping script
-        alt = None
+        in_main = False
         for line in open(tscript, 'r'):
             if line.lstrip(' ').startswith('#'):
                 continue
-            if 'out_as_inn' in line \
-                    and 'return' in line and 'alt' in line:
-                # {'type': 'out_as_inn', 'alt': 'my_next_translation'}
-                tscriptreturn = eval(line.split('return ')[1])
-                alt = tscriptreturn.get('alt')
-                break
-
-        alttranslate = models.translate.objects.filter(
-            fromeditype=translate.toeditype,
-            frommessagetype=translate.tomessagetype,
-            alt=alt,
-        ).first() if alt else None
-        if alttranslate and alttranslate.pk not in translates:
-            add_translate(alttranslate)
+            if line.startswith('def main('):
+                in_main = True
+                continue
+            if line.startswith('def ') or line.startswith('class '):
+                in_main = False
+                continue
+            if not in_main:
+                continue
+            if 'return ' in line and line.lstrip().startswith('return '):
+                alt = line.split('return ')[1].split('#')[0]
+                if not alt:
+                    continue
+                alt = alt.replace('"', "'").strip()
+                alttranslate = None
+                if "'out_as_inn'" in alt and "'alt'" in alt:
+                    # {'type': 'out_as_inn', 'alt': 'my_next_translation'}
+                    alt = alt.split("'alt'")[1].lstrip(" :'").split("'")[0]
+                    alttranslate = models.translate.objects.filter(
+                        fromeditype=translate.toeditype,
+                        frommessagetype=translate.tomessagetype,
+                        alt=alt).first() if alt else None
+                elif alt.startswith("'"):
+                    alt = alt.strip("'").strip()
+                    alttranslate = models.translate.objects.filter(
+                        fromeditype=translate.fromeditype,
+                        frommessagetype=translate.frommessagetype,
+                        alt=alt).first() if alt else None
+                if alttranslate and alttranslate.pk not in translates:
+                    add_translate(alttranslate)
 
     def add_translate(translate):
         if translate.frompartner_id and translate.frompartner_id not in partners:
@@ -539,7 +558,6 @@ def all_database2plug(cleaned_data):
             if not cleaned_data.get('nogrammar'):
                 # Add grammars files
                 add_translate_grammarsfiles(translate, files2return)
-
             if not cleaned_data.get('grammaronly'):
                 # Find mapping script
                 tscript = os.path.join(
@@ -700,14 +718,15 @@ def queryset2plug(queryset):
 def make_plugs2string(plugs):
     """return plugs (serialized objects) as unicode strings."""
     lijst = [
-        '# -*- coding: utf-8 -*-\nfrom __future__ import unicode_literals',
-        'import datetime',
+        '# -*- coding: utf-8 -*-',
+        'from __future__ import unicode_literals',
+        '',
         "version = '%s'" % (botsglobal.version),
         'plugins = [',
     ]
     lijst.extend(plug2string(plug['fields']) for plug in plugs)
-    lijst.append(']\n')
-    return '\n'.join(lijst)
+    lijst.extend([']', ''])
+    return os.linesep.join(lijst)
 
 
 def plug2string(plugdict):
