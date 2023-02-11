@@ -6,6 +6,7 @@ The generated database can be manipulated SQL. see bots/sql/*.
 from __future__ import unicode_literals
 
 import datetime
+import glob
 import os
 import re
 import sys
@@ -252,6 +253,81 @@ def get_grammarpath(editype, messagetype):
     return '%s.py' % os.path.join(
         botsglobal.ini.get('directories', 'usersysabs'),
         'grammars', editype, *messagetype.split('.'))
+
+
+
+def list_usersys(*args, **kwargs):
+    """return a list of python script found in usersys *args,
+    formated for relative python import str by default ['my_script', 'x12.99700510', ...]
+
+    :args: path args
+    :param: fullpath:  default: False
+    :param: recursive:  default: True
+    """
+    scriptdir = os.path.abspath(
+        os.path.join(botsglobal.ini.get('directories', 'usersysabs'), *args))
+
+    # Get only python files in usersys !
+    if not scriptdir.startswith(botsglobal.ini.get('directories', 'usersysabs')):
+        botsglobal.logger.error('Invalid source directory requested: %s', scriptdir)
+
+    if not os.path.isdir(scriptdir):
+        # botsglobal.logger.warning(_('Directory not found: %s'), scriptdir)
+        return
+
+    def formatscript(script):
+        if kwargs.get('fullpath'):
+            return script
+        # Python import format, skip scriptdir, add dot for subdir: 'my_script', 'x12.99700510', ...
+        return os.path.splitext(script.split(scriptdir)[1].lstrip(os.sep))[0].replace(os.sep, '.')
+
+    return [
+        formatscript(script) for script in glob.iglob(
+            os.path.join(scriptdir, '**', '*.py'),
+            recursive=kwargs.get('recursive', True)) if not script.endswith('__init__.py')
+    ]
+
+
+def get_userscripts(dirname=None, editypes=None, **kwargs):
+    """return: dict of editypes containing list of usersys scripts found."""
+    scripts = {}
+    scriptdirs = ['charsets', 'communicationscripts', 'routescripts']
+    editypedirs = ['envelopescripts', 'grammars', 'mappings', 'partners']
+
+    if not dirname:
+        for scriptdir in scriptdirs:
+            scripts[scriptdir] = list_usersys(scriptdir, **kwargs)
+        for editypedir in editypedirs:
+            scripts[editypedir] = get_userscripts(editypedir, **kwargs)
+        return scripts
+
+    if dirname in scriptdirs:
+        return {dirname: list_usersys(dirname, **kwargs)}
+
+    if dirname not in editypedirs:
+        botsglobal.logger.error('Invalid usersys directory: %s', dirname)
+        return False
+
+    if not editypes:
+        editypes = GRAMMAR_TYPES
+        if dirname == 'mappings':
+            editypes = GRAMMAR_TYPES + ['db', 'raw']
+
+    for editype in editypes:
+        scripts[editype] = ['']
+        scripts[editype] += list_usersys(dirname, editype, **kwargs) or []
+
+    return scripts
+
+
+def get_grammars(editypes=None, **kwargs):
+    """return: dict of editypes keys containing a list of usersys grammars modules."""
+    return get_userscripts('grammars', editypes, **kwargs)
+
+
+def get_mappings(editypes=None, **kwargs):
+    """return: dict of editypes containing a list of usersys mappings modules."""
+    return get_userscripts('mappings', editypes, **kwargs)
 
 
 def delete_from_ta(ta_object):

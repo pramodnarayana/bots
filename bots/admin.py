@@ -2,7 +2,6 @@
 from __future__ import unicode_literals
 
 import copy
-import glob
 import os
 import time
 
@@ -20,7 +19,7 @@ from . import botsglobal
 from . import botslib
 from . import models
 from . import pluglib
-from .models import reverse_lazy, GRAMMAR_TYPES
+from .models import reverse_lazy, get_grammars, get_mappings
 
 
 def get_admin_url(obj, action='change'):
@@ -49,37 +48,6 @@ def admin_link(obj, **kwargs):
             'text': obj,
             'cssclass': cssclass,
         })
-
-
-def list_userscripts(dirname, editypes):
-    """return: dict of editypes containing list of scripts types found."""
-    scripts = {}
-    for editype in editypes:
-        scripts[editype] = ['']
-        scriptdir = os.path.join(
-            botsglobal.ini.get('directories', 'usersysabs'), dirname, editype)
-        if not os.path.isdir(scriptdir):
-            botsglobal.logger.warning(_('Directory not found: %s'), scriptdir)
-            continue
-        scripts[editype] += [
-            os.path.splitext(scriptname.split(scriptdir)[1].lstrip(os.sep))[0].replace(os.sep, '.')
-            for scriptname in glob.iglob(os.path.join(scriptdir, '**', '*.py'), recursive=True) \
-                    if not scriptname.endswith('__init__.py')
-        ]
-    return scripts
-
-
-def get_grammars(editypes=None):
-    """return: dict of editypes keys containing list of grammar files found."""
-    editypes = editypes or GRAMMAR_TYPES
-    grammars = list_userscripts('grammars', editypes)
-    return grammars
-
-
-def get_mappings(editypes=None):
-    """return: dict of editypes containing list of mapping scripts found."""
-    editypes = editypes or GRAMMAR_TYPES
-    return list_userscripts('mappings', editypes + ['db', 'raw'])
 
 
 @mark_safe
