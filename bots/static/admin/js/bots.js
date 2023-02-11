@@ -85,6 +85,11 @@ function set_tomessagetype(msgtype) {
 
 
 function onchange_translateind() {
+    /* bots routes translate indicator change */
+    if (!translateind) {
+        // Not in a route admin change_form
+        return;
+    }
     var span = document.getElementById('span_translateind');
     var fieldbox_alt = document.querySelector("div.fieldBox.field-alt");
     if (translateind.value == '1') {
@@ -172,8 +177,11 @@ function onchange_editype(editype, onload=false) {
                 tscript.value = sel_tscript.value;
             }
         } else {
-            tscript.style.display = '';
             sel_tscript.style.display = 'none';
+            tscript.style.display = '';
+            if (!onload) {
+                tscript.value = '';
+            }
         }
         display_span_tscript();
     } else if (editype == toeditype) {
