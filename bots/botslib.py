@@ -1110,13 +1110,12 @@ class Uri(object):
         fullhost = self._uri['hostname'] + port if self._uri['hostname'] else ''
         authority = terug = '//' + userinfo + fullhost if fullhost else ''
         path = self._uri['path']
-        if path or self._uri['filename']:
-            if path:
-                terug = '/'.join([authority, path.lstrip('/')]) if authority else path
-            if self._uri['filename']:
-                terug = terug.rstrip('/')
-                terug += '/'
-                terug += self._uri['filename']
+        if path:
+            terug = '/'.join([authority, path.lstrip('/')]) if authority else path
+        if self._uri['filename']:
+            if terug:
+                terug = '%s/' % terug.rstrip('/')
+            terug += self._uri['filename']
         return scheme + terug
 
 

@@ -15,12 +15,15 @@ class TestTranslate(unittest.TestCase):
         self.assertEqual('scheme:/path1/path2/filename',str(Uri(scheme='scheme',path='/path1/path2',filename='filename')),'')
         self.assertEqual('scheme:path1/path2/filename',str(Uri(scheme='scheme',path='path1/path2',filename='filename')),'')
         self.assertEqual('path1/path2/filename',str(Uri(path='path1/path2',filename='filename')),'')
-        self.assertEqual('path1/path2/',str(Uri(path='path1/path2')),'')
+        self.assertEqual('/', str(Uri(path='/')), '')
+        self.assertEqual('path1/path2',str(Uri(path='path1/path2')),'')
+        self.assertEqual('path1/path2/',str(Uri(path='path1/path2/')),'')
         self.assertEqual('filename',str(Uri(filename='filename')),'')
-        self.assertEqual('scheme:path1/path2/',str(Uri(scheme='scheme',path='path1/path2')),'')
+        self.assertEqual('scheme:path1/path2',str(Uri(scheme='scheme',path='path1/path2')),'')
         self.assertEqual('scheme:filename',str(Uri(scheme='scheme',filename='filename')),'')
 
-        self.assertEqual('scheme://username:password@hostname:80/path1/path2/',str(Uri(scheme='scheme',username='username',password='password',hostname='hostname',port=80,path='path1/path2')),'basis')
+        self.assertEqual('scheme://username:password@hostname:80/path1/path2/',str(Uri(scheme='scheme',username='username',password='password',hostname='hostname',port=80,path='path1/path2/')),'basis')
+        self.assertEqual('scheme://username:password@hostname:80/path1/path2',str(Uri(scheme='scheme',username='username',password='password',hostname='hostname',port=80,path='path1/path2')),'basis')
         self.assertEqual('scheme://username:password@hostname:80/filename',str(Uri(scheme='scheme',username='username',password='password',hostname='hostname',port=80,filename='filename')),'basis')
         self.assertEqual('scheme://username:password@hostname:80',str(Uri(scheme='scheme',username='username',password='password',hostname='hostname',port=80)),'bas')
         self.assertEqual('scheme://username:password@hostname',str(Uri(scheme='scheme',username='username',password='password',hostname='hostname')),'bas')
@@ -41,7 +44,6 @@ class TestTranslate(unittest.TestCase):
         self.assertEqual('//username:password@hostname:80/path1/path2/filename',str(Uri(scheme='',username='username',password='password',hostname='hostname',port=80,path='path1/path2',filename='filename')),'basis')
         self.assertEqual('scheme://hostname:80/path1/path2/filename',str(Uri(scheme='scheme',username=None,password=None,hostname='hostname',port=80,path='path1/path2',filename='filename')),'basis')
         self.assertEqual('scheme://hostname:80/path1/path2/filename',str(Uri(scheme='scheme',username='',password='',hostname='hostname',port=80,path='path1/path2',filename='filename')),'basis')
-        #~ self.assertEqual('scheme://username:password@hostname:80/path1/path2/filename',str(Uri(scheme='scheme',username='username',password='password',hostname='hostname',port=80,path='path1/path2',filename='filename')),'basis')
 
     def testcalls(self):
         self.assertEqual('scheme:/path1/path2/filename2',Uri(scheme='scheme',path='/path1/path2',filename='filename').uri(filename='filename2'),'')
