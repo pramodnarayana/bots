@@ -74,7 +74,7 @@ def make_plugin(cls, request, queryset, cleaned_data=None):
     try:
         pluglib.make_plugin(cleaned_data, filename)
     except botslib.PluginError as exc:
-        if os.path.exist(filename):
+        if os.path.exists(filename):
             os.remove(filename)
         botsglobal.logger.error(exc)
         messages.add_message(request, messages.ERROR, exc)
