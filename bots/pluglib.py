@@ -5,17 +5,23 @@ from __future__ import unicode_literals
 
 import codecs
 import os
+import shutil
 import sys
+import time
 import zipfile
 import zipimport
 
 import django
+from django.contrib import messages
 from django.core import serializers
+from django.db import connection, transaction
+from django.db.models import Min
 from django.utils.translation import gettext as _
 
 from . import botsglobal
 from . import botslib
 from . import models
+from .botsinit import LOG_LEVELS
 
 if sys.version_info[0] > 2:
     basestring = unicode = str
@@ -58,6 +64,7 @@ def read_index(filename='index'):
 @django.db.transaction.non_atomic_requests
 def read_plugin(pathzipfile):
     """process uploaded plugin."""
+
     # test if valid zipfile
     if not zipfile.is_zipfile(pathzipfile):
         raise botslib.PluginError(_('Plugin is not a valid zip file.'))
@@ -69,6 +76,7 @@ def read_plugin(pathzipfile):
         pluglist = importedbotsindex.plugins[:]
         if 'botsindex' in sys.modules:
             del sys.modules['botsindex']
+
     except Exception as exc:
         if isinstance(exc, zipimport.ZipImportError):
             txt = str(exc)
@@ -151,7 +159,8 @@ def read_plugin(pathzipfile):
                 source = myzip.read(zipfileobject.filename)
                 with open(targetpath, 'wb') as target:
                     target.write(source)
-                botsglobal.logger.info(
+                botsglobal.logger.log(
+                    LOG_LEVELS['DONE'],
                     _('        File written: "%(targetpath)s".'), {'targetpath': targetpath}
                 )
     except:
@@ -377,7 +386,7 @@ def read_index2database(orgpluglist):
 
 
 # *********************************************
-# * plugout / make a plugin (generate)*********
+# * plugout / make a plugin (generate) ********
 # *********************************************
 def make_index(cleaned_data, filename):
     """
@@ -803,3 +812,234 @@ def plugout_files_bydir(dirname, defaultdirname):
                 continue
             files2return.append([os.path.join(root, bestand), os.path.join(rootinplugin, bestand)])
     return files2return
+
+
+def plugout_backup_core(request=None, **kwargs):
+    """Make a backup plugin (database config, usersys/*, charset/*"""
+    filename = botslib.join(
+        botsglobal.ini.get('directories', 'botssys'),
+        'backup_plugin_%s.zip' % time.strftime('%Y%m%d%H%M%S'),
+    )
+    botsglobal.logger.info(_('Start writing backup plugin "%(file)s".'), {'file': filename})
+    try:
+        dummy_for_cleaned_data = {
+            'databaseconfiguration': True,
+            'umlists': botsglobal.ini.getboolean('settings', 'codelists_in_plugin', True),
+            'fileconfiguration': True,
+            'infiles': False,
+            'charset': True,
+            'databasetransactions': False,
+            'data': False,
+            'logfiles': False,
+            'config': False,
+            'database': False,
+        }
+        make_plugin(dummy_for_cleaned_data, filename)
+        notification = _('Backup plugin "%s" is written successful.') % filename
+        botsglobal.logger.log(LOG_LEVELS['DONE'], notification)
+        if request:
+            messages.add_message(request, messages.INFO, notification)
+
+    except Exception as exc:
+        notification = _('Error writing backup plugin: "%s".') % unicode(exc)
+        botsglobal.logger.error(notification)
+        if request:
+            messages.add_message(request, messages.ERROR, notification)
+
+
+# ********************
+# * Delete  **********
+# ********************
+def delete(**kwargs):
+    """
+    Delete bots user parts (database, usersys, botssys, ...)
+
+    :param delconfiguration: boolean
+    :param delcodelists: boolean
+    :param deluserscripts: boolean
+
+    :param deltransactions: boolean
+    :param delacceptance: boolean
+
+    :param delpersist: boolean
+    :param delinfile: boolean
+    :param deloutfile: boolean
+
+    :param request: HttpRequest object
+
+    """
+    if not kwargs:
+        botsglobal.logger.info(_('Nothing specified to delete.'))
+        botsglobal.logger.info(delete.__doc__)
+        return
+
+    request = kwargs.get('request')
+
+    if kwargs.get('delconfiguration') \
+            or kwargs.get('delcodelists') \
+            or kwargs.get('deluserscripts'):
+        # write backup plugin first
+        plugout_backup_core(request)
+
+    botsglobal.logger.info(_('Start deleting in configuration.'))
+
+    # deltransactions
+    if kwargs.get('deltransactions'):
+        # while testing with very big loads,
+        # deleting gave error. Using raw SQL solved this.
+        with transaction.atomic():
+            cursor = connection.cursor()
+            cursor.execute("""DELETE FROM ta""")
+            cursor.execute("""DELETE FROM filereport""")
+            cursor.execute("""DELETE FROM report""")
+
+        notification = _('Transactions are deleted.')
+        botsglobal.logger.log(LOG_LEVELS['DONE'], notification)
+        if request:
+            messages.add_message(request, messages.INFO, notification)
+
+        # clean engine logs
+        if botsglobal.ini.get('settings', 'log_file_number', None) == 'idta':
+            logdir = botslib.join(botsglobal.ini.get('directories', 'logging'), 'engine')
+            if os.access(logdir, os.W_OK):
+                shutil.rmtree(logdir, ignore_errors=True)
+
+        # clean botssys/data files
+        deletefrompath = botsglobal.ini.get('directories', 'data', 'botssys/data')
+        shutil.rmtree(deletefrompath, ignore_errors=True)
+        botslib.dirshouldbethere(deletefrompath)
+
+        notification = _('Data files are deleted.')
+        botsglobal.logger.log(LOG_LEVELS['DONE'], notification)
+        if request:
+            messages.add_message(request, messages.INFO, notification)
+
+    # delacceptance
+    elif kwargs.get('delacceptance'):
+        # list of files for deletion in data-directory
+        list_file = []
+        report_idta_lowest = 0
+        # for each acceptance report. is not very efficient.
+        for acc_report in models.report.objects.filter(acceptance=1):
+            if not report_idta_lowest:
+                report_idta_lowest = acc_report.idta
+            # select 'next' report...
+            max_report_idta = models.report.objects.filter(
+                idta__gt=acc_report.idta
+            ).aggregate(Min('idta'))['idta__min']
+            if not max_report_idta:
+                # if report is report of last run, there is no next report
+                max_report_idta = sys.maxsize
+            # we have a idta-range now: from (and including) acc_report.idta
+            # till (and excluding) max_report_idta
+            list_file += (
+                models.ta.objects.filter(
+                    idta__gte=acc_report.idta, idta__lt=max_report_idta
+                )
+                .exclude(status=1)
+                .values_list('filename', flat=True)
+                .distinct()
+            )
+            # delete ta in range
+            models.ta.objects.filter(
+                idta__gte=acc_report.idta, idta__lt=max_report_idta
+            ).delete()
+            # delete filereports in range
+            models.filereport.objects.filter(
+                idta__gte=acc_report.idta, idta__lt=max_report_idta
+            ).delete()
+
+        if report_idta_lowest:
+            # delete all acceptance reports
+            models.report.objects.filter(
+                idta__gte=report_idta_lowest, acceptance=1
+            ).delete()
+            # delete all files in data directory geenrated during acceptance testing
+            for filename in list_file:
+                if filename.isdigit():
+                    botslib.deldata(filename)
+
+        notification = _('Transactions from acceptance-testing deleted.')
+        botsglobal.logger.log(LOG_LEVELS['DONE'], notification)
+        if request:
+            messages.add_message(request, messages.INFO, notification)
+
+    # delconfiguration
+    if kwargs.get('delconfiguration'):
+        models.confirmrule.objects.all().delete()
+        models.routes.objects.all().delete()
+        models.channel.objects.all().delete()
+        models.chanpar.objects.all().delete()
+        models.translate.objects.all().delete()
+        models.partner.objects.all().delete()
+
+        notification = _('Database configuration is deleted.')
+        botsglobal.logger.log(LOG_LEVELS['DONE'], notification)
+        if request:
+            messages.add_message(request, messages.INFO, notification)
+
+    # delcodelists
+    if kwargs.get('delcodelists'):
+        # while testing with very big loads, deleting gave error.
+        # Using raw SQL solved this.
+        with transaction.atomic():
+            cursor = connection.cursor()
+            cursor.execute("""DELETE FROM ccode""")
+            cursor.execute("""DELETE FROM ccodetrigger""")
+
+        notification = _('User code lists are deleted.')
+        botsglobal.logger.log(LOG_LEVELS['DONE'], notification)
+        if request:
+            messages.add_message(request, messages.INFO, notification)
+
+    # delpersist
+    if kwargs.get('delpersist'):
+        with transaction.atomic():
+            cursor = connection.cursor()
+            cursor.execute("""DELETE FROM persist""")
+
+        notification = _('Persist data is deleted.')
+        botsglobal.logger.log(LOG_LEVELS['DONE'], notification)
+        if request:
+            messages.add_message(request, messages.INFO, notification)
+
+    # delinfile
+    if kwargs.get('delinfile'):
+        deletefrompath = botslib.join(
+            botsglobal.ini.get('directories', 'botssys', 'botssys'), 'infile')
+        shutil.rmtree(deletefrompath, ignore_errors=True)
+
+        notification = _('Files in botssys/infile are deleted.')
+        botsglobal.logger.log(LOG_LEVELS['DONE'], notification)
+        if request:
+            messages.add_message(request, messages.INFO, notification)
+
+    # deloutfile
+    if kwargs.get('deloutfile'):
+        deletefrompath = botslib.join(
+            botsglobal.ini.get('directories', 'botssys', 'botssys'), 'outfile')
+        shutil.rmtree(deletefrompath, ignore_errors=True)
+
+        notification = _('Files in botssys/outfile are deleted.')
+        botsglobal.logger.log(LOG_LEVELS['DONE'], notification)
+        if request:
+            messages.add_message(request, messages.INFO, notification)
+
+    # deluserscripts
+    if kwargs.get('deluserscripts'):
+        deletefrompath = botsglobal.ini.get('directories', 'usersysabs')
+        for root, dirs, files in os.walk(deletefrompath):
+            head, tail = os.path.split(root)
+            if tail == 'charsets':
+                del dirs[:]
+                continue
+            for bestand in files:
+                if bestand != '__init__.py':
+                    os.remove(os.path.join(root, bestand))
+
+        notification = _('User scripts are deleted (in usersys).')
+        botsglobal.logger.log(LOG_LEVELS['DONE'], notification)
+        if request:
+            messages.add_message(request, messages.INFO, notification)
+
+    botsglobal.logger.log(LOG_LEVELS['DONE'], _('Finished deleting in configuration.'))

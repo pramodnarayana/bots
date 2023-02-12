@@ -4,7 +4,6 @@ from base64 import b64encode
 from datetime import datetime
 import glob
 import os
-import shutil
 import socket
 import subprocess
 import sys
@@ -15,8 +14,6 @@ import django
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required, permission_required, user_passes_test
 from django.core.mail import mail_managers
-from django.db import connection, transaction
-from django.db.models import Min
 from django.shortcuts import get_object_or_404, Http404
 from django.utils.translation import gettext as _
 from django.views.decorators.csrf import requires_csrf_token
@@ -813,7 +810,7 @@ def detail(request):
             raise Http404()
         viewlib.gettrace(rootta)
         detaillist = viewlib.trace2detail(rootta)
-        channels = set([ta.channel for ta in detaillist])
+        channels = {ta.channel for ta in detaillist}
         channels_types = {
             channel.idchannel: channel.type
             for channel in models.channel.objects.filter(idchannel__in=channels)
@@ -1255,7 +1252,7 @@ def plugin(request):
             return django.shortcuts.render(request, template, {'form': formin})
 
         # write backup plugin first
-        plugout_backup_core(request)
+        pluglib.plugout_backup_core(request)
 
         # read the plugin
         try:
@@ -1280,13 +1277,13 @@ def plugin(request):
 @login_required
 @user_passes_test(lambda u: u.is_superuser, login_url='/')
 def plugin_index(request):
-    """ """
+    """Import config entries in usersys/index.py"""
     if request.method == 'GET':
         return django.shortcuts.render(request, 'bots/plugin_index.html')
 
     if 'submit' in request.POST:
         # write backup plugin first
-        plugout_backup_core(request)
+        pluglib.plugout_backup_core(request)
 
         # read the plugin
         try:
@@ -1333,38 +1330,8 @@ def plugout_index(request):
 @user_passes_test(lambda u: u.is_superuser, login_url='/')
 def plugout_backup(request):
     if request.method == 'GET':
-        plugout_backup_core(request)
+        pluglib.plugout_backup_core(request)
     return django.shortcuts.redirect('bots:home')
-
-
-def plugout_backup_core(request):
-    filename = botslib.join(
-        botsglobal.ini.get('directories', 'botssys'),
-        'backup_plugin_%s.zip' % time.strftime('%Y%m%d%H%M%S'),
-    )
-    botsglobal.logger.info(_('Start writing backup plugin "%(file)s".'), {'file': filename})
-    try:
-        dummy_for_cleaned_data = {
-            'databaseconfiguration': True,
-            'umlists': botsglobal.ini.getboolean('settings', 'codelists_in_plugin', True),
-            'fileconfiguration': True,
-            'infiles': False,
-            'charset': True,
-            'databasetransactions': False,
-            'data': False,
-            'logfiles': False,
-            'config': False,
-            'database': False,
-        }
-        pluglib.make_plugin(dummy_for_cleaned_data, filename)
-        notification = _('Backup plugin "%s" is written successful.') % filename
-        botsglobal.logger.info(notification)
-        messages.add_message(request, messages.INFO, notification)
-
-    except Exception as exc:
-        notification = _('Error writing backup plugin: "%s".') % unicode(exc)
-        botsglobal.logger.error(notification)
-        messages.add_message(request, messages.ERROR, notification)
 
 
 @login_required
@@ -1407,6 +1374,7 @@ def plugout(request):
 @user_passes_test(lambda u: u.is_superuser, login_url='/')
 def delete(request):
     """Bots delete view"""
+
     if request.method == 'GET':
         form = forms.DeleteForm()
         return django.shortcuts.render(request, 'bots/delete.html', {'form': form})
@@ -1414,136 +1382,7 @@ def delete(request):
     if 'submit' in request.POST:
         form = forms.DeleteForm(request.POST)
         if form.is_valid():
-            if form.cleaned_data.get('delconfiguration') \
-                    or form.cleaned_data.get('delcodelists') \
-                    or form.cleaned_data.get('deluserscripts'):
-                # write backup plugin first
-                plugout_backup_core(request)
-            botsglobal.logger.info(_('Start deleting in configuration.'))
-            if form.cleaned_data.get('deltransactions'):
-                # while testing with very big loads,
-                # deleting gave error. Using raw SQL solved this.
-                with transaction.atomic():
-                    cursor = connection.cursor()
-                    cursor.execute("""DELETE FROM ta""")
-                    cursor.execute("""DELETE FROM filereport""")
-                    cursor.execute("""DELETE FROM report""")
-                messages.add_message(request, messages.INFO, _('Transactions are deleted.'))
-                botsglobal.logger.info(_('Transactions are deleted.'))
-                # clean engine logs
-                if botsglobal.ini.get('settings', 'log_file_number', None) == 'idta':
-                    logdir = botslib.join(botsglobal.ini.get('directories', 'logging'), 'engine')
-                    if os.access(logdir, os.W_OK):
-                        shutil.rmtree(logdir, ignore_errors=True)
-                # clean data files
-                deletefrompath = botsglobal.ini.get('directories', 'data', 'botssys/data')
-                shutil.rmtree(deletefrompath, ignore_errors=True)
-                botslib.dirshouldbethere(deletefrompath)
-                notification = _('Data files are deleted.')
-                messages.add_message(request, messages.INFO, notification)
-                botsglobal.logger.info(notification)
-            elif form.cleaned_data.get('delacceptance'):
-                # list of files for deletion in data-directory
-                list_file = []
-                report_idta_lowest = 0
-                # for each acceptance report. is not very efficient.
-                for acc_report in models.report.objects.filter(acceptance=1):
-                    if not report_idta_lowest:
-                        report_idta_lowest = acc_report.idta
-                    # select 'next' report...
-                    max_report_idta = models.report.objects.filter(
-                        idta__gt=acc_report.idta
-                    ).aggregate(Min('idta'))['idta__min']
-                    if not max_report_idta:
-                        # if report is report of last run, there is no next report
-                        max_report_idta = sys.maxsize
-                    # we have a idta-range now: from (and including) acc_report.idta
-                    # till (and excluding) max_report_idta
-                    list_file += (
-                        models.ta.objects.filter(
-                            idta__gte=acc_report.idta, idta__lt=max_report_idta
-                        )
-                        .exclude(status=1)
-                        .values_list('filename', flat=True)
-                        .distinct()
-                    )
-                    # delete ta in range
-                    models.ta.objects.filter(
-                        idta__gte=acc_report.idta, idta__lt=max_report_idta
-                    ).delete()
-                    # delete filereports in range
-                    models.filereport.objects.filter(
-                        idta__gte=acc_report.idta, idta__lt=max_report_idta
-                    ).delete()
-                if report_idta_lowest:
-                    # delete all acceptance reports
-                    models.report.objects.filter(
-                        idta__gte=report_idta_lowest, acceptance=1
-                    ).delete()
-                    # delete all files in data directory geenrated during acceptance testing
-                    for filename in list_file:
-                        if filename.isdigit():
-                            botslib.deldata(filename)
-                notification = _('Transactions from acceptance-testing deleted.')
-                messages.add_message(request, messages.INFO, notification)
-                botsglobal.logger.info(notification)
-            if form.cleaned_data.get('delconfiguration'):
-                models.confirmrule.objects.all().delete()
-                models.routes.objects.all().delete()
-                models.channel.objects.all().delete()
-                models.chanpar.objects.all().delete()
-                models.translate.objects.all().delete()
-                models.partner.objects.all().delete()
-                notification = _('Database configuration is deleted.')
-                messages.add_message(request, messages.INFO, notification)
-                botsglobal.logger.info(notification)
-            if form.cleaned_data.get('delcodelists'):
-                # while testing with very big loads, deleting gave error.
-                # Using raw SQL solved this.
-                with transaction.atomic():
-                    cursor = connection.cursor()
-                    cursor.execute("""DELETE FROM ccode""")
-                    cursor.execute("""DELETE FROM ccodetrigger""")
-                notification = _('User code lists are deleted.')
-                messages.add_message(request, messages.INFO, notification)
-                botsglobal.logger.info(notification)
-            if form.cleaned_data.get('delpersist'):
-                with transaction.atomic():
-                    cursor = connection.cursor()
-                    cursor.execute("""DELETE FROM persist""")
-                notification = _('Persist data is deleted.')
-                messages.add_message(request, messages.INFO, notification)
-                botsglobal.logger.info(notification)
-            if form.cleaned_data.get('delinfile'):
-                deletefrompath = botslib.join(
-                    botsglobal.ini.get('directories', 'botssys', 'botssys'), 'infile'
-                )
-                shutil.rmtree(deletefrompath, ignore_errors=True)
-                notification = _('Files in botssys/infile are deleted.')
-                messages.add_message(request, messages.INFO, notification)
-                botsglobal.logger.info(notification)
-            if form.cleaned_data.get('deloutfile'):
-                deletefrompath = botslib.join(
-                    botsglobal.ini.get('directories', 'botssys', 'botssys'), 'outfile'
-                )
-                shutil.rmtree(deletefrompath, ignore_errors=True)
-                notification = _('Files in botssys/outfile are deleted.')
-                messages.add_message(request, messages.INFO, notification)
-                botsglobal.logger.info(notification)
-            if form.cleaned_data.get('deluserscripts'):
-                deletefrompath = botsglobal.ini.get('directories', 'usersysabs')
-                for root, dirs, files in os.walk(deletefrompath):
-                    head, tail = os.path.split(root)
-                    if tail == 'charsets':
-                        del dirs[:]
-                        continue
-                    for bestand in files:
-                        if bestand != '__init__.py':
-                            os.remove(os.path.join(root, bestand))
-                notification = _('User scripts are deleted (in usersys).')
-                messages.add_message(request, messages.INFO, notification)
-                botsglobal.logger.info(notification)
-            botsglobal.logger.info(_('Finished deleting in configuration.'))
+            pluglib.delete(request=request, **form.cleaned_data)
     return django.shortcuts.redirect('bots:home')
 
 
