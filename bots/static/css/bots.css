@@ -665,7 +665,6 @@ input.filteredfield:hover {
     background: #8e8e8e !important;
 }
 .errortext {
-    position: absolute;
     white-space: pre-wrap;
 }
 
