@@ -1,9 +1,10 @@
 /* LOGIN CSS */
 
-.login .button,
 .login input,
-.login input[type="password"],
-.login input[type="text"] {
-    padding: 10px 15px;
+.login .form-row #id_username, .login .form-row #id_password {
+    padding: 8px 12px;
     border-radius: 15px;
+}
+.login input[type="submit"] {
+    padding: 10px 15px;
 }
