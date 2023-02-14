@@ -3,8 +3,8 @@
 <link rel="stylesheet" href="{% static "css/jquery.datetimepicker.min.css" %}">
 <script src="{% static "admin/js/vendor/jquery/jquery.min.js" %}"></script>
 <script src="{% static "js/jquery.datetimepicker.full.min.js" %}"></script>
-<script>jQuery.datetimepicker.setLocale('{{ LANGUAGE_CODE }}');</script>
 <script>{# datetimepicker vars #}
+jQuery.datetimepicker.setLocale('{{ LANGUAGE_CODE }}');
 {# datetime_input_format|default:"Y-m-d H:i:s" #}
 var datetime_input_format = '{{ datetime_input_format }}';
 var date_input_format = '{{ date_input_format }}';

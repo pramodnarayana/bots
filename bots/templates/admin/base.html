@@ -4,9 +4,7 @@
 {% block title %}Bots {{ title|default:bots_http_path }} {{ bots_environment_text }}{% endblock %}
 
 {% block extrastyle %}{{ block.super }}
-{% block favicon %}
-<link rel="icon" type="image/png" href="{% static "img/bots.ico" %}">
-{% endblock favicon %}
+{% block favicon %}<link rel="icon" type="image/png" href="{% static "img/bots.ico" %}">{% endblock favicon %}
 {% endblock %}
 
 {% block extrahead %}{{ block.super }}
@@ -18,7 +16,7 @@
 {% block branding %}
 {% include botslogo|default:"bots/botslogo.html" %}
 {% if bots_environment_text %}<div id="environment">
-  <div style="{{ bots_environment_text_style }}">{{ bots_environment_text }}</div>
+<div style="{{ bots_environment_text_style }}">{{ bots_environment_text }}</div>
 </div>{% endif %}
 {% endblock %}
 

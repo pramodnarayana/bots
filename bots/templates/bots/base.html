@@ -1,6 +1,7 @@
 {% extends "admin/base.html" %}
 {% load static %}
 
+
 {% block extrahead %}{{ block.super }}
 {% include "bots/js/urls.html" %}
 {% include "bots/js/datetimepicker.html" %}
@@ -28,11 +29,10 @@
 <div>
 <table id="botstable">
 {% block botstable %}
-  <thead></thead>
-  <tbody>{% for row in queryset.object_list %}
-    <tr class="{% cycle 'row1' 'row2' %} botstrstatus{{ row.statust }}"></tr>
-    {% endfor %}</tbody>
-{% endblock %}
+<thead></thead>
+<tbody>{% for row in queryset.object_list %}
+<tr class="{% cycle 'row1' 'row2' %} botstrstatus{{ row.statust }}"></tr>{% endfor %}
+</tbody>{% endblock %}
 </table>
 </div>
 <br />
