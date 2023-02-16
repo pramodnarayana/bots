@@ -1,9 +1,9 @@
 {% extends "admin/base.html" %}
 {% load static %}
 
-
 {% block extrahead %}{{ block.super }}
 {% include "bots/js/urls.html" %}
+{% include "bots/js/i18n.html" %}
 {% include "bots/js/datetimepicker.html" %}
 <script src="{% static "js/botstable.js" %}"></script>
 {% if user.is_staff and perms.bots %}<script src="{% static "js/bots.staff.js" %}"></script>{% endif %}
@@ -41,5 +41,6 @@
 {% endblock %}
 
 {% block footer %}{{ block.super }}
-{% include "bots/js/refresh.html"  %}
+{% include "bots/js/dropdown.html" %}
+{% include "bots/js/refresh.html" %}
 {% endblock %}

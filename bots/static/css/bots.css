@@ -121,8 +121,12 @@ div#content h1 {
 }
 .dropdown {
     padding: 4px 0 4px 0;
-/*  width: 100%; */
 }
+[data-field="statust"] .dropdown {
+    width: 100%;
+    text-align: center;
+}
+
 .dropdown ul a,
 .dropdown button {
     display: block;
@@ -383,7 +387,7 @@ table#botstable td {
 .tainfo th.ico-ts + td {
     font-size: 110%;
 }
-.td-ts {
+[data-field="ts"] {
     padding-left: 1em !important;
 }
 img.action {
@@ -409,6 +413,10 @@ table thead th .text a {
 }
 
 /************* input, button, a, ... ******************/
+input[type="checkbox"] {
+    height: 16px;
+    width: 16px
+}
 table .button {
     display: inline;
 }
@@ -426,8 +434,8 @@ h1 button {
 }
 
 .button,
-input[type=submit],
-input[type=button],
+input[type="submit"],
+input[type="button"],
 .submit-row input,
 a.button {
     margin: 1px !important;
@@ -435,8 +443,8 @@ a.button {
 
 .button,
 button.button,
-input[type=submit],
-input[type=button],
+input[type="submit"],
+input[type="button"],
 .submit-row input {
     padding: 8px 14px;
 }

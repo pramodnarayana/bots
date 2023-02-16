@@ -48,9 +48,9 @@ function view_translate(elem, args='') {
     elem.target = '_blank';
     var td = get_parent_td(elem);
     var tr = td.parentNode;
-    if (td.getAttribute('name').substring(0, 3) == 'out') {
-        var outeditype = tr.querySelector("[name='outeditype']");
-        var outmessagetype = tr.querySelector("[name='outmessagetype']");
+    if (td.getAttribute('data-field').substring(0, 3) == 'out') {
+        var outeditype = tr.querySelector('[data-field="outeditype"]');
+        var outmessagetype = tr.querySelector('[data-field="outmessagetype"]');
         if (outeditype.innerText[0] != '(') {
             elem.href += '?toeditype__exact=' + outeditype.innerText;
         }
@@ -59,14 +59,14 @@ function view_translate(elem, args='') {
         }
         return;
     }
-    if (td.getAttribute('name').substring(0, 2) == 'in'|| td.getAttribute('name') == 'divtext') {
-        var ineditype = tr.querySelector("[name='ineditype']");
-        var inmessagetype = tr.querySelector("[name='inmessagetype']");
+    if (td.getAttribute('data-field').substring(0, 2) == 'in'|| td.getAttribute('data-field') == 'divtext') {
+        var ineditype = tr.querySelector("[data-field=ineditype]");
+        var inmessagetype = tr.querySelector('[data-field="inmessagetype"]');
     } else {
-        var editype = tr.querySelector("[name='editype']");
-        var messagetype = tr.querySelector("[name='messagetype']");
+        var editype = tr.querySelector('[data-field="editype"]');
+        var messagetype = tr.querySelector('[data-field="messagetype"]');
     }
-    var tscript = tr.querySelector("[name='divtext']");
+    var tscript = tr.querySelector('[data-field="divtext"]');
     // fromeditype (ineditype)
     elem.href += '?fromeditype__exact=' + ineditype.innerText;
     // frommessagetype (inmessagetype)
@@ -83,15 +83,15 @@ function view_translate(elem, args='') {
 function get_msgtype(elem) {
     var td = get_parent_td(elem);
     var tr = td.parentNode;
-    if (td.getAttribute('name').substring(0, 2) == 'in') {
-        var editype = tr.querySelector("[name='ineditype']");
-        var messagetype = tr.querySelector("[name='inmessagetype']");
-    } else if (td.getAttribute('name').substring(0, 3) == 'out') {
-        var editype = tr.querySelector("[name='outeditype']");
-        var messagetype = tr.querySelector("[name='outmessagetype']");
+    if (td.getAttribute('data-field').substring(0, 2) == 'in') {
+        var editype = tr.querySelector('[data-field="ineditype"]');
+        var messagetype = tr.querySelector('[data-field="inmessagetype"]');
+    } else if (td.getAttribute('data-field').substring(0, 3) == 'out') {
+        var editype = tr.querySelector('[data-field="outeditype"]');
+        var messagetype = tr.querySelector('[data-field="outmessagetype"]');
     } else {
-        var editype = tr.querySelector("[name='editype']");
-        var messagetype = tr.querySelector("[name='messagetype']");
+        var editype = tr.querySelector('[data-field="editype"]');
+        var messagetype = tr.querySelector('[data-field="messagetype"]');
     }
     if (editype && messagetype) {
         return [editype.innerText, messagetype.innerText];

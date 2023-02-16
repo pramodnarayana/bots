@@ -1,8 +1,6 @@
 {% with field=form.editype %}
-<td name="{{ field.name }}">{% if row.editype %}
+<td data-field="{{ field.name }}">{% if row.editype %}
 <div class="dropdown">{{ row.editype }}
-  <ul>
-    {% include "bots/botstable/dropdown/filters.html" %}
-  </ul>
+<ul></ul>
 </div>{% endif %}
 </td>{% endwith %}

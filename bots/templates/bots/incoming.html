@@ -82,7 +82,7 @@
       </ul>
     </div>
     </td>
-    <td align="center" class="botsstatus{{ row.statust }}">{{ row.get_statust_display }}</td>
+    {% include 'bots/botstable/td/statust.html' %}
     {% if perms.bots.change_mutex %}<td class="center"><input disabled="True" type="checkbox" {% if row.retransmit %}checked{% endif %}/></td>{% endif %}
     {% include 'bots/botstable/td/ts.html' %}
     {% if perms.bots.change_mutex %}{% include 'bots/botstable/td/idroute.html' %}

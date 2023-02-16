@@ -81,7 +81,7 @@
         {% endcomment %}
       </ul>
     </div></td>
-    <td align="center" class="botsstatus{{ row.statust }}">{{ row.get_statust_display}}</td>
+    {% include 'bots/botstable/td/statust.html' %}
     {% if perms.bots.change_mutex %}
     <td class="center" title="{% trans 'Resend' %}"><input disabled="True" type="checkbox" {% if row.retransmit %}checked{% endif %}></td>
     {% endif %}

@@ -1,11 +1,10 @@
-{% with field=form.divtext %}
-<td name="{{ field.name }}">{% if row.divtext %}
-<div class="dropdown">{% if admlink and row.divtext.0 != '(' %}{% include 'bots/link/translate.html' with messagetype=row.inmessagetype tscript=row.divtext tscript_link=True %}
-  <ul>
-    {% include "bots/botstable/dropdown/filters.html" %}
-    <li>{% include 'bots/link/translate.html' with messagetype=row.inmessagetype tscript=row.divtext admin_link=True %}</li>
-    {% else %}{{ row.divtext }}<ul>{% include "bots/botstable/dropdown/filters.html" %}{% endif %}
-    {% include "bots/botstable/dropdown/translate.html" %}
-  </ul>
+{% with field=form.divtext messagetype=row.inmessagetype tscript=row.divtext %}
+<td data-field="{{ field.name }}">{% if tscript %}
+<div class="dropdown">{% if admlink and tscript.0 != '(' %}{% include 'bots/link/translate.html' with tscript_link=True %}
+<ul>
+<li>{% include 'bots/link/translate.html' with admin_link=True %}</li>
+{% else %}{{ tscript }}<ul>{% endif %}
+{# include "bots/botstable/dropdown/translate.html" #}
+</ul>
 </div>{% endif %}
 </td>{% endwith %}

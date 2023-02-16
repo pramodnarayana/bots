@@ -90,7 +90,7 @@ function confirmaction() {
 }
 
 
-/* Botstable query */
+/* Botstable queries */
 function get_parent(nodename, elem) {
     while (elem.nodeName != nodename) {
         elem = elem.parentNode;
@@ -110,16 +110,70 @@ function get_parent_td(elem) {
 
 
 function get_value(elem) {
-    return elem.innerText || get_parent_td(elem).innerText;
+    var td = get_parent_td(elem);
+    return td.getAttribute('data-value') || td.innerText;
 }
 
 
-function filterfield(elem, id, prefix='') {
-    var value = get_value(elem);
-    var filter = document.getElementById(id);
-    if (filter.options) {
-        filter.value = prefix + value;
+function filterfield(elem, id='', prefix='') {
+    /* Filter field with value in td of input elem */
+    if (id) {
+        var value = get_value(elem);
+        var field = document.getElementById(id);
     } else {
-        filter.value += ' ' + prefix + value;
+        var td = get_parent_td(elem);
+        var field_name = td.getAttribute('data-field');
+        var value = get_value(td);
+        if (!field_name) {
+            console.error('No elem name to find filter field');
+            return false;
+        }
+        var field = document.querySelector('[name=' + field_name + ']');
     }
+    // console.info('Filtering', filter_name, 'with value', value);
+    if (field.options) {
+        field.value = prefix + value;
+    } else if (['datefrom', 'dateuntil'].indexOf(field.name) > -1){
+        field.value = value;
+    } else {
+        field.value += ' ' + prefix + value;
+    }
+}
+
+
+function excludefield(elem, id='') {
+    return filterfield(elem, id, '-');
+}
+
+
+function clearfield(elem, id='') {
+    /* Clear value of field set in td date-field of input elem or field id */
+    var field;
+    if (id) {
+        field = document.getElementById(id);
+    } else {
+        field = document.querySelector('[name="' + get_parent_td(elem).getAttribute('data-field') + '"]');
+    }
+    if (field) {
+        field.value = '';
+    }
+}
+
+
+function get_idta(td) {
+    /* return idta of td or tr sel.value */
+    return td.getAttribute('data-idta') || get_parent_tr(td).querySelector('[name="sel"]').value;
+}
+
+
+function several_values(value) {
+    /* return boolean value == '(several values)' */
+    return (value.startsWith('('));
+}
+
+
+function insert_li(html, ul) {
+    var li = document.createElement('li');
+    li.innerHTML = html;
+    ul.insertAdjacentElement('afterbegin', li);
 }

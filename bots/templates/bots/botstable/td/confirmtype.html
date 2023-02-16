@@ -1,8 +1,6 @@
 {% with field=form.confirmtype %}
-<td>{% if row.confirmtype %}
+<td data-field="{{ field.name }}">{% if row.confirmtype %}
 <div class="dropdown">{{ row.confirmtype }}
-  <ul>
-    {% include "bots/botstable/dropdown/filters.html" %}
-  </ul>
+<ul></ul>
 </div>{% else %}{{ row.confirmtext }}{% endif %}
 </td>{% endwith %}
