@@ -11,16 +11,15 @@
 <button class="button ico-incoming" name="2incoming">{% trans 'Incoming (same selection)' %}</button>
 <button class="button icon-err" name="2process">{% trans 'Process Errors (same selection)' %}</button>
 <button class="button ico-confirm" name="2confirm">{% trans 'Confirm (same selection)' %}</button>
-{{ block.super }}{% if perms.bots.change_mutex %}
-<button class="button ico-yes" name="rereceiveall">{% trans 'Resend All' %}</button>
+{{ block.super }}
+{% if perms.bots.change_mutex %}<button class="button ico-yes" name="rereceiveall">{% trans 'Resend All' %}</button>
 {% with field=form.errortext %}<span class="inline-block action-top {% if field.value %}filteredfield{% endif %}">{{ form.errortext }}
 <input type="submit" class="filteredfield pad6" value="▸">{% if field.value %}{% include 'bots/botstable/clear_field.html' %}{% endif %}</span>{% endwith %}
 {% else %}
 {% include 'bots/botstable/hidden_field.html' with field=form.errortext %}
 {% include 'bots/botstable/hidden_field.html' with field=form.idroute %}
 {% include 'bots/botstable/hidden_field.html' with field=form.tochannel %}
-{% include 'bots/botstable/hidden_field.html' with field=form.retransmit %}
-{% endif %}
+{% include 'bots/botstable/hidden_field.html' with field=form.retransmit %}{% endif %}
 {% endblock %}
 
 {% block botstable %}
@@ -82,9 +81,7 @@
       </ul>
     </div></td>
     {% include 'bots/botstable/td/statust.html' %}
-    {% if perms.bots.change_mutex %}
-    <td class="center" title="{% trans 'Resend' %}"><input disabled="True" type="checkbox" {% if row.retransmit %}checked{% endif %}></td>
-    {% endif %}
+    {% if perms.bots.change_mutex %}<td class="center" title="{% trans 'Resend' %}"><input disabled="True" type="checkbox" {% if row.retransmit %}checked{% endif %}></td>{% endif %}
     {% include 'bots/botstable/td/ts.html' %}
     <td>{{ row.numberofresends }}</td>
     {% include 'bots/botstable/td/filename.html' %}

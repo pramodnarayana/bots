@@ -10,8 +10,7 @@
 <button class="button icon-err" name="2process">{% trans 'Process Errors (same selection)' %}</button>
 <button class="button ico-confirm" name="2confirm">{% trans 'Confirm (same selection)' %}</button>
 {{ block.super }}
-{% if perms.bots.change_mutex %}
-<button class="button ico-yes" name="rereceiveall">{% trans 'Rereceive All' %}</button>
+{% if perms.bots.change_mutex %}<button class="button ico-yes" name="rereceiveall">{% trans 'Rereceive All' %}</button>
 {% with field=form.errortext %}<span class="inline-block action-top {% if field.value %}filteredfield{% endif %}">{{ form.errortext }}
 <input type="submit" class="filteredfield pad6" value="▸">{% if field.value %}{% include 'bots/botstable/clear_field.html' %}{% endif %}</span>{% endwith %}
 {% else %}
