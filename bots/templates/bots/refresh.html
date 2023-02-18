@@ -1,3 +1,2 @@
-{% if form.refresh and not form.refresh.is_hidden %}{% load i18n %}
-{{ form.refresh }}<button class="button ico-reload pad6" title="{% trans 'Refresh' %}"></button>
-<span class="now">{% now "DATETIME_FORMAT" %}</span>{% endif %}
+{% if form.refresh and not form.refresh.is_hidden %}{% load i18n %}{{ form.refresh }}<button class="{{ cssclass|default:'pad6' }} button ico-reload" title="{% trans 'Refresh' %}"></button>{% endif %}
+&nbsp;<span class="now">{% now "DATE_FORMAT" %}&nbsp;&nbsp;{% now "TIME_FORMAT" %}</span>

@@ -48,3 +48,58 @@ function add_shortcut(elem) {
     }
     elem.href += '&attr2=custom';
 }
+
+
+function saveSelection(bt) {
+    /* Save selection */
+    var selection_name;
+    var selection = document.querySelector('#id_selection');
+    var input = document.querySelector('[name="selection_name"]');
+    if (input && input.value) {
+        selection_name = input.value;
+    } else if (selection.value) {
+        selection_name = selection.value;
+    } else if (!selection.querySelector('option[value="default"]')) {
+        selection_name = 'default';
+    } else {
+        selection_name = new Date().toJSON().replaceAll(':', '').replaceAll('.', '_');
+    }
+    selection_name = prompt(bt.title, selection_name);
+    if (!selection_name) {
+        return false;
+    }
+    if (selection.querySelector('option[value="' + selection_name + '"]')) {
+        var confirmed = confirm('Override existing selection: ' + selection_name + ' ?');
+        if (!confirmed) {
+            return false;
+        }
+    }
+    if (!input) {
+        var div = document.createElement('div');
+        div.innerHTML = '<input type="hidden" name="selection_name" value="' + selection_name + '">';
+        input = div.firstElementChild;
+        if (!document.querySelector('[name="fromselect"]')) {
+            // Save action in view, this avoid redirection to selectform
+            div.innerHTML += '<input type="hidden" name="fromselect">';
+        }
+        document.forms[0].appendChild(div);
+    }
+    input.value = selection_name;
+    return true;
+}
+
+
+function deleteSelection(bt) {
+    /* Delete selection confirmation */
+    var confirmed = confirm(bt.title + ' ?');
+    if (!confirmed) {
+        return false;
+    }
+    if (!document.querySelector('[name="fromselect"]')) {
+        // Delete action in view, this avoid redirection to selectform
+        var div = document.createElement('div');
+        div.innerHTML = '<input type="hidden" name="fromselect">';
+        document.forms[0].appendChild(div);
+    }
+    return true;
+}

@@ -106,6 +106,7 @@
 }
 
 /* Bitmap & svg Icons */
+.bots.process form h1:before,
 .icon-translt0:before,
 .icon-translt1:before,
 .icon-translt2:before,
@@ -136,6 +137,7 @@
 .icon-viewlink:before {
     background-image: var(--icon-viewlink);
 }
+.bots.process form h1:before,
 .icon-translt0:before,
 .icon-statust1:before,
 .icon-err:before,
@@ -174,8 +176,10 @@
 .icon-add:before {
     background-image: var(--icon-addlink);
 }
+.bots.process form h1:before,
 h1.icon-err:before {
     background-size: 22px 22px;
+    margin-right: 0.2em;
 }
 
 button.filteredfield:hover:after,
@@ -432,6 +436,7 @@ tr.model-uniek th a:before,
 .ico-no:before {
     content: var(--ico-no);
 }
+.bots.incoming form h1:before,
 .ico-incoming:before {
     content: var(--ico-incoming);
     line-height: 0;
@@ -439,6 +444,7 @@ tr.model-uniek th a:before,
     padding-right: .2em;
     font-size: 150%;
 }
+.bots.outgoing form h1:before,
 .ico-outgoing:before {
     content: var(--ico-outgoing);
     line-height: 0;
@@ -518,8 +524,11 @@ tr.model-partnergroep th a:before,
 .ico-read:before {
     content: var(--ico-openbook);
 }
+.bots.reports form h1:before,
 .ico-reports:before {
     content: var(--ico-time);
+    line-height: 0;
+    padding: var(--padding-ico);
 }
 .ico-reload:before {
     content: var(--ico-reload);
@@ -667,7 +676,6 @@ tr.model-group th a:before,
 .ico-plugout:before,
 .ico-read:before,
 .ico-reload:before,
-.ico-reports:before,
 .ico-run:before,
 .ico-rereceive:before,
 .ico-resend:before,

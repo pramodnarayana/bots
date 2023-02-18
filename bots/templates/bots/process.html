@@ -1,9 +1,7 @@
 {% extends "bots/base.html" %}
 {% load i18n %}
 
-{% block bots_title %}
-<h1 class="icon-err"><a href="#" title="{% trans 'Top' %}">{{ title }}</a> {% include "bots/selector.html" %}</h1>
-{% endblock %}
+{% block bodyclass %}{{ block.super }} process{% endblock %}
 
 {% block bots_submit %}
 <button class="button ico-incoming" name="2incoming">{% trans 'Incoming (same selection)' %}</button>
