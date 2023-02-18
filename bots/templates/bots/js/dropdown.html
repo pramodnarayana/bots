@@ -55,7 +55,7 @@ function dropdown(evt) {
             if (several_values(value)) {break;}
         case 'fromchannel':
         case 'channel':{% if perms.bots.view_channel %}
-            var channeltype = target.firstChild.getAttribute('data-after');
+            var channeltype = target.firstElementChild.getAttribute('data-after');
             text = gettext('View') + ' ' + field_text.toLowerCase();
             title = text + ': ' + value + channeltype;
             text += channeltype;
@@ -82,17 +82,20 @@ function dropdown(evt) {
         case 'outmessagetype':
             if (several_values(value)) {break;}
         case 'inmessagetype':
-        case 'messagetype':{% if perms.bots.change_translate %}
-            text = gettext('View grammar');
-            title = text + ': ' + value;
-            insert_li('<a class="icon-py" onmouseenter="view_grammarsrc(this)" onclick="return this.onmouseenter()" data-after="' + text + '" title="' + title + '"></a>', ul);{% endif %}
+        case 'messagetype':{% if perms.bots.view_translate %}
+            var [editype, messagetype] = get_msgtype(td);
+            if (['raw', 'db'].indexOf(editype) == -1) {
+                text = gettext('View grammar');
+                title = text + ': ' + value;
+                insert_li('<a class="icon-py" onmouseenter="view_grammarsrc(this)" onclick="return this.onmouseenter()" data-after="' + text + '" title="' + title + '"></a>', ul);{% endif %}
+            }
         // {# translate link #}
         case 'outeditype':
         case 'ineditype':
         case 'editype':
-        case 'divtext':{% if perms.bots.change_translate %}
+        case 'divtext':{% if perms.bots.view_translate %}
             text = gettext('View translate(s)');
-            title = text + ': ' + field_text + ' (' + value + ')';
+            title = text + ': ' + value + ' (' + field_text + ')';
             insert_li('<a class="ico-translate" onclick="return view_translate(this)" data-after="' + text + '" title="' + title + '"></a>', ul);{% endif %}
             break;
 

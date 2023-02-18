@@ -83,19 +83,21 @@ function view_translate(elem, args='') {
 function get_msgtype(elem) {
     var td = get_parent_td(elem);
     var tr = td.parentNode;
+    var inorout = '';
     if (td.getAttribute('data-field').substring(0, 2) == 'in') {
-        var editype = tr.querySelector('[data-field="ineditype"]');
-        var messagetype = tr.querySelector('[data-field="inmessagetype"]');
+        var inorout = 'in';
     } else if (td.getAttribute('data-field').substring(0, 3) == 'out') {
-        var editype = tr.querySelector('[data-field="outeditype"]');
-        var messagetype = tr.querySelector('[data-field="outmessagetype"]');
-    } else {
-        var editype = tr.querySelector('[data-field="editype"]');
-        var messagetype = tr.querySelector('[data-field="messagetype"]');
+        var inorout = 'out';
     }
-    if (editype && messagetype) {
-        return [editype.innerText, messagetype.innerText];
+    var editype = tr.querySelector('[data-field="' + inorout + 'editype"]');
+    var messagetype = tr.querySelector('[data-field="' + inorout + 'messagetype"]');
+    if (editype) {
+        editype = editype.innerText;
     }
+    if (messagetype) {
+        messagetype = messagetype.innerText;
+    }
+    return [editype, messagetype];
 }
 
 
@@ -104,15 +106,18 @@ function view_grammarsrc(elem) {
     if (elem.href) {
         return view_src(elem);
     }
-    var msgtype = get_msgtype(elem);
-    if (msgtype) {
-        elem.title = elem.getAttribute('data-after');
-        return view_src(elem, 'grammars', msgtype[0], msgtype[1]);
+    var [editype, messagetype] = get_msgtype(elem);
+    if (editype && messagetype) {
+        if (['raw', 'db'].indexOf(editype) == -1) {
+            elem.title = elem.getAttribute('data-after');
+            return view_src(elem, 'grammars', editype, messagetype);
+        }
     }
-    var err = 'Message type not found !';
+    var err = 'Message type unknown: ' + editype + ' (' + messagetype + ')';
     elem.title = err;
-    alert(err);
     console.error(err);
+    elem.removeAttribute('onclick');
+    elem.removeAttribute('onmouseenter');
 }
 
 
