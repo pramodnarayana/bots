@@ -23,7 +23,7 @@ function sorted() {
         var div = document.createElement('div');
         div.innerHTML = '<button class="botsheader ico-del-ha ' + cssclass + '" type="submit" name="order" value="" title="Clear sorting"></button>';
         var botsheader = th_sorted.getElementsByClassName("botsheader");
-        botsheader[0].parentElement.insertBefore(div.firstChild, botsheader[0]);
+        botsheader[0].parentElement.insertBefore(div.firstElementChild, botsheader[0]);
     }
 }
 
@@ -173,7 +173,10 @@ function several_values(value) {
 
 
 function insert_li(html, ul) {
-    var li = document.createElement('li');
-    li.innerHTML = html;
-    ul.insertAdjacentElement('afterbegin', li);
+    ul.insertAdjacentHTML('afterbegin', '<li>' + html + '</li>');
+}
+
+
+function add_li(html, ul) {
+    ul.insertAdjacentHTML('beforeend', '<li>' + html + '</li>');
 }
