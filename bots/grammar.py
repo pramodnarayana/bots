@@ -897,20 +897,20 @@ class Grammar(object):
     # subclasses can have their own list.
     # this makes it possible to use x12-formats for x12, edifact-formats for edifact etc
     formatconvert = {
-        'A': 'A',  # alfanumerical
-        'AN': 'A',  # alfanumerical
-        # ~ 'AR':'A',       #right aligned alfanumerical field, used in fixed records.
-        'D': 'D',  # date
-        'DT': 'D',  # date-time
-        'T': 'T',  # time
-        'TM': 'T',  # time
-        'N': 'N',  # numerical, fixed decimal. Fixed nr of decimals; if no decimal used: whole number, integer
-        # ~ 'NL':'N',       #numerical, fixed decimal. In fixed format: no preceding zeros, left aligned,
-        # ~ 'NR':'N',       #numerical, fixed decimal. In fixed format: preceding blancs, right aligned,
-        'R': 'R',  # numerical, any number of decimals; the decimal point is 'floating'
-        # ~ 'RL':'R',       #numerical, any number of decimals. fixed: no preceding zeros, left aligned
-        # ~ 'RR':'R',       #numerical, any number of decimals. fixed: preceding blancs, right aligned
-        'I': 'I',  # numercial, implicit decimal
+        'A': 'A',  #     # alfanumerical
+        'AN': 'A',  #    # alfanumerical
+        # ~ 'AR':'A',  # # right aligned alfanumerical field, used in fixed records.
+        'D': 'D',  #     # date
+        'DT': 'D',  #    # date-time
+        'T': 'T',  #     # time
+        'TM': 'T',  #    # time
+        'N': 'N',  #     # numerical, fixed decimal. Fixed nr of decimals; if no decimal used: whole number, integer
+        # ~ 'NL':'N',  #     # numerical, fixed decimal. In fixed format: no preceding zeros, left aligned,
+        # ~ 'NR':'N',  #     # numerical, fixed decimal. In fixed format: preceding blancs, right aligned,
+        'R': 'R',  #     # numerical, any number of decimals; the decimal point is 'floating'
+        # ~ 'RL':'R',  #     # numerical, any number of decimals. fixed: no preceding zeros, left aligned
+        # ~ 'RR':'R',  #     # numerical, any number of decimals. fixed: preceding blancs, right aligned
+        'I': 'I',  #     # numercial, implicit decimal
     }
 
     def _manipulatefieldformat(self, field, recordid):

@@ -1,4 +1,9 @@
-/* 2019.05.03 LWA - https://github.com/xdan/datetimepicker */
+/*!
+ * bots.datetimepicker.js
+ *
+ * 2019-2023 Ludovic Watteaux
+ * https://github.com/xdan/datetimepicker
+ */
 $(function() {
     $("#id_datefrom").datetimepicker({
         allowBlank:true,
