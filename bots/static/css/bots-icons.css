@@ -507,6 +507,7 @@ tr.model-partnergroep th a:before,
     line-height: 0;
     padding: var(--padding-ico);
     letter-spacing: var(--letter-spacing-ico);
+    margin-right: 0.4em;
 }
 .ico-pending:before {
     content: var(--ico-pending);
