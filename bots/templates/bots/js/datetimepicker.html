@@ -6,12 +6,12 @@
 <script>{# datetimepicker vars #}
 jQuery.datetimepicker.setLocale('{{ LANGUAGE_CODE }}');
 {# datetime_input_format|default:"Y-m-d H:i:s" #}
-var datetime_input_format = '{{ datetime_input_format }}';
-var date_input_format = '{{ date_input_format }}';
-var time_input_format = '{{ time_input_format }}';
-var mindate = '{{ bots_mindate|date:date_input_format }}';
-var maxdate = '{{ bots_maxdate|date:date_input_format }}';
-var year_start = '{{ bots_mindate|date:"Y" }}';
-var year_end = '{{ bots_maxdate|date:"Y" }}';
+const datetime_input_format = '{{ DATETIME_INPUT_FORMAT }}';
+const date_input_format = '{{ DATE_INPUT_FORMAT }}';
+const time_input_format = '{{ TIME_INPUT_FORMAT }}';
+const mindate = '{{ bots_mindate|date:DATE_INPUT_FORMAT }}';
+const maxdate = '{{ bots_maxdate|date:DATE_INPUT_FORMAT }}';
+const year_start = '{{ bots_mindate|date:"Y" }}';
+const year_end = '{{ bots_maxdate|date:"Y" }}';
 </script>
 <script src="{% static "js/bots.datetimepicker.js" %}"></script>

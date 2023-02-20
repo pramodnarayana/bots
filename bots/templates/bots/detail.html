@@ -12,7 +12,7 @@
 {% block content_title %}<h1 class="ico-detail"><a href="#" title="{% trans 'Top' %}">{{ title }}</a> &nbsp;&nbsp;{% include 'bots/button_back_close.html' with cssclass="pad3 va-top" %}</h1>{% endblock %}
 
 {% block content %}
-<table>{% with dt=rootta.ts|date:datetime_input_format %}
+<table>{% with dt=rootta.ts|date:DATETIME_INPUT_FORMAT %}
 <tr title="{{ dt }}"><th><span class="ico-date"></span></th><th>{% trans 'Date' %}</th><td>{{ rootta.ts|date:'DATE_FORMAT' }}</td></tr>
 <tr title="{{ dt }}"><th><span class="ico-time"></span></th><th>{% trans 'Time' %}</th><td>{{ rootta.ts|date:'H:i:s' }}</td></tr>{% endwith %}
 <tr>{% with detaillist|last as lastta %}

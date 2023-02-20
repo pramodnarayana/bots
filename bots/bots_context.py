@@ -57,10 +57,10 @@ def set_context(request):
 
         # Date/Time input formats 'Y-m-d H:i:s'
         # Format used for javascript and templates without '%' (not python datetime format)
-        for key in ['datetime_input_format', 'date_input_format', 'time_input_format']:
+        for key in ['DATETIME_INPUT_FORMAT', 'DATE_INPUT_FORMAT', 'TIME_INPUT_FORMAT']:
             # (DATE/TIME)_INPUT_FORMATS
-            idx = -1 if key.startswith('time') else 0
-            CONTEXT[key] = formats.get_format_lazy("%sS" % key.upper())[idx].replace(
+            idx = -1 if key.startswith('TIME') else 0
+            CONTEXT[key] = formats.get_format_lazy("%sS" % key)[idx].replace(
                 '%', '').replace('M', 'i').replace('S', 's')
 
     # in bots.ini can be indicated that all routes (in config->routes, if route is activated)
