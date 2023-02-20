@@ -69,7 +69,7 @@ function saveSelection(bt) {
         return false;
     }
     if (selection.querySelector('option[value="' + selection_name + '"]')) {
-        var confirmed = confirm('Override existing selection: ' + selection_name + ' ?');
+        var confirmed = confirm(gettext('Override existing selection') + ': ' + selection_name + ' ?');
         if (!confirmed) {
             return false;
         }
@@ -97,9 +97,7 @@ function deleteSelection(bt) {
     }
     if (!document.querySelector('[name="fromselect"]')) {
         // Delete action in view, this avoid redirection to selectform
-        var div = document.createElement('div');
-        div.innerHTML = '<input type="hidden" name="fromselect">';
-        document.forms[0].appendChild(div);
+        document.forms[0].insertAdjacentHTML('beforeend', '<input type="hidden" name="fromselect">');
     }
     return true;
 }
