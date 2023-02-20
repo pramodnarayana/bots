@@ -5,6 +5,9 @@
  */
 
 function view_partner(elem, width='60%', height='80%', args='?_popup') {
+    if (typeof url_bots_partner == 'undefined') {
+        return false;
+    }
     if (!elem.href) {
         var idpartner = get_value(elem);
         elem.href = url_bots_partner + idpartner + '/change/' + args;
@@ -14,6 +17,9 @@ function view_partner(elem, width='60%', height='80%', args='?_popup') {
 
 
 function add_partner(elem, width='60%', height='80%', args='&_popup') {
+    if (typeof url_bots_partner_add == 'undefined') {
+        return false;
+    }
     if (!elem.href) {
         var idpartner = get_value(elem);
         elem.href = url_bots_partner_add + '?idpartner=' + idpartner + '&name=' + idpartner + args;
@@ -23,6 +29,9 @@ function add_partner(elem, width='60%', height='80%', args='&_popup') {
 
 
 function view_channel(elem, width='55%', height='80%', args='?_popup') {
+    if (typeof url_bots_channel == 'undefined') {
+        return false;
+    }
     if (!elem.href) {
         var idchannel = get_value(elem);
         elem.href = url_bots_channel + idchannel + '/change/' + args;
@@ -32,6 +41,9 @@ function view_channel(elem, width='55%', height='80%', args='?_popup') {
 
 
 function view_route(elem, args='') {
+    if (typeof url_bots_routes == 'undefined') {
+        return false;
+    }
     if (!elem.href) {
         var idroute = get_value(elem);
         elem.href = url_bots_routes + '?idroute=' + idroute + args;
@@ -43,6 +55,9 @@ function view_route(elem, args='') {
 function view_translate(elem, args='') {
     if (elem.href) {
         return;
+    }
+    if (typeof url_bots_translate == 'undefined') {
+        return false;
     }
     elem.href = url_bots_translate;
     elem.target = '_blank';
@@ -103,6 +118,9 @@ function get_msgtype(elem) {
 
 function view_grammarsrc(elem) {
     /* Used by botstable/dropdown/messagetype */
+    if (typeof url_bots_srcfiler == 'undefined') {
+        return false;
+    }
     if (elem.href) {
         return view_src(elem);
     }
@@ -128,6 +146,9 @@ function view_src(elem) {
      * args[2]: editype: ('xml', 'x12', 'edifact', ...)
      * args[3]: messagetype: ('ORDERD96A', '850005010', 'UBL21.Invoice', ...)
      */
+    if (typeof url_bots_srcfiler == 'undefined') {
+        return false;
+    }
     if (!elem.href) {
         var args = Array.prototype.slice.call(arguments, 1);
         if (args.length < 2) {

@@ -15,10 +15,10 @@ function sorted() {
         th_sorted.classList.add("sortedby");
         if (document.getElementById('id_sortedasc').value === 'True') {
             // sort_tag = "▲";
-	    var cssclass = 'sortedasc';
+            var cssclass = 'sortedasc';
         } else {
             // sort_tag = "▼";
-	    var cssclass = 'sorted';
+            var cssclass = 'sorted';
         };
         var div = document.createElement('div');
         div.innerHTML = '<button class="botsheader ico-del-ha ' + cssclass + '" type="submit" name="order" value="" title="Clear sorting"></button>';
@@ -179,4 +179,144 @@ function insert_li(html, ul) {
 
 function add_li(html, ul) {
     ul.insertAdjacentHTML('beforeend', '<li>' + html + '</li>');
+}
+
+
+function dropdown(evt) {
+    /* Dropdown contextual menu */
+    var target = evt.target;
+    if (target['done']) {
+        /* menu already done */
+        return;
+    }
+    target['done'] = true;
+    var td = get_parent_td(target);
+    var ul = target.querySelector('ul');
+    var value = get_value(td);
+    var field_name = td.getAttribute('data-field');
+
+    /* datefrom - dateuntil */
+    if (field_name == 'ts') {
+        [{'id': 'id_dateuntil', 'text': gettext('Date until'), 'css': 'sortedasc'},
+        {'id': 'id_datefrom', 'text': gettext('Date from'), 'css': 'sorted'}].forEach(function(datefield) {
+            var field = document.getElementById(datefield['id']);
+            var li_date = '<button class="' + datefield['css'] + '" onclick="filterfield(this, \'' + field.id + '\')">' + datefield['text'] + '</button>';
+            if (field.value) {
+               li_date += '<ul><li><button class="icon-delete" onclick="clearfield(this, \'' + field.id + '\')" data-after="' + gettext('Clear filter') + '"></button></li></ul>';
+            }
+            insert_li(li_date, ul);
+        });
+        return;
+    }
+
+    var field = document.querySelector('[name="' + field_name + '"]');
+    var field_text = document.querySelector('#th_' + field_name).innerText;
+    var title = value;
+    var text;
+
+    /* Add Specific links */
+    switch (field.name) {
+        /* Routes */
+        case 'route':
+        case 'idroute':
+            if (typeof url_bots_routes !== 'undefined') {
+                text = gettext('View Route');
+                title = text + ': ' + value;
+                insert_li('<a class="ico-idroute" onclick="return view_route(this)" data-after="' + text + '" + title="' + title + '"></a>', ul);
+            }
+            break;
+
+        /* Channels */
+        case 'tochannel':
+            if (several_values(value)) {break;}
+        case 'fromchannel':
+        case 'channel':
+            if (typeof url_bots_channel !== 'undefined') {
+                var channeltype = target.firstElementChild.getAttribute('data-after');
+                text = gettext('View') + ' ' + field_text.toLowerCase();
+                title = text + ': ' + value + channeltype;
+                text += channeltype;
+                insert_li('<a class="ico-' + field.name + '" onclick="return view_channel(this)" data-after="' + text + '" + title="' + title + '"></a>', ul);
+            }
+            break;
+
+        /* Partners */
+        case 'topartner':
+            if (several_values(value)) {break;}
+        case 'frompartner':
+        case 'partner':
+            if (typeof url_bots_partner !== 'undefined') {
+                if (field.querySelector('option[value="' + value + '"]') || inactive_partners.indexOf(value) > -1) {
+                    text = gettext('View Partner');
+                    title = text + ': ' + value;
+                    insert_li('<a class="ico-' + field.name + '" onclick="return view_partner(this)" data-after="' + text + '" + title="' + title + '"></a>', ul);
+                } else if (typeof url_bots_partner_add !== 'undefined') {
+                    text = gettext('Add Partner');
+                    title = text + ': ' + value;
+                    insert_li('<a class="ico-add-partner" onclick="return add_partner(this)" data-after="' + text + '" + title="' + title + '"></a>', ul);
+                }
+            }
+            break;
+
+        /* Grammar src */
+        case 'outmessagetype':
+            if (several_values(value)) {break;}
+        case 'inmessagetype':
+        case 'messagetype':
+            if (typeof url_bots_srcfiler !== 'undefined') {
+                var [editype, messagetype] = get_msgtype(td);
+                if (['raw', 'db'].indexOf(editype) == -1) {
+                    text = gettext('View grammar');
+                    title = text + ': ' + value;
+                    insert_li('<a class="icon-py" onmouseenter="view_grammarsrc(this)" onclick="return this.onmouseenter()" data-after="' + text + '" title="' + title + '"></a>', ul);
+                }
+            }
+        /* translate link */
+        case 'outeditype':
+        case 'ineditype':
+        case 'editype':
+        case 'divtext':
+            if (typeof url_bots_translate !== 'undefined') {
+                text = gettext('View translate(s)');
+                title = text + ': ' + value + ' (' + field_text + ')';
+                insert_li('<a class="ico-translate" onclick="return view_translate(this)" data-after="' + text + '" title="' + title + '"></a>', ul);
+            }
+            break;
+
+        /* File Download link */
+        case 'outfilename':
+            if (several_values(value)) {break;}
+        case 'infilename':
+        case 'filename':
+            if (typeof url_bots_filer !== 'undefined') {
+                text = gettext('Download');
+                title = text + ' ' + field_text.toLowerCase() + ': ' + value;
+                insert_li('<a href="' + url_bots_filer + '/?action=downl&amp;idta=' + get_idta(td) + '" class="ico-save" data-after="' + text + '" title="' + title + '"></a>', ul)
+            }
+            break;
+
+        default:
+            break;
+    }
+
+    /* Add Clear field */
+    if (field.value) {
+        text = gettext('Clear filter');
+        title = text + ': ' + field_text;
+        insert_li('<button class="icon-delete" onclick="return clearfield(this)" data-after="' + text + '" title="' + title + '"></button>', ul);
+    }
+
+    /* Skip values not in a select options */
+    if (field.options && !field.querySelector('option[value="' + value + '"]')) {
+        return;
+    }
+
+    title = ': ' + value + ' (' + field_text + ')';
+    /* Add Exclude field */
+    text = gettext('Exclude');
+    insert_li('<button class="ico-no" onclick="return excludefield(this)" data-after="' + text + '" title="' + text + title + '"></button>', ul);
+
+    /* Add Filter field */
+    text = gettext('Filter');
+    insert_li('<button class="icon-filter" onclick="return filterfield(this)" data-after="' + text + '" title="' + text + title + '"></button>', ul);
 }
