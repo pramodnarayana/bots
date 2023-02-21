@@ -818,3 +818,63 @@ div.app-auth tr th a:before {
     margin-left: -2em;
     padding: 10px;
 }
+
+
+/* .bots.selectform */
+.bots.selectform label {
+    padding-left: 3.5em;
+}
+.bots.selectform label:before {
+    position: absolute;
+    line-height: inherit;
+    margin-left: -2.5em;
+}
+.bots.selectform label.ico-idroute:before,
+.bots.selectform label.ico-fromchannel:before,
+.bots.selectform label.ico-tochannel:before {
+    margin-left: -2.0em;
+}
+.bots.selectform label.ico-errortext:before {
+    margin-left: -2.2em;
+}
+.bots.selectform label.ico-infilename:before,
+.bots.selectform label.ico-outfilename:before {
+    margin-left: -3.0em;
+}
+.bots.selectform label.ico-frompartner:before,
+.bots.selectform label.ico-topartner:before,
+.bots.selectform label.ico-datefrom:before,
+.bots.selectform label.ico-dateuntil:before {
+    margin-left: -3.5em;
+}
+.bots.selectform label.ico-divtext:before {
+    margin-left: -3.0em;
+    margin-top: -2px;
+}
+
+
+/* .tainfo table */
+#botstable .tainfo td:first-child, #botstable .tainfo th:first-child,
+.tainfo td:first-child, .tainfo th:first-child {
+    padding-left: 3.0em;
+}
+.tainfo td:before, .tainfo th:before {
+    position: absolute;
+    line-height: inherit;
+    margin-left: -2.0em;
+}
+.tainfo td.ico-file:before {
+    margin-left: -1.8em;
+}
+.tainfo td.ico-idroute:before,
+.tainfo td.ico-fromchannel:before,
+.tainfo td.ico-tochannel:before {
+    margin-left: -1.5em;
+}
+.tainfo th.ico-ts:before {
+    margin-left: -2.7em;
+}
+.tainfo th.ico-frompartner:before,
+.tainfo th.ico-topartner:before {
+    margin-left: -3.0em;
+}

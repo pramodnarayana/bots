@@ -188,6 +188,10 @@ class Select(BotsForm):
             self.fields[field].widget = HIDDENINPUT()
         self.fields['selection'].widget.attrs.update(
             onchange="document.location.href='%s?select&selection=' + this.value;" % self.action)
+        # Add onchange event listner to add or remove clear field style and button
+        for field in [k for k in self.fields.keys() if not self.fields[k].widget.is_hidden]:
+            if field not in ['selection', 'selection_name']:
+                self.fields[field].widget.attrs.update(onchange='fieldchange(this)')
 
     def clean_selection_name(self):
         """Clean invalid characters"""

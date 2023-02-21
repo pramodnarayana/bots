@@ -9,15 +9,14 @@
 <button class="button ico-confirm" name="2confirm">{% trans 'Confirm (same selection)' %}</button>
 {{ block.super }}
 {% if perms.bots.change_mutex %}<button class="button ico-yes" name="rereceiveall">{% trans 'Rereceive All' %}</button>
-{% with field=form.errortext %}<span class="inline-block action-top {% if field.value %}filteredfield{% endif %}">{{ form.errortext }}
-<input type="submit" class="filteredfield pad6" value="▸">{% if field.value %}{% include 'bots/botstable/clear_field.html' %}{% endif %}</span>{% endwith %}
+{% include 'bots/botstable/field/text.html' with field=form.errortext %}
 {% else %}
-{% include 'bots/botstable/hidden_field.html' with field=form.errortext %}
-{% include 'bots/botstable/hidden_field.html' with field=form.idroute %}
-{% include 'bots/botstable/hidden_field.html' with field=form.fromchannel %}
-{% include 'bots/botstable/hidden_field.html' with field=form.tochannel %}
-{% include 'bots/botstable/hidden_field.html' with field=form.retransmit %}
-{% endif %}{% include 'bots/botstable/hidden_field.html' with field=form.reportidta %}
+{% include 'bots/botstable/field/text.html' with field=form.errortext %}
+{% include 'bots/botstable/field/hidden.html' with field=form.idroute %}
+{% include 'bots/botstable/field/hidden.html' with field=form.fromchannel %}
+{% include 'bots/botstable/field/hidden.html' with field=form.tochannel %}
+{% include 'bots/botstable/field/hidden.html' with field=form.retransmit %}
+{% endif %}{% include 'bots/botstable/field/hidden.html' with field=form.reportidta %}
 {% endblock %}
 
 {% block botstable %}

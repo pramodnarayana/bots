@@ -8,11 +8,11 @@
 {% endblock %}
 
 {% block bots_submit %}
-{% if form.allstatus %}{% include 'bots/botstable/checkbox_field.html' with field=form.allstatus %}{% endif %}
+{% if form.allstatus %}{% include 'bots/botstable/field/checkbox.html' with field=form.allstatus %}{% endif %}
 {{ block.super }}
 {% if not perms.bots.change_mutex %}
-{% include 'bots/botstable/hidden_field.html' with field=form.idroute %}
-{% include 'bots/botstable/hidden_field.html' with field=form.fromchannel %}{% endif %}
+{% include 'bots/botstable/field/hidden.html' with field=form.idroute %}
+{% include 'bots/botstable/field/hidden.html' with field=form.fromchannel %}{% endif %}
 {% endblock %}
 
 {% block botstable %}

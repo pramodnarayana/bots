@@ -1,8 +1,10 @@
 {% extends "admin/base.html" %}
-{% load i18n %}
+{% load i18n static %}
 
 {% block extrahead %}{{ block.super }}
+{% include "bots/js/i18n.html" %}
 {% include "bots/js/datetimepicker.html" %}
+<script src="{% static "js/botstable.js" %}"></script>
 {% endblock %}
 
 {% block bodyclass %}{{ block.super }} bots selectform{% endblock %}
@@ -15,7 +17,7 @@
 <h3>{% trans 'Parameters' %}:</h3>
 <table>{% for field in form %}
 {% if field.is_hidden %}{{ field }}{% if field.errors %}{{ field.name }}: {{ field.errors }}{% endif %}{% elif field.name == 'selection' %}{% elif field.name == 'selection_name' %}{% else %}
-<tr{% if field.value %} class="filteredfield"{% endif %}><th class="middle"><label class="ico-{{ field.name }}" for="{{ field.id_for_label }}">{{ field.label }}</label></th><td class="middle">{% if field.value %}{% include 'bots/botstable/clear_field.html' with submit=False %}{% endif %}</td><td>{{ field }}{{ field.errors }}</td></tr>{% endif %}
+<tr{% if field.value %} class="filteredfield"{% endif %}><th class="middle"><label class="ico-{{ field.name }}" for="{{ field.id_for_label }}">{{ field.label }}</label></th><td class="middle">{% if field.value %}{% include 'bots/botstable/field/clear.html' with submit=False %}{% endif %}</td><td>{{ field }}{{ field.errors }}</td></tr>{% endif %}
 {% endfor %}</table>
 <br />
 <br />

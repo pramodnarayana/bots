@@ -146,16 +146,19 @@ function excludefield(elem, id='') {
 }
 
 
-function clearfield(elem, id='') {
-    /* Clear value of field set in td date-field of input elem or field id */
+function clearfield(elem) {
+    /* Clear field value of field set in td date-field of input elem or field id string */
     var field;
-    if (id) {
-        field = document.getElementById(id);
-    } else {
+    if (typeof elem == 'string') {
+        field = document.getElementById(elem);
+    } else if (elem) {
         field = document.querySelector('[name="' + get_parent_td(elem).getAttribute('data-field') + '"]');
     }
     if (field) {
         field.value = '';
+        if (field.onchange) {
+            field.onchange();
+        }
     }
 }
 
@@ -202,7 +205,7 @@ function dropdown(evt) {
             var field = document.getElementById(datefield['id']);
             var li_date = '<button class="' + datefield['css'] + '" onclick="filterfield(this, \'' + field.id + '\')">' + datefield['text'] + '</button>';
             if (field.value) {
-               li_date += '<ul><li><button class="icon-delete" onclick="clearfield(this, \'' + field.id + '\')" data-after="' + gettext('Clear filter') + '"></button></li></ul>';
+               li_date += '<ul><li><button class="icon-delete" onclick="clearfield(\'' + field.id + '\')" data-after="' + gettext('Clear filter') + '"></button></li></ul>';
             }
             insert_li(li_date, ul);
         });
@@ -319,4 +322,28 @@ function dropdown(evt) {
     /* Add Filter field */
     text = gettext('Filter');
     insert_li('<button class="icon-filter" onclick="return filterfield(this)" data-after="' + text + '" title="' + text + title + '"></button>', ul);
+}
+
+
+function fieldchange(field) {
+    /* Add and remove clear field in selectform  */
+    var tr = get_parent_tr(field);
+    var td_clear = tr.querySelector('td.middle');
+    var filteredfield;
+    if (['checkbox', 'radio'].indexOf(field.type) > -1) {
+        if (field.checked) {
+            filteredfield = true;
+        }
+    } else if (field.value) {
+        if (!tr.classList.contains('filteredfield')) {
+            td_clear.innerHTML = '<button onclick="clearfield(\'' + field.id  + '\');return false;" type="button" title="'+ gettext('Clear filter') + ': ' + field.labels[0].innerHTML + '" class="botsheader bt-del">&nbsp;</button>';
+        }
+        filteredfield = true;
+    }
+    if (filteredfield) {
+        tr.classList.add('filteredfield');
+    } else {
+        tr.classList.remove('filteredfield');
+        td_clear.innerHTML = '';
+    }
 }

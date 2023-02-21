@@ -20,10 +20,10 @@
 {% include "bots/paginator.html" %}
 {% include 'bots/button_back_close.html' %}
 {% block bots_submit %}
-{% if perms.bots.change_mutex and not form.admlink.is_hidden %}{% include 'bots/botstable/checkbox_field.html' with field=form.admlink %}{% endif %}
-{% if form.popup %}{% include 'bots/botstable/checkbox_field.html' with field=form.popup %}{% endif %}
-{% if form.lastrun %}{% include 'bots/botstable/checkbox_field.html' with field=form.lastrun %}{% endif %}
-{% if form.idta.is_hidden %}{% include 'bots/botstable/hidden_field.html' with field=form.idta %}{% endif %}
+{% if perms.bots.change_mutex and not form.admlink.is_hidden %}{% include 'bots/botstable/field/checkbox.html' with field=form.admlink %}{% endif %}
+{% if form.popup %}{% include 'bots/botstable/field/checkbox.html' with field=form.popup %}{% endif %}
+{% if form.lastrun %}{% include 'bots/botstable/field/checkbox.html' with field=form.lastrun %}{% endif %}
+{% if form.idta.is_hidden %}{% include 'bots/botstable/field/hidden.html' with field=form.idta %}{% endif %}
 {% endblock %}{% for hidden in form.hidden_fields %}{{ hidden }}
 {% endfor %}{{ form.errors }}
 <div>
