@@ -134,14 +134,7 @@ def reports(request):
                 context['form'] = formin = forms.ViewReports(form.initial, request=request)
                 if not formin.is_valid():
                     return django.shortcuts.render(request, formin.template, context)
-                if formin.cleaned_data.get('idta'):
-                    cleaned_data.update({
-                        'idta': formin.cleaned_data['idta'],
-                        'datefrom': '', 'dateuntil': '',
-                        'popup': formin.cleaned_data['popup'],
-                    })
-                else:
-                    cleaned_data = formin.cleaned_data
+                cleaned_data = formin.cleaned_data
         # go to default report-query
 
     else:
@@ -256,16 +249,7 @@ def incoming(request):
                 context['form'] = formin = forms.ViewIncoming(form.initial, request=request)
                 if not formin.is_valid():
                     return django.shortcuts.render(request, formin.template, context)
-                if formin.cleaned_data.get('idta') or formin.cleaned_data.get('reportidta'):
-                    cleaned_data.update({
-                        'idta': formin.cleaned_data['idta'],
-                        'reportidta': formin.cleaned_data['reportidta'],
-                        'datefrom': '', 'dateuntil': '',
-                        'admlink': formin.cleaned_data['admlink'],
-                        'popup': formin.cleaned_data['popup'],
-                    })
-                else:
-                    cleaned_data = formin.cleaned_data
+                cleaned_data = formin.cleaned_data
         # go to default incoming-query using these default parameters
 
     else:
@@ -433,15 +417,7 @@ def outgoing(request):
                 context['form'] = formin = forms.ViewOutgoing(form.initial, request=request)
                 if not formin.is_valid():
                     return django.shortcuts.render(request, formin.template, context)
-                if formin.cleaned_data.get('idta'):
-                    cleaned_data.update({
-                        'idta': formin.cleaned_data['idta'],
-                        'datefrom': '', 'dateuntil': '',
-                        'admlink': formin.cleaned_data['admlink'],
-                        'popup': formin.cleaned_data['popup'],
-                    })
-                else:
-                    cleaned_data = formin.cleaned_data
+                cleaned_data = formin.cleaned_data
         # go to default outgoing-query using these default parameters
 
     else:
@@ -585,15 +561,7 @@ def document(request):
                 context['form'] = formin = forms.ViewDocument(form.initial, request=request)
                 if not formin.is_valid():
                     return django.shortcuts.render(request, formin.template, context)
-                if formin.cleaned_data.get('idta'):
-                    cleaned_data.update({
-                        'idta': formin.cleaned_data['idta'],
-                        'datefrom': '', 'dateuntil': '',
-                        'admlink': formin.cleaned_data['admlink'],
-                        'popup': formin.cleaned_data['popup'],
-                    })
-                else:
-                    cleaned_data = formin.cleaned_data
+                cleaned_data = formin.cleaned_data
         # go to default document-query using these default parameters
 
     else:
@@ -711,15 +679,7 @@ def process(request):
                 context['form'] = formin = forms.ViewProcess(form.initial, request=request)
                 if not formin.is_valid():
                     return django.shortcuts.render(request, formin.template, context)
-                if formin.cleaned_data.get('idta'):
-                    cleaned_data.update({
-                        'idta': formin.cleaned_data['idta'],
-                        'datefrom': '', 'dateuntil': '',
-                        'admlink': formin.cleaned_data['admlink'],
-                        'popup': formin.cleaned_data['popup'],
-                    })
-                else:
-                    cleaned_data = formin.cleaned_data
+                cleaned_data = formin.cleaned_data
         # go to default process-query using these default parameters
 
     else:
@@ -867,15 +827,7 @@ def confirm(request):
                 context['form'] = formin = forms.ViewConfirm(form.initial, request=request)
                 if not formin.is_valid():
                     return django.shortcuts.render(request, formin.template, context)
-                if formin.cleaned_data.get('idta'):
-                    cleaned_data.update({
-                        'idta': formin.cleaned_data['idta'],
-                        'datefrom': '', 'dateuntil': '', 'confirmed': '',
-                        'admlink': formin.cleaned_data['admlink'],
-                        'popup': formin.cleaned_data['popup'],
-                    })
-                else:
-                    cleaned_data = formin.cleaned_data
+                cleaned_data = formin.cleaned_data
                 cleaned_data['confirmed'] = formin.cleaned_data['confirmed'] or ''
         # go to default confirm-query using these default parameters
 
