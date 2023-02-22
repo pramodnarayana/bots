@@ -216,9 +216,14 @@ function dropdown(evt) {
     var field_text = document.querySelector('#th_' + field_name).innerText;
     var title = value;
     var text;
+    var filtertitle = ': ' + value + ' (' + field_text + ')';
 
     /* Add Specific links */
     switch (field.name) {
+        case 'status':
+        case 'statust':
+            filtertitle = ': ' + target.innerText + ' (' + field_text + ')';
+            break;
         /* Routes */
         case 'route':
         case 'idroute':
@@ -314,14 +319,13 @@ function dropdown(evt) {
         return;
     }
 
-    title = ': ' + value + ' (' + field_text + ')';
     /* Add Exclude field */
     text = gettext('Exclude');
-    insert_li('<button class="ico-no" onclick="return excludefield(this)" data-after="' + text + '" title="' + text + title + '"></button>', ul);
+    insert_li('<button class="ico-no" onclick="return excludefield(this)" data-after="' + text + '" title="' + text + filtertitle + '"></button>', ul);
 
     /* Add Filter field */
     text = gettext('Filter');
-    insert_li('<button class="icon-filter" onclick="return filterfield(this)" data-after="' + text + '" title="' + text + title + '"></button>', ul);
+    insert_li('<button class="icon-filter" onclick="return filterfield(this)" data-after="' + text + '" title="' + text + filtertitle + '"></button>', ul);
 }
 
 
