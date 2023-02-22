@@ -1,4 +1,9 @@
-/* Bots filer css */
+/*
+ * Bots filer css
+ *
+ * Author: Ludovic Watteaux
+ */
+
 :root {
   --numbered-fg: var(--primary);
   --numbered-bg: #ffffffcc;
@@ -63,6 +68,12 @@ pre.numbered span:before {
     color: var(--numbered-fg);
     background: var(--numbered-bg);
 }
+
+label[for^="cbx_numbered"] {
+    padding-left: 5px;
+    padding-right: 5px;
+}
+
 
 @media (prefers-color-scheme: dark) {
   :root {

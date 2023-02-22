@@ -2,8 +2,7 @@
 <html xmlns="http://www.w3.org/1999/xhtml">
 <head>{% with ta=idtas|first %}
 <title>Bots File {{ ta.idta }}</title>
-<meta charset="{{ ta.charset }}" />
-{% endwith %}
+<meta charset="{{ ta.charset }}" />{% endwith %}
 <meta Http-Equiv="Pragma" Content="no-cache" />
 <link rel="icon" type="image/png" href="{% static "img/bots.ico" %}">
 <link rel="stylesheet" href="{% static "admin/css/base.css" %}">
@@ -21,27 +20,28 @@
 {% if error_content %}{{ error_content }}
 {% else %}<div id="container">{% for ta in idtas %}
 <div id="navbar{{ forloop.counter }}" class="navbar">
-  <table border="1" cellpadding="3" cellspacing="0" class="nowrap">
-   <tr>
-    <td class="pad0">{% include 'bots/button_back_close.html' with cssclass="pad8" %}</td>
-    <td  width="30px" align="center">{% if ta.has_previous %}<a class="button pad8 padnav" href="{% url 'bots:filer' %}/?action=previous&amp;idta={{ ta.idta }}{% if display %}&amp;display={{ display }}{% endif %}{% if '&numbered=' in request.get_full_path %}&amp;numbered={{ numbered }}{% endif %}" title="{% trans 'Previous' %}">&lt;</a>{% endif %}</td>
-    <td width="125px" align="center" class="botsstatus{{ ta.statust }} phase">
-	{% include 'bots/link/inorout.html' with cssclass=" pad8" %}
-        <div class="tainfo" align="center">{% include 'bots/ta_info.html' with admlink=True cssclass="pad1" is_popup=True %}</div>
-    </td>
-    <td width="30px" align="center">{% if ta.has_next %}<a class="button pad8 padnav" href="{% url 'bots:filer' %}/?action=next&amp;idta={{ ta.idta }}{% if display %}&amp;display={{ display }}{% endif %}{% if '&numbered=' in request.get_full_path %}&amp;numbered={{ numbered }}{% endif %}" title="{% trans 'Next' %}">&gt;</a>{% endif %}</td>
-    <td><input type="checkbox" title="{% trans 'Numbered' %}" onchange="numbered(this, {{ forloop.counter }})"{% if numbered == '1' %} checked{% endif %}></td>
-    <td title="Content-Type: {{ ta.contenttype }}">{% if ta.contenttype == 'text/html' %}
-    {% if display != 'raw' %}<a href="{% url 'bots:filer' %}/?action=this&amp;idta={{ ta.idta }}&amp;display=raw" title="{% trans 'Show raw html' %}">{{ ta.contenttype }}</a>
-    {% else %}<a href="{% url 'bots:filer' %}/?action=this&amp;idta={{ ta.idta }}" title="{% trans 'Display html' %}">{{ ta.contenttype }}</a>
-    {% endif %}
-    {% else %}{{ ta.contenttype }}{% endif %}
-    </td>
-    {% if ta.has_file %}<td align="center"><a class="button ico-save pad8" href="{% url 'bots:filer' %}/?action=downl&amp;idta={{ ta.idta }}">{% trans 'Download' %}</a></td>{% endif %}
-    {% if perms.bots.view_ta %}<td>{% include 'bots/link/detail.html' %}</td>{% endif %}
-    {% if ta.reference %}<td title="{% trans 'reference' %}: {{ ta.reference }}">{% include 'bots/link/reference.html' %}</td>{% endif %}
-   </tr>
-  </table>
+<table border="1" cellpadding="3" cellspacing="0" class="nowrap">
+<tr>
+  <td class="pad0">{% include 'bots/button_back_close.html' with cssclass="pad8" %}</td>
+  <td  width="30px" align="center">{% if ta.has_previous %}<a class="button pad8 padnav" href="{% url 'bots:filer' %}/?action=previous&amp;idta={{ ta.idta }}{% if display %}&amp;display={{ display }}{% endif %}{% if '&numbered=' in request.get_full_path %}&amp;numbered={{ numbered }}{% endif %}" title="{% trans 'Previous' %}">&lt;</a>{% endif %}</td>
+  <td width="125px" align="center" class="botsstatus{{ ta.statust }} phase">
+    {% include 'bots/link/inorout.html' with cssclass=" pad8" %}
+    <div class="tainfo" align="center">{% include 'bots/ta_info.html' with admlink=True cssclass="pad1" is_popup=True %}</div>
+  </td>
+  <td width="30px" align="center">{% if ta.has_next %}<a class="button pad8 padnav" href="{% url 'bots:filer' %}/?action=next&amp;idta={{ ta.idta }}{% if display %}&amp;display={{ display }}{% endif %}{% if '&numbered=' in request.get_full_path %}&amp;numbered={{ numbered }}{% endif %}" title="{% trans 'Next' %}">&gt;</a>{% endif %}</td>
+  <td>
+    <input type="checkbox" id="cbx_numbered{{ forloop.counter }}" onchange="numbered(this, {{ forloop.counter }})"{% if numbered == '1' %} checked{% endif %}>
+    <label for="cbx_numbered{{ forloop.counter }}" class="button" title="{% trans 'Numbered' %}">Num</label>
+  </td>
+  <td title="Content-Type: {{ ta.contenttype }}">{% if ta.contenttype == 'text/html' %}
+  {% if display != 'raw' %}<a href="{% url 'bots:filer' %}/?action=this&amp;idta={{ ta.idta }}&amp;display=raw" title="{% trans 'Show raw html' %}">{{ ta.contenttype }}</a>
+  {% else %}<a href="{% url 'bots:filer' %}/?action=this&amp;idta={{ ta.idta }}" title="{% trans 'Display html' %}">{{ ta.contenttype }}</a>
+  {% endif %}{% else %}{{ ta.contenttype }}{% endif %}</td>
+  {% if ta.has_file %}<td align="center"><a class="button ico-save pad8" href="{% url 'bots:filer' %}/?action=downl&amp;idta={{ ta.idta }}">{% trans 'Download' %}</a></td>{% endif %}
+  {% if perms.bots.view_ta %}<td>{% include 'bots/link/detail.html' %}</td>{% endif %}
+  {% if ta.reference %}<td title="{% trans 'reference' %}: {{ ta.reference }}">{% include 'bots/link/reference.html' %}</td>{% endif %}
+</tr>
+</table>
 </div>
 <div class="content">
 {% if not ta.has_file %}

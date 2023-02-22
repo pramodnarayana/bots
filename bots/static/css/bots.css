@@ -522,12 +522,7 @@ input.filteredfield:hover {
 .noafter:after {
     content: '';
 }
-#id_allstatus,
-#id_lastrun,
-#id_popup,
-#id_admlink {
-    display: none;
-}
+
 #selectform #id_allstatus,
 #selectform #id_lastrun,
 #selectform #id_popup,
@@ -535,6 +530,15 @@ input.filteredfield:hover {
     display: inherit;
 }
 
+/* Checkbox */
+input[id^="cbx_"],
+#id_allstatus,
+#id_lastrun,
+#id_popup,
+#id_admlink {
+    display: none;
+}
+label[for^="cbx_"],
 #id_allstatus + label,
 #id_lastrun + label,
 #id_popup + label,
@@ -543,12 +547,14 @@ input.filteredfield:hover {
     border: 1px solid var(--body-fg);
     background-color: var(--button-bg);
 }
+label[for^="cbx_"]:hover,
 #id_allstatus + label:hover,
 #id_lastrun + label:hover,
 #id_popup + label:hover,
 #id_admlink + label:hover {
     box-shadow: -1px 2px 30px rgba(240, 240, 240, 0.6) inset;
 }
+input[id^="cbx_"]:checked + label,
 #id_allstatus:checked + label,
 #id_lastrun:checked + label,
 #id_popup:checked + label,
