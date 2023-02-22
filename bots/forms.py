@@ -97,15 +97,12 @@ class BotsForm(django.forms.Form):
     admlink.widget.attrs.update(title=admlink.label)
     idta.widget.attrs.update(
         title=idta.label, placeholder=idta.label,
-        onkeydown="if (event.keyCode == 13) { this.form.submit(); return false;}",
     )
     datefrom.widget.attrs.update(
         size='15', title=datefrom.label, placeholder=datefrom.label,
-        onkeydown="if (event.keyCode == 13) { this.form.submit(); return false;}",
     )
     dateuntil.widget.attrs.update(
         size='15', title=dateuntil.label, placeholder=dateuntil.label,
-        onkeydown="if (event.keyCode == 13) { this.form.submit(); return false;}",
     )
 
     def __init__(self, *args, **kwargs):
@@ -153,6 +150,18 @@ class BotsForm(django.forms.Form):
             self.fields['frompartner'].choices = partners_choices
             self.fields['topartner'].choices = partners_choices
 
+        onkeydownsubmits = [
+            k for k in self.fields.keys()
+            if isinstance(self.fields[k], (
+                django.forms.fields.CharField,
+                django.forms.IntegerField,
+                django.forms.DateTimeField,
+            ))
+        ]
+        for field in onkeydownsubmits:
+            self.fields[field].widget.attrs.update(
+                onkeydown="if (event.keyCode == 13) { this.form.submit();return false;}")
+
     def clean_admlink(self):
         return 1 if self.cleaned_data.get('admlink') else ''
 
@@ -178,7 +187,6 @@ class Select(BotsForm):
     selection_name.widget.attrs.update(
         placeholder=_('Selection'), size='10',
         title=_('Name of the selection to be saved'),
-        onkeydown="if (event.keyCode == 13) { this.form.submit(); return false; }",
         # pattern='[A-Za-z0-9 ]+',
     )
 
@@ -207,7 +215,15 @@ class View(BotsForm):
     def __init__(self, *args, **kwargs):
         super(View, self).__init__(*args, **kwargs)
         self.fields['actions'].choices = [models.DEFAULT_ENTRY]
-        for field in ['page', 'limit', 'idta', 'admlink', 'popup']:
+        onchangesubmits = [
+            k for k in self.fields.keys()
+            if isinstance(self.fields[k], (
+                django.forms.BooleanField,
+                django.forms.IntegerField,
+            ))
+            or getattr(self.fields[k].widget, 'input_type', '') == 'select'
+        ]
+        for field in onchangesubmits:
             self.fields[field].widget.attrs.update(onchange='this.form.submit()')
         self.fields['refresh'].widget.attrs.update(
             onchange='if (!this.value) {return false;}this.form.submit()',
@@ -263,7 +279,6 @@ class ReportsForm(BotsForm):
         title=_(
             'Filter command line (several value possible):'
             ' myroute -hiddenroute_otherroute ...)'),
-        onkeydown="if (event.keyCode == 13) { this.form.submit(); return false;}",
     )
 
     def __init__(self, *args, **kwargs):
@@ -295,8 +310,6 @@ class ViewReports(View, ReportsForm):
             self.fields['actions'].choices.append(('delete', _('Delete report(s) & in/out')))
         else:
             self.fields['actions'].widget = HIDDENINPUT()
-        for field in ['acceptance', 'status', 'type']:
-            self.fields[field].widget.attrs['onchange'] = 'this.form.submit()'
 
 
 class IncomingForm(BotsForm):
@@ -343,30 +356,25 @@ class IncomingForm(BotsForm):
 
     reportidta.widget.attrs.update(
         title=reportidta.label, placeholder=reportidta.label,
-        onkeydown="if (event.keyCode == 13) { this.form.submit(); return false;}",
     )
     divtext.widget.attrs.update(
         placeholder=_('mapping'),
-        onkeydown="if (event.keyCode == 13) { this.form.submit(); return false;}",
     )
     infilename.widget.attrs.update(
         placeholder=_('Incoming filename'),
         rows=1, cols=15,
         title=FILENAME_WIDGET_TITLE,
-        onkeydown="if (event.keyCode == 13) { this.form.submit(); return false;}",
         # autofocus=True,
     )
     outfilename.widget.attrs.update(
         placeholder=_('Outgoing filename'),
         rows=1, cols=15,
         title=FILENAME_WIDGET_TITLE,
-        onkeydown="if (event.keyCode == 13) { this.form.submit(); return false;}",
     )
     errortext.widget.attrs.update(
         placeholder=_('Error text'),
         rows=1, cols=20,
         title=_('Search error'),
-        onkeydown="if (event.keyCode == 13) { this.form.submit(); return false;}",
     )
 
     def __init__(self, *args, **kwargs):
@@ -390,11 +398,6 @@ class ViewIncoming(View, IncomingForm):
             self.fields['actions'].choices += [('rereceive', _('Rereceive'))]
         if len(self.fields['actions'].choices) < 2:
             self.fields['actions'].widget = HIDDENINPUT()
-        for field in [
-                'statust', 'idroute', 'fromchannel', 'tochannel', 'frompartner', 'topartner',
-                'ineditype', 'inmessagetype', 'outeditype', 'outmessagetype',
-                'retransmit', 'lastrun']:
-            self.fields[field].widget.attrs['onchange'] = 'this.form.submit();'
 
 
 class DocumentForm(BotsForm):
@@ -441,23 +444,19 @@ class DocumentForm(BotsForm):
 
     confirmidta.widget.attrs.update(
         title=confirmidta.label, placeholder=confirmidta.label,
-        onkeydown="if (event.keyCode == 13) { this.form.submit(); return false;}",
     )
     contenttype.widget.attrs.update(
         placeholder=_('text/xml'),
         rows=1, cols=16,
-        onkeydown="if (event.keyCode == 13) { this.form.submit(); return false; }",
     )
     reference.widget.attrs.update(
         placeholder=_('Enter reference'),
         rows=1, cols=22,
         title=REFERENCE_WIDGET_TITLE,
-        onkeydown="if (event.keyCode == 13) { this.form.submit(); return false; }",
     )
     filename.widget.attrs.update(
         placeholder=_('Filename'),
         rows=1, cols=22,
-        onkeydown="if (event.keyCode == 13) { this.form.submit(); return false; }",
     )
 
     def __init__(self, *args, **kwargs):
@@ -484,10 +483,6 @@ class ViewDocument(View, DocumentForm):
         self.fields['idta'].widget = HIDDENINPUT()
         self.fields['actions'].widget = HIDDENINPUT()
         self.fields['reference'].widget.attrs.update(autofocus=True)
-        for field in [
-                'status', 'idroute', 'fromchannel', 'frompartner', 'topartner',
-                'editype', 'messagetype', 'confirmtype', 'lastrun', 'allstatus']:
-            self.fields[field].widget.attrs['onchange'] = 'this.form.submit();'
 
 
 class OutgoingForm(BotsForm):
@@ -536,24 +531,20 @@ class OutgoingForm(BotsForm):
         placeholder=_('Enter filename'),
         rows=1, cols=15,
         title=FILENAME_WIDGET_TITLE,
-        onkeydown="if (event.keyCode == 13) { this.form.submit(); return false; }",
     )
     reference.widget.attrs.update(
         placeholder=_('Enter reference'),
         rows=1, cols=22,
         title=REFERENCE_WIDGET_TITLE,
-        onkeydown="if (event.keyCode == 13) { this.form.submit(); return false; }",
     )
     errortext.widget.attrs.update(
         placeholder=_('Error text'),
         rows=1, cols=20,
         title=_('Search error'),
-        onkeydown="if (event.keyCode == 13) { this.form.submit(); return false; }",
     )
     testindicator.widget.attrs.update(
         size=1,
         title=_('Test indicator'),
-        onkeydown="if (event.keyCode == 13) { this.form.submit(); return false; }",
     )
 
     def __init__(self, *args, **kwargs):
@@ -577,10 +568,6 @@ class ViewOutgoing(View, OutgoingForm):
             ]
         else:
             self.fields['actions'].widget = HIDDENINPUT()
-        for field in [
-                'statust', 'idroute', 'tochannel', 'frompartner', 'topartner',
-                'editype', 'messagetype', 'retransmit', 'lastrun', 'testindicator']:
-            self.fields[field].widget.attrs['onchange'] = 'this.form.submit();'
 
 
 class ProcessForm(BotsForm):
@@ -603,7 +590,6 @@ class ProcessForm(BotsForm):
         placeholder=_('Error'),
         rows=1, cols=20,
         title=_('Search process error'),
-        onkeydown="if (event.keyCode == 13) { this.form.submit(); return false; }",
     )
 
 
@@ -618,8 +604,6 @@ class ViewProcess(View, ProcessForm):
         super(ViewProcess, self).__init__(*args, **kwargs)
         self.fields['idta'].widget = HIDDENINPUT()
         self.fields['actions'].widget = HIDDENINPUT()
-        for field in ['idroute', 'fromchannel', 'tochannel', 'lastrun']:
-            self.fields[field].widget.attrs['onchange'] = 'this.form.submit();'
 
 
 class ConfirmForm(BotsForm):
@@ -662,19 +646,16 @@ class ConfirmForm(BotsForm):
 
     confirmidta.widget.attrs.update(
         title=confirmidta.label, placeholder=confirmidta.label,
-        onkeydown="if (event.keyCode == 13) { this.form.submit(); return false;}",
     )
     filename.widget.attrs.update(
         placeholder=_('File'),
         rows=1, cols=18,
         title=FILENAME_WIDGET_TITLE,
-        onkeydown="if (event.keyCode == 13) { this.form.submit(); return false; }",
     )
     reference.widget.attrs.update(
         placeholder=_('Enter reference'),
         rows=1, cols=25,
         title=REFERENCE_WIDGET_TITLE,
-        onkeydown="if (event.keyCode == 13) { this.form.submit(); return false; }",
     )
 
     def __init__(self, *args, **kwargs):
@@ -696,10 +677,6 @@ class ViewConfirm(View, ConfirmForm):
         else:
             self.fields['actions'].widget = HIDDENINPUT()
         self.fields['reference'].widget.attrs.update(autofocus=True)
-        for field in [
-                'confirmtype', 'idroute', 'fromchannel', 'tochannel', 'confirmed',
-                'frompartner', 'topartner', 'editype', 'messagetype']:
-            self.fields[field].widget.attrs['onchange'] = 'this.form.submit();'
 
 
 class UploadFileForm(django.forms.Form):
