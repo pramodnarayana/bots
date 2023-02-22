@@ -44,7 +44,7 @@
     {% if perms.bots.change_mutex %}{% include 'bots/botstable/td/idroute.html' %}
     {% include 'bots/botstable/td/fromchannel.html' %}
     {% include 'bots/botstable/td/tochannel.html' %}{% endif %}
-    <td style="white-space: pre;">{{ row.errortext }}</td>
+    <td>{% include 'bots/ta_errortext.html' %}</td>
 </tr>
 {% endfor %}</tbody>
 {% endblock %}
