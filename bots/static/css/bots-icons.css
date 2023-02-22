@@ -878,3 +878,6 @@ div.app-auth tr th a:before {
 .tainfo th.ico-topartner:before {
     margin-left: -3.0em;
 }
+.tainfo td.ico-divtext:before {
+    margin-top: -2px;
+}
