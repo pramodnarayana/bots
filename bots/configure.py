@@ -50,12 +50,12 @@ This is "%(name)s" version %(version)s,
     for arg in sys.argv[1:]:
         if arg.startswith('-c'):
             configdir = arg[2:]
-        elif arg.startswith('configdir='):
-            configdir = arg[10:]
-        elif arg.startswith('botsenv='):
-            botsenv = arg[8:]
-        elif arg.startswith('botsenv_path='):
-            botsenv_path = arg[13:]
+        elif '=' in arg:
+            arg, val = arg.split('=')
+            if arg not in ['configdir', 'botsenv', 'botsenv_path']:
+                print(usage)
+                return
+            locals()[arg] = val
         elif arg in ['-y', '--yes']:
             interactive = False
         elif arg in ['?', '/?', '-h', '--help']:
