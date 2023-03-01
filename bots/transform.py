@@ -64,12 +64,12 @@ def translate(startstatus, endstatus, routedict, rootidta):
     # select edifiles to translate
     for rawrow in botslib.query(
             """SELECT idta,frompartner,topartner,filename,messagetype,testindicator,editype,charset,alt,fromchannel,filesize,frommail,tomail
-                FROM ta
-                WHERE idta>%(rootidta)s
-                AND status=%(status)s
-                AND statust=%(statust)s
-                AND idroute=%(idroute)s
-                ORDER BY idta """,
+            FROM ta
+            WHERE idta>%(rootidta)s
+            AND status=%(status)s
+            AND statust=%(statust)s
+            AND idroute=%(idroute)s
+            ORDER BY idta""",
             {
                 'status': startstatus,
                 'statust': OK,
@@ -419,7 +419,7 @@ def persist_add(domein, botskey, value):
     try:
         botslib.changeq(
             """INSERT INTO persist (domein,botskey,content)
-                VALUES (%(domein)s,%(botskey)s,%(content)s)""",
+            VALUES (%(domein)s,%(botskey)s,%(content)s)""",
             {'domein': domein, 'botskey': botskey, 'content': content},
         )
     except:
@@ -434,9 +434,9 @@ def persist_update(domein, botskey, value):
     content = pickle.dumps(value, 0).decode('iso-8859-1')
     botslib.changeq(
         """UPDATE persist
-            SET content=%(content)s,ts=%(ts)s
-            WHERE domein=%(domein)s
-            AND botskey=%(botskey)s""",
+        SET content=%(content)s,ts=%(ts)s
+        WHERE domein=%(domein)s
+        AND botskey=%(botskey)s""",
         {
             'domein': domein,
             'botskey': botskey,
@@ -458,8 +458,8 @@ def persist_delete(domein, botskey):
     """store persistent values in db."""
     botslib.changeq(
         """DELETE FROM persist
-            WHERE domein=%(domein)s
-            AND botskey=%(botskey)s""",
+        WHERE domein=%(domein)s
+        AND botskey=%(botskey)s""",
         {'domein': domein, 'botskey': botskey},
     )
 
@@ -468,11 +468,11 @@ def persist_lookup(domein, botskey):
     """lookup persistent values in db."""
     for row in botslib.query(
             """SELECT content
-                FROM persist
-                WHERE domein=%(domein)s
-                AND botskey=%(botskey)s""",
+            FROM persist
+            WHERE domein=%(domein)s
+            AND botskey=%(botskey)s""",
             {'domein': domein, 'botskey': botskey}):
-        return pickle.loads(row['content'].encode('iso-8859-1'))
+        return pickle.loads(row[str('content')].encode('iso-8859-1'))
     return None
 
 
@@ -482,18 +482,18 @@ def persist_lookup(domein, botskey):
 # *** 20111116: codeconversion via file is depreciated, will disappear.
 # *********************************************************************
 # ***code conversion via database tabel ccode
-def ccode(ccodeid, leftcode, field=str('rightcode'), safe=False):
+def ccode(ccodeid, leftcode, field='rightcode', safe=False):
     """
     converts code using a db-table.
     converted value is returned, exception if not there.
     """
     for row in botslib.query(
             "SELECT " + field + """
-             FROM ccode
-             WHERE ccodeid_id=%(ccodeid)s
-             AND leftcode=%(leftcode)s""",
+            FROM ccode
+            WHERE ccodeid_id=%(ccodeid)s
+            AND leftcode=%(leftcode)s""",
             {'ccodeid': ccodeid, 'leftcode': leftcode}):
-        return row[field]
+        return row[str(field)]
     if safe is None:
         return None
     if safe:
@@ -505,19 +505,19 @@ def ccode(ccodeid, leftcode, field=str('rightcode'), safe=False):
 
 
 # DEPRECIATED, use ccode with safe=True
-def safe_ccode(ccodeid, leftcode, field=str('rightcode')):
+def safe_ccode(ccodeid, leftcode, field='rightcode'):
     return ccode(ccodeid, leftcode, field, safe=True)
 
 
-def reverse_ccode(ccodeid, rightcode, field=str('leftcode'), safe=False):
+def reverse_ccode(ccodeid, rightcode, field='leftcode', safe=False):
     """as ccode but reversed lookup."""
     for row in botslib.query(
             "SELECT " + field + """
-             FROM ccode
-             WHERE ccodeid_id=%(ccodeid)s
-             AND rightcode=%(rightcode)s""",
+            FROM ccode
+            WHERE ccodeid_id=%(ccodeid)s
+            AND rightcode=%(rightcode)s""",
             {'ccodeid': ccodeid, 'rightcode': rightcode}):
-        return row[field]
+        return row[str(field)]
     if safe is None:
         return None
     if safe:
@@ -529,7 +529,7 @@ def reverse_ccode(ccodeid, rightcode, field=str('leftcode'), safe=False):
 
 
 # DEPRECIATED, use reverse_ccode with safe=True
-def safe_reverse_ccode(ccodeid, rightcode, field=str('leftcode')):
+def safe_reverse_ccode(ccodeid, rightcode, field='leftcode'):
     """as safe_ccode but reversed lookup."""
     return reverse_ccode(ccodeid, rightcode, field, safe=True)
 
@@ -541,16 +541,16 @@ rcodetconversion = reverse_ccode
 safercodetconversion = safe_reverse_ccode
 
 
-def getcodeset(ccodeid, leftcode, field=str('rightcode')):
+def getcodeset(ccodeid, leftcode, field='rightcode'):
     """Returns a list of all 'field' values in ccode with right ccodeid and leftcode."""
     terug = []
     for row in botslib.query(
             "SELECT " + field + """
-             FROM ccode
-             WHERE ccodeid_id=%(ccodeid)s
-             AND leftcode=%(leftcode)s
-             ORDER BY id""", {'ccodeid': ccodeid, 'leftcode': leftcode}):
-        terug.append(row[field])
+            FROM ccode
+            WHERE ccodeid_id=%(ccodeid)s
+            AND leftcode=%(leftcode)s
+            ORDER BY id""", {'ccodeid': ccodeid, 'leftcode': leftcode}):
+        terug.append(row[str(field)])
     return terug
 
 
@@ -764,15 +764,15 @@ def chunk(sequence, size):
     return generator for chunks
     input: string, list, tuple.
     uses cases:
-    >>> print list(chunk([1, 2, 3, 4, 5, 6, 7, 8, 9, 10], 3))
+    >>> print(list(chunk([1, 2, 3, 4, 5, 6, 7, 8, 9, 10], 3)))
     [[1, 2, 3], [4, 5, 6], [7, 8, 9], [10]]
-    >>> print list(chunk('a nice example string', 5))
+    >>> print(list(chunk('a nice example string', 5)))
     >>> ['a nic', 'e exa', 'mple ', 'strin', 'g']
-    >>> print list(chunk(list(chunk('a nice example string', 5)), 2))
+    >>> print(list(chunk(list(chunk('a nice example string', 5)), 2)))
     [['a nic', 'e exa'], ['mple ', 'strin'], ['g']]
-    >>> print list(chunk(list(chunk('', 5)), 2))
+    >>> print(list(chunk(list(chunk('', 5)), 2)))
     []
-    >>> print list(chunk(list(chunk(None, 5)), 2))
+    >>> print(list(chunk(list(chunk(None, 5)), 2)))
     []
     """
     if sequence:
