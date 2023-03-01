@@ -222,6 +222,8 @@ class View(BotsForm):
                 django.forms.IntegerField,
             ))
             or getattr(self.fields[k].widget, 'input_type', '') == 'select'
+            and k not in ['selection', 'actions', 'refresh']
+            and not self.fields[k].widget.is_hidden
         ]
         for field in onchangesubmits:
             self.fields[field].widget.attrs.update(onchange='this.form.submit()')
@@ -290,7 +292,7 @@ class ReportsForm(BotsForm):
                 try:
                     args[0]['idta'] = idta
                 except AttributeError:
-                    args = (args[0].copy(), *args[1:])
+                    args = (args[0].copy(),) + args[1:]
                     args[0]['idta'] = idta
         super(ReportsForm, self).__init__(*args, **kwargs)
         self.fields['admlink'].widget = HIDDENINPUT()
