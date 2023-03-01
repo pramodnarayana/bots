@@ -11,7 +11,6 @@ import os
 import re
 import sys
 
-import django
 from django.core.exceptions import ValidationError
 from django.core.validators import validate_integer
 from django.db import models
@@ -34,10 +33,7 @@ if sys.version_info[0] > 2:
 else:
     from urllib import quote as urllib_quote
 
-if django.VERSION[0] > 2:
-    from django.urls import reverse_lazy
-else:
-    from django.core.urlresolvers import reverse_lazy
+from django.urls import reverse_lazy
 
 
 BOTS_DOCS_URL = 'https://bots.readthedocs.io/en/latest'
@@ -74,7 +70,6 @@ GRAMMAR_TYPES = [
     'templatehtml', 'tradacoms', 'xml', 'xmlnocheck', 'x12',
 ]
 EDITYPES = [
-    # DEFAULT_ENTRY,
     ('csv', _('csv')),
     ('database', _('database (old)')),
     ('db', _('db')),
@@ -281,10 +276,18 @@ def list_usersys(*args, **kwargs):
         # Python import format, skip scriptdir, add dot for subdir: 'my_script', 'x12.99700510', ...
         return os.path.splitext(script.split(scriptdir)[1].lstrip(os.sep))[0].replace(os.sep, '.')
 
+    if sys.version_info[0] < 3:
+        # Py2 doens't support recursive arg for glob
+        return [
+            formatscript(script) for script in glob.iglob(
+                os.path.join(scriptdir, '*.py')
+            ) if not script.endswith('__init__.py')
+        ]
     return [
         formatscript(script) for script in glob.iglob(
             os.path.join(scriptdir, '**', '*.py'),
-            recursive=kwargs.get('recursive', True)) if not script.endswith('__init__.py')
+            recursive=kwargs.get('recursive', True)
+        ) if not script.endswith('__init__.py')
     ]
 
 
