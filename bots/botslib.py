@@ -906,13 +906,14 @@ def trace_origin(ta, where=None):
             # parent via the normal parent-attribute
             if ta.parent not in donelijst:
                 yield ta.parent
-        else:  # no parent via parent-link, so look via child-link
+        else:
+            # no parent via parent-link, so look via child-link
             for row in query(
                     """SELECT idta
-                       FROM ta
-                       WHERE idta>%(minidta)s
-                       AND idta<%(maxidta)s
-                       AND child=%(idta)s""",
+                    FROM ta
+                    WHERE idta>%(minidta)s
+                    AND idta<%(maxidta)s
+                    AND child=%(idta)s""",
                     {'idta': ta.idta, 'minidta': ta.script, 'maxidta': ta.idta}):
                 if row[str('idta')] in donelijst:
                     continue
@@ -946,20 +947,20 @@ def lookup_translation(frommessagetype, fromeditype, alt, frompartner, topartner
     """
     for row2 in query(
             """SELECT tscript,tomessagetype,toeditype
-               FROM translate
-               WHERE frommessagetype = %(frommessagetype)s
-               AND fromeditype = %(fromeditype)s
-               AND active=%(booll)s
-               AND (alt='' OR alt=%(alt)s)
-               AND (frompartner_id IS NULL OR frompartner_id=%(frompartner)s OR frompartner_id in (SELECT to_partner_id
-                                                                                                   FROM partnergroup
-                                                                                                   WHERE from_partner_id=%(frompartner)s ))
-               AND (topartner_id IS NULL OR topartner_id=%(topartner)s OR topartner_id in (SELECT to_partner_id
-                                                                                           FROM partnergroup
-                                                                                           WHERE from_partner_id=%(topartner)s ))
-               ORDER BY alt DESC,
-                        CASE WHEN frompartner_id IS NULL THEN 1 ELSE 0 END, frompartner_id ,
-                        CASE WHEN topartner_id IS NULL THEN 1 ELSE 0 END, topartner_id """,
+            FROM translate
+            WHERE frommessagetype = %(frommessagetype)s
+            AND fromeditype = %(fromeditype)s
+            AND active=%(booll)s
+            AND (alt='' OR alt=%(alt)s)
+            AND (frompartner_id IS NULL OR frompartner_id=%(frompartner)s OR frompartner_id in (SELECT to_partner_id
+                                                                                                FROM partnergroup
+                                                                                                WHERE from_partner_id=%(frompartner)s ))
+            AND (topartner_id IS NULL OR topartner_id=%(topartner)s OR topartner_id in (SELECT to_partner_id
+                                                                                        FROM partnergroup
+                                                                                        WHERE from_partner_id=%(topartner)s ))
+            ORDER BY alt DESC,
+                     CASE WHEN frompartner_id IS NULL THEN 1 ELSE 0 END, frompartner_id ,
+                     CASE WHEN topartner_id IS NULL THEN 1 ELSE 0 END, topartner_id """,
             {
                 'frommessagetype': frommessagetype,
                 'fromeditype': fromeditype,
@@ -1000,6 +1001,16 @@ def botsinfo():
     if botsglobal.settings.DATABASES['default'].get('OPTIONS'):
         infos.append(('DATABASE_OPTIONS', botsglobal.settings.DATABASES['default']['OPTIONS']))
     return infos
+
+
+def botsinfo_display():
+    """:return str: Display bots infos"""
+    txt = os.linesep + '---------- [Bots Environment] ----------' + os.linesep
+    txt += os.linesep.join([
+        '    %-22s: %s' % (key, val)
+        for key, val in botsinfo() if key not in ['webserver port']])
+    txt += os.linesep + "-" * 40
+    return txt
 
 
 def datetime():

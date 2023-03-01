@@ -103,12 +103,7 @@ def start():
     botsglobal.logger = botsinit.initenginelogging(__name__)
     atexit.register(logging_exit)
     if botsglobal.ini.get('settings', 'log_when', None) != 'daily':
-        bots_infos = os.linesep + '---------- [Bots Environment] ----------' + os.linesep
-        bots_infos += os.linesep.join(
-            ['    %-22s: %s' % (key, value) for key, value in botslib.botsinfo()\
-                if key not in ['webserver port']])
-        bots_infos += os.linesep + "-" * 40
-        botsglobal.logger.info(bots_infos)
+        botsglobal.logger.info(botslib.botsinfo_display())
     # **************connect to database**********************************
     try:
         botsinit.connect()
