@@ -1,5 +1,4 @@
 # -*- coding: utf-8 -*-
-
 """
 Setup for Bots open source EDI translator
 """
@@ -28,7 +27,7 @@ if len(sys.argv) > 1 and 'pytest' in sys.argv[1:]:
     setup_requires.append('pytest-runner')
 
 install_requires = [
-    'Django>=1.10',
+    'Django>=1.11',
     'cheroot',
     'Cherrypy',
 ]
@@ -36,7 +35,7 @@ install_requires = [
 tests_require = [
     'pytest',
     'pytest-cov',
-    'pytest-django',
+    # 'pytest-django',
 ]
 
 extras_require = {
@@ -54,7 +53,7 @@ extras_require = {
     # Tests
     'testing': tests_require,
 
-    ':python_version <= "3.4"': ['Cherrypy==16.0.3', 'django<2'],
+    ':python_version <= "3.4"': ['cheroot==8.6.0', 'Cherrypy==16.0.3', 'django<2'],
     ':python_version == "3.4"': ['django<2.1'],
     # OS dependencies
     ':sys_platform == "linux" or sys_platform == "linux2"': ['pyinotify'],
@@ -83,6 +82,7 @@ classifiers = [
     'Programming Language :: Python :: 3.6',
     'Programming Language :: Python :: 3.7',
     'Programming Language :: Python :: 3.8',
+    'Programming Language :: Python :: 3.9',
     'License :: OSI Approved :: GNU General Public License (GPL)',
     'Topic :: Office/Business',
     'Topic :: Office/Business :: Financial',
