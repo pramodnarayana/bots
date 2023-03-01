@@ -64,7 +64,7 @@ def make_plugin(cls, request, queryset, cleaned_data=None):
     name = obj._meta.model_name
     if len(queryset) == 1:
         name += '_%s' % obj.__str__().replace(' ', '_')
-    filename = 'plugin_%s_%s_%s.zip' % (
+    filename = '%s_plugin_%s_%s.zip' % (
         obj._meta.app_label, name, time.strftime('%Y%m%d%H%M%S'))
     filename = botslib.join(botsglobal.ini.get('directories', 'botssys'), filename)
     botsglobal.logger.info(_('Start writing plugin "%(file)s".'), {'file': filename})
@@ -697,7 +697,7 @@ class RoutesAdmin(BotsAdmin):
                     continue
             obj.active = not obj.active
             obj.save()
-            admin.ModelAdmin.log_change(None, request, obj, 'Changed active: %s' % obj.active)
+            admin.ModelAdmin.log_change(self, request, obj, 'Changed active: %s' % obj.active)
 
     activate.short_description = _('activate/de-activate')
     activate.allowed_permissions = ('change',)
