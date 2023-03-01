@@ -13,6 +13,7 @@ from django import forms
 import django.forms.utils
 from django.utils.safestring import mark_safe
 from django.utils.translation import gettext as _
+import json
 
 # bots-modules
 from . import botsglobal
@@ -880,13 +881,13 @@ class RoutesAdmin(BotsAdmin):
     def add_view(self, request, form_url='', extra_context=None):
         extra_context = extra_context or {}
         if request.user.has_perm('bots.change_translate'):
-            extra_context['message_types'] = repr(get_grammars())
+            extra_context['message_types'] = json.dumps(get_grammars())
         return super(RoutesAdmin, self).add_view(request, form_url, extra_context=extra_context)
 
     def change_view(self, request, object_id, form_url='', extra_context=None):
         extra_context = extra_context or {}
         if request.user.has_perm('bots.change_translate'):
-            extra_context['message_types'] = repr(get_grammars())
+            extra_context['message_types'] = json.dumps(get_grammars())
         return super(RoutesAdmin, self).change_view(
             request, object_id, form_url, extra_context=extra_context)
 
@@ -1014,16 +1015,16 @@ class TranslateAdmin(BotsAdmin):
     def add_view(self, request, form_url='', extra_context=None):
         extra_context = extra_context or {}
         if request.user.has_perm('bots.change_translate'):
-            extra_context['message_types'] = repr(get_grammars())
-            extra_context['tscripts'] = repr(get_mappings())
+            extra_context['message_types'] = json.dumps(get_grammars())
+            extra_context['tscripts'] = json.dumps(get_mappings())
         return super(TranslateAdmin, self).add_view(
             request, form_url, extra_context=extra_context)
 
     def change_view(self, request, object_id, form_url='', extra_context=None):
         extra_context = extra_context or {}
         if request.user.has_perm('bots.change_translate'):
-            extra_context['message_types'] = repr(get_grammars())
-            extra_context['tscripts'] = repr(get_mappings())
+            extra_context['message_types'] = json.dumps(get_grammars())
+            extra_context['tscripts'] = json.dumps(get_mappings())
         return super(TranslateAdmin, self).change_view(
             request, object_id, form_url, extra_context=extra_context)
 

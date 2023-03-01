@@ -91,7 +91,7 @@ function onchange_translateind() {
         return;
     }
     var span = document.getElementById('span_translateind');
-    var fieldbox_alt = document.querySelector("div.fieldBox.field-alt");
+    var fieldbox_alt = document.querySelector('div.field-alt div.field-alt');
     if (translateind.value == '1') {
         var a = span.firstElementChild;
         a.href = get_translate_url();
