@@ -1298,7 +1298,7 @@ def plugout(request):
     if 'submit' in request.POST:
         formin = forms.PlugoutForm(request.POST)
         if formin.is_valid():
-            filename = 'plugin_bots_%s.zip' % time.strftime('%Y%m%d%H%M%S')
+            filename = 'bots_plugin_%s.zip' % time.strftime('%Y%m%d%H%M%S')
             filename = botslib.join(botsglobal.ini.get('directories', 'botssys'), filename)
             botsglobal.logger.info(_('Start writing plugin "%(file)s".'), {'file': filename})
             try:
