@@ -97,10 +97,10 @@ class new(object):
                           defer,
                           zip_incoming,
                           zip_outgoing
-                    FROM routes
-                    WHERE idroute=%(idroute)s
-                    AND active=%(active)s
-                    ORDER BY seq""",
+                FROM routes
+                WHERE idroute=%(idroute)s
+                AND active=%(active)s
+                ORDER BY seq""",
                 {'idroute': route, 'active': True}):
             # convert to real dictionary (as self.command is added to routedict)
             routedict = dict(row)
@@ -274,18 +274,20 @@ class new(object):
                 # use frompartner_tochannel
                 # in where-clause of query (partner/group dependent outchannel)
                 towhere['frompartner_tochannel_id'] = routedict['frompartner_tochannel_id']
-                wherestring += """ AND (frompartner=%(frompartner_tochannel_id)s
-                                   OR frompartner in (SELECT from_partner_id
-                                   FROM partnergroup
-                                   WHERE to_partner_id=%(frompartner_tochannel_id)s )) """
+                wherestring += """\
+                    AND (frompartner=%(frompartner_tochannel_id)s
+                    OR frompartner in (SELECT from_partner_id
+                    FROM partnergroup
+                    WHERE to_partner_id=%(frompartner_tochannel_id)s )) """
             if routedict['topartner_tochannel_id']:
                 # use topartner_tochannel
                 # in where-clause of query (partner/group dependent outchannel
                 towhere['topartner_tochannel_id'] = routedict['topartner_tochannel_id']
-                wherestring += """ AND (topartner=%(topartner_tochannel_id)s
-                                   OR topartner in (SELECT from_partner_id
-                                   FROM partnergroup
-                                   WHERE to_partner_id=%(topartner_tochannel_id)s )) """
+                wherestring += """\
+                    AND (topartner=%(topartner_tochannel_id)s
+                    OR topartner in (SELECT from_partner_id
+                    FROM partnergroup
+                    WHERE to_partner_id=%(topartner_tochannel_id)s )) """
             toset = {'status': FILEOUT, 'statust': OK, 'tochannel': routedict['tochannel']}
             towhere['rootidta'] = rootidta
             nr_of_outgoing_files_for_channel = botslib.addinfocore(
@@ -361,9 +363,9 @@ class crashrecovery(new):
         # get rootidta of crashed run
         for row in botslib.query(
                 """SELECT MAX(idta) as crashed_idta
-                    FROM ta
-                    WHERE idta < %(rootidta_of_current_run)s
-                    AND script = 0 """,
+                FROM ta
+                WHERE idta < %(rootidta_of_current_run)s
+                AND script = 0 """,
                 {'rootidta_of_current_run': self.minta4query}):
             self.minta4query_crash = row[str('crashed_idta')]
         if not self.minta4query_crash:
@@ -387,10 +389,10 @@ class crashrecovery(new):
         mergedidtatodelete = set()
         for row in botslib.query(
                 """SELECT child FROM ta
-                    WHERE idta > %(rootofcrashedrun)s
-                    AND statust = %(statust)s
-                    AND status != %(status)s
-                    AND child != 0 """,
+                WHERE idta > %(rootofcrashedrun)s
+                AND statust = %(statust)s
+                AND status != %(status)s
+                AND child != 0""",
                 {'rootofcrashedrun': rootofcrashedrun.idta, 'status': PROCESS, 'statust': OK}):
             mergedidtatodelete.add(row[str('child')])
         for idta in mergedidtatodelete:
@@ -399,15 +401,15 @@ class crashrecovery(new):
         # delete ta's after ERROR and OK for other (using parent-relation)
         for row in botslib.query(
                 """SELECT idta FROM ta
-                    WHERE idta > %(rootofcrashedrun)s
-                    AND ( statust = %(statust1)s OR statust = %(statust2)s )
-                    AND status != %(status)s
-                    AND child = 0 """, {
-                        'rootofcrashedrun': rootofcrashedrun.idta,
-                        'status': PROCESS,
-                        'statust1': OK,
-                        'statust2': ERROR,
-                    }):
+                WHERE idta > %(rootofcrashedrun)s
+                AND ( statust = %(statust1)s OR statust = %(statust2)s )
+                AND status != %(status)s
+                AND child = 0""", {
+                    'rootofcrashedrun': rootofcrashedrun.idta,
+                    'status': PROCESS,
+                    'statust1': OK,
+                    'statust2': ERROR,
+                }):
             ta_object = botslib.OldTransaction(row[str('idta')])
             ta_object.deletechildren()
 
@@ -432,9 +434,9 @@ class automaticretrycommunication(new):
             return False
         for row in botslib.query(
                 """SELECT MIN(idta) AS min_idta
-                    FROM filereport
-                    WHERE idta > %(idta_lastretry)s
-                    AND statust = %(statust)s """,
+                FROM filereport
+                WHERE idta > %(idta_lastretry)s
+                AND statust = %(statust)s """,
                 {'statust': ERROR, 'idta_lastretry': idta_lastretry}):
             startidta = row[str('min_idta')]
         if not startidta:
@@ -443,10 +445,10 @@ class automaticretrycommunication(new):
         do_retransmit = False
         for row in botslib.query(
                 """SELECT idta,parent,numberofresends
-                    FROM ta
-                    WHERE idta > %(startidta)s
-                    AND status = %(status)s
-                    AND statust = %(statust)s """,
+                FROM ta
+                WHERE idta > %(startidta)s
+                AND status = %(status)s
+                AND statust = %(statust)s """,
                 {'statust': ERROR, 'status': EXTERNOUT, 'startidta': startidta}):
             do_retransmit = True
             ta_outgoing = botslib.OldTransaction(row[str('idta')])
@@ -484,9 +486,9 @@ class resend(new):
         do_retransmit = False
         for row in botslib.query(
                 """SELECT idta,parent,numberofresends
-                    FROM ta
-                    WHERE retransmit = %(retransmit)s
-                    AND status = %(status)s""",
+                FROM ta
+                WHERE retransmit = %(retransmit)s
+                AND status = %(status)s""",
                 {'retransmit': True, 'status': EXTERNOUT}):
             do_retransmit = True
             # resend transaction
@@ -539,16 +541,16 @@ class rereceive(new):
         do_retransmit = False
         for row in botslib.query(
                 """SELECT idta
-                    FROM filereport
-                    WHERE retransmit = %(retransmit)s """,
+                FROM filereport
+                WHERE retransmit = %(retransmit)s """,
                 {'retransmit': 1}):
             # True is at least one file needs to be received
             do_retransmit = True
             # reset the 'rereceive' indication in db.filereport
             botslib.changeq(
                 """UPDATE filereport
-                    SET retransmit = %(retransmit)s
-                    WHERE idta = %(idta)s """,
+                SET retransmit = %(retransmit)s
+                WHERE idta = %(idta)s""",
                 {'idta': row[str('idta')], 'retransmit': 0},
             )
             # reinject transaction
@@ -559,7 +561,7 @@ class rereceive(new):
             # copy ta.FILEIN, parent is copied ta.EXTERNIN
             # so in a rereceive: run routes/routeparts as usual - but no real incommunication.
             # and as ta.EXTERNIN and ta.FILEIN are already there (re-injected), these are picked up and processed.
-            ta_org_EXTERNIN = botslib.OldTransaction(row['idta'])
+            ta_org_EXTERNIN = botslib.OldTransaction(row[str('idta')])
             ta_new_EXTERNIN = ta_org_EXTERNIN.copyta(status=EXTERNIN, statust=DONE, parent=0)
             for row2 in botslib.query(
                     """SELECT idta FROM ta WHERE parent = %(parent)s """,

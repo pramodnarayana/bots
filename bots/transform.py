@@ -711,8 +711,8 @@ def partnerlookup(value, field, search_field=str('idpartner'), safe=False):
             " FROM partner"
             " WHERE %s=" % (field, search_field) + "%(value)s", {'value': value}):
         # partner found
-        if row[field]:
-            return row[field]
+        if row[str(field)]:
+            return row[str(field)]
     # nothing found in partner table
     if safe is None:
         return None
