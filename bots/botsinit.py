@@ -97,6 +97,7 @@ def initbotsenv(**kwargs):
             # Copy bots.ini and settings.py from bots/install/ in configdir/
             for configfile in ['bots.ini', 'settings.py']:
                 shutil.copy(os.path.join(bots_path, 'install', configfile), configdir)
+                open(os.path.join(configdir, '__init__.py'), 'w').write('')
             # botssys
             botssys = os.path.join(botsenv_path, 'botssys')
             if not os.path.exists(botssys):
@@ -169,9 +170,11 @@ def generalinit(configdir=None):
             addtopythonpath = os.path.abspath(os.path.dirname(configdir))
             moduletoimport = os.path.basename(configdir)
             if addtopythonpath not in sys.path:
+                # print('Adding python path:', addtopythonpath)
                 sys.path.append(addtopythonpath)
             importnameforsettings = '.'.join((moduletoimport, 'settings'))
             os.environ['DJANGO_SETTINGS_MODULE'] = importnameforsettings
+            # print('importnameforsettings:', importnameforsettings)
             settings = botslib.botsbaseimport(importnameforsettings)
             if configdir not in settings.__file__:
                 raise botslib.PanicError(
@@ -251,7 +254,7 @@ def generalinit(configdir=None):
     botsglobal.ini.set('directories', 'users', botslib.join(botssys, '.users'))
     # dirmonitor trigger
     botsglobal.ini.set('dirmonitor', 'trigger', botslib.join(botssys, '.dirmonitor.trigger'))
-    botsglobal.ini['settings'].setdefault('log_when', 'report')
+    botsglobal.ini.set('settings', 'log_when', botsglobal.ini.get('settings', 'log_when', 'report'))
     ############################################################################
     # other inits ##############################################################
     # values in bots.ini are also used in setting up cherrypy
