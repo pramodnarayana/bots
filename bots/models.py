@@ -1173,6 +1173,11 @@ class routes(models.Model):
             # Get dirmonitor route
             dirmonitored = routes.objects.filter(pk=self.pk, active=True, dirmonitor=True).first()
         super(routes, self).save(*args, **kwargs)
+        # Set same value to notindefaultrun field of others route sequences.
+        routes.objects.filter(
+            idroute=self.idroute,
+            notindefaultrun=not self.notindefaultrun
+        ).update(notindefaultrun=self.notindefaultrun)
         if self.dirmonitor and self.active and dirmonitored \
                 and dirmonitored.fromchannel == self.fromchannel:
             return
