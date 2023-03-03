@@ -1,6 +1,54 @@
 Bots - CHANGELOG
 ================
 
+3.8.0 (2023-03-03)
+------------------
+- locale/fr: Updates
+
+- confirm: Fix displayed buttons when filtered
+
+- models.routes: Same notindefaultrun value to all sequences of a route
+
+- Fixes for Py2:
+    - __init__.py for initbotsenv
+    - models.py:    glob recursice arg need Py >= 3.5
+    - transform.py: queries formating cleaning
+    - admin.py:     Fix ModelAdmin.log_change
+              :     Fix bugged js part
+    - forms.py:     Fix not valid py3 syntax (v, *list)
+    - templates:    Fixes for old django<2 translate > trans
+    - botslib:      last fixes for ascii row keys needed by query()
+
+- Drop support Django < 1.11
+
+- Change name of all saved plugin to: bots_plugin_xxxxxx.zip
+
+- views.py:
+    - Remove cleaning of cleaned_data for idta and/or reportidta keys
+    - Better args request parsing
+
+- forms.LIMITS: Add 150 and 200 (items per page)
+- [UI] Add save and delete selection to all views with botstable
+- [UI] Better display performances
+- botslib.Uri(): Little fix
+- botslib.botsinfo_display(): added
+- bots.config.settings.USE_TZ = False
+- pluglib.py: Update, fixes & cleaning
+    - plugout_backup_core() and delete() moved from views.py
+- models.py: Add list_usersys(), get_userscripts() moved from admin.py
+
+- envelope.py: Fix default envelope_content for envelope()
+
+- [UI] Date/time:
+    - displayed with settings.DATE(TIME)_FORMAT
+    - DATE/TIME_INPUT_FORMAT context
+
+- [UI] Add icons (py, filter, log, user, group, logfiler(*)
+- filer: Add numbered lines
+- inmessage.x12.handleconfirm: Fix checkconfirmrules
+- List grammars and mappings in subdirectories
+- templates/403_csrf.html: New
+
 
 3.7.15 (2022-12-03)
 ------------------
