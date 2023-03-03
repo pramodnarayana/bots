@@ -793,7 +793,11 @@ def detail(request):
 @login_required
 @permission_required('bots.view_ta', login_url='/')
 def confirm(request):
-    context = {'title': _('Confirmations')}
+    context = {
+        'title': _('Confirmations'),
+        'verbose_name': _('Confirmation'),
+        'verbose_name_plural': _('Confirmations'),
+    }
     if request.method == 'GET':
         if IS_POPUP_VAR in request.GET:
             context['is_popup'] = True

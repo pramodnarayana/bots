@@ -10,8 +10,9 @@
 {% block bots_submit %}
 <button class="button ico-incoming" name="2incoming">{% trans 'Incoming (same selection)' %}</button>
 <button class="button ico-outgoing" name="2outgoing">{% trans 'Outgoing (same selection)' %}</button>
-<button class="button ico-pending" onclick="document.getElementById('id_confirmidta').value=0;">{% trans 'Pending (same selection)' %}</button>
-<button class="button ico-confirmed" onclick="document.getElementById('id_confirmidta').value=-1;">{% trans 'Manual confirm' %}</button>
+{% if form.confirmidta.value < 1 %}<button class="button ico-no" onclick="document.getElementById('id_confirmidta').value='';">{% trans 'All confirmations' %}</button>{% endif %}
+{% if form.confirmidta.value != -1 %}<button class="button ico-confirmed" onclick="document.getElementById('id_confirmidta').value=-1;">{% trans 'Manual confirm' %}</button>{% endif %}
+{% if form.confirmidta.value != 0 %}<button class="button ico-pending" onclick="document.getElementById('id_confirmidta').value=0;">{% trans 'Pending (same selection)' %}</button>{% endif %}
 {{ block.super }}
 {% if not perms.bots.change_mutex %}{% include 'bots/botstable/field/hidden.html' with field=form.idroute %}
 {% include 'bots/botstable/field/hidden.html' with field=form.fromchannel %}
