@@ -20,7 +20,7 @@ from . import botsglobal
 from . import botslib
 from . import models
 from . import pluglib
-from .models import reverse_lazy, get_grammars, get_mappings
+from .models import reverse_lazy, get_grammars, get_mappings, BOTS_DOCS_URL
 
 
 def get_admin_url(obj, action='change'):
@@ -162,6 +162,15 @@ class BotsAdmin(admin.ModelAdmin):
         extra_context.setdefault('title', 'Bots %s' % self.model._meta.verbose_name_plural.title())
         return super(BotsAdmin, self).changelist_view(request, extra_context=extra_context)
 
+    def get_form(self, request, obj=None, **kwargs):
+        """over-ride form text field widths to better fit their actual size"""
+        form = super(BotsAdmin, self).get_form(request, obj, **kwargs)
+        for field in form.base_fields:
+            if form.base_fields[field].widget.attrs.get('class') == 'vTextField':
+                form.base_fields[field].widget.attrs['style'] = 'width: %dch;' % min(
+                    70, int(form.base_fields[field].widget.attrs['maxlength']))
+        return form
+
 
 # *************************************************************************************************
 @admin.register(models.ccodetrigger)
@@ -240,8 +249,7 @@ class CcodeAdmin(BotsAdmin):
                 'attr8',
             ),
             'description': _('For description of user code lists and usage in mapping: see') + \
-                ' <a target="_blank" href="https://bots.readthedocs.io/en/latest/configuration/mapping-scripts/code-conversion/">wiki</a>.',
-            'classes': ('wide extrapretty',),
+                ' <a target="_blank" href="%s/configuration/mapping-scripts/code-conversion/">wiki</a>.' % BOTS_DOCS_URL,
         }),
     )
 
@@ -361,25 +369,24 @@ class ChannelAdmin(BotsAdmin):
                 ('archivepath', 'rsrv3'),
                 'desc',
             ],
-            'classes': ('wide extrapretty',),
         }),
         (_('Email specific'), {
             'fields': ('starttls', 'apop', 'askmdn', 'sendmdn'),
-            'classes': ('collapse wide extrapretty',),
+            'classes': ('collapse',),
         }),
         (_('FTP specific'), {
             'fields': ('ftpactive', 'ftpbinary', 'ftpaccount'),
-            'classes': ('collapse wide extrapretty',),
+            'classes': ('collapse',),
         }),
         (_('Safe writing & file locking'), {
             'fields': ('mdnchannel', 'syslock', 'lockname'),
             'description': _('For more info see') + \
-                ' <a target="_blank" href="https://bots.readthedocs.io/en/latest/configuration/channel/file-locking/">wiki</a><br>',
-            'classes': ('collapse wide extrapretty',),
+                ' <a target="_blank" href="%s/configuration/channel/file-locking/">wiki</a><br>' % BOTS_DOCS_URL,
+            'classes': ('collapse',),
         }),
         (_('Other'), {
             'fields': ('testpath', 'keyfile', 'certfile', 'rsrv2', 'rsrv1', 'debug', 'parameters'),
-            'classes': ('collapse wide extrapretty',),
+            'classes': ('collapse',),
         }),
     )
 
@@ -488,7 +495,6 @@ class ConfirmruleAdmin(BotsAdmin):
                 'idchannel',
                 'messagetype',
             ),
-            'classes': ('wide extrapretty',),
         }),
     )
 
@@ -552,6 +558,7 @@ class PartnerAdmin(BotsAdmin):
         'name1',
         'name2',
         'name3',
+        'desc',
     )
     fieldsets = (
         (None, {
@@ -562,7 +569,6 @@ class PartnerAdmin(BotsAdmin):
                 'desc',
                 ('startdate', 'enddate'),
             ),
-            'classes': ('wide extrapretty',),
         }),
         (_('Address'), {
             'fields': (
@@ -576,15 +582,15 @@ class PartnerAdmin(BotsAdmin):
                 ('countrycode', 'countrysubdivision'),
                 ('phone1', 'phone2'),
             ),
-            'classes': ('collapse wide extrapretty',),
+            'classes': ('collapse',),
         }),
         (_('Is in groups'), {
             'fields': ('group',),
-            'classes': ('collapse wide extrapretty',)
+            'classes': ('collapse',)
         }),
         (_('User defined'), {
             'fields': ('attr1', 'attr2', 'attr3', 'attr4', 'attr5'),
-            'classes': ('wide extrapretty',),
+            'classes': ('collapse',),
         }),
     )
 
@@ -610,7 +616,6 @@ class PartnerGroepAdmin(BotsAdmin):
     fieldsets = (
         (None, {
             'fields': ('active', 'idpartner', 'name', 'desc', ('startdate', 'enddate')),
-            'classes': ('wide extrapretty',),
         }),
     )
 
@@ -783,7 +788,6 @@ class RoutesAdmin(BotsAdmin):
                 'tochannel',
                 'desc',
             ],
-            'classes': ('wide extrapretty',),
         }),
         (_('Filtering for outchannel'), {
             'fields': (
@@ -793,7 +797,7 @@ class RoutesAdmin(BotsAdmin):
                 'topartner_tochannel',
                 'testindicator',
             ),
-            'classes': ('collapse wide extrapretty',),
+            'classes': ('collapse',),
         }),
         (_('Advanced'), {
             'fields': (
@@ -803,7 +807,7 @@ class RoutesAdmin(BotsAdmin):
                 'zip_incoming',
                 'zip_outgoing',
             ),
-            'classes': ('collapse wide extrapretty',),
+            'classes': ('collapse',),
         }),
     )
 
@@ -1003,11 +1007,9 @@ class TranslateAdmin(BotsAdmin):
                 ('toeditype', 'tomessagetype'),
                 'desc',
             ],
-            'classes': ('wide extrapretty',),
         }),
         (_('Multiple translations per editype/messagetype'), {
             'fields': ('alt', 'frompartner', 'topartner'),
-            'classes': ('wide extrapretty',),
             }
         )
     )
@@ -1067,7 +1069,6 @@ class UniekAdmin(BotsAdmin):
     fieldsets = (
         (None, {
             'fields': ('domein', 'nummer'),
-            'classes': ('wide extrapretty',)
         }),
     )
 
