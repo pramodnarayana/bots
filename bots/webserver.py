@@ -80,11 +80,17 @@ def start():
     cherrypy.config.update({
         'global': {
             'log.screen': False,
-            'server.environment': botsglobal.ini.get('webserver', 'environment', 'production')
-        }
+            'server.environment': botsglobal.ini.get('webserver', 'environment', 'production'),
+        },
+        # error 404
+        'error_page.404': error_page,
     })
-    # error 404
-    cherrypy.config.update({'error_page.404': error_page})
+
+    # cherrypy log
+    for handler in botsglobal.logger.handlers:
+        cherrypy.log.error_log.addHandler(handler)
+        if botsglobal.ini.getboolean('webserver', 'log_cherrypy_access', False):
+            cherrypy.log.access_log.addHandler(handler)
 
     # /static
     static_root = settings.STATIC_ROOT.rstrip(os.path.sep)
@@ -145,7 +151,7 @@ def start():
     except (KeyboardInterrupt, SystemExit):
         sys.stderr.write(os.linesep)
 
-    botsglobal.logger.info(_('Exiting ...'))
+    botsglobal.logger.log(STARTINFO, _('Exiting ...'))
     botswebserver.stop()
 
 
