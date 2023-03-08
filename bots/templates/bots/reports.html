@@ -39,7 +39,7 @@
     </div></td>
     <td align="center"><b class="{% if not row.status %}icon-yes{% elif row.lasterror or row.lastok or row.lastopen %}icon-no{% else %}icon-alert{% endif %}"></b></td>
     {% include 'bots/botstable/td/ts.html' %}
-    <td>{{ row.type }}</td>
+    {% include 'bots/botstable/td/td.html' with field=form.type value=row.type %}
     <td>{% if row.lastreceived %}<a href="{% url 'bots:incoming' %}/?reportidta={{ row.idta }}" class="button" title="{% trans 'View incoming' %}">{{ row.lastreceived }}</a>{% else %}{{ row.lastreceived }}{% endif %}</td>
     <td>{% if row.send %}<a href="{% url 'bots:outgoing' %}/?reportidta={{ row.idta }}" class="button" title="{% trans 'View outgoing' %}">{{ row.send }}</a>{% else %}{{ row.send }}{% endif %}</td>
     <td>{% if row.filesize %}{{ row.filesize|filesizeformat }}{% endif %}</td>
