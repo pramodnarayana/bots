@@ -7,10 +7,7 @@ import django
 from django.core.validators import validate_unicode_slug
 from django.utils.translation import gettext as _
 
-from .botsconfig import (
-    ERROR, DONE, RESEND, NO_RETRY,
-    SPLITUP, TRANSLATED,
-)
+from .botsconfig import ERROR, DONE, RESEND, NO_RETRY, SPLITUP, TRANSLATED
 from . import botsglobal
 from . import models
 from .models import reverse_lazy
@@ -245,7 +242,7 @@ class ReportsForm(BotsForm):
         fields = [f.name for f in model._meta.get_fields()]
 
     status = django.forms.TypedChoiceField(
-        choices=REPORT_STATUS,
+        choices=append_excludes(REPORT_STATUS, num=True),
         required=False,
         initial='',
         coerce=int,

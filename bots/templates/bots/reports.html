@@ -37,7 +37,7 @@
         {% if perms.bots.delete_report %}<li><button name="delete" value="{{ row.idta }}" class="ico-trash" onclick="return confirm(this.innerText + ': ' + this.value)">{% trans 'Delete' %} {% trans 'report' %}</button></li>{% endif %}
       </ul>
     </div></td>
-    <td align="center"><b class="{% if not row.status %}icon-yes{% elif row.lasterror or row.lastok or row.lastopen %}icon-no{% else %}icon-alert{% endif %}"></b></td>
+    <td data-field="status" data-value="{% if not row.status %}0"><div class="dropdown icon-yes{% else %}1"><div class="dropdown {% if row.lasterror or row.lastok or row.lastopen %}icon-no{% else %}icon-alert{% endif %}{% endif %}"><ul></ul></div></td>
     {% include 'bots/botstable/td/ts.html' %}
     {% include 'bots/botstable/td/td.html' with field=form.type value=row.type %}
     <td>{% if row.lastreceived %}<a href="{% url 'bots:incoming' %}/?reportidta={{ row.idta }}" class="button" title="{% trans 'View incoming' %}">{{ row.lastreceived }}</a>{% else %}{{ row.lastreceived }}{% endif %}</td>
