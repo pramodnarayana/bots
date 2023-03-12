@@ -935,146 +935,176 @@ def confirm(request):
 @permission_required('bots.view_ta', login_url='/')
 def filer(request):
     """handles bots file viewer. Only files in data dir of Bots are displayed."""
+    context = {
+        'title': _('Bots Filer'),
+    }
     if request.method == 'GET':
-        try:
-            idta = request.GET['idta']
-            if idta == 0:
-                # for the 'starred' file names (eg multiple output)
-                raise Exception('to be caught')
+        currentta = get_object_or_404(models.ta, idta=request.GET.get('idta'))
+        formin = forms.FilerForm(request=request)
+        formin.initial.update(formin.initials)
+        if len(request.GET) > 0:
+            formin.initial.update(request.GET.items())
+        context['form'] = formin = forms.FilerForm(formin.initial, ta=currentta, request=request)
+    else:
+        currentta = get_object_or_404(models.ta, idta=request.POST.get('idta'))
+        context['form'] = formin = forms.FilerForm(request.POST, ta=currentta, request=request)
 
-            currentta = models.ta.objects.filter(idta=idta).first()
-            if not currentta:
-                return django.shortcuts.render(
-                    request, 'bots/filer.html', {'error_content': _('No such file.')})
-            # Download
-            if request.GET['action'] == 'downl':
-                ext = '.txt'
-                if currentta.editype == 'edifact' or currentta.contenttype == 'application/edifact':
-                    ext = '.edi'
-                elif currentta.editype == 'x12':
-                    ext = '.x12'
-                elif currentta.editype in ['xml', 'xmlnocheck'] \
-                        or currentta.contenttype in ['text/xml', 'application/xml']:
-                    ext = '.xml'
-                elif currentta.editype in ['json', 'jsonnocheck'] \
-                        or currentta.contenttype == 'application/json':
-                    ext = '.json'
-                elif currentta.contenttype == 'text/html':
-                    ext = '.html'
-                elif currentta.contenttype == 'application/pdf':
-                    ext = '.pdf'
-                elif currentta.editype == 'csv':
-                    ext = '.csv'
-                elif currentta.editype == 'idoc':
-                    ext = '.idoc'
-                elif currentta.editype == 'excel':
-                    ext = '.xls'
+    if not formin.is_valid():
+        return django.shortcuts.render(request, formin.template, context)
 
-                # filename
-                filename = currentta.filename + ext
-                if currentta.status == EXTERNIN:
-                    filename = os.path.basename(currentta.filename)
-                    # EXTERNIN has no file, so go to first FILEIN
-                    currentta = models.ta.objects.filter(parent=currentta.idta).first()
-                elif currentta.status == FILEIN and currentta.divtext:
-                    # email attachment filename
-                    filename = currentta.divtext
-                elif currentta.status == EXTERNOUT:
-                    filename = os.path.basename(currentta.filename)
-                    # EXTERNOUT has no file, so go to last FILEOUT
-                    currentta = models.ta.objects.filter(idta=currentta.parent).first()
-                if currentta.contenttype in [
-                        'message/rfc822', 'multipart/mixed'] and currentta.reference:
-                    # email (s)mime
-                    filename = '%s.eml' % currentta.reference.strip('<>')
+    cleaned_data = formin.cleaned_data
 
-                # botsglobal.logger.debug('Downloaded filename: %s', currentta.filename)
-                response = django.http.HttpResponse(content_type=currentta.contenttype)
-                dispositiontype = 'attachment'
-                response['Content-Disposition'] = (
-                    '%s; filename=%s' % (dispositiontype, filename))
-                # ~ response['Content-Length'] = os.path.getsize(absfilename)
-                response.write(botslib.readdata_bin(currentta.filename))
-                return response
+    try:
+        # Download
+        if cleaned_data['action'] == 'downl':
+            ext = '.txt'
+            if currentta.editype == 'edifact' or currentta.contenttype == 'application/edifact':
+                ext = '.edi'
+            elif currentta.editype == 'x12':
+                ext = '.x12'
+            elif currentta.editype in ['xml', 'xmlnocheck'] \
+                    or currentta.contenttype in ['text/xml', 'application/xml']:
+                ext = '.xml'
+            elif currentta.editype in ['json', 'jsonnocheck'] \
+                    or currentta.contenttype == 'application/json':
+                ext = '.json'
+            elif currentta.contenttype == 'text/html':
+                ext = '.html'
+            elif currentta.contenttype == 'application/pdf':
+                ext = '.pdf'
+            elif currentta.editype == 'csv':
+                ext = '.csv'
+            elif currentta.editype == 'idoc':
+                ext = '.idoc'
+            elif currentta.editype == 'excel':
+                ext = '.xls'
 
-            if request.GET['action'] == 'previous':
-                if currentta.parent:
-                    # has a explicit parent
-                    talijst = list(models.ta.objects.filter(idta=currentta.parent))
-                else:
-                    # get list of ta's referring to this idta as child
-                    talijst = list(
-                        models.ta.objects.filter(
-                            idta__range=(currentta.script, currentta.idta), child=currentta.idta
-                        )
+            # filename
+            filename = currentta.filename + ext
+            if currentta.status == EXTERNIN:
+                filename = os.path.basename(currentta.filename)
+                # EXTERNIN has no file, so go to first FILEIN
+                currentta = models.ta.objects.filter(parent=currentta.idta).first()
+            elif currentta.status == FILEIN and currentta.divtext:
+                # email attachment filename
+                filename = currentta.divtext
+            elif currentta.status == EXTERNOUT:
+                filename = os.path.basename(currentta.filename)
+                # EXTERNOUT has no file, so go to last FILEOUT
+                currentta = models.ta.objects.filter(idta=currentta.parent).first()
+            if currentta.contenttype in [
+                    'message/rfc822', 'multipart/mixed'] and currentta.reference:
+                # email (s)mime
+                filename = '%s.eml' % currentta.reference.strip('<>')
+
+            # botsglobal.logger.debug('Downloaded filename: %s', currentta.filename)
+            response = django.http.HttpResponse(content_type=currentta.contenttype)
+            dispositiontype = 'attachment'
+            response['Content-Disposition'] = (
+                '%s; filename=%s' % (dispositiontype, filename))
+            # ~ response['Content-Length'] = os.path.getsize(absfilename)
+            response.write(botslib.readdata_bin(currentta.filename))
+            return response
+
+        if cleaned_data['action'] == 'previous':
+            if currentta.parent:
+                # has a explicit parent
+                talijst = list(models.ta.objects.filter(idta=currentta.parent))
+            else:
+                # get list of ta's referring to this idta as child
+                talijst = list(
+                    models.ta.objects.filter(
+                        idta__range=(currentta.script, currentta.idta), child=currentta.idta
                     )
-            elif request.GET['action'] == 'this':
-                if currentta.status == EXTERNIN:
-                    # EXTERNIN can not be displayed, so go to first FILEIN
-                    talijst = list(models.ta.objects.filter(parent=currentta.idta))
-                elif currentta.status == EXTERNOUT:
-                    # EXTERNOUT can not be displayed, so go to last FILEOUT
-                    talijst = list(models.ta.objects.filter(idta=currentta.parent))
+                )
+        elif cleaned_data['action'] == 'next':
+            if currentta.child:
+                # has a explicit child
+                talijst = list(models.ta.objects.filter(idta=currentta.child))
+            else:
+                talijst = list(models.ta.objects.filter(parent=currentta.idta))
+        else:  # elif cleaned_data['action'] == 'this':
+            if currentta.status == EXTERNIN:
+                # EXTERNIN can not be displayed, so go to first FILEIN
+                talijst = list(models.ta.objects.filter(parent=currentta.idta))
+            elif currentta.status == EXTERNOUT:
+                # EXTERNOUT can not be displayed, so go to last FILEOUT
+                talijst = list(models.ta.objects.filter(idta=currentta.parent))
+            else:
+                talijst = [currentta]
+        channels = []
+        for ta_object in talijst:
+            # determine if file could be displayed
+            cleaned_data = cleaned_data.copy()
+            cleaned_data['idta'] = ta_object.idta
+            cleaned_data['action'] = 'this'
+            if ta_object.filename and ta_object.filename.isdigit():
+                if ta_object.contenttype == 'application/pdf':
+                    ta_object.content = str(b64encode(
+                        botslib.readdata_bin(ta_object.filename)
+                    ))[2:-1]
+                elif ta_object.charset:
+                    ta_object.content = botslib.readdata(
+                        ta_object.filename, charset=ta_object.charset, errors='ignore'
+                    )
                 else:
-                    talijst = [currentta]
-            elif request.GET['action'] == 'next':
-                if currentta.child:
-                    # has a explicit child
-                    talijst = list(models.ta.objects.filter(idta=currentta.child))
-                else:
-                    talijst = list(models.ta.objects.filter(parent=currentta.idta))
-            channels = []
-            for ta_object in talijst:
-                # determine if file could be displayed
-                if ta_object.filename and ta_object.filename.isdigit():
-                    if ta_object.contenttype == 'application/pdf':
-                        ta_object.content = str(b64encode(
-                            botslib.readdata_bin(ta_object.filename)
-                        ))[2:-1]
-                    elif ta_object.charset:
-                        ta_object.content = botslib.readdata(
-                            ta_object.filename, charset=ta_object.charset, errors='ignore'
-                        )
+                    # guess safe choice for charset.
+                    # alt1: get charset by looking forward (until translation).
+                    # alt2: try with utf-8, if error iso-8859-1
+                    ta_object.content = botslib.readdata(
+                        ta_object.filename, charset='us-ascii', errors='ignore'
+                    )
+                ta_object.has_file = True
+                # Indent
+                if request.method == 'GET' or currentta.editype != ta_object.editype \
+                        or currentta.contenttype != ta_object.contenttype:
+                    if ta_object.editype in forms.DEFAULT_INDENT:
+                        cleaned_data['indent'] = forms.DEFAULT_INDENT[ta_object.editype]
+                    elif ta_object.contenttype in forms.DEFAULT_INDENT:
+                        cleaned_data['indent'] =  forms.DEFAULT_INDENT[ta_object.contenttype]
                     else:
-                        # guess safe choice for charset.
-                        # alt1: get charset by looking forward (until translation).
-                        # alt2: try with utf-8, if error iso-8859-1
-                        ta_object.content = botslib.readdata(
-                            ta_object.filename, charset='us-ascii', errors='ignore'
-                        )
-                    ta_object.has_file = True
-                    if ta_object.editype == 'x12':
-                        ta_object.content = viewlib.indent_x12(ta_object.content)
-                    elif ta_object.editype == 'edifact':
-                        ta_object.content = viewlib.indent_edifact(ta_object.content)
-                else:
-                    ta_object.has_file = False
-                    ta_object.content = _('No file available for display.')
-                # determine has previous:
-                if ta_object.parent or ta_object.status == MERGED:
-                    ta_object.has_previous = True
-                else:
-                    ta_object.has_previous = False
-                # determine: has next:
-                if ta_object.status == EXTERNOUT or ta_object.statust in [OPEN, ERROR]:
-                    ta_object.has_next = False
-                else:
-                    ta_object.has_next = True
-                channels = [ta_object.fromchannel, ta_object.tochannel]
-            channels_types = models.get_channels_types(idchannel__in=channels) if channels else {}
-            return django.shortcuts.render(
-                request, 'bots/filer.html', {
-                    'idtas': talijst,
-                    'display': request.GET.get('display', ''),
-                    'numbered': request.GET.get('numbered') or botsglobal.ini.get(
-                        'webserver', 'filer_numbered', '1'),
-                    'partners': models.getactivepartners(),
-                    'inactive_partners': models.getinactivepartners(),
-                    'channels_types': channels_types,
-                })
-        except:
-            return django.shortcuts.render(
-                request, 'bots/filer.html', {'error_content': _('No such file.')})
+                        cleaned_data['indent'] = ''
+                    botsglobal.logger.debug(
+                        'indent %s set to: "%s"',
+                        ta_object.editype, cleaned_data['indent'])
+                ta_object.form = forms.FilerForm(cleaned_data, ta=ta_object, request=request)
+                indent_func = getattr(viewlib, 'indent_%s' % ta_object.editype, None)
+                if indent_func:
+                    ta_object.indent = indent = cleaned_data.get('indent')
+                    # botsglobal.logger.debug('indent: "%s"', ta_object.indent)
+                    if ta_object.indent not in ['', None]:
+                        if indent == '0' and ta_object.editype == 'xml':
+                            indent = ''
+                        botsglobal.logger.debug('%s: "%s"', indent_func.__name__, indent)
+                        ta_object.content = indent_func(ta_object.content, indent=indent)
+            else:
+                ta_object.has_file = False
+                ta_object.content = _('No file available for display.')
+                ta_object.form = formin
+            # determine has previous:
+            if ta_object.parent or ta_object.status == MERGED:
+                ta_object.has_previous = True
+            else:
+                ta_object.has_previous = False
+            # determine: has next:
+            if ta_object.status == EXTERNOUT or ta_object.statust in [OPEN, ERROR]:
+                ta_object.has_next = False
+            else:
+                ta_object.has_next = True
+            channels = [ta_object.fromchannel, ta_object.tochannel]
+        channels_types = models.get_channels_types(idchannel__in=channels) if channels else {}
+        context.update({
+            'idtas': talijst,
+            'partners': models.getactivepartners(),
+            'inactive_partners': models.getinactivepartners(),
+            'channels_types': channels_types,
+        })
+        return django.shortcuts.render(request, 'bots/filer.html', context)
+
+    except Exception as exc:
+        err = str(exc) if botsglobal.settings.DEBUG else _('No such file.')
+        return django.shortcuts.render(
+            request, 'bots/filer.html', {'error_content': err})
 
 
 @login_required

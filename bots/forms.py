@@ -59,6 +59,44 @@ FILENAME_WIDGET_TITLE = _(
 REFERENCE_WIDGET_TITLE = _('Enter reference(s): (several values possible: 123456 -12345678 ...)')
 
 
+INDENTS = {
+    'edifact': ['edifact'],
+    'x12': ['x12'],
+    'json': [str(i) for i in range(0, 7)],
+    'xml': ['\t', '0']  + [' ' * i for i in range(1, 7)],
+    'html': ['html'],
+}
+INDENTS.update({
+    'xmlnocheck': INDENTS['xml'],
+    'jsonnocheck': INDENTS['json'],
+})
+
+INDENT_CHOICES = {
+    'edifact': [('edifact', 'edifact')],
+    'x12': [('x12', 'x12')],
+    'json': [(str(i), str(i)) for i in INDENTS['json']],
+    'xml': [('\t', 'tab'), ('0', '0')] + [(' ' * i, str(i)) for i in range(1, 7)],
+    'html': [('html', 'html')],
+}
+INDENT_CHOICES.update({
+    'xmlnocheck': INDENT_CHOICES['xml'],
+    'jsonnocheck': INDENT_CHOICES['json'],
+})
+
+DEFAULT_INDENT = {
+    'edifact': 'edifact',
+    'x12': 'x12',
+    'json': '2',
+    'xml': 4 * ' ',
+    'templatehtml': 'html',
+    'text/html': 'html',
+}
+DEFAULT_INDENT.update({
+    'xmlnocheck': DEFAULT_INDENT['xml'],
+    'jsonnocheck': DEFAULT_INDENT['json'],
+})
+
+
 def append_excludes(choices, num=False):
     """Return new list with input and his copy with '-' to all first elem tuple"""
     if num:
@@ -823,3 +861,58 @@ class DeleteForm(django.forms.Form):
         initial=False,
         help_text=_('Delete the persist information.'),
     )
+
+
+class FilerForm(django.forms.Form):
+    target = reverse_lazy('bots:filer')
+    template = 'bots/filer.html'
+
+    idta = django.forms.IntegerField(required=False, label=_('Index'))
+    action = django.forms.ChoiceField(
+        choices=[
+            ('this', _('this')),
+            ('next', _('next')),
+            ('previous', _('previous')),
+            ('downl', _('Download')),
+        ],
+        required=False,
+        initial='this',
+    )
+    numbered = django.forms.BooleanField(required=False, initial=True)
+    indent = django.forms.ChoiceField(
+        choices=[('', '---')],
+        required=False,
+        initial='',
+        label=_('Indent'),
+    )
+
+    indent.widget.attrs.update({
+        'onchange': 'this.form.submit()',
+        'title': _('Indent'),
+    })
+    numbered.widget.attrs.update({
+        'id': 'cbx_numbered',
+    })
+
+    def __init__(self, *args, **kwargs):
+        self.request = kwargs.pop('request', None)
+        self.instance = kwargs.pop('ta', None)
+        super(FilerForm, self).__init__(*args, **kwargs)
+        self.initials = {}
+        for key, field in self.fields.items():
+            if field.initial:
+                self.initials[key] = field.initial() if callable(field.initial) else field.initial
+        for field in ['idta', 'action']:
+            self.fields[field].widget = HIDDENINPUT()
+        if self.instance:
+            if self.instance.editype in INDENTS:
+                self.fields['indent'].choices += INDENT_CHOICES[self.instance.editype]
+                self.fields['indent'].widget.attrs['title'] += ' (%s)' % self.instance.editype
+            elif self.instance.contenttype in DEFAULT_INDENT:
+                indent_type = DEFAULT_INDENT[self.instance.contenttype]
+                self.fields['indent'].choices += INDENT_CHOICES[indent_type]
+                self.fields['indent'].widget.attrs['title'] += ' (%s)' % indent_type
+            else:
+                self.fields['indent'].widget.attrs['disabled'] = True
+            if self.instance.contenttype == 'application/pdf':
+                self.fields['numbered'].widget.attrs['disabled'] = True

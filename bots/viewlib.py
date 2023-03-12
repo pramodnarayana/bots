@@ -2,6 +2,7 @@ from __future__ import unicode_literals
 
 import copy
 import datetime
+from io import BytesIO
 import json
 import os
 import re
@@ -11,8 +12,9 @@ import django
 from django.contrib import messages
 from django.core.paginator import Paginator, EmptyPage, InvalidPage
 from django.utils.translation import gettext as _
+from lxml import etree
 
-from .botsconfig import FILEOUT, EXTERNIN, EXTERNOUT, MERGED, SPLITUP
+from .botsconfig import FILEOUT, EXTERNIN, EXTERNOUT, SPLITUP
 from . import botsglobal
 from . import botslib
 from . import models
@@ -535,7 +537,7 @@ def filterpartnerinquery(query, idpartner, partnerfield):
     return qfilter(**{partnerfield: idpartner})
 
 
-def indent_x12(content):
+def indent_x12(content, **kwargs):
     if content.count('\n') > 6:
         return content
     count = 0
@@ -563,7 +565,7 @@ EDIFACT_INDENT = re.compile(
 )
 
 
-def indent_edifact(content):
+def indent_edifact(content, **kwargs):
     """
     three options:
     1 is already indented (each segment on separate line)
@@ -573,3 +575,34 @@ def indent_edifact(content):
     if content.count('\n') > 4:
         return content
     return EDIFACT_INDENT.sub("'\n", content)
+
+
+def indent_json(content, **kwargs):
+    """Return json in nice indented format.
+    Unfortunately, sequencing is not preserved though :-(
+    """
+    try:
+        parsed = json.loads(content)
+        return json.dumps(
+            parsed, indent=int(kwargs.get('indent', 4)), sort_keys=False, separators=(',', ': '))
+    except:
+        return content
+
+
+indent_jsonnocheck = indent_json
+
+
+def indent_xml(content, **kwargs):
+    """Display xml in nice indented format."""
+    doc = etree.parse(kwargs.get('filename') or BytesIO(content.encode()))
+    etree.indent(doc, space=kwargs.get('indent', ' ' * 4))
+    return etree.tostring(
+        doc,
+        pretty_print=True,
+        method=kwargs.get('method', 'xml'),
+        # with_comments=True,
+        # encoding=doc.docinfo.encoding,
+    ).decode()
+
+
+indent_xmlnocheck = indent_xml
