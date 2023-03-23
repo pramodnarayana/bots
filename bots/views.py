@@ -1060,8 +1060,9 @@ def filer(request):
                         or currentta.contenttype != ta_object.contenttype:
                     if ta_object.editype in forms.DEFAULT_INDENT:
                         cleaned_data['indent'] = forms.DEFAULT_INDENT[ta_object.editype]
-                    elif ta_object.contenttype in forms.DEFAULT_INDENT:
-                        cleaned_data['indent'] =  forms.DEFAULT_INDENT[ta_object.contenttype]
+                    elif ta_object.contenttype in forms.INDENT_TYPE:
+                        cleaned_data['indent'] =  forms.DEFAULT_INDENT[
+                            forms.INDENT_TYPE[ta_object.contenttype]]
                     else:
                         cleaned_data['indent'] = ''
                     botsglobal.logger.debug(

@@ -71,6 +71,13 @@ INDENTS.update({
     'jsonnocheck': INDENTS['json'],
 })
 
+INDENT_TYPE = {
+    'text/xml': 'xml',
+    'application/xml': 'xml',
+    'application/json': 'json',
+    'text/html': 'html',
+}
+
 INDENT_CHOICES = {
     'edifact': [('edifact', 'edifact')],
     'x12': [('x12', 'x12')],
@@ -89,7 +96,7 @@ DEFAULT_INDENT = {
     'json': '2',
     'xml': 4 * ' ',
     'templatehtml': 'html',
-    'text/html': 'html',
+    'html': 'html',
 }
 DEFAULT_INDENT.update({
     'xmlnocheck': DEFAULT_INDENT['xml'],
@@ -908,8 +915,8 @@ class FilerForm(django.forms.Form):
             if self.instance.editype in INDENTS:
                 self.fields['indent'].choices += INDENT_CHOICES[self.instance.editype]
                 self.fields['indent'].widget.attrs['title'] += ' (%s)' % self.instance.editype
-            elif self.instance.contenttype in DEFAULT_INDENT:
-                indent_type = DEFAULT_INDENT[self.instance.contenttype]
+            elif self.instance.contenttype in INDENT_TYPE:
+                indent_type = INDENT_TYPE[self.instance.contenttype]
                 self.fields['indent'].choices += INDENT_CHOICES[indent_type]
                 self.fields['indent'].widget.attrs['title'] += ' (%s)' % indent_type
             else:
