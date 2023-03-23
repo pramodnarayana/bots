@@ -33,12 +33,11 @@
     <div class="tainfo" align="center">{% include 'bots/ta_info.html' with admlink=True cssclass="pad1" is_popup=True %}</div>
   </td>
   <td width="30px" align="center">{% if ta.has_next %}<button class="button pad8 padnav" name="action" value="next" title="{% trans 'Next' %}">&gt;</button>{% endif %}</td>
-  <td title="Content-Type: {{ ta.contenttype }}">{{ ta.contenttype }}</td>
+  <td title="Content-Type: {{ ta.contenttype }}">{{ ta.contenttype }}&nbsp;{{ ta.form.indent }}</td>
   {% if ta.has_file %}<td align="center"><button class="button ico-save pad8" name="action" value="downl">{% trans 'Download' %}</button></td>{% endif %}
   <td>{% with disabled=ta.form.numbered.field.widget.attrs.disabled %}
     <input type="checkbox" name="numbered" id="cbx_numbered" onchange="fill_ta_content({{ forloop.counter }}, this.checked)"{% if ta.form.numbered.value %} checked{% endif %}{% if disabled %} disabled{% endif %}>
     <label for="cbx_numbered" class="button pad8" title="{% trans 'Numbered' %}"{% if disabled %} disabled{% endif %}>Num</label>{% endwith %}
-    {{ ta.form.indent }}
   </td>
   {% if perms.bots.view_ta %}<td>{% include 'bots/link/detail.html' %}</td>{% endif %}
   {% if ta.reference %}<td title="{% trans 'reference' %}: {{ ta.reference }}">{% include 'bots/link/reference.html' %}</td>{% endif %}
