@@ -44,6 +44,8 @@ def set_context(request):
             'webserver', 'menu_automaticretrycommunication', False
         )
         CONTEXT['menu_cleanup'] = botsglobal.ini.getboolean('webserver', 'menu_cleanup', False)
+        CONTEXT['menu_changepassword'] = botsglobal.ini.getboolean(
+            'webserver', 'menu_changepassword', True)
         # in bots.ini it is possible to add custom menus
         if botsglobal.ini.has_section('custommenus'):
             CONTEXT['custom_menuname'] = botsglobal.ini.get('custommenus', 'menuname', 'Custom')
@@ -108,7 +110,8 @@ def set_context(request):
                 ccodeid='shortcut', attr8__in=['', request.user.id],
                 ).exclude(leftcode='menuname').order_by('attr2', 'leftcode'):
             shortcuts.setdefault(shortcut.attr2, [])
-            shortcuts[shortcut.attr2].append((shortcut.leftcode.title(), shortcut.rightcode + shortcut.attr1))
+            shortcuts[shortcut.attr2].append(
+                (shortcut.leftcode.title(), shortcut.rightcode + shortcut.attr1))
 
         # shortcuts_menuname
         CONTEXT['shortcuts_menuname'] = _('Shortcuts')

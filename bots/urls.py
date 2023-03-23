@@ -6,6 +6,7 @@ from django.contrib import admin
 from django.contrib.auth.decorators import login_required, user_passes_test
 from django.contrib.auth import views as auth_views
 
+from . import botsglobal
 from . import views
 
 if django.get_version() > '2':
@@ -49,36 +50,51 @@ bots_paths = [
 if django.get_version() > '2':
     auth_paths = [
         # Auth
-        re_path(r'^login.*', auth_views.LoginView.as_view(
-            template_name='admin/login.html'),
+        re_path(
+            r'^login.*', auth_views.LoginView.as_view(template_name='admin/login.html'),
             name='login',
         ),
-        re_path(r'^logout.*', auth_views.LogoutView.as_view(
-            next_page='/'),
+        re_path(
+            r'^logout.*', auth_views.LogoutView.as_view(next_page='/'),
             name='logout',
         ),
-        re_path(r'^password_change/$', auth_views.PasswordChangeView.as_view(),
-                name='password_change'),
-        re_path(r'^password_change/done/$', auth_views.PasswordChangeDoneView.as_view(),
-                name='password_change_done'),
     ]
+    if botsglobal.ini.getboolean('webserver', 'menu_changepassword', True):
+        auth_paths += [
+            re_path(
+                r'^password_change/$', auth_views.PasswordChangeView.as_view(),
+                name='password_change',
+            ),
+            re_path(
+                r'^password_change/done/$', auth_views.PasswordChangeDoneView.as_view(),
+                name='password_change_done',
+            ),
+        ]
+
 else:
     auth_paths = [
         # Auth
         re_path(
             r'^login.*', auth_views.login,
             {'template_name': 'admin/login.html'},
-            name='login'),
+            name='login',
+        ),
         re_path(
             r'^logout.*', auth_views.logout,
             {'next_page': '/'},
-            name='logout'),
-        re_path(
-            r'^password_change/$', auth_views.password_change,
-            name='password_change'),
-        re_path(
-            r'^password_change/done/$', auth_views.password_change_done,
-            name='password_change_done'),
+            name='logout',
+        ),
+    ]
+    if botsglobal.ini.getboolean('webserver', 'menu_changepassword', True):
+        auth_paths += [
+            re_path(
+                r'^password_change/$', auth_views.password_change,
+                name='password_change',
+            ),
+            re_path(
+                r'^password_change/done/$', auth_views.password_change_done,
+                name='password_change_done',
+            ),
     ]
 
 
