@@ -1065,18 +1065,18 @@ def filer(request):
                             forms.INDENT_TYPE[ta_object.contenttype]]
                     else:
                         cleaned_data['indent'] = ''
-                    botsglobal.logger.debug(
-                        'indent %s set to: "%s"',
-                        ta_object.editype, cleaned_data['indent'])
+                    # botsglobal.logger.debug(
+                    #     'indent %s set to: "%s"',
+                    #     ta_object.editype, cleaned_data['indent'])
                 ta_object.form = forms.FilerForm(cleaned_data, ta=ta_object, request=request)
-                indent_func = getattr(viewlib, 'indent_%s' % ta_object.editype, None)
-                if indent_func:
+                if ta_object.form.indent_type not in [None, 'html']:
+                    indent_func = getattr(viewlib, 'indent_%s' % ta_object.form.indent_type, None)
                     ta_object.indent = indent = cleaned_data.get('indent')
                     # botsglobal.logger.debug('indent: "%s"', ta_object.indent)
                     if ta_object.indent not in ['', None]:
                         if indent == '0' and ta_object.editype == 'xml':
                             indent = ''
-                        botsglobal.logger.debug('%s: "%s"', indent_func.__name__, indent)
+                        # botsglobal.logger.debug('%s: "%s"', indent_func.__name__, indent)
                         ta_object.content = indent_func(ta_object.content, indent=indent)
             else:
                 ta_object.has_file = False

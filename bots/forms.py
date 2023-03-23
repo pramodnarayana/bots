@@ -906,6 +906,7 @@ class FilerForm(django.forms.Form):
         self.instance = kwargs.pop('ta', None)
         super(FilerForm, self).__init__(*args, **kwargs)
         self.initials = {}
+        self.indent_type = None
         for key, field in self.fields.items():
             if field.initial:
                 self.initials[key] = field.initial() if callable(field.initial) else field.initial
@@ -913,12 +914,12 @@ class FilerForm(django.forms.Form):
             self.fields[field].widget = HIDDENINPUT()
         if self.instance:
             if self.instance.editype in INDENTS:
-                self.fields['indent'].choices += INDENT_CHOICES[self.instance.editype]
-                self.fields['indent'].widget.attrs['title'] += ' (%s)' % self.instance.editype
+                self.indent_type = self.instance.editype
             elif self.instance.contenttype in INDENT_TYPE:
-                indent_type = INDENT_TYPE[self.instance.contenttype]
-                self.fields['indent'].choices += INDENT_CHOICES[indent_type]
-                self.fields['indent'].widget.attrs['title'] += ' (%s)' % indent_type
+                self.indent_type = INDENT_TYPE[self.instance.contenttype]
+            if self.indent_type:
+                self.fields['indent'].choices += INDENT_CHOICES[self.indent_type]
+                self.fields['indent'].widget.attrs['title'] += ' (%s)' % self.indent_type
             else:
                 self.fields['indent'].widget.attrs['disabled'] = True
             if self.instance.contenttype == 'application/pdf':
