@@ -1,6 +1,17 @@
 Bots - CHANGELOG
 ================
 
+
+3.8.1 (2023-03-24)
+------------------
+- nav/allruns.html: Add nav/documents.html: All Phases
+- bots.ini[webserver] Add menu_changepassword
+- filer: Add indent (json, xml, html)
+- reports.html: Add dropdown filters to row.status and row.type
+- bots.ini[webserver]: Add log_cherrypy_access (default: False)
+- admin.py: Remove classes: wide, extrapretty, add get_form
+
+
 3.8.0 (2023-03-03)
 ------------------
 - locale/fr: Updates
