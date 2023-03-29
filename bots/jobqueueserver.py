@@ -233,7 +233,6 @@ def launcher(jobqueue, maxruntime):
 
 def start():
     # NOTE: bots directory should always be on PYTHONPATH - otherwise it will not start.
-    # ***command line arguments**************************
     usage = """
     This is "%(name)s" version %(version)s,
     part of Bots open source edi translator (http://bots.sourceforge.net).
@@ -252,7 +251,8 @@ def start():
         killjobsintimeout = False
 
     Usage:
-        %(name)s  -c<directory>
+        %(name)s -c<directory>
+
     Options:
         -c<directory>   directory for configuration files (default: config).
 
@@ -260,6 +260,8 @@ def start():
         'name': os.path.basename(sys.argv[0]),
         'version': botsglobal.version,
     }
+
+    # ***command line arguments**************************
     configdir = None
     for arg in sys.argv[1:]:
         if arg.startswith('-c'):

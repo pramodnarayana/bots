@@ -41,19 +41,21 @@ def error_page(status, message, traceback, version):
 
 def start():
     # NOTE: bots directory should always be on PYTHONPATH - otherwise it will not start.
-    # ***command line arguments**************************
     usage = """
     This is "%(name)s" version %(version)s,
     part of Bots open source edi translator (http://bots.sourceforge.net).
     The %(name)s is the web server for bots; the interface (bots-monitor) can be accessed in a
     browser, eg 'http://localhost:8080'.
+
     Usage:
-        %(name)s  -c<directory>
+        %(name)s -c<directory>
+
     Options:
         -c<directory>   directory for configuration files (default: config).
 
     """ % {'name': os.path.basename(sys.argv[0]), 'version': botsglobal.version}
 
+    # ***command line arguments**************************
     configdir = None
     for arg in sys.argv[1:]:
         if arg.startswith('-c'):
@@ -64,8 +66,8 @@ def start():
         else:
             print(usage)
             sys.exit(0)
-
     # ***end handling command line arguments**************************
+
     # find locating of bots, configfiles, init paths etc.
     botsinit.generalinit(configdir)
     settings = botsglobal.settings

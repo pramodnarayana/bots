@@ -75,7 +75,7 @@ def start():
     Bots jobqueue takes care of correct processing of jobs.
 
     Usage:
-        %(name)s  [-c<directory>] [-p<priority>] job [job-parameters]
+        %(name)s [-c<directory>] [-p<priority>] job [job-parameters]
 
     Options:
         -c<directory>   directory for configuration files (default: config).

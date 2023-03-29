@@ -400,17 +400,20 @@ def make_index(cleaned_data, filename):
 
 
 def make_plugin(cleaned_data, filename):
+    """Write bots plugin zip file."""
     pluginzipfilehandler = zipfile.ZipFile(filename, 'w', zipfile.ZIP_DEFLATED)
     plugs = all_database2plug(cleaned_data)
-    plugsasstring = make_plugs2string(plugs)
+
     # write index file to pluginfile
+    plugsasstring = make_plugs2string(plugs)
     pluginzipfilehandler.writestr('botsindex.py', plugsasstring.encode('utf-8'))
     botsglobal.logger.debug('    Write in index:\n %(index)s', {'index': plugsasstring})
 
     files4plugin = plugout_files(cleaned_data)
-    for dirname, defaultdirname in files4plugin:
-        pluginzipfilehandler.write(dirname, defaultdirname)
-        botsglobal.logger.debug('    Write file "%(file)s".', {'file': defaultdirname})
+    for filename, plugfilename in files4plugin:
+        pluginzipfilehandler.write(filename, plugfilename)
+        botsglobal.logger.debug('    Write file "%(file)s".', {'file': plugfilename})
+        botsglobal.logger.debug('    Filename: "%s"', filename)
 
     pluginzipfilehandler.close()
 

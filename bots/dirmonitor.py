@@ -295,12 +295,13 @@ else:
 
 def start():
     # NOTE: bots directory should always be on PYTHONPATH - otherwise it will not start.
-    # ***command line arguments**************************
     usage = """
     This is "%(name)s" version %(version)s,
     bots-dirmonitor run a specific route when new file(s) arrived in a configured directory
+
     Usage:
-        %(name)s  -c<directory>
+        %(name)s -c<directory>
+
     Options:
         -c<drrectory>   directory for configuration files (default: config).
         --reload        Reload bots-dirmonitor if already running.
@@ -309,6 +310,7 @@ def start():
         'name': os.path.basename(sys.argv[0]),
         'version': botsglobal.version,
     }
+    # ***command line arguments**************************
     configdir = None
     reload_dirmonitor = False
     for arg in sys.argv[1:]:
@@ -323,6 +325,7 @@ def start():
             print(usage)
             sys.exit(0)
     # ***end handling command line arguments**************************
+
     # find locating of bots, configfiles, init paths etc.
     botsinit.generalinit(configdir)
     if not botsglobal.ini.getboolean('jobqueue', 'enabled', False):
