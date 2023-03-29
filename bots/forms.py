@@ -113,7 +113,7 @@ def append_excludes(choices, num=False):
     return choices + [('-%s' % choice[0], '- %s' % choice[1]) for choice in choices[1:]]
 
 
-STATUST_CHOICES = append_excludes([('', _('Status')),] + models.STATUST, num=True)
+STATUST_CHOICES = append_excludes([('', _('Status'))] + models.STATUST, num=True)
 REPORT_STATUS = [('', _('Status')), (ERROR, _('Error')), (0, _('Done'))]
 
 EDITYPESLIST = append_excludes(models.EDITYPESLIST)
@@ -541,7 +541,7 @@ class OutgoingForm(BotsForm):
             ('', _('Status')),
             (ERROR, _('Error')), (DONE, _('Done')),
             (RESEND, _('Resend')), (NO_RETRY, _('No retry')),
-        ]),
+        ], num=True),
         required=False,
         initial='',
         coerce=int,
