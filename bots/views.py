@@ -629,10 +629,11 @@ def document(request):
     context['queryset'] = pquery = viewlib.filterquery(query, cleaned_data, context=context)
     viewlib.trace_document(pquery)
     context['form'] = form = forms.ViewDocument(initial=cleaned_data, request=request)
-    if cleaned_data.get('status') == SPLITUP:
-        context['title'] = _('Document-in')
-    elif cleaned_data.get('status') == TRANSLATED:
-        context['title'] = _('Document-out')
+    if cleaned_data.get('status'):
+        for choice in form.fields['status']._choices:
+            if choice[0] == cleaned_data.get('status'):
+                context['title'] = choice[1]
+                break
     if cleaned_data.get('lastrun'):
         context['title'] += ' - lastrun'
     return django.shortcuts.render(request, form.template, context)
@@ -642,10 +643,10 @@ def document(request):
 @permission_required('bots.view_filereport', login_url='/')
 def process(request):
     context = {
-        'title': _('Process'),
-        'verbose_name': _('Process'),
-        'verbose_name_plural': _('Processes'),
+        'verbose_name': _('Process Errors'),
+        'verbose_name_plural': _('Processes Errors'),
     }
+    context['title'] = context['verbose_name']
     if request.method == 'GET':
         if IS_POPUP_VAR in request.GET:
             context['is_popup'] = True

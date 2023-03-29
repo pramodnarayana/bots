@@ -1,7 +1,6 @@
 {% if perms.bots.view_ta %}{% load i18n %}<li><hr/></li>
 <li><a href="{% url 'bots:document' %}/?allstatus=True" class="ico-docs">{% trans 'All phases' %}</a>
   <ul>
-    <li><a href="{% url 'bots:document' %}/?allstatus=True&status=1" class="ico-docs">{% trans 'Process' %}</a>
     <li><a href="{% url 'bots:document' %}/?allstatus=True&status=3" class="ico-docs">{% trans 'Discarded' %}</a>
     <li><a href="{% url 'bots:document' %}/?allstatus=True&status=200" class="ico-docs">{% trans 'Received' %}</a>
     <li><a href="{% url 'bots:document' %}/?allstatus=True&status=220" class="ico-docs">{% trans 'Infile' %}</a>
