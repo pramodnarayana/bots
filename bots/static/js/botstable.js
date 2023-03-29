@@ -320,12 +320,18 @@ function dropdown(evt) {
     }
 
     /* Add Exclude field */
-    text = gettext('Exclude');
-    insert_li('<button class="ico-no" onclick="return excludefield(this)" data-after="' + text + '" title="' + text + filtertitle + '"></button>', ul);
+    if (field.options && !field.querySelector('option[value="-' + value + '"]')) {
+        /* Skip exclude values not in a select options */
+    } else {
+        text = gettext('Exclude');
+        insert_li('<button class="ico-no" onclick="return excludefield(this)" data-after="' + text + '" title="' + text + filtertitle + '"></button>', ul);
+    }
 
     /* Add Filter field */
-    text = gettext('Filter');
-    insert_li('<button class="icon-filter" onclick="return filterfield(this)" data-after="' + text + '" title="' + text + filtertitle + '"></button>', ul);
+    if (field.value.split(' ').indexOf(value) == -1) {
+        text = gettext('Filter');
+        insert_li('<button class="icon-filter" onclick="return filterfield(this)" data-after="' + text + '" title="' + text + filtertitle + '"></button>', ul);
+    }
 }
 
 

@@ -9,8 +9,7 @@
 
 {% block bots_submit %}
 {% if form.allstatus %}{% include 'bots/botstable/field/checkbox.html' with field=form.allstatus %}{% endif %}
-{{ block.super }}
-{% if not perms.bots.change_mutex %}
+{{ block.super }}{% if not perms.bots.change_mutex %}
 {% include 'bots/botstable/field/hidden.html' with field=form.idroute %}
 {% include 'bots/botstable/field/hidden.html' with field=form.fromchannel %}{% endif %}
 {% endblock %}
@@ -52,7 +51,7 @@
 </thead>
 <tbody class="documents">{% for row in queryset.object_list %}
 <tr class="{% cycle 'row1' 'row2' %}">
-    <td><div class="dropdown">
+    <td data-field="status" data-value="{{ row.status }}"><div class="dropdown">
       {% if perms.bots.view_ta %}<a href="{% url 'bots:detail' %}/?{% if row.status == 200 %}in{% else %}out{% endif %}idta={{ row.idta }}" onclick="return popup(this, '95%', '75%', '&popup=1')" title="{% trans 'View details' %}: {{ row.idta }}" class="button ico-doc{{ row.status }}">{{ row.get_status_display }}</a>
       {% else %}<button class="button ico-doc{{ row.status }}">{{ row.get_status_display }}</button>{% endif %}
       <ul>{% if row.status == 320 and perms.bots.change_mutex %}{# document-in #}
