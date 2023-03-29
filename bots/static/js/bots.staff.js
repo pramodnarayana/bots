@@ -63,23 +63,34 @@ function view_translate(elem, args='') {
     elem.target = '_blank';
     var td = get_parent_td(elem);
     var tr = td.parentNode;
-    if (td.getAttribute('data-field').substring(0, 3) == 'out') {
+    if (['in', 'ou'].indexOf(td.getAttribute('data-field').substring(0, 2)) == -1) {
+        var editype = tr.querySelector('[data-field="editype"]');
+        var messagetype = tr.querySelector('[data-field="messagetype"]');
+        var outeditype = editype;
+        var outmessagetype = messagetype;
+        var td_status = tr.querySelector('[data-field="status"]');
+        if (td_status) {
+            var ta_status = get_value(td_status);
+            if (ta_status < 330) {
+                var ineditype = editype;
+                var inmessagetype = messagetype;
+            }
+        }
+    } else if (td.getAttribute('data-field').substring(0, 2) == 'in'|| td.getAttribute('data-field') == 'divtext') {
+        var ineditype = tr.querySelector("[data-field=ineditype]");
+        var inmessagetype = tr.querySelector('[data-field="inmessagetype"]');
+    } else if (td.getAttribute('data-field').substring(0, 3) == 'out') {
         var outeditype = tr.querySelector('[data-field="outeditype"]');
         var outmessagetype = tr.querySelector('[data-field="outmessagetype"]');
+    }
+    if (outeditype) {
         if (outeditype.innerText[0] != '(') {
             elem.href += '?toeditype__exact=' + outeditype.innerText;
         }
-        if (td.getAttribute('name') == 'outmessagetype' && outmessagetype.innerText[0] != '(') {
+        if (td.getAttribute('data-field').indexOf('messagetype') > -1 && outmessagetype.innerText[0] != '(') {
             elem.href += '&tomessagetype=' + outmessagetype.innerText;
         }
         return;
-    }
-    if (td.getAttribute('data-field').substring(0, 2) == 'in'|| td.getAttribute('data-field') == 'divtext') {
-        var ineditype = tr.querySelector("[data-field=ineditype]");
-        var inmessagetype = tr.querySelector('[data-field="inmessagetype"]');
-    } else {
-        var editype = tr.querySelector('[data-field="editype"]');
-        var messagetype = tr.querySelector('[data-field="messagetype"]');
     }
     var tscript = tr.querySelector('[data-field="divtext"]');
     // fromeditype (ineditype)
