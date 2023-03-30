@@ -70,10 +70,12 @@ function view_translate(elem, args='') {
         var outmessagetype = messagetype;
         var td_status = tr.querySelector('[data-field="status"]');
         if (td_status) {
-            var ta_status = get_value(td_status);
+            var ta_status = Number(get_value(td_status));
             if (ta_status < 330) {
                 var ineditype = editype;
                 var inmessagetype = messagetype;
+                outeditype = null;
+                outmessagetype = null;
             }
         }
     } else if (td.getAttribute('data-field').substring(0, 2) == 'in'|| td.getAttribute('data-field') == 'divtext') {
