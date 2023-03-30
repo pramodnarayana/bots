@@ -45,11 +45,10 @@ This is "%(name)s" version %(version)s,
         'name': os.path.basename(sys.argv[0]),
         'version': botsglobal.version,
     }
-    configdir = None
-    interactive = True
+    locals()['interactive'] = True
     for arg in sys.argv[1:]:
         if arg.startswith('-c'):
-            configdir = arg[2:]
+            locals()['configdir'] = arg[2:]
         elif '=' in arg:
             arg, val = arg.split('=')
             if arg not in ['configdir', 'botsenv', 'botsenv_path']:
@@ -57,11 +56,11 @@ This is "%(name)s" version %(version)s,
                 return
             locals()[arg] = val
         elif arg in ['-y', '--yes']:
-            interactive = False
+            locals()['interactive'] = False
         elif arg in ['?', '/?', '-h', '--help']:
             print(usage)
             return
 
-    configdir = botsinit.initbotsenv(**locals())
-    if configdir:
+    locals()['configdir'] = botsinit.initbotsenv(**locals())
+    if locals()['configdir']:
         print(bots_info(**locals()), file=sys.stderr)
