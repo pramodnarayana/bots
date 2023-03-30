@@ -2,6 +2,20 @@ Bots - CHANGELOG
 ================
 
 
+3.8.2 (2023-03-30)
+------------------
+- locale/fr: Update
+- views.(document, process): Update titles
+- nav/documents.html: Remove useless PROCESS link
+- Cleaning usage text of console-scripts
+- Outgoing: Fix statust filter display for exclude values
+- Fix js view_translate() for incoming, outgoing and document views
+- document.html: Add filter/exclude to status field
+- botstable:
+    - No display of filter for already filtered field
+    - No display of exclude if exclude value is not in field.options
+
+
 3.8.1 (2023-03-24)
 ------------------
 - nav/allruns.html: Add nav/documents.html: All Phases
