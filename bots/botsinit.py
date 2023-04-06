@@ -23,6 +23,11 @@ else:
     import ConfigParser as configparser
 
 
+LOG_FORMAT = '%(asctime)s [%(name)s] %(levelname)-9s: %(message)s'
+LOG_DT_FORMAT = '%Y.%m.%d %H:%M:%S'
+LOG_CONSOLE_FORMAT = LOG_FORMAT
+
+
 class BotsConfig(configparser.RawConfigParser, object):
     """As ConfigParser, but with defaults."""
 
@@ -414,9 +419,7 @@ def initenginelogging(logname):
         if log_when is None:
             # each run a new log file is used; old one is rotated
             handler.doRollover()
-    fileformat = logging.Formatter(
-        '%(asctime)s [%(name)s] %(levelname)-9s: %(message)s', '%Y.%m.%d %H:%M:%S'
-    )
+    fileformat = logging.Formatter(LOG_FORMAT, LOG_DT_FORMAT)
     handler.setFormatter(fileformat)
     handler.setLevel(botsglobal.ini.get('settings', 'log_file_level', 'INFO'))
     logger.addHandler(handler)
@@ -432,9 +435,7 @@ def initenginelogging(logname):
     # initialise console/screen logging
     if botsglobal.ini.getboolean('settings', 'log_console', True):
         console = logging.StreamHandler()
-        consoleformat = logging.Formatter(
-            '[%(name)s] %(asctime)s %(levelname)-9s: %(message)s', '%Y.%m.%d %H:%M:%S'
-        )
+        consoleformat = logging.Formatter(LOG_CONSOLE_FORMAT, LOG_DT_FORMAT)
         # add formatter to console
         console.setFormatter(consoleformat)
         # Set console log level
@@ -463,9 +464,7 @@ def initserverlogging(logname):
         backupCount=botsglobal.ini.getint(
             proc_name, 'log_file_number', botsglobal.ini.getint('settings', 'log_file_number', 30)),
     )
-    fileformat = logging.Formatter(
-        '%(asctime)s [%(name)s] %(levelname)-9s: %(message)s', '%Y.%m.%d %H:%M:%S'
-    )
+    fileformat = logging.Formatter(LOG_FORMAT, LOG_DT_FORMAT)
     handler.setFormatter(fileformat)
     handler.setLevel(botsglobal.ini.get(proc_name, 'log_file_level', 'INFO'))
     logger.addHandler(handler)
@@ -473,9 +472,7 @@ def initserverlogging(logname):
     # initialise console/screen logging
     if botsglobal.ini.getboolean(proc_name, 'log_console', True):
         console = logging.StreamHandler()
-        consoleformat = logging.Formatter(
-            '[%(name)s] %(asctime)s %(levelname)-9s: %(message)s', '%Y.%m.%d %H:%M:%S'
-        )
+        consoleformat = logging.Formatter(LOG_CONSOLE_FORMAT, LOG_DT_FORMAT)
         # add formatter to console
         console.setFormatter(consoleformat)
         # Set console log level
