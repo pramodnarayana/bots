@@ -2,6 +2,12 @@ Bots - CHANGELOG
 ================
 
 
+3.8.3 (2023-04-08)
+------------------
+- botsinit: console log format is now same as file log format
+- configure: Fixes locals() vars
+
+
 3.8.2 (2023-03-30)
 ------------------
 - locale/fr: Update
