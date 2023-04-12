@@ -95,7 +95,6 @@ function onchange_translateind() {
     if (translateind.value == '1') {
         var a = span.firstElementChild;
         a.href = get_translate_url();
-	// a.href += '_popup';
         a.title = a.getAttribute('data-title') + ': ' + fromeditype.value;
         if (['edifact', 'x12'].indexOf(fromeditype.value) < 0) {
             a.title += ' ' + frommessagetype.value;
@@ -105,6 +104,7 @@ function onchange_translateind() {
     } else {
         span.style.display = 'none';
         fieldbox_alt.style.display = 'none';
+        fieldbox_alt.querySelector('input[name="alt"]').value = '';
     }
 }
 
