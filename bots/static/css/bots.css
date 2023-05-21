@@ -1,8 +1,10 @@
 /* Bots EDI Translator main CSS */
+html[data-theme="light"],
 :root {
   --primary: #407b9b;
   --secondary: #417690;
   --header-bg: #fff;
+  --header-fg: #111;
   --header-branding-color: #333;
   --header-link-color: #fff;
   --header-hover-bg: rgba(0,0,0, 0.6);
@@ -17,6 +19,7 @@
   --filteredth-fg: var(--selected-fg);
   --shadow: rgba(0, 0, 0, 0.51);
 }
+
 @media (prefers-color-scheme: dark) {
   :root {
     --header-bg: var(--body-bg);
@@ -39,7 +42,33 @@
       filter: invert(100%) sepia(0%) saturate(100%) hue-rotate(106deg) brightness(100%) contrast(100%);
   }
 }
+html[data-theme="dark"] {
+    --header-bg: var(--body-bg);
+    --header-branding-color: #f5dd5d;
+    --header-hover-bg: rgba(225,255,255, 0.9);
+    --body-quiet-color: inherit;
+    --breadcrumbs-bg: var(--darkened-bg);
+    --header-link-color: var(--primary-fg);
+    --filteredfield-bg: rgba(180,180,180,0.6);
+    --filteredfield-fg: #000;
+    --filteredfield-hover-bg: rgba(255,255,255,0.8);
+    --filteredfield-hover-fg: #000;
+    --shadow: rgba(255, 255, 255, 0.31);
+}
+html[data-theme="dark"] .botsstatus4,
+html[data-theme="dark"] .botstrstatus4 {
+    color: #000;
+}
+html[data-theme="dark"] div#logo {
+    filter: invert(100%) sepia(0%) saturate(100%) hue-rotate(106deg) brightness(100%) contrast(100%);
+}
+html[data-theme="light"] div#logo {
+    filter: none;
+}
 
+div#container {
+    height: auto;
+}
 div#logo {
     position: absolute;
     left: 0;
@@ -80,6 +109,10 @@ div#header {
 #user-tools a {
     border-bottom: 1px solid rgb(0 0 0 / 25%);
 }
+#user-tools .theme-toggle svg,
+.theme-toggle svg {
+    fill: var(--body-fg);
+}
 #changelist #toolbar {
     margin-bottom: 0;
 }
@@ -92,10 +125,20 @@ table#about {
     left: 10%;
 }
 div.breadcrumbs {
-    padding-top: 2.0em;
+    padding-top: 0.4em;
     padding-bottom: 0.2em;
     padding-left: 10px;
 }
+div.breadcrumbs,
+nav[aria-label] {
+    position: sticky;
+    top: 1.8em;
+    z-index: 90;
+}
+#nav-sidebar.sticky {
+    top: 4em;
+}
+
 div#content h1 {
     margin: 0 0 10px !important;
     font-weight: 200;
@@ -122,6 +165,10 @@ div#content h1 {
 .dropdown {
     padding: 4px 0 4px 0;
 }
+#botstable.detail tbody td:nth-child(0n+3) span {
+    display: block;
+}
+#botstable.detail tbody td:nth-child(0n+3) span,
 [data-field^="status"] .dropdown {
     width: 100%;
     text-align: center;
@@ -244,28 +291,50 @@ div.dropright table,
      margin-top: -.5em;
      margin-bottom: 0.1em;
 }
+.bots.selectform h1 {
+    padding-top: 4px;
+    padding-bottom: 2px;
+}
 
 /************* Sticky elements ******************/
 div#content h1,
 .sticky-title,
 .sticky1 {
     position: sticky;
-    top: 0;
+    top: 2.2em;
     background: var(--body-bg);
     z-index: 11;
+}
+.bots div#content h1 {
+    top: 1.2em;
+}
+.popup div#content h1,
+.popup .sticky-title,
+.popup .sticky1 {
+    top: 0px;
 }
 .paginatop,
 .sticky2 {
     position: sticky;
-    top: 2.2em;
+    top: 4.1em;
     background: var(--body-bg);
     z-index: 10;
+}
+.popup .paginatop {
+    top: 2.2em;
 }
 .object-tools,
 .action-top {
     position: sticky;
-    top: .5em;
+    top: 5.5em;
     z-index: 11;
+}
+.bots .action-top {
+    top: 4.0em;
+}
+.popup .object-tools,
+.popup .action-top {
+    top: .5em;
 }
 .inline-block.action-top {
     float: right;
@@ -282,26 +351,39 @@ div#content h1,
 div#content h1 + h2,
 .change-form div#content h1 + h2 {
     position: sticky;
-    top: 1.55em;
+    top: 4.6em;
     background: var(--body-bg);
     z-index: 10;
 }
+.popup div#content h1 + h2,
+.popup.change-form div#content h1 + h2 {
+    top: 1.55em;
+}
 .change-form .submit-row {
     position: sticky;
-    top: 2.6em;
+    top: 6.2em;
     z-index: 9;
+}
+.popup.change-form .submit-row {
+    top: 2.6em;
 }
 /************* Sticky: Botstable ******************/
 table#botstable thead tr:first-child th {
     position: sticky;
-    top: 5.6em;
+    top: 8.2em;
     z-index: 11;
+}
+.popup table#botstable thead tr:first-child th {
+    top: 5.6em;
 }
 table#botstable thead tr:nth-child(2) th {
     position: sticky;
-    top: 8em;
+    top: 10.9em;
     z-index: 10;
     background: transparent;
+}
+.popup table#botstable thead tr:nth-child(2) th {
+    top: 7.8em;
 }
 table#botstable.detail thead th {
     top: 2em !important;

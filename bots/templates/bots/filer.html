@@ -15,6 +15,7 @@
 <script src="{% static "js/botstable.js" %}"></script>
 <script src="{% static "js/bots.filer.js" %}"></script>
 {% if user.is_staff and perms.bots %}<script src="{% static "js/bots.staff.js" %}"></script>{% endif %}
+{% if django_version|default:'2' >= '4.2' %}<script src="{% static "admin/js/theme.js" %}" defer></script>{% endif %}
 </head>
 <body class="bots filer">
 {% if error_content %}{{ error_content }}

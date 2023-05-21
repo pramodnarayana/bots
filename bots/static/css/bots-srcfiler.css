@@ -1,14 +1,27 @@
 /* Bots srcfiler css */
-.linenum {color: gray;}
-.defname {color: darkblue;}
-.definition {color: blue; font-weight: bold;}
-.keyword {color: blue;}
-.string {color: darkgoldenrod;}
-.builtin {color: olive;}
-.operator {color: brown;}
-.comment {color: forestgreen;}
-.docstring {color: forestgreen; font-style: italic;}
+html[data-theme="light"],
+:root {
+    --color-linenum: gray;
+    --color-defname: darkblue;
+    --color-definition: blue;
+    --color-keyword: blue;
+    --color-string: darkgoldenrod;
+    --color-builtin: olive;
+    --color-operator: brown;
+    --color-comment: forestgreen;
+    --color-docstring: forestgreen;
+}
+.linenum {color: var(--color-linenum);}
+.defname {color: var(--color-defname);}
+.definition {color: var(--color-definition); font-weight: bold;}
+.keyword {color: var(--color-keyword);}
+.string {color: var(--color-string);}
+.builtin {color: var(--color-builtin);}
+.operator {color: var(--color-operator);}
+.comment {color: var(--color-comment);}
+.docstring {color: var(--color-docstring); font-style: italic;}
 
+html[data-theme="light"] pre,
 pre {
   padding: 4px;
   color: var(--body-fg);
@@ -16,13 +29,28 @@ pre {
 }
 
 @media (prefers-color-scheme: dark) {
-  .builtin {color: #a4b9ff;}
-  .keyword,
-  .definition {color: #fce94f;}
-  .defname {color: lightblue;}
-  .string {color: #d96bcc;}
-  .comment {color: #bcb5e8;}
+  :root {
+    --color-defname: lightblue;
+    --color-definition: #fce94f;
+    --color-keyword: #fce94f;
+    --color-string: #d96bcc;
+    --color-builtin: #a4b9ff;
+    --color-operator: brown;
+    --color-comment: #bcb5e8;
+  }
   pre {
     color: #ddd;
   }
+}
+html[data-theme="dark"] {
+    --color-defname: lightblue;
+    --color-definition: #fce94f;
+    --color-keyword: #fce94f;
+    --color-string: #d96bcc;
+    --color-builtin: #a4b9ff;
+    --color-operator: brown;
+    --color-comment: #bcb5e8;
+}
+html[data-theme="dark"] pre {
+    color: #ddd;
 }

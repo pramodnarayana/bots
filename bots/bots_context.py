@@ -12,6 +12,7 @@ TEMPLATES = [{
 """
 from __future__ import unicode_literals
 
+import django
 from django.utils import formats
 
 from . import botsglobal
@@ -27,6 +28,7 @@ CONTEXT = {}
 def set_context(request):
     """set variables in the context of templates."""
     if not CONTEXT:
+        CONTEXT['django_version'] = django.get_version()
         # most context vars are from bots.ini or database. initialise these at startup
         CONTEXT['bots_environment_text'] = botsglobal.ini.get(
             'webserver', 'environment_text', ' '

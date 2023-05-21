@@ -4,6 +4,7 @@
  * Author: Ludovic Watteaux
  */
 
+html[data-theme="light"],
 :root {
   --numbered-fg: var(--primary);
   --numbered-bg: #ffffffcc;
@@ -24,6 +25,7 @@ th, td {
   position: absolute !important;
   padding-top: 9px;
 }
+html[data-theme="light"] pre,
 pre {
   color: var(--body-fg);
   font-size: 14px;
@@ -77,9 +79,17 @@ label[for^="cbx_numbered"] {
 
 @media (prefers-color-scheme: dark) {
   :root {
+    --numbered-fg: var(--secondary);
     --numbered-bg: var(--body-bg);
   }
   pre {
     color: #ddd;
   }
+}
+html[data-theme="dark"] {
+    --numbered-fg: var(--secondary);
+    --numbered-bg: var(--body-bg);
+}
+html[data-theme="dark"] pre {
+    color: #ddd;
 }

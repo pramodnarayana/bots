@@ -20,6 +20,10 @@
 </div>{% endif %}
 {% endblock %}
 
+{% block header %}{{ block.super }}
+{% block nav-bots %}{% include botsmenu|default:"bots/menu.html" %}{% endblock %}
+{% endblock %}
+
 {% block usertools %}
 {% if not user.is_authenticated %}<a href="{% url 'login' %}"><strong>{% trans 'Log in' %}</strong></a>
 {% else %}<div id="user-tools">
@@ -32,18 +36,13 @@
 <a href="{% url 'password_change' %}">{% trans 'Change password' %}</a> /
 {% endif %}
 <a href="{% url 'logout' %}">{% trans 'Log out' %}</a>
+{% if django_version|default:'2' >= '4.2' %}{% include "admin/color_theme_toggle.html" %}{% endif %}
 {% endblock %}
 </div>
 {% endif %}
 {% endblock %}
 
-{% block nav-global %}
-{% include botsmenu|default:"bots/menu.html" %}
-{% endblock %}
-
-{% block breadcrumbs %}
-<div class="breadcrumbs"></div>
-{% endblock %}
+{% block breadcrumbs %}{% endblock %}
 
 {% block content %}
 {{ content }}

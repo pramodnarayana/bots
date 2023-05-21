@@ -1,6 +1,7 @@
 /** Bots Icons 
  *  Copyright (C) 2021-2023 © Ludovic WATTEAUX
 **/
+html[data-theme="light"],
 :root {
   /* Bitmap & svg Icons */
   --icon-bots: url("../img/bots.ico");
@@ -88,14 +89,18 @@
   --ico-db: '\26C1'; /* ⛁ */
   --ico-inbox: '\1F4E5'; /* 📥 */
   --ico-outbox: '\1F4E4'; /* 📤 */
-/*
-  --ico-docs: '\1F5D0'; /* 🗐 */
 }
 
 @media (prefers-color-scheme: dark) {
   .icon-filter:before {
       filter: invert(100%) sepia(0%) saturate(100%) hue-rotate(106deg) brightness(100%) contrast(100%);
   }
+}
+html[data-theme="dark"] .icon-filter:before {
+    filter: invert(100%) sepia(0%) saturate(100%) hue-rotate(106deg) brightness(100%) contrast(100%);
+}
+html[data-theme="light"] .icon-filter:before {
+    filter: none;
 }
 
 /* Mozilla Firefox */

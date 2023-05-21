@@ -2,11 +2,15 @@
  *
  *  Author: Ludovic Watteaux
 **/
+html[data-theme="light"],
 :root {
   --nav-bg: #bdbdbd;
   --nav-fg: var(--body-fg);
   --nav-hover-bg: var(--button-bg);
-  --nav-hover-fg: var(--button-fg);
+  --nav-hover-fg: var(--primary-fg);
+  --nav-1-hover-fg: var(--button-hover-bg);
+  --nav-1-hover-bg: #fff;
+
 }
 @media (prefers-color-scheme: dark) {
   :root {
@@ -15,13 +19,21 @@
     --nav-hover-bg: var(--button-hover-bg);
   }
 }
+html[data-theme="dark"] {
+    --nav-bg: var(--darkened-bg);
+    --nav-fg: var(--object-tools-fg);
+    --nav-hover-bg: var(--button-hover-bg);
+}
 
 #bots-nav {
-    position: absolute;
-    left: 10px;
-    top: 3.55em;
+    position: sticky;
+    top: 0px;
     font-size: 14px;
+    background: var(--breadcrumbs-bg);
     z-index: 99;
+}
+#bots-nav ul:first-child {
+    padding-left: 0.5em;
 }
 #bots-nav hr {
     height: 1px;
@@ -55,14 +67,13 @@
 }
 #bots-nav ul ul li:hover > a,
 #bots-nav ul ul a:hover,
-#bots-nav li:hover > a,
 #bots-nav a:hover {
     color: var(--nav-hover-fg);
     background-color: var(--nav-hover-bg);
 }
 #bots-nav li:hover > a {
-    background-color: var(--body-bg);
-    color: var(--primary);
+    color: var(--nav-1-hover-fg);
+    background-color: var(--nav-1-hover-bg);
 }
 #bots-nav ul ul {
     display: none;

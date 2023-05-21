@@ -14,6 +14,7 @@ table#botslog a {
     display: block;
 }
 
+html[data-theme="light"] pre,
 pre {
   color: var(--body-fg);
   background-color: var(--selected-bg);
@@ -23,4 +24,7 @@ pre {
   pre {
     color: #ddd;
   }
+}
+html[data-theme="dark"] pre {
+    color: #ddd;
 }
