@@ -2,6 +2,14 @@ Bots - CHANGELOG
 ================
 
 
+3.8.4 (2023-05-22)
+------------------
+- [UI] Add theme switch support (django >= 4.2)
+- [UI] Add sticky bars (nav-bots, breadcrumbs, ...)
+- document.html: Add log link
+- admin/routes: Clear alt value when no translateind
+
+
 3.8.3 (2023-04-08)
 ------------------
 - botsinit: console log format is now same as file log format
