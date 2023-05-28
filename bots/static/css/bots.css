@@ -3,10 +3,9 @@ html[data-theme="light"],
 :root {
     --primary: #407b9b;
     --secondary: #417690;
-    --header-bg: #fff;
-    --header-fg: #111;
+    --header-bg: var(--body-bg);
+    --header-fg: var(--body-fg);
     --header-branding-color: #333;
-    --header-link-color: #fff;
     --header-hover-bg: rgba(0,0,0, 0.6);
     --body-quiet-color: #333;
     --button-bg: #103f56;
@@ -25,12 +24,10 @@ html[data-theme="light"],
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --header-bg: var(--body-bg);
     --header-branding-color: #f5dd5d;
     --header-hover-bg: rgba(225,255,255, 0.9);
     --body-quiet-color: inherit;
     --breadcrumbs-bg: var(--darkened-bg);
-    --header-link-color: var(--primary-fg);
     --filteredfield-bg: rgba(180,180,180,0.6);
     --filteredfield-fg: #000;
     --filteredfield-hover-bg: rgba(255,255,255,0.8);
@@ -47,12 +44,10 @@ html[data-theme="light"],
   }
 }
 html[data-theme="dark"] {
-    --header-bg: var(--body-bg);
     --header-branding-color: #f5dd5d;
     --header-hover-bg: rgba(225,255,255, 0.9);
     --body-quiet-color: inherit;
     --breadcrumbs-bg: var(--darkened-bg);
-    --header-link-color: var(--primary-fg);
     --filteredfield-bg: rgba(180,180,180,0.6);
     --filteredfield-fg: #000;
     --filteredfield-hover-bg: rgba(255,255,255,0.8);
@@ -109,14 +104,14 @@ div#header {
 #user-tools,
 #user-tools a:link,
 #user-tools a:visited {
-    color: var(--body-fg);
+    color: var(--header-fg);
 }
 #user-tools a {
     border-bottom: 1px solid rgb(0 0 0 / 25%);
 }
 #user-tools .theme-toggle svg,
 .theme-toggle svg {
-    fill: var(--body-fg);
+    fill: var(--header-fg);
 }
 #changelist #toolbar {
     margin-bottom: 0;
