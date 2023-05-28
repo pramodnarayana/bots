@@ -327,6 +327,7 @@ div#content h1,
     top: 4.0em;
     padding-top: 0.6em;
 }
+.popup.bots.selectform .paginatop,
 .popup .paginatop {
     top: 2.2em;
 }
