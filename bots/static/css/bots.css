@@ -1,23 +1,26 @@
 /* Bots EDI Translator main CSS */
 html[data-theme="light"],
 :root {
-  --primary: #407b9b;
-  --secondary: #417690;
-  --header-bg: #fff;
-  --header-fg: #111;
-  --header-branding-color: #333;
-  --header-link-color: #fff;
-  --header-hover-bg: rgba(0,0,0, 0.6);
-  --body-quiet-color: #333;
-  --button-bg: #103f56;
-  --button-hover-bg: #376c87;
-  --filteredfield-bg: rgba(60,60,60,0.32);
-  --filteredfield-fg: #000;
-  --filteredfield-hover-bg: rgba(60,60,60,0.9);
-  --filteredfield-hover-fg: #fff;
-  --filteredth-bg: rgb(224 224 224 / 44%);
-  --filteredth-fg: var(--selected-fg);
-  --shadow: rgba(0, 0, 0, 0.51);
+    --primary: #407b9b;
+    --secondary: #417690;
+    --header-bg: #fff;
+    --header-fg: #111;
+    --header-branding-color: #333;
+    --header-link-color: #fff;
+    --header-hover-bg: rgba(0,0,0, 0.6);
+    --body-quiet-color: #333;
+    --button-bg: #103f56;
+    --button-hover-bg: #376c87;
+    --filteredfield-bg: rgba(60,60,60,0.32);
+    --filteredfield-fg: #000;
+    --filteredfield-hover-bg: rgba(60,60,60,0.9);
+    --filteredfield-hover-fg: #fff;
+    --filteredth-bg: rgb(224 224 224 / 44%);
+    --filteredth-fg: var(--selected-fg);
+    --shadow: rgba(0, 0, 0, 0.51);
+    --clock-fg: var(--body-fg);
+    --clock-bg: #ebebeb;
+    --clock-shadow: var(--body-fg);
 }
 
 @media (prefers-color-scheme: dark) {
@@ -33,6 +36,7 @@ html[data-theme="light"],
     --filteredfield-hover-bg: rgba(255,255,255,0.8);
     --filteredfield-hover-fg: #000;
     --shadow: rgba(255, 255, 255, 0.31);
+    --clock-bg: unset;
   }
   .botsstatus4,
   .botstrstatus4 {
@@ -54,6 +58,7 @@ html[data-theme="dark"] {
     --filteredfield-hover-bg: rgba(255,255,255,0.8);
     --filteredfield-hover-fg: #000;
     --shadow: rgba(255, 255, 255, 0.31);
+    --clock-bg: unset;
 }
 html[data-theme="dark"] .botsstatus4,
 html[data-theme="dark"] .botstrstatus4 {
@@ -723,6 +728,14 @@ input[id^="cbx_"]:checked + label,
 }
 .now {
     font-size: 14px;
+    padding: 5px;
+    border-radius: 7px;
+    border: 1px solid var(--body-fg);
+    color: var(--clock-fg);
+    background: var(--clock-bg);
+/*
+    box-shadow: 0 2px 0 var(--clock-shadow);
+*/
 }
 .float-right {
     float: right;
