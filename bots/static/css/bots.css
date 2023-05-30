@@ -136,7 +136,7 @@ nav[aria-label] {
     z-index: 90;
 }
 #nav-sidebar.sticky {
-    top: 4em;
+    top: 3.5em;
 }
 
 div#content h1 {
