@@ -2,6 +2,15 @@ Bots - CHANGELOG
 ================
 
 
+3.8.5 (2023-05-30)
+------------------
+- admin/base.html: Fix nav-bots with django < 4
+- bots.css:
+    - Fix/clean --header-* color vars
+    - Add styles to datetime clock
+    - Updates/Fixes sticky positions
+
+
 3.8.4 (2023-05-22)
 ------------------
 - [UI] Add theme switch support (django >= 4.2)
