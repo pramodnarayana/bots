@@ -53,7 +53,7 @@ html[data-theme="dark"] {
     --filteredfield-hover-bg: rgba(255,255,255,0.8);
     --filteredfield-hover-fg: #000;
     --shadow: rgba(255, 255, 255, 0.31);
-    --clock-bg: unset;
+    --clock-bg: var(--darkened-bg);
 }
 html[data-theme="dark"] .botsstatus4,
 html[data-theme="dark"] .botstrstatus4 {
@@ -722,13 +722,13 @@ input[id^="cbx_"]:checked + label,
     color: var(--body-fg) !important;
 }
 .now {
-    font-size: 14px;
+    font-size: 16px;
     padding: 5px;
-    border-radius: 7px;
-    border: 1px solid var(--body-fg);
     color: var(--clock-fg);
     background: var(--clock-bg);
 /*
+    border-radius: 7px;
+    border: 1px solid var(--body-fg);
     box-shadow: 0 2px 0 var(--clock-shadow);
 */
 }
