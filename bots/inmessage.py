@@ -2363,6 +2363,7 @@ class x12(var):
 
 
 class tradacoms(var):
+
     def checkenvelope(self):
         for nodestx in self.getloop({'BOTSID': 'STX'}):
             botsglobal.logmap.debug('Start parsing tradacoms envelopes')
@@ -2404,6 +2405,10 @@ class tradacoms(var):
                         % {'count': mtrcount}
                     )
             botsglobal.logmap.debug('Parsing tradacoms envelopes is OK')
+
+    def set_syntax_used(self):
+        for key in ['record_sep', 'field_sep', 'sfield_sep', 'escape', 'record_tag_sep']:
+            self.syntax[key] = self.ta_info[key]
 
 
 class xml(Inmessage):
