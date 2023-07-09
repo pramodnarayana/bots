@@ -17,7 +17,7 @@ if sys.version_info[0] > 2:
     basestring = unicode = str
 
 
-def mergemessages(startstatus, endstatus, idroute, rootidta=None):
+def mergemessages(startstatus, endstatus, idroute, rootidta=None, **kwargs):
     """
     Merges and/or envelopes one or more messages to one file (status TRANSLATED---->MERGED).
     Attribute 'merge' indicates message should be merged with similar messages (or not).
@@ -62,7 +62,7 @@ def mergemessages(startstatus, endstatus, idroute, rootidta=None):
             botsglobal.logger.debug(
                 'Envelope 1 message editype: %(editype)s, messagetype: %(messagetype)s.', ta_info
             )
-            envelope(ta_info, [row[str('filename')]])
+            envelope(ta_info, [row[str('filename')]], **kwargs)
             ta_info['filesize'] = os.path.getsize(botslib.abspathdata(ta_info['filename']))
         except:
             txt = botslib.txtexc()
@@ -147,7 +147,7 @@ def mergemessages(startstatus, endstatus, idroute, rootidta=None):
                 ' %(messagetype)s, %(nrmessages)s messages',
                 ta_info,
             )
-            envelope(ta_info, filename_list)
+            envelope(ta_info, filename_list, **kwargs)
             ta_info['filesize'] = os.path.getsize(botslib.abspathdata(ta_info['filename']))
         except:
             txt = botslib.txtexc()
@@ -156,7 +156,7 @@ def mergemessages(startstatus, endstatus, idroute, rootidta=None):
             ta2_tofile.update(statust=OK, **ta_info)
 
 
-def envelope(ta_info, ta_list):
+def envelope(ta_info, ta_list, **kwargs):
     """
     dispatch function for class Envelope and subclasses.
     editype, edimessage and envelope essential for enveloping.
@@ -207,6 +207,7 @@ def envelope(ta_info, ta_list):
         ta_info, ta_list, userscript, scriptname,
         info_from_mapping.get('envelope_content') or [{}, {}, {}, {}],
         info_from_mapping.get('syntax') or {},
+        **kwargs,
     )
     env.run()
 
@@ -214,7 +215,10 @@ def envelope(ta_info, ta_list):
 class Envelope(object):
     """Base Class for enveloping; use subclasses."""
 
-    def __init__(self, ta_info, ta_list, userscript, scriptname, envelope_content, syntax):
+    def __init__(
+            self,
+            ta_info, ta_list, userscript, scriptname,
+            envelope_content, syntax, **kwargs):
         self.ta_info = ta_info
         self.ta_list = ta_list
         self.userscript = userscript
@@ -223,6 +227,7 @@ class Envelope(object):
         self.envelope_content = envelope_content
         # dict with syntax data from mapping script
         self.syntax = syntax
+        self.routedict = kwargs.get('routedict', {})
 
     def _openoutenvelope(self):
         """make an outmessage object; read the grammar."""
@@ -598,6 +603,16 @@ class x12(Envelope):
         # version
         version = self.envelope_content[0].get('ISA12') or self.ta_info['version']
 
+        # ISA14 - Ask Acknowledgment
+        ask_confirm = self.envelope_content[0].get('ISA14') or '1' if botslib.checkconfirmrules(
+            'ask-x12-997',
+            idroute=self.ta_info.get('idroute'),
+            idchannel=self.routedict.get('tochannel'),
+            frompartner=self.ta_info.get('frompartner'),
+            topartner=self.ta_info.get('topartner'),
+            messagetype=self.ta_info.get('messagetype')
+        ) else self.ta_info['ISA14']
+
         # build the envelope segments (generate tree from which the segments will be generated)
         self.out.put(
             {
@@ -616,7 +631,7 @@ class x12(Envelope):
                 'ISA11': self.envelope_content[0].get('ISA11') or self.ta_info['ISA11'],
                 'ISA12': version,
                 'ISA13': self.ta_info['reference'],
-                'ISA14': self.envelope_content[0].get('ISA14') or self.ta_info['ISA14'],
+                'ISA14': ask_confirm,
                 'ISA15': testindicator,
             },
             # MIND: strip=False: ISA fields should not be stripped as it is fixed-length

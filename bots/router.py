@@ -238,6 +238,7 @@ class new(object):
                 endstatus=MERGED,
                 idroute=routedict['idroute'],
                 rootidta=rootidta,
+                routedict=routedict,
             )
             botslib.tryrunscript(self.userscript, self.scriptname, 'postmerge', routedict=routedict)
         elif routedict['translateind'] == 2:
