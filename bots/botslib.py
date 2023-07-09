@@ -823,6 +823,9 @@ def checkconfirmrules(confirmtype, **kwargs):
             continue
         if confirmdict['ruletype'] == 'all':
             confirm = not confirmdict['negativerule']
+        elif confirmdict['ruletype'] == 'confirmasked':
+            if kwargs.get('confirmasked') and confirmtype.startswith('send-'):
+                confirm = not confirmdict['negativerule']
         elif confirmdict['ruletype'] == 'route':
             if 'idroute' in kwargs and confirmdict['idroute'] == kwargs['idroute']:
                 confirm = not confirmdict['negativerule']

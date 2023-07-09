@@ -127,6 +127,7 @@ CONFIRMTYPE = [
 ]
 RULETYPE = (
     ('all', _('Confirm all')),
+    ('confirmasked', _('Confirm asked')),
     ('route', _('Route')),
     ('channel', _('Channel')),
     ('frompartner', _('Frompartner')),

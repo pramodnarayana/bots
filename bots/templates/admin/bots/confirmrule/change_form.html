@@ -1,0 +1,12 @@
+{% extends "admin/bots/change_form.html" %}
+
+{% block footer %}{{ block.super }}
+<script>
+const ruletype = document.getElementById('id_ruletype');
+const ruletypes = [];
+Array.from(ruletype.options).forEach(function (opt) {
+    ruletypes.push(opt.value);
+});
+onchange_confirmruletype();
+</script>
+{% endblock %}

@@ -424,40 +424,54 @@ class ConfirmruleAdminForm(forms.ModelForm):
         widgets = {'idroute': forms.Select()}
         fields = ['idroute']
 
+    class Media:
+        js = ('admin/js/bots.js',)
+
+    def __init__(self, *args, **kwargs):
+        super(ConfirmruleAdminForm, self).__init__(*args, **kwargs)
+        if self.fields:
+            self.fields['ruletype'].widget.attrs['onchange'] = "onchange_confirmruletype(event)"
+
     def clean(self):
         super(ConfirmruleAdminForm, self).clean()
         ruletype = self.cleaned_data.get('ruletype')
-        if ruletype == 'route':
+        if ruletype == 'confirmasked':
+            if self.cleaned_data.get('confirmtype') not in ['send-x12-997']:
+                err = _('Confirm asked ruletype work only with "send-x12-997" confirmtype.')
+                self.add_error('ruletype', err)
+                raise django.forms.utils.ValidationError(err)
+        elif ruletype == 'route':
             if not self.cleaned_data.get('idroute'):
-                raise django.forms.utils.ValidationError(
-                    _('For ruletype "route" it is required to indicate a route.')
-                )
+                err = _('For ruletype "route" it is required to indicate a route.')
+                self.add_error('idroute', err)
+                raise django.forms.utils.ValidationError(err)
         elif ruletype == 'channel':
             if not self.cleaned_data.get('idchannel'):
-                raise django.forms.utils.ValidationError(
-                    _('For ruletype "channel" it is required to indicate a channel.')
-                )
+                err = _('For ruletype "channel" it is required to indicate a channel.')
+                self.add_error('idchannel', err)
+                raise django.forms.utils.ValidationError(err)
         elif ruletype == 'frompartner':
             if not self.cleaned_data.get('frompartner'):
-                raise django.forms.utils.ValidationError(
-                    _('For ruletype "frompartner" it is required to indicate a frompartner.')
-                )
+                err = _('For ruletype "frompartner" it is required to indicate a frompartner.')
+                self.add_error('frompartner', err)
+                raise django.forms.utils.ValidationError(err)
         elif ruletype == 'topartner':
             if not self.cleaned_data.get('topartner'):
-                raise django.forms.utils.ValidationError(
-                    _('For ruletype "topartner" it is required to indicate a topartner.')
-                )
+                err = _('For ruletype "topartner" it is required to indicate a topartner.')
+                self.add_error('topartner', err)
+                raise django.forms.utils.ValidationError(err)
         elif ruletype == 'messagetype':
             if not self.cleaned_data.get('messagetype'):
-                raise django.forms.utils.ValidationError(
-                    _('For ruletype "messagetype" it is required to indicate a messagetype.')
-                )
+                err = _('For ruletype "messagetype" it is required to indicate a messagetype.')
+                self.add_error('messagetype', err)
+                raise django.forms.utils.ValidationError(err)
         return self.cleaned_data
 
 
 @admin.register(models.confirmrule)
 class ConfirmruleAdmin(BotsAdmin):
     """Bots confirmrule admin"""
+    save_on_top = False
     form = ConfirmruleAdminForm
     list_display = (
         'active',

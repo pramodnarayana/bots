@@ -2213,6 +2213,11 @@ class x12(var):
             return
         editype = 'x12'  # self.__class__.__name__
         AcknowledgeCode = 'A' if not error else 'R'
+        confirmasked = False
+        for ISA in self.getloop({'BOTSID': 'ISA'}):
+            if ISA.get({'BOTSID': 'ISA', 'ISA14': None}) == '1':
+                confirmasked = True
+            break
         for GS in self.getloop({'BOTSID': 'ISA'}, {'BOTSID': 'GS'}):
             if GS.get({'BOTSID': 'GS', 'GS01': None}) == 'FA':
                 # do not generate 997 for 997
@@ -2231,6 +2236,7 @@ class x12(var):
                         frompartner=sender,
                         topartner=receiver,
                         messagetype=nodest.queries['messagetype'],
+                        confirmasked=confirmasked,
                 ):
                     confirm_GS = True
                 break

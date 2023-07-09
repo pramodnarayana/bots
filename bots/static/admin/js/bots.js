@@ -3,6 +3,50 @@
  * Copyright (C) 2021-2023 © Ludovic Watteaux
 **/
 
+function get_srcfiler_url() {
+    var args = Array.prototype.slice.call(arguments);
+    args[args.length - 1] = args[args.length - 1].replaceAll('.', '/') + '.py';
+    return url_bots_srcfiler + "/?src=" + args.join('/');
+}
+
+function get_grammarsrc_url(editype, messagetype) {
+    if (!editype || !messagetype) {
+        return false;
+    }
+    if (!message_types[editype]) {
+        return false;
+    }
+    return get_srcfiler_url('grammars', editype, messagetype)
+}
+
+
+function get_mapping_url() {
+    if (!fromeditype.value || !tscript.value) {
+        return false;
+    }
+    if (!tscripts[fromeditype.value]) {
+        return false;
+    }
+    if (tscripts[fromeditype.value].indexOf(tscript.value) == -1) {
+        return false;
+    }
+    return get_srcfiler_url('mappings', fromeditype.value, tscript.value)
+}
+
+function get_translate_url() {
+    var href = url_bots_translate + "?";
+    if (fromeditype.value) {
+        href += "fromeditype__exact=" + fromeditype.value + "&";
+    }
+    if (frommessagetype.value && ['edifact', 'x12'].indexOf(fromeditype.value) == -1) {
+        href += "frommessagetype=" + frommessagetype.value + "&";
+    }
+    if (alt.value) {
+        href += "alt=" + alt.value + "&";
+    }
+    return href;
+}
+
 function insertAfter(ref, elem) {
     ref.parentNode.insertBefore(elem, ref.nextSibling);
 }
@@ -187,4 +231,25 @@ function onchange_editype(editype, onload=false) {
     } else if (editype == toeditype) {
         display_span_tomessagetype();
     }
+}
+
+
+function onchange_confirmruletype(evt) {
+    /* bots confirmrule ruletype change */
+    var display_fields = true;
+    if (['', 'all'].indexOf(ruletype.value) > -1) {
+        display_fields = false;
+    }
+    ruletypes.forEach(function (rule) {
+        var field_name = rule.replace('route', 'idroute').replace('channel', 'idchannel');
+        var field = document.querySelector('.form-row.field-' + field_name);
+        if (field) {
+            if (!display_fields || (display_fields && rule != ruletype.value)) {
+                field.style.display = 'none';
+                field.querySelector('[name="' + field_name + '"]').value = '';
+            } else {
+                field.style.display = '';
+            }
+        }
+    });
 }
