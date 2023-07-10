@@ -7,8 +7,7 @@
 {% block footer %}{{ block.super }}
 <script>
 const formrow_remove = document.querySelector("div.form-row.field-remove");
-{% if perms.bots.change_channel %}
-const inorout = document.getElementById('id_inorout');
+{% if adminform.form.inorout %}const inorout = document.getElementById('id_inorout');
 
 function onchange_inorout() {
     if (inorout.value == 'in') {
@@ -16,8 +15,9 @@ function onchange_inorout() {
     } else {
         formrow_remove.style.display = 'none';
     }
-}{% endif %}
+}
 
 onchange_inorout();
+{% elif original.inorout != 'in' %}formrow_remove.style.display = 'none';{% endif %}
 </script>
 {% endblock %}
