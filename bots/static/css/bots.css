@@ -16,6 +16,8 @@ html[data-theme="light"],
     --filteredfield-hover-fg: #fff;
     --filteredth-bg: rgb(224 224 224 / 44%);
     --filteredth-fg: var(--selected-fg);
+    --filteredtd-bg: #0000001f;
+    --filteredtd-fg: var(--selected-fg);
     --shadow: rgba(0, 0, 0, 0.51);
     --clock-fg: var(--body-fg);
     --clock-bg: #ebebeb;
@@ -32,6 +34,7 @@ html[data-theme="light"],
     --filteredfield-fg: #000;
     --filteredfield-hover-bg: rgba(255,255,255,0.8);
     --filteredfield-hover-fg: #000;
+    --filteredtd-bg: #ffffff1f;
     --shadow: rgba(255, 255, 255, 0.31);
     --clock-bg: unset;
   }
@@ -52,6 +55,7 @@ html[data-theme="dark"] {
     --filteredfield-fg: #000;
     --filteredfield-hover-bg: rgba(255,255,255,0.8);
     --filteredfield-hover-fg: #000;
+    --filteredtd-bg: #ffffff1f;
     --shadow: rgba(255, 255, 255, 0.31);
     --clock-bg: var(--darkened-bg);
 }
@@ -382,12 +386,20 @@ table#botstable thead tr:first-child th {
     top: 8.8em;
     z-index: 11;
 }
+table#botstable thead th#selall {
+    padding: 2px;
+}
+
+table#botstable tbody td.filteredfield {
+    background-color: var(--filteredtd-bg) !important;
+}
+
 .popup table#botstable thead tr:first-child th {
     top: 5.6em;
 }
 table#botstable thead tr:nth-child(2) th {
     position: sticky;
-    top: 11.55em;
+    top: 11.1em;
     z-index: 10;
     background: transparent;
 }
@@ -499,8 +511,8 @@ table thead th .text a {
 
 /************* input, button, a, ... ******************/
 input[type="checkbox"] {
-    height: 16px;
-    width: 16px
+    height: 18px;
+    width: 18px
 }
 table .button {
     display: inline;
@@ -738,7 +750,6 @@ input[id^="cbx_"]:checked + label,
 
 /************* Status *****************/
 /*** File report Status 0:Open, 1:Error, 2:Stuck, 3:Done, 4:Resend ***/
-.botsstatus0,
 .botsstatus1,
 .botsstatus2,
 .botsstatus3 {
@@ -753,6 +764,8 @@ input[id^="cbx_"]:checked + label,
 .botstrstatus1 {
     background: #8e2727 !important;
 }
+.botsstatus0,
+.botstrstatus0,
 .botstrstatus1 {
     color: black;
 }
@@ -760,8 +773,12 @@ input[id^="cbx_"]:checked + label,
 .botstrstatus2 {
     background: #8e8a85 !important;
 }
+table#botstable tbody td.filteredfield.botsstatus3,
 .botsstatus3 {
     background: #379e37 !important;
+}
+table#botstable tbody td.filteredfield.botsstatus3 {
+    box-shadow: inset 0px 0px 12px #f7f7f5ad;
 }
 .botsstatus4,
 .botstrstatus4 {

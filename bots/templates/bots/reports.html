@@ -6,7 +6,7 @@
 {% block botstable %}
 <thead>
 <tr>
-    <th>{% if not form.actions.is_hidden %}<input type="checkbox" onchange="checkall(this, 'sel')">{% endif %}</th>
+    <th id="selall">{% if not form.actions.is_hidden %}<input type="checkbox" onchange="checkall(this, 'sel')">{% endif %}</th>
     {% include 'bots/botstable/thead/field.html' with field=form.status %}
     <th id="th_ts"><button class="botsheader ico-ts" name="order" value="ts">{% trans 'Date/time' %}</button></th>
     {% include 'bots/botstable/thead/field.html' with field=form.type %}

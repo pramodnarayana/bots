@@ -52,6 +52,10 @@ function checktrcls(checkbox, cls='filteredfield') {
         tr.classList.add(cls);
     } else {
         tr.classList.remove(cls);
+        checkboxall = document.querySelector('input[onchange^="checkall"]');
+        if (checkboxall.checked) {
+            checkboxall.checked = false;
+        }
     }
 }
 
@@ -216,13 +220,13 @@ function dropdown(evt) {
     var field_text = document.querySelector('#th_' + field_name).innerText;
     var title = value;
     var text;
-    var filtertitle = ': ' + value + ' (' + field_text + ')';
+    var filtertitle = ' ' + field_text + ': ' + value;
 
     /* Add Specific links */
     switch (field.name) {
         case 'status':
         case 'statust':
-            filtertitle = ': ' + target.innerText + ' (' + field_text + ')';
+            filtertitle = ' ' + field_text + ': ' + target.innerText;
             break;
         /* Routes */
         case 'route':
@@ -299,7 +303,7 @@ function dropdown(evt) {
             if (typeof url_bots_filer !== 'undefined') {
                 text = gettext('Download');
                 title = text + ' ' + field_text.toLowerCase() + ': ' + value;
-                insert_li('<a href="' + url_bots_filer + '/?action=downl&amp;idta=' + get_idta(td) + '" class="ico-save" data-after="' + text + '" title="' + title + '"></a>', ul)
+                insert_li('<a href="' + url_bots_filer + '/?action=downl&amp;idta=' + get_idta(td) + '" class="ico-save" data-after="' + text + ' ' + field_text.toLowerCase() + '" title="' + title + '"></a>', ul)
             }
             break;
 
@@ -311,7 +315,7 @@ function dropdown(evt) {
     if (field.value) {
         text = gettext('Clear filter');
         title = text + ': ' + field_text;
-        insert_li('<button class="icon-delete" onclick="return clearfield(this)" data-after="' + text + '" title="' + title + '"></button>', ul);
+        insert_li('<button class="icon-delete" onclick="return clearfield(this)" data-after="' + text + ' ' + field_text + '" title="' + title + '"></button>', ul);
     }
 
     /* Skip values not in a select options */
@@ -324,13 +328,13 @@ function dropdown(evt) {
         /* Skip exclude values not in a select options */
     } else {
         text = gettext('Exclude');
-        insert_li('<button class="ico-no" onclick="return excludefield(this)" data-after="' + text + '" title="' + text + filtertitle + '"></button>', ul);
+        insert_li('<button class="ico-no" onclick="return excludefield(this)" data-after="' + text + ' ' + field_text + '" title="' + text + filtertitle + '"></button>', ul);
     }
 
     /* Add Filter field */
     if (field.value.split(' ').indexOf(value) == -1) {
         text = gettext('Filter');
-        insert_li('<button class="icon-filter" onclick="return filterfield(this)" data-after="' + text + '" title="' + text + filtertitle + '"></button>', ul);
+        insert_li('<button class="icon-filter" onclick="return filterfield(this)" data-after="' + text + ' ' + field_text + '" title="' + text + filtertitle + '"></button>', ul);
     }
 }
 
@@ -355,5 +359,24 @@ function fieldchange(field) {
     } else {
         tr.classList.remove('filteredfield');
         td_clear.innerHTML = '';
+    }
+}
+
+
+function filteredtds() {
+    /* Add filteredfield css class to #botstable tbody tr td */
+    var filteredcols = [];
+    document.querySelectorAll('#botstable thead th.filteredfield').forEach(function(th) {
+       filteredcols.push(th.cellIndex);
+    });
+    if (filteredcols.length) {
+        document.querySelectorAll('#botstable tbody tr').forEach(function(tr) {
+            var tds = tr.querySelectorAll('td');
+            filteredcols.forEach(function(col) {
+                if (tds[col]) {
+                    tds[col].classList.add('filteredfield');
+                }
+            });
+        });
     }
 }
