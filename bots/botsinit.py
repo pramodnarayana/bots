@@ -23,7 +23,7 @@ else:
     import ConfigParser as configparser
 
 
-LOG_FORMAT = '%(asctime)s [%(name)s] %(levelname)-9s: %(message)s'
+LOG_FORMAT = '%(asctime)s %(levelname)-9s [%(name)s] %(message)s'
 LOG_DT_FORMAT = '%Y.%m.%d %H:%M:%S'
 LOG_CONSOLE_FORMAT = LOG_FORMAT
 
