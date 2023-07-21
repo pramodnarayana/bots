@@ -9,6 +9,7 @@ from django.contrib import admin
 from django.contrib.auth.admin import UserAdmin
 from django.contrib.auth.models import User
 from django.contrib import messages
+from django.core.exceptions import ValidationError
 from django import forms
 import django.forms.utils
 from django.utils.safestring import mark_safe
@@ -274,7 +275,7 @@ class ChannelAdminForm(forms.ModelForm):
         # If http auth is set and credentials are missing raise error
         if not self.cleaned_data.get('type') in ['file', 'mimefile', 'trash', 'communicationscript']:
             if not self.cleaned_data.get('host'):
-                raise django.forms.ValidationError(
+                raise ValidationError(
                     _('HOST field is mandatory for %s channel') % self.cleaned_data.get('type'))
         return self.cleaned_data.get('host')
 
@@ -439,32 +440,32 @@ class ConfirmruleAdminForm(forms.ModelForm):
             if self.cleaned_data.get('confirmtype') not in ['send-x12-997']:
                 err = _('Confirm asked ruletype work only with "send-x12-997" confirmtype.')
                 self.add_error('ruletype', err)
-                raise django.forms.utils.ValidationError(err)
+                raise ValidationError(err)
         elif ruletype == 'route':
             if not self.cleaned_data.get('idroute'):
                 err = _('For ruletype "route" it is required to indicate a route.')
                 self.add_error('idroute', err)
-                raise django.forms.utils.ValidationError(err)
+                raise ValidationError(err)
         elif ruletype == 'channel':
             if not self.cleaned_data.get('idchannel'):
                 err = _('For ruletype "channel" it is required to indicate a channel.')
                 self.add_error('idchannel', err)
-                raise django.forms.utils.ValidationError(err)
+                raise ValidationError(err)
         elif ruletype == 'frompartner':
             if not self.cleaned_data.get('frompartner'):
                 err = _('For ruletype "frompartner" it is required to indicate a frompartner.')
                 self.add_error('frompartner', err)
-                raise django.forms.utils.ValidationError(err)
+                raise ValidationError(err)
         elif ruletype == 'topartner':
             if not self.cleaned_data.get('topartner'):
                 err = _('For ruletype "topartner" it is required to indicate a topartner.')
                 self.add_error('topartner', err)
-                raise django.forms.utils.ValidationError(err)
+                raise ValidationError(err)
         elif ruletype == 'messagetype':
             if not self.cleaned_data.get('messagetype'):
                 err = _('For ruletype "messagetype" it is required to indicate a messagetype.')
                 self.add_error('messagetype', err)
-                raise django.forms.utils.ValidationError(err)
+                raise ValidationError(err)
         return self.cleaned_data
 
 
@@ -657,10 +658,10 @@ class RouteAdminForm(forms.ModelForm):
         if self.cleaned_data.get('dirmonitor'):
             fromchannel = self.cleaned_data.get('fromchannel')
             if not fromchannel:
-                raise django.forms.ValidationError(
+                raise ValidationError(
                     _('Please specify a "file" fromchannel to activate dirmonitor for this route.'))
             if fromchannel.type not in self.dirmonitor_types:
-                raise django.forms.ValidationError(_(
+                raise ValidationError(_(
                     """"Dirmonitor doesn't work with fromchannel type "%(fromchannel_type)s","""
                     """ must be a fromchannel type %(dirmonitor_types)s""") % {
                         'fromchannel_type': fromchannel.type,
@@ -669,7 +670,7 @@ class RouteAdminForm(forms.ModelForm):
                 for route in models.routes.objects.filter(
                         active=True, dirmonitor=True, fromchannel=fromchannel):
                     if not self.instance.pk or route.pk != self.instance.pk:
-                        raise django.forms.ValidationError(_(
+                        raise ValidationError(_(
                             'Dirmonitor already active for fromchannel %(fromchannel)s'
                             ' route: %(route)s') % locals())
         return self.cleaned_data.get('dirmonitor')
@@ -679,7 +680,7 @@ class RouteAdminForm(forms.ModelForm):
         if self.cleaned_data.get('fromchannel') and self.cleaned_data.get('translateind') != 2 \
                 and (not self.cleaned_data.get('fromeditype') \
                 or not self.cleaned_data.get('frommessagetype')):
-            raise django.forms.utils.ValidationError(_(
+            raise ValidationError(_(
                 'When using an inchannel and not pass-through, '
                 'both "fromeditype" and "frommessagetype" are required.'))
         return self.cleaned_data
@@ -948,7 +949,7 @@ class TranslateAdminForm(forms.ModelForm):
             topartner=self.cleaned_data.get('topartner'),
         )
         if blub and (self.instance.id is None or self.instance.id != blub[0].id):
-            raise django.forms.utils.ValidationError(_(
+            raise ValidationError(_(
                 'Combination of fromeditype, frommessagetype, alt, frompartner, topartner '
                 'already exists.'))
         return self.cleaned_data
