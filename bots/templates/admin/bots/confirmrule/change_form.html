@@ -2,11 +2,9 @@
 
 {% block footer %}{{ block.super }}
 <script>
-const ruletype = document.getElementById('id_ruletype');
-const ruletypes = [];
-Array.from(ruletype.options).forEach(function (opt) {
-    ruletypes.push(opt.value);
-});
+const ruletypes = {{ RULETYPES|safe }};
+{% if adminform.form.ruletype %}const ruletype = document.getElementById('id_ruletype');
+{% else %}const rule_type = '{{ original.ruletype }}';{% endif %}
 onchange_confirmruletype();
 </script>
 {% endblock %}

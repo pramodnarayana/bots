@@ -519,6 +519,18 @@ class ConfirmruleAdmin(BotsAdmin):
             kwargs['widget'].choices = models.getroutelist()
         return super(ConfirmruleAdmin, self).formfield_for_dbfield(db_field, **kwargs)
 
+    def add_view(self, request, form_url='', extra_context=None):
+        extra_context = extra_context or {}
+        extra_context['RULETYPES'] = json.dumps([rt[0] for rt in models.RULETYPE])
+        return super(ConfirmruleAdmin, self).add_view(
+            request, form_url, extra_context=extra_context)
+
+    def change_view(self, request, object_id, form_url='', extra_context=None):
+        extra_context = extra_context or {}
+        extra_context['RULETYPES'] = json.dumps([rt[0] for rt in models.RULETYPE])
+        return super(ConfirmruleAdmin, self).change_view(
+            request, object_id, form_url, extra_context=extra_context)
+
 
 class MailInline(admin.TabularInline):
     model = models.chanpar

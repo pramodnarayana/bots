@@ -237,16 +237,24 @@ function onchange_editype(editype, onload=false) {
 function onchange_confirmruletype(evt) {
     /* bots confirmrule ruletype change */
     var display_fields = true;
-    if (['', 'all'].indexOf(ruletype.value) > -1) {
+    if (typeof ruletype !== 'undefined') {
+        rule_type = ruletype.value;
+    } else if (typeof rule_type === 'undefined') {
+        console.error('Confirm rule type not found !');
+        return;
+    }
+    if (['', 'all', 'confirmasked'].indexOf(rule_type) > -1) {
         display_fields = false;
     }
-    ruletypes.forEach(function (rule) {
-        var field_name = rule.replace('route', 'idroute').replace('channel', 'idchannel');
+    ruletypes.forEach(function (ruletyp) {
+        var field_name = ruletyp.replace('route', 'idroute').replace('channel', 'idchannel');
         var field = document.querySelector('.form-row.field-' + field_name);
         if (field) {
-            if (!display_fields || (display_fields && rule != ruletype.value)) {
+            if (!display_fields || (display_fields && ruletyp != rule_type)) {
                 field.style.display = 'none';
-                field.querySelector('[name="' + field_name + '"]').value = '';
+                if (typeof ruletype !== 'undefined') {
+                    field.querySelector('[name="' + field_name + '"]').value = '';
+		}
             } else {
                 field.style.display = '';
             }
