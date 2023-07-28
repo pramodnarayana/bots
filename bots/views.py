@@ -1075,7 +1075,7 @@ def filer(request):
                     ta_object.indent = indent = cleaned_data.get('indent')
                     # botsglobal.logger.debug('indent: "%s"', ta_object.indent)
                     if ta_object.indent not in ['', None]:
-                        if indent == '0' and ta_object.editype == 'xml':
+                        if indent == '0' and indent_func == viewlib.indent_xml:
                             indent = ''
                         # botsglobal.logger.debug('%s: "%s"', indent_func.__name__, indent)
                         ta_object.content = indent_func(ta_object.content, indent=indent)
