@@ -162,6 +162,19 @@ def get_reportidta(data):
     return None
 
 
+def report2dates(data):
+    """Search report with reportidta value and add report dates(from/until)"""
+    if data.get('reportidta'):
+        report = models.report.objects.filter(idta=data.get('reportidta')).first()
+        if report:
+            data['datefrom'] = report.ts
+            try:
+                nextrun = report.get_next_by_ts()
+                data['dateuntil'] = nextrun.ts
+            except:
+                data['dateuntil'] = datetimeuntil()
+
+
 def changepostparameters(post, soort):
     terugpost = post.copy()
     for key in ['selection', 'idta']:

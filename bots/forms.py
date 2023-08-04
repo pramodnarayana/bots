@@ -1,8 +1,6 @@
 # -*- coding: utf-8 -*-
 from __future__ import unicode_literals
 
-import datetime
-
 import django
 from django.core.validators import validate_unicode_slug
 from django.utils.translation import gettext as _
@@ -157,22 +155,27 @@ class BotsForm(django.forms.Form):
         for key, field in self.fields.items():
             if field.initial:
                 self.initials[key] = field.initial() if callable(field.initial) else field.initial
-        # from report idta, set datefrom/dateuntil
-        if args and isinstance(args[0], dict) and args[0].get('reportidta'):
+
+        # idta - reportidta
+        if args and isinstance(args[0], dict):
             data = args[0]
-            if 'reportidta' not in self.fields:
-                reportidta = data['reportidta']
-                # GET (outgoing,document,...)/?reportidta=xxxx
-                report = models.report.objects.filter(idta=reportidta).first()
-                if report:
-                    data['datefrom'] = report.ts
-                    try:
-                        nextrun = report.get_next_by_ts()
-                        data['dateuntil'] = nextrun.ts
-                    except:
-                        data['dateuntil'] = viewlib.datetimeuntil()
+            if data.get('idta') and 'idta' in self.fields:
+                if getattr(self.request, 'GET', None):
+                    if 'datefrom' not in self.request.GET:
+                        data['datefrom'] = None
+                    if 'dateuntil' not in self.request.GET:
+                        data['dateuntil'] = None
+            if data.get('reportidta'):
+                # from report idta, set datefrom/dateuntil
+                if 'reportidta' in self.fields:
+                    if getattr(self.request, 'GET', None):
+                        if 'datefrom' not in self.request.GET:
+                            data['datefrom'] = None
+                        if 'dateuntil' not in self.request.GET:
+                            data['dateuntil'] = None
                 else:
-                    data['datefrom'] = data['dateuntil'] = datetime.datetime.fromtimestamp(1)
+                    # GET (outgoing, document, ...)/?reportidta=xxxx
+                    viewlib.report2dates(data)
 
         # Fields choices
         if 'idroute' in self.fields:
