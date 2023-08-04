@@ -22,6 +22,7 @@ html[data-theme="light"],
     --clock-fg: var(--body-fg);
     --clock-bg: #ebebeb;
     --clock-shadow: var(--body-fg);
+    --tr-hover-bg: #5e5e5e5e;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -37,6 +38,7 @@ html[data-theme="light"],
     --filteredtd-bg: #ffffff1f;
     --shadow: rgba(255, 255, 255, 0.31);
     --clock-bg: unset;
+    --tr-hover-bg: #afafafaf;
   }
   .botsstatus4,
   .botstrstatus4 {
@@ -58,6 +60,7 @@ html[data-theme="dark"] {
     --filteredtd-bg: #ffffff1f;
     --shadow: rgba(255, 255, 255, 0.31);
     --clock-bg: var(--darkened-bg);
+    --tr-hover-bg: #afafafaf;
 }
 html[data-theme="dark"] .botsstatus4,
 html[data-theme="dark"] .botstrstatus4 {
@@ -390,10 +393,6 @@ table#botstable thead th#selall {
     padding: 2px;
 }
 
-table#botstable tbody td.filteredfield {
-    background-color: var(--filteredtd-bg) !important;
-}
-
 .popup table#botstable thead tr:first-child th {
     top: 5.6em;
 }
@@ -407,7 +406,7 @@ table#botstable thead tr:nth-child(2) th {
     top: 7.8em;
 }
 table#botstable.detail thead th {
-    top: 2em !important;
+    top: 2.5em !important;
 }
 
 /*
@@ -594,9 +593,6 @@ input.filteredfield {
     font-size: 12px;
     padding: 6px;
 }
-/*
-tr.filteredfield button:hover,
-*/
 div.filteredfield button:hover {
     background-color: var(--header-hover-bg);
 }
@@ -612,6 +608,16 @@ input.filteredfield:hover {
     background-color: var(--filteredfield-hover-bg) !important;
     color: var(--filteredfield-hover-fg) !important;
 }
+
+#botstable tbody td.filteredfield {
+    background-color: var(--filteredtd-bg) !important;
+}
+
+#botstable tbody tr:hover {
+    box-shadow: inset 0px 0px 20px var(--tr-hover-bg);
+}
+
+
 [data-after]:after {
     content: attr(data-after);
     padding-left: 0.1em;
@@ -619,6 +625,7 @@ input.filteredfield:hover {
 .noafter:after {
     content: '';
 }
+
 
 #selectform #id_allstatus,
 #selectform #id_lastrun,
@@ -788,6 +795,16 @@ table#botstable tbody td.filteredfield.botsstatus3 {
 .botstrstatus5 {
     background: #8e8e8e !important;
 }
+
+tr.filteredfield,
+#botstable tbody tr.botstrstatus5,
+#botstable tbody tr.botstrstatus4,
+#botstable tbody tr.botstrstatus2,
+#botstable tbody tr.botstrstatus1,
+#botstable tbody tr.botstrstatus0 {
+    --tr-hover-bg: #ffffff;
+}
+
 .errortext {
     white-space: pre-wrap;
 }
