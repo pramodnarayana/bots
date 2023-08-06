@@ -115,11 +115,11 @@ def get_selection_url(form):
     """Return permanent url of selection"""
     url = form.action
     for key, val in form.cleaned_data.items():
-        if not val and key not in ['datefrom', 'dateuntil']:
+        if not val and val != 0 and key not in ['datefrom', 'dateuntil']:
             continue
         if key != 'selection':
             sep = '&' if '?' in url else '?'
-            val = urllib_quote(str(val).encode('utf-8')) if val else ''
+            val = urllib_quote(str(val).encode('utf-8')) if val or val == 0 else ''
             url += '%s%s=%s' % (sep, key, val)
     return url
 

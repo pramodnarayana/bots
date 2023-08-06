@@ -17,7 +17,7 @@
 <h3>{% trans 'Parameters' %}:</h3>
 <table>{% for field in form %}
 {% if field.is_hidden %}{{ field }}{% if field.errors %}{{ field.name }}: {{ field.errors }}{% endif %}{% elif field.name == 'selection' %}{% elif field.name == 'selection_name' %}{% else %}
-<tr{% if field.value %} class="filteredfield"{% endif %}><th class="middle"><label class="ico-{{ field.name }}" for="{{ field.id_for_label }}">{{ field.label }}</label></th><td class="middle">{% if field.value %}{% include 'bots/botstable/field/clear.html' with submit=False %}{% endif %}</td><td>{{ field }}{{ field.errors }}</td></tr>{% endif %}
+<tr{% if field.value or field.value == 0 and field.field.widget.input_type != 'checkbox' %} class="filteredfield"{% endif %}><th class="middle"><label class="ico-{{ field.name }}" for="{{ field.id_for_label }}">{{ field.label }}</label></th><td class="middle">{% if field.value or field.value == 0 and field.field.widget.input_type != 'checkbox' %}{% include 'bots/botstable/field/clear.html' with submit=False %}{% endif %}</td><td>{{ field }}{{ field.errors }}</td></tr>{% endif %}
 {% endfor %}</table>
 <br />
 <br />
