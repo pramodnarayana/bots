@@ -30,6 +30,7 @@ install_requires = [
     'Django>=1.11',
     'cheroot',
     'Cherrypy',
+    'lxml',
 ]
 
 tests_require = [
