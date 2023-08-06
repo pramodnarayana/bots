@@ -16,12 +16,11 @@ import sys
 import threading
 import time
 
-from django.utils.translation import gettext as _
-
-from . import botsinit
-from .botsinit import LOG_LEVELS, STARTINFO
 from . import botsglobal
+from . import botsinit
 from . import botslib
+from .botsinit import LOG_LEVELS, STARTINFO
+from .botslib import gettext as _
 
 if sys.version_info[0] > 2:
     import queue

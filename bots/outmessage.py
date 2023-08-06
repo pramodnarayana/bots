@@ -8,11 +8,9 @@ import sys
 import time
 from xml.etree import ElementInclude as ETI
 
-from django.utils.translation import gettext as _
-
 # bots-modules
-from . import botslib
 from . import botsglobal
+from . import botslib
 from . import grammar
 from . import message
 from . import node
@@ -36,6 +34,7 @@ from .botsconfig import (
     ISFIELD,
     LEVEL,
 )
+from .botslib import gettext as _
 
 try:
     from xml.etree import cElementTree as ET

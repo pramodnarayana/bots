@@ -3,8 +3,6 @@ from __future__ import unicode_literals
 
 import sys
 
-from django.utils.translation import gettext as _
-
 # bots-modules
 from . import botslib
 from .botsconfig import (
@@ -26,6 +24,7 @@ from .botsconfig import (
     MANDATORY,
     FORMAT,
 )
+from .botslib import gettext as _
 
 if sys.version_info[0] > 2:
     basestring = unicode = str

@@ -16,12 +16,12 @@ from django.contrib import messages
 from django.core import serializers
 from django.db import connection, transaction
 from django.db.models import Min
-from django.utils.translation import gettext as _
 
 from . import botsglobal
 from . import botslib
 from . import models
 from .botsinit import LOG_LEVELS
+from .botslib import gettext as _
 
 if sys.version_info[0] > 2:
     basestring = unicode = str

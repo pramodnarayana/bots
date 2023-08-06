@@ -4,13 +4,11 @@ from __future__ import unicode_literals
 import decimal
 import sys
 
-from django.utils.translation import gettext as _
-
 # bots-modules
-from .botsconfig import BOTSIDNR, ID, QUERIES, MPATH, SUBFIELDS, FIELDS, ISFIELD, LEVEL
 from . import botsglobal
 from . import botslib
-
+from .botsconfig import BOTSIDNR, ID, QUERIES, MPATH, SUBFIELDS, FIELDS, ISFIELD, LEVEL
+from .botslib import gettext as _
 
 if sys.version_info[0] > 2:
     basestring = unicode = str

@@ -2,25 +2,25 @@
 from __future__ import unicode_literals
 
 import copy
+import json
 import os
 import time
 
+from django import forms
 from django.contrib import admin
 from django.contrib.auth.admin import UserAdmin
 from django.contrib.auth.models import User
 from django.contrib import messages
 from django.core.exceptions import ValidationError
-from django import forms
 import django.forms.utils
 from django.utils.safestring import mark_safe
-from django.utils.translation import gettext as _
-import json
 
 # bots-modules
 from . import botsglobal
 from . import botslib
 from . import models
 from . import pluglib
+from .botslib import gettext as _
 from .models import reverse_lazy, get_grammars, get_mappings, BOTS_DOCS_URL
 
 

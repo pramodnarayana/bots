@@ -15,18 +15,17 @@ import shutil
 import sys
 import warnings
 
-from django.utils.translation import gettext as _
-
 # bots-modules
-from .botsconfig import OK
-from . import botsinit
 from . import botsglobal
+from . import botsinit
 from . import botslib
 from . import envelope
-from .engine import logging_exit
 from . import inmessage
 from . import outmessage
 from . import transform
+from .botsconfig import OK
+from .botslib import gettext as _
+from .engine import logging_exit
 from .transform import handle_out_message
 
 try:

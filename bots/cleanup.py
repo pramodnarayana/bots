@@ -8,11 +8,10 @@ import stat
 import sys
 import time
 
-from django.utils.translation import gettext as _
-
 # bots-modules
 from . import botsglobal
 from . import botslib
+from .botslib import gettext as _
 
 if sys.version_info[0] > 2:
     basestring = unicode = str

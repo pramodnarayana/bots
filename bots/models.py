@@ -11,29 +11,29 @@ import os
 import re
 import sys
 
+import django
 from django.core.exceptions import ValidationError
 from django.core.validators import validate_integer
 from django.db import models
+from django.urls import reverse_lazy
 from django.utils.safestring import mark_safe
 from django.utils.timezone import now
-from django.utils.translation import gettext as _
 
 from . import botsglobal
+from . import validate_email
 from .botsconfig import (
     OPEN, ERROR, OK, DONE, RESEND, NO_RETRY,
     EXTERNIN, FILEIN, PARSED, SPLITUP, TRANSLATED, MERGED, FILEOUT, EXTERNOUT,
     PROCESS, DISCARD,
 )
+from .botslib import gettext as _
 from .grammar import grammarread
-from . import validate_email
 
 if sys.version_info[0] > 2:
-    basestring = unicode = str
     from urllib.parse import quote as urllib_quote
+    basestring = unicode = str
 else:
     from urllib import quote as urllib_quote
-
-from django.urls import reverse_lazy
 
 
 BOTS_DOCS_URL = 'https://bots.readthedocs.io/en/latest'

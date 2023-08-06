@@ -8,11 +8,9 @@ import os
 import sys
 import unicodedata
 
-from django.utils.translation import gettext as _
-
 # bots-modules
-from . import botslib
 from . import botsglobal
+from . import botslib
 from . import inmessage
 from . import outmessage
 from .botsconfig import (
@@ -36,9 +34,10 @@ from .botslib import (
     changeq,
     sendbotsemail,
     strftime,
+    gettext as _,
 )
-from .envelope import mergemessages
 from .communication import run
+from .envelope import mergemessages
 
 try:
     import pickle

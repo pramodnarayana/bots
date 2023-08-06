@@ -11,14 +11,13 @@ import sys
 import time
 import warnings
 
-from django.utils.translation import gettext as _
-
 # bots-modules
-from . import botsinit
 from . import botsglobal
+from . import botsinit
 from . import botslib
 from . import cleanup
 from . import router
+from .botslib import gettext as _
 
 if sys.version_info[0] > 2:
     basestring = unicode = str

@@ -17,14 +17,12 @@ import sys
 import threading
 import time
 
-from django.utils.translation import gettext as _
-
 # bots-modules
 from . import botsinit
 from . import botsglobal
 from . import job2queue
 from .botsinit import STARTINFO
-from .botslib import sendbotserrorreport
+from .botslib import sendbotserrorreport, gettext as _
 
 # get path to bots-engine
 BOTSENGINEPATH = os.path.join(os.path.dirname(os.path.abspath(sys.argv[0])), 'bots-engine')

@@ -15,7 +15,6 @@ from django.contrib import messages
 from django.contrib.auth.decorators import login_required, permission_required, user_passes_test
 from django.core.mail import mail_managers
 from django.shortcuts import get_object_or_404, Http404
-from django.utils.translation import gettext as _
 from django.views.decorators.csrf import requires_csrf_token
 
 from . import (
@@ -42,6 +41,7 @@ from .botsconfig import (
     TRANSLATED,
 )
 from .bots_context import set_context
+from .botslib import gettext as _
 
 if sys.version_info[0] > 2:
     basestring = unicode = str

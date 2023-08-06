@@ -5,13 +5,12 @@ import os
 import shutil
 import sys
 
-from django.utils.translation import gettext as _
-
 # bots-modules
 from . import botsglobal
 from . import botslib
 from . import outmessage
 from .botsconfig import ID, FIELDS, OK, DONE, ERROR
+from .botslib import gettext as _
 
 if sys.version_info[0] > 2:
     basestring = unicode = str
@@ -207,7 +206,7 @@ def envelope(ta_info, ta_list, **kwargs):
         ta_info, ta_list, userscript, scriptname,
         info_from_mapping.get('envelope_content') or [{}, {}, {}, {}],
         info_from_mapping.get('syntax') or {},
-        **kwargs,
+        **kwargs
     )
     env.run()
 

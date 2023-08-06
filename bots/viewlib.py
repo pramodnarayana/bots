@@ -11,14 +11,14 @@ import sys
 import django
 from django.contrib import messages
 from django.core.paginator import Paginator, EmptyPage, InvalidPage
-from django.utils.translation import gettext as _
 from lxml import etree
 
-from .botsconfig import FILEOUT, EXTERNIN, EXTERNOUT, SPLITUP
 from . import botsglobal
 from . import botslib
 from . import models
-from . models import urllib_quote
+from .botsconfig import FILEOUT, EXTERNIN, EXTERNOUT, SPLITUP
+from .botslib import gettext as _
+from .models import urllib_quote
 
 
 DATE_FORMAT = '%Y-%m-%d'

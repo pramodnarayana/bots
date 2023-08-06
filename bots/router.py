@@ -2,9 +2,14 @@ from __future__ import unicode_literals
 
 import sys
 
-from django.utils.translation import gettext as _
-
 # bots-modules
+from . import automaticmaintenance
+from . import botsglobal
+from . import botslib
+from . import communication
+from . import envelope
+from . import preprocess
+from . import transform
 from .botsconfig import (
     OK,
     DONE,
@@ -18,14 +23,8 @@ from .botsconfig import (
     TRANSLATED,
     RESEND,
 )
-from . import automaticmaintenance
-from . import botslib
-from . import botsglobal
-from . import communication
+from .botslib import gettext as _
 from .communication import LOG_LEVELS
-from . import envelope
-from . import preprocess
-from . import transform
 
 if sys.version_info[0] > 2:
     basestring = unicode = str

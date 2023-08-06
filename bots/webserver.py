@@ -8,10 +8,10 @@ import sys
 import cherrypy
 from django.core import management
 from django.core.handlers.wsgi import WSGIHandler
-from django.utils.translation import gettext as _
 
-from . import botsinit, botsglobal
+from . import botsglobal, botsinit
 from .botsinit import STARTINFO
+from .botslib import gettext as _
 
 try:
     from cheroot.server import get_ssl_adapter_class

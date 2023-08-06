@@ -3,17 +3,16 @@ from __future__ import unicode_literals
 
 import django
 from django.core.validators import validate_unicode_slug
-from django.utils.translation import gettext as _
 
-from .botsconfig import ERROR, DONE, RESEND, NO_RETRY, SPLITUP, TRANSLATED
 from . import botsglobal
 from . import models
-from .models import reverse_lazy
 from . import viewlib
+from .botsconfig import ERROR, DONE, RESEND, NO_RETRY, SPLITUP, TRANSLATED
+from .botslib import gettext as _
+from .models import reverse_lazy
 
 
 HIDDENINPUT = django.forms.widgets.HiddenInput
-
 
 LIMIT = 15
 if botsglobal.ini:

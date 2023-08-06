@@ -5,12 +5,12 @@ import re
 import string
 import sys
 import zipfile
-from django.utils.translation import gettext as _
 
 # bots-modules
 from . import botsglobal
 from . import botslib
 from .botsconfig import OK, ERROR, DONE, FILEIN, FILEOUT
+from .botslib import gettext as _
 
 if sys.version_info[0] > 2:
     basestring = unicode = str

@@ -15,7 +15,6 @@ import socket
 import sys
 import traceback
 import django
-from django.utils.translation import gettext as _
 
 # bots-modules (no code)
 from . import botsglobal
@@ -27,7 +26,12 @@ except ImportError:
     import cPickle as pickle
 
 if sys.version_info[0] > 2:
+    from django.utils.translation import gettext
     basestring = unicode = str
+else:
+    from django.utils.translation import ugettext as gettext
+
+_ = gettext
 
 MAXINT = (2 ** 31) - 1
 # **********************************************************/**

@@ -24,12 +24,9 @@ import sys
 import time
 import zipfile
 
-from django.utils.translation import gettext as _
-
 # bots-modules
 from . import botsglobal
 from . import botslib
-from .botsinit import LOG_LEVELS
 from .botsconfig import (
     OK,
     DONE,
@@ -40,6 +37,8 @@ from .botsconfig import (
     EXTERNIN,
     EXTERNOUT,
 )
+from .botsinit import LOG_LEVELS
+from .botslib import gettext as _
 
 if os.name == 'nt':
     import msvcrt

@@ -9,11 +9,10 @@ import os
 import socket
 import sys
 
-from django.utils.translation import gettext
-
 # Bots-modules
-from . import botsinit
 from . import botsglobal
+from . import botsinit
+from .botslib import gettext
 from .jobqueueserver import AUTHORIZED_TASKS
 
 if sys.version_info[0] > 2:

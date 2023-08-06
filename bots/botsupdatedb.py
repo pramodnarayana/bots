@@ -7,12 +7,11 @@ import os
 import socket
 import sys
 
-from django.utils.translation import gettext as _
-
 # bots-modules
-from . import botsinit
 from . import botsglobal
+from . import botsinit
 from . import botslib
+from .botslib import gettext as _
 
 if sys.version_info[0] > 2:
     basestring = unicode = str

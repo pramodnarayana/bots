@@ -6,11 +6,9 @@ import json as simplejson
 import sys
 import time
 
-from django.utils.translation import gettext as _
-
 # bots-modules
-from . import botslib
 from . import botsglobal
+from . import botslib
 from . import grammar
 from . import message
 from . import node
@@ -41,6 +39,7 @@ from .botsconfig import (
     QUERIES,
     LEVEL,
 )
+from .botslib import gettext as _
 
 try:
     from xml.etree import cElementTree as ET
