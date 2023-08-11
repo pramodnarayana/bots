@@ -121,7 +121,14 @@ div#header {
 .theme-toggle svg.theme-icon-when-dark,
 .theme-toggle svg.theme-icon-when-light {
     fill: var(--header-fg);
+    border-radius: 50%;
+    border: 1px solid;
 }
+.theme-toggle:hover svg {
+    border-color: var(--body-loud-color);
+    background: var(--body-loud-color);
+}
+
 #changelist #toolbar {
     margin-bottom: 0;
 }
@@ -545,6 +552,34 @@ input[type="submit"],
 input[type="button"],
 .submit-row input {
     padding: 8px 14px;
+}
+
+input[type="checkbox"]:hover,
+input[type="number"]:hover,
+input[type="text"]:hover,
+textarea:hover,
+select:hover {
+    box-shadow: inset 0 0 4px var(--body-loud-color);
+}
+button[disabled]:hover,
+input[disabled]:hover,
+[disabled]:hover {
+    box-shadow: unset;
+}
+input[type=submit][disabled]:active,
+input[type=button][disabled]:active,
+button[disabled]:active,
+.button[disabled]:active,
+input[type=submit][disabled]:hover,
+input[type=button][disabled]:hover,
+button[disabled]:hover,
+.button[disabled]:hover {
+    background: var(--button-bg);
+}
+textarea[disabled],
+button[disabled],
+input[disabled] {
+    cursor: default;
 }
 
 table button.button,
