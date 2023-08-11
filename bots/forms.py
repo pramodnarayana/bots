@@ -894,7 +894,19 @@ class FilerForm(django.forms.Form):
         initial='',
         label=_('Indent'),
     )
+    fontsize = django.forms.ChoiceField(
+        choices=[
+            (i, '%s%%' % i) for i in [
+                25, 33, 50, 67, 75, 80, 90, 100, 110, 125, 150, 175, 200, 250, 300, 400, 500]
+        ],
+        required=False,
+        initial=100,
+    )
 
+    fontsize.widget.attrs.update({
+        'onchange': 'SetFontSize(this)',
+        'title': _('Text size'),
+    })
     indent.widget.attrs.update({
         'onchange': 'this.form.submit()',
         'title': _('Indent'),

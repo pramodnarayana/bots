@@ -8,6 +8,8 @@
 <link rel="stylesheet" href="{% static "admin/css/base.css" %}">
 {% if django_version|default:'2' >= '4.1' %}<link rel="stylesheet" href="{% static "admin/css/dark_mode.css" %}">{% endif %}
 {% if django_version|default:'2' >= '4.2' %}<script src="{% static "admin/js/theme.js" %}" defer></script>{% endif %}
+<meta name="viewport" content="user-scalable=no, width=device-width, initial-scale=1.0, maximum-scale=1.0">
+{% if django_version|default:'1' >= '2' %}<link rel="stylesheet" href="{% static "admin/css/responsive.css" %}">{% endif %}
 <link rel="stylesheet" href="{% static "css/bots.css" %}">
 <link rel="stylesheet" href="{% static "css/bots-icons.css" %}">
 <link rel="stylesheet" href="{% static "css/bots-filer.css" %}">
@@ -16,8 +18,6 @@
 <script src="{% static "js/botstable.js" %}"></script>
 <script src="{% static "js/bots.filer.js" %}"></script>
 {% if user.is_staff and perms.bots %}<script src="{% static "js/bots.staff.js" %}"></script>{% endif %}
-<meta name="viewport" content="user-scalable=no, width=device-width, initial-scale=1.0, maximum-scale=1.0">
-<link rel="stylesheet" href="{% static "admin/css/responsive.css" %}">
 </head>
 <body class="bots filer">
 {% if error_content %}{{ error_content }}
@@ -43,6 +43,7 @@
     <label for="cbx_numbered" class="button pad8" title="{% trans 'Numbered' %}"{% if disabled %} disabled{% endif %}>Num</label>{% endwith %}
   </td>
   {% if perms.bots.view_ta %}<td>{% include 'bots/link/detail.html' %}</td>{% endif %}
+  <td title="{% trans 'Text size' %}">{% include 'bots/fontsizer.html' with form=ta.form %}</td>
   {% if ta.reference %}<td title="{% trans 'reference' %}: {{ ta.reference }}">{% include 'bots/link/reference.html' %}</td>{% endif %}
   {% if django_version|default:'2' >= '4.2' %}<td style="width:50em"><div style="float:right">{% include "admin/color_theme_toggle.html" %}</div></td>{% endif %}
 </tr>
@@ -71,6 +72,7 @@
 </div>
 </form>{% endfor %}
 </div>{% endif %}
+{% include "bots/js/fontsizes.html" %}
 {% include "admin/svgs.html" %}
 </body>
 </html>
