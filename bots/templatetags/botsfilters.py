@@ -84,6 +84,6 @@ def get_choice_display(value, choices):
     return value
 
 
-# @register.filter
-# def inchoices(value, choices):
-#     return value in [v[0] for v in choices]
+@register.filter
+def inchoices(value, choices):
+    return value in [v[0] for v in choices]
