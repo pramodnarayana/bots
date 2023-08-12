@@ -78,6 +78,7 @@ html[data-theme="light"],
   --ico-ccode: '\1F588'; /* 🖈 */
   --ico-ccodetrigger: var(--ico-label);
   --ico-cross: '\2716'; /* ✖ */
+  --ico-crossmark: '\274C'; /* ❌ */
   --ico-info: '\1F6C8'; /* 🛈 */
   --ico-wheelofdharma: '\2638'; /* ☸ */
   --ico-user: '\1F464'; /* 👤 */
@@ -111,6 +112,7 @@ html[data-theme="light"] .icon-filter:before {
 }
 
 /* Bitmap & svg Icons */
+.after-err:after,
 .bots.process form h1:before,
 .icon-translt0:before,
 .icon-translt1:before,
@@ -142,6 +144,7 @@ html[data-theme="light"] .icon-filter:before {
 .icon-viewlink:before {
     background-image: var(--icon-viewlink);
 }
+.after-err:after,
 .bots.process form h1:before,
 .icon-translt0:before,
 .icon-statust1:before,
@@ -210,6 +213,11 @@ button.filteredfield:hover:after {
     margin-left: 5px;
     margin-top: -2px;
     padding: 9px;
+}
+
+/* After icons */
+.after-err:after {
+    margin-left: 0.5em;
 }
 
 /* utf-8 Icons */
@@ -789,13 +797,10 @@ div.app-auth tr th a:before {
     margin-left: -1.5em;
 }
 .dropdown ul .ico-divtext:before,
-.dropdown ul .ico-translate:before {
-    margin-top: -3px;
-}
+.dropdown ul .ico-translate:before,
+.dropdown ul .icon-err:before,
+.dropdown ul .icon-filter:before,
 .dropdown ul .icon-py:before {
-    margin-top: -3px;
-}
-.dropdown ul .icon-filter:before {
     margin-top: -3px;
 }
 .dropdown ul .ico-idroute:before {
@@ -822,6 +827,10 @@ div.app-auth tr th a:before {
     margin-top: -2px;
     margin-left: -2em;
     padding: 10px;
+}
+.dropdown ul .ico-warn:before {
+    margin-top: -1px;
+    margin-left: -1.6em;
 }
 
 

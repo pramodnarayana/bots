@@ -191,6 +191,7 @@ div#content h1 {
 }
 
 .dropdown ul a,
+.dropdown ul span,
 .dropdown button {
     display: block;
     padding: 5px;
@@ -208,6 +209,10 @@ div#content h1 {
     text-decoration: none;
     padding-left: 2.4em;
 }
+.dropdown ul span {
+    cursor: default;
+}
+.dropdown ul span:before,
 .dropdown ul a:before,
 .dropdown ul button:before {
     position: absolute;

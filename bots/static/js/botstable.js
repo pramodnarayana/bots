@@ -232,9 +232,15 @@ function dropdown(evt) {
         case 'route':
         case 'idroute':
             if (typeof url_bots_routes !== 'undefined') {
+                if (!field.querySelector('option[value="' + value + '"]')) {
+                    text = field_text.toLowerCase() + ' ' + gettext('not found');
+                    title = '';
+                    insert_li('<span class="ico-warn" data-after=" ' + text + '" title="' + title + '"></span>', ul);
+                    break;
+                }
                 text = gettext('View Route');
                 title = text + ': ' + value;
-                insert_li('<a class="ico-idroute" onclick="return view_route(this)" data-after="' + text + '" + title="' + title + '"></a>', ul);
+                insert_li('<a class="ico-idroute" onclick="return view_route(this)" data-after="' + text + '" title="' + title + '"></a>', ul);
             }
             break;
 
@@ -244,11 +250,17 @@ function dropdown(evt) {
         case 'fromchannel':
         case 'channel':
             if (typeof url_bots_channel !== 'undefined') {
+                if (!field.querySelector('option[value="' + value + '"]')) {
+                    text = field_text.toLowerCase() + ' ' + gettext('not found');
+                    title = '';
+                    insert_li('<span class="ico-warn" data-after=" ' + text + '" title="' + title + '"></span>', ul);
+                    break;
+                }
                 var channeltype = target.firstElementChild.getAttribute('data-after');
                 text = gettext('View') + ' ' + field_text.toLowerCase();
                 title = text + ': ' + value + channeltype;
                 text += channeltype;
-                insert_li('<a class="ico-' + field.name + '" onclick="return view_channel(this)" data-after="' + text + '" + title="' + title + '"></a>', ul);
+                insert_li('<a class="ico-' + field.name + '" onclick="return view_channel(this)" data-after="' + text + '" title="' + title + '"></a>', ul);
             }
             break;
 
@@ -261,11 +273,11 @@ function dropdown(evt) {
                 if (field.querySelector('option[value="' + value + '"]') || inactive_partners.indexOf(value) > -1) {
                     text = gettext('View Partner');
                     title = text + ': ' + value;
-                    insert_li('<a class="ico-' + field.name + '" onclick="return view_partner(this)" data-after="' + text + '" + title="' + title + '"></a>', ul);
+                    insert_li('<a class="ico-' + field.name + '" onclick="return view_partner(this)" data-after="' + text + '" title="' + title + '"></a>', ul);
                 } else if (typeof url_bots_partner_add !== 'undefined') {
                     text = gettext('Add Partner');
                     title = text + ': ' + value;
-                    insert_li('<a class="ico-add-partner" onclick="return add_partner(this)" data-after="' + text + '" + title="' + title + '"></a>', ul);
+                    insert_li('<a class="ico-add-partner" onclick="return add_partner(this)" data-after="' + text + '" title="' + title + '"></a>', ul);
                 }
             }
             break;
@@ -281,6 +293,12 @@ function dropdown(evt) {
                     text = gettext('View grammar');
                     title = text + ': ' + value;
                     insert_li('<a class="icon-py" onmouseenter="view_grammarsrc(this)" onclick="return this.onmouseenter()" data-after="' + text + '" title="' + title + '"></a>', ul);
+                }
+                if (typeof url_bots_translate !== 'undefined' && !field.querySelector('option[value="' + value + '"]')) {
+                    text = gettext('No translate rule for ') + field_text.toLowerCase() + ' ' + value;
+                    title = '';
+                    insert_li('<span class="ico-warn" data-after=" ' + text + '" title="' + title + '"></span>', ul);
+                    break;
                 }
             }
         /* translate link */
