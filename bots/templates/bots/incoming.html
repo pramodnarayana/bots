@@ -72,7 +72,9 @@
       <ul>{% if perms.bots.view_report %}
         {% if user.is_staff %}<li><a class="ico-log" href="{% url 'bots:logfiler' %}/?engine={{ row.reportidta }}" target="_blank">{% trans 'View log' %}</a></li>{% endif %}
 	<li><a class="ico-reports" href="{% url 'bots:reports' %}/?idta={{ row.reportidta }}&popup=1" target="_blank">{% trans 'View report' %}</a></li>{% endif %}
-        {% if not form.reportidta.value %}<li><button name="reportidta" value="{{ row.reportidta }}" class="icon-filter">{% trans 'Filter' %} {% trans 'report' %} {{ row.reportidta }}</button></li>{% endif %}
+        {% if form.reportidta.value != row.reportidta %}<li><button name="reportidta" value="{{ row.reportidta }}" class="icon-filter">{% trans 'Filter' %} {% trans 'report' %}: {{ row.reportidta }}</button></li>{% endif %}
+        <li><button name="reportidta" value="-{{ row.reportidta }}" class="ico-no">{% trans 'Exclude' %} {% trans 'report' %}: {{ row.reportidta }}</button></li>
+        {% if form.reportidta.value %}<li><button name="reportidta" value="" class="icon-delete">{% trans 'Clear filter' %} {% trans 'report' %}: {{ form.reportidta.value }}</button></li>{% endif %}
         {% if perms.bots.change_mutex %}<li><button name="rereceive" value="{{ row.idta }}" class="ico-rereceive">{% trans 'Rereceive' %}</button></li>{% endif %}
         {% if perms.bots.delete_filereport %}<li><button name="delete" value="{{ row.idta }}" class="ico-trash" onclick="return confirm(this.innerText + ': ' + this.value)">{% trans 'Delete' %} {% trans 'incoming' %}</button></li>{% endif %}
       </ul>
