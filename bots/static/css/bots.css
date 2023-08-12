@@ -350,7 +350,7 @@ div#content h1,
 }
 .popup.bots.selectform .paginatop,
 .popup .paginatop {
-    top: 2.2em;
+    top: 2.4em;
 }
 .object-tools,
 .action-top {
@@ -408,7 +408,7 @@ table#botstable thead th#selall {
 }
 
 .popup table#botstable thead tr:first-child th {
-    top: 5.6em;
+    top: 6.4em;
 }
 table#botstable thead tr:nth-child(2) th {
     position: sticky;
@@ -417,7 +417,7 @@ table#botstable thead tr:nth-child(2) th {
     background: transparent;
 }
 .popup table#botstable thead tr:nth-child(2) th {
-    top: 7.8em;
+    top: 8.8em;
 }
 table#botstable.detail thead th {
     top: 2.5em !important;
