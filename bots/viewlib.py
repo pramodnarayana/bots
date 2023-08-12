@@ -497,12 +497,12 @@ def filterquery(query, org_cleaned_data, **kwargs):
         if key == 'dateuntil':
             query = query.filter(ts__lt=cleaned_data.pop(key))
             continue
-        if key in ['acceptance', 'status', 'statust']:
+        if key in [
+                'acceptance', 'status', 'statust',
+                'idta', 'reportidta', 'retransmit', 'confirmidta']:
             if value < 0:
                 # Negative int value is for query.exclude()
                 query = query.exclude(**{key: -cleaned_data.pop(key)})
-            continue
-        if key in ['idta', 'reportidta', 'retransmit', 'confirmidta']:
             continue
         if key in ['refresh', 'selection', 'selection_name', 'popup', 'sortedasc', 'allstatus']:
             cleaned_data.pop(key, None)
