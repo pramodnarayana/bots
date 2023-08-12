@@ -36,6 +36,7 @@ function get_selected(name='sel') {
 function update_selcount() {
     var selected = get_selected();
     var selcount = document.getElementById('selcount');
+    var disabled = true;
     if (selected.length) {
         selcount.innerHTML = selected.length;
         selcount.classList.remove('noafter');
@@ -43,6 +44,10 @@ function update_selcount() {
         selcount.innerHTML = '';
         selcount.classList.add('noafter');
     }
+    if (selected.length && document.querySelector('select[name="actions"]').selectedIndex > 0) {
+       disabled = false;
+    }
+    document.querySelector('button[name="action"]').disabled = disabled;
 }
 
 

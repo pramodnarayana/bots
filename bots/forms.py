@@ -256,6 +256,10 @@ class Select(BotsForm):
 class View(BotsForm):
     actions = django.forms.ChoiceField(choices=[], required=False, initial='')
 
+    actions.widget.attrs.update({
+        'onchange': 'update_selcount()',
+    })
+
     def __init__(self, *args, **kwargs):
         super(View, self).__init__(*args, **kwargs)
         self.fields['actions'].choices = [models.DEFAULT_ENTRY]
