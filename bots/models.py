@@ -1240,7 +1240,7 @@ class routes(models.Model):
                 query = query.filter(fromeditype=self.fromeditype)
                 hargs += 'fromeditype__exact=%s&' % self.fromeditype
                 title = '%s' % self.fromeditype
-            if self.frommessagetype and self.frommessagetype not in ['edifact', 'x12']:
+            if self.frommessagetype and self.frommessagetype != self.fromeditype:
                 query = query.filter(frommessagetype=self.frommessagetype)
                 hargs += 'frommessagetype=%s&' % self.frommessagetype
                 title = '%s %s' % (self.fromeditype, self.frommessagetype)

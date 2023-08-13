@@ -38,7 +38,7 @@ function get_translate_url() {
     if (fromeditype.value) {
         href += "fromeditype__exact=" + fromeditype.value + "&";
     }
-    if (frommessagetype.value && ['edifact', 'x12'].indexOf(fromeditype.value) == -1) {
+    if (frommessagetype.value && frommessagetype.value != fromeditype.value) {
         href += "frommessagetype=" + frommessagetype.value + "&";
     }
     if (alt.value) {
