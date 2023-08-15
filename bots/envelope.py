@@ -596,8 +596,7 @@ class x12(Envelope):
                 'settings', 'interchangecontrolperpartner', False) else ''))
 
         # date and time
-        senddate = botslib.strftime('%Y%m%d')
-        sendtime = botslib.strftime('%H%M')
+        senddate, sendtime = botslib.strftime('%Y%m%d %H%M').split(' ')
 
         # version
         version = self.envelope_content[0].get('ISA12') or self.ta_info['version']
