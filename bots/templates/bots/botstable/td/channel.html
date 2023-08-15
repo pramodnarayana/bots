@@ -1,6 +1,5 @@
 <td data-field="{{ field.name }}">
-<div class="dropdown">{% if channel_type %}{% include 'bots/link/channel.html' %}
-{% else %}<span class="ico-{{ fromto }}channel after-err">{{ idchannel }}</span>{% endif %}
+<div class="dropdown">{% include 'bots/link/channel.html' %}
 <ul>{# include "bots/botstable/dropdown/channel.html" #}</ul>
 </div>
 </td>
