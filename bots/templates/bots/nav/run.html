@@ -1,5 +1,5 @@
 {% if perms.bots.change_mutex %}{# run bots-engine #}{% load i18n %}
-<li><a class="ico-run">{% trans 'Run' %}</a>
+<li><a class="ico-run after-title" title="{% trans 'Run' %}"></a>
 <ul>
     <li><a href="{% url 'bots:runengine' %}/?clparameter=--new" class="ico-run">{% trans 'Run (only new)' %}</a>
     {% if menu_all_routes %}

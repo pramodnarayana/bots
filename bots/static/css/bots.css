@@ -674,6 +674,11 @@ input.filteredfield:hover {
     content: '';
 }
 
+.after-title:after {
+    content: attr(title);
+    padding-left: 0.1em;
+}
+
 
 #selectform #id_allstatus,
 #selectform #id_lastrun,

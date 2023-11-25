@@ -25,6 +25,7 @@ html[data-theme="light"],
   --ico-add: '+';
   --ico-yes: '\2714'; /* ✔ */
   --ico-no: '\1F6C7'; /* 🛇' */
+  --ico-house: '\2302'; /* ⌂ */
   --ico-noentry: '\26D4'; /* ⛔*/
   --ico-incoming: '\2B8B'; /* ⮋ */
   --ico-outgoing: '\2B89'; /* ⮉ */
@@ -705,6 +706,11 @@ tr.model-group th a:before,
 .ico-write:before {
     line-height: 0;
     padding: var(--padding-ico);
+}
+
+.ico-home:before {
+    content: '';
+    font-size: 160%;
 }
 
 .ico-140:before {

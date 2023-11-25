@@ -13,6 +13,10 @@
 {% if user.is_authenticated %}<script src="{% static "js/bots.js" %}"></script>{% endif %}
 {% endblock %}
 
+{% block responsive %}{{ block.super }}
+<link rel="stylesheet" href="{% static "css/bots_responsive.css" %}">
+{% endblock %}
+
 {% block branding %}
 {% include botslogo|default:"bots/botslogo.html" %}
 {% if bots_environment_text %}<div id="environment">

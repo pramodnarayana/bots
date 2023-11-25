@@ -5,7 +5,7 @@
   <li><a href="{% url 'login' %}">{% trans 'Log in' %}</a></li>
 {% else %}
 {% block user-nav %}
-<li><a{% if not bots_touchscreen %} href="{% url 'bots:home' %}"{% endif %} class="ico-home">{% trans 'Home' %}</a>
+<li><a{% if not bots_touchscreen %} href="{% url 'bots:home' %}"{% endif %} class="ico-home after-title" title="{% trans 'Home' %}"></a>
   <ul>
     {% if bots_touchscreen %}<li><a href="{% url 'bots:home' %}" class="ico-home">{% trans 'Home' %}</a></li>{% endif %}
     <li><a href="https://bots.readthedocs.io/en/latest/guide-for-botsmonitor/">{% trans 'Help' %}</a></li>
