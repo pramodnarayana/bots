@@ -41,7 +41,6 @@
 <a href="{% url 'password_change' %}">{% trans 'Change password' %}</a> /
 {% endif %}
 <a href="{% url 'logout' %}">{% trans 'Log out' %}</a>
-{% if django_version|default:'2' >= '4.2' %}{% include "admin/color_theme_toggle.html" %}{% endif %}
 {% endblock %}
 </div>
 {% endif %}

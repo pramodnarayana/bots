@@ -105,6 +105,16 @@ li > a:after { content:  ''; }
 li > a:only-child:after { content: ''; }
 */
 
+#bots-nav .theme-toggle svg {
+    fill: var(--primary-fg);
+    color: transparent;
+}
+#bots-nav .theme-toggle:hover svg {
+    fill: var(--nav-1-hover-fg);
+    border-color: var(--nav-1-hover-bg);
+    background: var(--nav-1-hover-bg);
+}
+
 /* Bots icons */
 #bots-nav ul ul a {
     padding-left: 2em !important;

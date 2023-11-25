@@ -34,7 +34,7 @@ pre {
 }
 .navbar {
   position: sticky;
-  top: 0;
+  top: -1px;
   width: 100%;
   background-color: var(--body-bg);
   z-index: 10;
@@ -137,4 +137,14 @@ html[data-theme="dark"] {
 }
 html[data-theme="dark"] pre {
     color: #ddd;
+}
+
+.theme-toggle {
+    position: fixed;
+    right: 0.5em;
+    top: 1em;
+    z-index: 99;
+}
+.theme-toggle svg {
+    transform: scale(1.2);
 }

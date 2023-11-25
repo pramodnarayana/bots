@@ -45,7 +45,6 @@
   {% if perms.bots.view_ta %}<td>{% include 'bots/link/detail.html' %}</td>{% endif %}
   <td title="{% trans 'Text size' %}">{% include 'bots/fontsizer.html' with form=ta.form %}</td>
   {% if ta.reference %}<td title="{% trans 'reference' %}: {{ ta.reference }}">{% include 'bots/link/reference.html' %}</td>{% endif %}
-  {% if django_version|default:'2' >= '4.2' %}<td style="width:50em"><div style="float:right">{% include "admin/color_theme_toggle.html" %}</div></td>{% endif %}
 </tr>
 </table>
 </div>
@@ -71,6 +70,7 @@
 <hr />
 </div>
 </form>{% endfor %}
+{% if django_version|default:'2' >= '4.2' %}{% include "admin/color_theme_toggle.html" %}{% endif %}
 </div>{% endif %}
 {% include "bots/js/fontsizes.html" %}
 {% include "admin/svgs.html" %}
