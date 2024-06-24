@@ -564,7 +564,7 @@ tr.model-routes th a:before,
 .ico-route:before,
 .ico-routes:before {
     content: var(--ico-routes);
-    font-size: 130%;
+    font-size: 120%;
     line-height: 0;
     padding: var(--padding-ico);
     vertical-align: middle;

@@ -1,7 +1,7 @@
 /* Bots EDI Translator main CSS */
 html[data-theme="light"],
 :root {
-    --primary: #407b9b;
+    --primary: #103f56;
     --secondary: #417690;
     --header-bg: var(--body-bg);
     --header-fg: var(--body-fg);
@@ -101,6 +101,7 @@ div#environment>div {
     font-size: 2em;
     font-weight: bold;
 }
+header#header,
 div#header {
     height: 30px !important;
     line-height: 25px !important;
@@ -386,7 +387,7 @@ div#content h1,
 div#content h1 + h2,
 .change-form div#content h1 + h2 {
     position: sticky;
-    top: 4.6em;
+    top: 4.8em;
     background: var(--body-bg);
     z-index: 10;
     padding-top: 0.2em;
@@ -397,11 +398,11 @@ div#content h1 + h2,
 }
 .change-form .submit-row {
     position: sticky;
-    top: 6.2em;
+    top: 7em;
     z-index: 9;
 }
 .popup.change-form .submit-row {
-    top: 2.6em;
+    top: 3.0em;
 }
 /************* Sticky: Botstable ******************/
 table#botstable thead tr:first-child th {
@@ -889,13 +890,21 @@ div#changelist-filter:hover ul {
 .object-tools {
     margin-top: -38px;
 }
-fieldset.collapsed h2 {
+fieldset.collapse h2 {
     background: var(--primary);
     color: var(--header-link-color);
 }
-fieldset.collapsed .collapse-toggle {
+fieldset.collapse .collapse-toggle {
     color: var(--accent);
 }
+fieldset.collapse h2:before {
+    content: "\25BC";  /* ▼ */
+    padding-right: 0.6em;
+}
+fieldset.collapse.collapsed h2:before {
+    content: "\25B6";  /* ▶ */
+}
+
 .change-form span[id^="span_"] {
     line-height: 1.875rem;
     margin-left: 0.5em;

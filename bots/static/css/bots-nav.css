@@ -27,7 +27,7 @@ html[data-theme="dark"] {
 
 #bots-nav {
     position: sticky;
-    top: -1px;
+    top: 0;
     font-size: 14px;
     background: var(--breadcrumbs-bg);
     z-index: 99;
