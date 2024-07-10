@@ -76,7 +76,7 @@
       </ul>
     </div></td>
     {% include 'bots/botstable/td/statust.html' %}
-    {% if perms.bots.change_mutex %}<td class="center" title="{% trans 'Resend' %}"><input disabled="True" type="checkbox" {% if row.retransmit %}checked{% endif %}></td>{% endif %}
+    {% if perms.bots.change_mutex %}{% include 'bots/botstable/td/retransmit.html' with td_title=form.retransmit.label %}{% endif %}
     {% include 'bots/botstable/td/ts.html' %}
     <td>{{ row.numberofresends }}</td>
     {% include 'bots/botstable/td/filename.html' %}
