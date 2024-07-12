@@ -394,16 +394,23 @@ div#content h1 + h2,
 }
 .popup div#content h1 + h2,
 .popup.change-form div#content h1 + h2 {
-    top: 1.55em;
+    top: 1.8em;
 }
 .change-form .submit-row {
     position: sticky;
     top: 7em;
     z-index: 9;
 }
-.popup.change-form .submit-row {
-    top: 3.0em;
+.change-form h1 + #content-main .submit-row {
+    top: 5.2em;
 }
+.popup.change-form .submit-row {
+    top: 3.6em;
+}
+.popup.change-form h1 + #content-main .submit-row {
+    top: 2em;
+}
+
 /************* Sticky: Botstable ******************/
 table#botstable thead tr:first-child th {
     position: sticky;
