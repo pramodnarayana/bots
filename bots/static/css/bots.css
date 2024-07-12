@@ -27,6 +27,7 @@ html[data-theme="light"],
 
 @media (prefers-color-scheme: dark) {
   :root {
+    --primary: #103f56;
     --header-branding-color: #f5dd5d;
     --header-hover-bg: rgba(225,255,255, 0.9);
     --body-quiet-color: inherit;
@@ -49,6 +50,7 @@ html[data-theme="light"],
   }
 }
 html[data-theme="dark"] {
+    --primary: #103f56;
     --header-branding-color: #f5dd5d;
     --header-hover-bg: rgba(225,255,255, 0.9);
     --body-quiet-color: inherit;
@@ -897,10 +899,12 @@ div#changelist-filter:hover ul {
 .object-tools {
     margin-top: -38px;
 }
+fieldset.collapse.collapsed h2,
 fieldset.collapse h2 {
     background: var(--primary);
     color: var(--header-link-color);
 }
+fieldset.collapse.collapsed .collapse-toggle,
 fieldset.collapse .collapse-toggle {
     color: var(--accent);
 }
