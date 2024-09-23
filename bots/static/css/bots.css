@@ -374,6 +374,9 @@ div#content h1,
 .popup .action-top {
     top: .5em;
 }
+.popup label.action-top {
+    top: .8em;
+}
 .inline-block.action-top {
     float: right;
 }
