@@ -44,7 +44,10 @@
 {% if user.has_usable_password and menu_changepassword %}
 <a href="{% url 'password_change' %}">{% trans 'Change password' %}</a> /
 {% endif %}
-<a href="{% url 'logout' %}">{% trans 'Log out' %}</a>
+<form id="logout-form" method="post" action="{% url 'logout' %}">
+  {% csrf_token %}
+  <button type="submit">{% trans 'Log out' %}</button>
+</form>
 {% endblock %}
 </div>
 {% endif %}

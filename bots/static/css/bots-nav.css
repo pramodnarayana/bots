@@ -50,6 +50,7 @@ html[data-theme="dark"] {
     display:inline-block;
     list-style-type: none;
 }
+#bots-nav ul ul button,
 #bots-nav a:link,
 #bots-nav a:visited,
 #bots-nav a {
@@ -66,6 +67,7 @@ html[data-theme="dark"] {
     color: var(--nav-fg);
 }
 #bots-nav ul ul li:hover > a,
+#bots-nav ul ul li:hover button,
 #bots-nav ul ul a:hover,
 #bots-nav a:hover {
     color: var(--nav-hover-fg);
@@ -74,6 +76,13 @@ html[data-theme="dark"] {
 #bots-nav li:hover > a {
     color: var(--nav-1-hover-fg);
     background-color: var(--nav-1-hover-bg);
+}
+#bots-nav ul ul button {
+    width: 100%;
+    text-align: left;
+    background: none;
+    border: 0;
+    cursor: pointer;
 }
 #bots-nav ul ul {
     display: none;
@@ -116,9 +125,11 @@ li > a:only-child:after { content: ''; }
 }
 
 /* Bots icons */
+#bots-nav ul ul button,
 #bots-nav ul ul a {
     padding-left: 2em !important;
 }
+#bots-nav ul ul button:before,
 #bots-nav ul ul a:before {
     position: absolute;
     margin-top: 0.85em;
