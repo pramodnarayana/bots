@@ -37,6 +37,12 @@
         top: unset;
         z-index: 9;
     }
+    :not(.inline-related) .collapse summary {
+        top: 11.5em;
+    }
+    .popup :not(.inline-related) .collapse summary {
+        top: 8em;
+    }
 }
 
 @media (max-width: 800px) {
@@ -48,5 +54,8 @@
         position: relative;
         top: unset;
         z-index: 9;
+    }
+    .popup :not(.inline-related) .collapse summary {
+        top: 11em;
     }
 }
