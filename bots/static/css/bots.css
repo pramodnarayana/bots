@@ -902,21 +902,10 @@ div#changelist-filter:hover ul {
 .object-tools {
     margin-top: -38px;
 }
-fieldset.collapse.collapsed h2,
-fieldset.collapse h2 {
+.selector-chosen h2,
+fieldset .fieldset-heading, fieldset .inline-heading,
+:not(.inline-related) .collapse summary {
     background: var(--primary);
-    color: var(--header-link-color);
-}
-fieldset.collapse.collapsed .collapse-toggle,
-fieldset.collapse .collapse-toggle {
-    color: var(--accent);
-}
-fieldset.collapse h2:before {
-    content: "\25BC";  /* ▼ */
-    padding-right: 0.6em;
-}
-fieldset.collapse.collapsed h2:before {
-    content: "\25B6";  /* ▶ */
 }
 
 .change-form span[id^="span_"] {
