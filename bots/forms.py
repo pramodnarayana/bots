@@ -357,7 +357,7 @@ class ViewReports(View, ReportsForm):
         super(ViewReports, self).__init__(*args, **kwargs)
         self.fields['idta'].widget = HIDDENINPUT()
         if self.request.user.has_perm('bots.delete_report'):
-            self.fields['actions'].choices.append(('delete', _('Delete report(s) & in/out')))
+            self.fields['actions'].choices += [('delete', _('Delete report(s) & in/out'))]
         else:
             self.fields['actions'].widget = HIDDENINPUT()
 
