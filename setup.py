@@ -14,9 +14,6 @@ about = {}
 with open(os.path.join(setup_dir, 'bots', '__about__.py')) as f:
     exec(f.read(), about)
 
-with open(os.path.join(setup_dir, 'README.rst')) as rst:
-    long_description = rst.read()
-
 test_suite = 'tests.run_unitests'
 
 setup_requires = [
@@ -78,12 +75,13 @@ classifiers = [
     'Programming Language :: Python :: 2',
     'Programming Language :: Python :: 2.7',
     'Programming Language :: Python :: 3',
-    'Programming Language :: Python :: 3.4',
-    'Programming Language :: Python :: 3.5',
     'Programming Language :: Python :: 3.6',
     'Programming Language :: Python :: 3.7',
     'Programming Language :: Python :: 3.8',
     'Programming Language :: Python :: 3.9',
+    'Programming Language :: Python :: 3.10',
+    'Programming Language :: Python :: 3.11',
+    'Programming Language :: Python :: 3.12',
     'License :: OSI Approved :: GNU General Public License (GPL)',
     'Topic :: Office/Business',
     'Topic :: Office/Business :: Financial',
@@ -100,10 +98,9 @@ setuptools.setup(
     author=about['__author__'],
     author_email=about['__email__'],
     url=about['__url__'],
-    long_description=long_description,
     platforms='OS Independent (Written in an interpreted language)',
     license=about['__license__'],
-    keywords='edi edifact x12 tradacoms xml fixedfile csv',
+    keywords='edi edifact x12 tradacoms xml fixedfile csv json',
     packages=setuptools.find_packages(where='.', exclude=['tests']),
     include_package_data=True,
     exclude_package_data={"": ["*.c", "*.pyx", "*.po"]},
