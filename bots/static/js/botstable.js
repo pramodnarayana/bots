@@ -40,6 +40,10 @@ function update_selcount() {
     if (selected.length) {
         selcount.innerHTML = selected.length;
         selcount.classList.remove('noafter');
+        if (selected.length == document.getElementById("id_limit").value) {
+            // Set checkboxall checked if all lines are selected
+            document.querySelector('input[onchange^="checkall"]').checked = true;
+        }
     } else {
         selcount.innerHTML = '';
         selcount.classList.add('noafter');
@@ -57,7 +61,7 @@ function checktrcls(checkbox, cls='filteredfield') {
         tr.classList.add(cls);
     } else {
         tr.classList.remove(cls);
-        checkboxall = document.querySelector('input[onchange^="checkall"]');
+        var checkboxall = document.querySelector('input[onchange^="checkall"]');
         if (checkboxall.checked) {
             checkboxall.checked = false;
         }

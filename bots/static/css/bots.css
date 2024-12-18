@@ -442,7 +442,7 @@ table#botstable thead th#selall {
 }
 table#botstable thead tr:nth-child(2) th {
     position: sticky;
-    top: 11.1em;
+    top: 11.8em;
     z-index: 9;
     background: transparent;
 }
