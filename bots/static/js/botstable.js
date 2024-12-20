@@ -40,7 +40,7 @@ function update_selcount() {
     if (selected.length) {
         selcount.innerHTML = selected.length;
         selcount.classList.remove('noafter');
-        if (selected.length == document.getElementById("id_limit").value) {
+        if (selected.length == selcount.getAttribute("data-total")) {
             // Set checkboxall checked if all lines are selected
             document.querySelector('input[onchange^="checkall"]').checked = true;
         }
