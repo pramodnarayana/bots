@@ -408,11 +408,13 @@ div#content h1 + h2,
     top: 7em;
     z-index: 9;
 }
+fieldset.module.aligned > h2,
 :not(.inline-related) .collapse summary {
     position: sticky;
     top: 12.2em;
     z-index: 8;
 }
+.popup fieldset.module.aligned > h2,
 .popup :not(.inline-related) .collapse summary {
     top: 8.6em;
 }
