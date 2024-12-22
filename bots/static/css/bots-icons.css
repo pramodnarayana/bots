@@ -253,7 +253,6 @@ button.filteredfield:hover:after {
 }
 .ico-admin:before {
     content: var(--ico-admin);
-    font-size: 120%;
 }
 .model-translate .field-tscript label:before,
 .field-fromeditype > a:before,
@@ -336,7 +335,6 @@ tr.model-channel th a:before,
 }
 .ico-cleanup:before {
     content: '\267B'; /* ♻ */
-    font-size: 140%;
 }
 .ico-close:before {
     content: var(--ico-cross);

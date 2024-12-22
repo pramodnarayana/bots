@@ -37,7 +37,7 @@ html[data-theme="light"],
     --filteredfield-hover-bg: rgba(255,255,255,0.8);
     --filteredfield-hover-fg: #000;
     --filteredtd-bg: #ffffff1f;
-    --shadow: rgba(255, 255, 255, 0.31);
+    --shadow: rgba(255, 255, 255, 0.2);
     --clock-bg: unset;
     --tr-hover-bg: #afafafaf;
   }
@@ -60,7 +60,7 @@ html[data-theme="dark"] {
     --filteredfield-hover-bg: rgba(255,255,255,0.8);
     --filteredfield-hover-fg: #000;
     --filteredtd-bg: #ffffff1f;
-    --shadow: rgba(255, 255, 255, 0.31);
+    --shadow: rgba(255, 255, 255, 0.2);
     --clock-bg: var(--darkened-bg);
     --tr-hover-bg: #afafafaf;
 }
@@ -313,7 +313,7 @@ div.dropright table {
 .tainfo table,
 div.dropright table,
 .shadow {
-    box-shadow: 6px 6px 4px 1px var(--shadow);
+    box-shadow: 4px 4px 4px 1px var(--shadow);
 }
 .paginatop {
      margin-top: -.5em;
@@ -452,7 +452,7 @@ table#botstable thead tr:nth-child(2) th {
     background: transparent;
 }
 .popup table#botstable thead tr:nth-child(2) th {
-    top: 8.8em;
+    top: 9.3em;
 }
 table#botstable.detail thead th {
     top: 2.5em !important;

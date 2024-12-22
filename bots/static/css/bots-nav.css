@@ -125,6 +125,9 @@ li > a:only-child:after { content: ''; }
 }
 
 /* Bots icons */
+#bots-nav .ico-admin.after-title:before {
+    font-size: 110%;
+}
 #bots-nav ul ul button,
 #bots-nav ul ul a {
     padding-left: 2em !important;
@@ -146,7 +149,7 @@ li > a:only-child:after { content: ''; }
 #bots-nav ul ul .ico-fromchannel:before,
 #bots-nav ul ul .ico-tochannel:before {
     margin-top: 0.7em;
-    margin-left: -1.2em;
+    margin-left: -1.4em;
 }
 #bots-nav ul ul .ico-routes:before,
 #bots-nav ul ul .ico-idroute:before {
@@ -155,11 +158,7 @@ li > a:only-child:after { content: ''; }
 }
 #bots-nav ul ul .ico-channel:before {
     margin-top: 0.5em;
-    margin-left: -1.1em;
-}
-#bots-nav ul ul .ico-cleanup:before {
-    margin-top: 0.65em;
-    margin-left: -1.3em;
+    margin-left: -1.2em;
 }
 #bots-nav ul ul .ico-warn:before,
 #bots-nav ul ul .ico-err:before {
@@ -182,9 +181,6 @@ li > a:only-child:after { content: ''; }
 #bots-nav ul ul .ico-partner:before {
     margin-left: -1.4em;
 }
-#bots-nav ul ul .ico-no:before {
-    margin-left: -1.7em;
-}
 #bots-nav ul ul .ico-partnergroep:before {
     margin-left: -2em;
 }
@@ -194,8 +190,8 @@ li > a:only-child:after { content: ''; }
     margin-left: -1.25em;
 }
 #bots-nav ul ul .ico-add:before {
-    margin-top: 0.6em;
-    margin-left: -1.2em;
+    margin-top: 0.65em;
+    margin-left: -1.1em;
 }
 #bots-nav ul ul .ico-expired:before,
 #bots-nav ul ul .ico-pending:before {
@@ -218,16 +214,15 @@ li > a:only-child:after { content: ''; }
 #bots-nav ul ul .ico-shortcut:before {
     margin-left: -1.7em;
 }
-#bots-nav ul ul .ico-admin:before {
-    margin-top: 0.75em;
-    margin-left: -1.45em;
+#bots-nav ul ul .ico-reports:before {
+    margin-left: -1.8em;
 }
+
 
 /* Bitmap icons type generic margins */
 #bots-nav ul ul .icon-err:before,
 #bots-nav ul ul .ico-translate:before {
     margin-top: 0.1em;
-    margin-left: -1.7em;
 }
 #bots-nav ul ul .ico-incoming:before,
 #bots-nav ul ul .ico-outgoing:before {
