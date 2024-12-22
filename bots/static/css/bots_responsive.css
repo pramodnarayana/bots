@@ -8,23 +8,18 @@
     #user-tools {
         display: none;
     }
-
     #bots-nav a:after {
         content: '';
     }
-
     #bots-nav li:hover > a.after-title:after {
         content: attr(title);
     }
-
     .ico-home:before {
         content: var(--ico-house);
     }
-
     input, textarea, select, .form-row p, form .button {
         font-size: 0.6rem;
     }
-
     div.breadcrumbs {
         padding-top: 0.4em;
         padding-bottom: 0.2em;
@@ -37,11 +32,18 @@
         top: unset;
         z-index: 9;
     }
+    fieldset.module.aligned > h2,
     :not(.inline-related) .collapse summary {
         top: 11.5em;
     }
+    .popup fieldset.module.aligned > h2,
     .popup :not(.inline-related) .collapse summary {
         top: 8em;
+    }
+    /* Admin popup add form */
+    .popup.change-form h1 + #content-main fieldset.module.aligned > h2,
+    .popup.change-form h1 + #content-main .collapse summary {
+        top: 6.2em;
     }
 }
 
@@ -54,8 +56,5 @@
         position: relative;
         top: unset;
         z-index: 9;
-    }
-    .popup :not(.inline-related) .collapse summary {
-        top: 11em;
     }
 }

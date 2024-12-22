@@ -308,7 +308,6 @@ div.dropright table {
     color: var(--body-fg);
     border: 1px solid var(--body-fg);
 }
-body.popup .submit-row,
 #bots-nav ul li > ul,
 .dropdown ul,
 .tainfo table,
@@ -427,6 +426,10 @@ fieldset.module.aligned > h2,
 }
 .popup.change-form h1 + #content-main .submit-row {
     top: 2em;
+}
+.popup.change-form h1 + #content-main fieldset.module.aligned > h2,
+.popup.change-form h1 + #content-main .collapse summary {
+    top: 6.8em;
 }
 
 /************* Sticky: Botstable ******************/
