@@ -30,13 +30,19 @@ def set_context(request):
     if not CONTEXT:
         CONTEXT['django_version'] = django.get_version()
         # most context vars are from bots.ini or database. initialise these at startup
-        CONTEXT['bots_environment_text'] = botsglobal.ini.get(
-            'webserver', 'environment_text', ' '
+        CONTEXT["bots_environment_text"] = (
+            botsglobal.ini.get("webserver", "environment_text", None) or ""
         )
-        CONTEXT['bots_environment_text_style'] = botsglobal.ini.get(
-            'webserver', 'environment_text_style', 'color:%s' % botsglobal.ini.get(
-                'webserver', 'environment_text_color', '#000')
+        CONTEXT["bots_environment_text_color"] = (
+            botsglobal.ini.get("webserver", "environment_text_color", None) or ""
         )
+        CONTEXT["bots_environment_text_style"] = (
+            botsglobal.ini.get("webserver", "environment_text_style", None) or ""
+        )
+        if not CONTEXT["bots_environment_text_style"] and CONTEXT["bots_environment_text_color"]:
+            CONTEXT["bots_environment_text_style"] = (
+                "color:%s" % CONTEXT["bots_environment_text_color"]
+            )
         CONTEXT['botslogo'] = botsglobal.ini.get('webserver', 'botslogo', 'bots/botslogo.html')
         CONTEXT['botsmenu'] = botsglobal.ini.get('webserver', 'botsmenu', 'bots/menu.html')
         CONTEXT['bots_touchscreen'] = botsglobal.ini.getboolean(

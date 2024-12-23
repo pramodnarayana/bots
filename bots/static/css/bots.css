@@ -81,36 +81,29 @@ div#container {
 div#logo {
     position: absolute;
     left: 0;
-    width: 49em;
-    height: 3.7em;
     top: 0em;
+    height: 3.6em;
     z-index: 100;
 }
 div#logo img {
-    position: absolute;
-    left: 0%;
-    width: 100%;
-    top: 0%;
     height: 100%;
 }
 div#environment {
     position: absolute;
-    left: 52em;
-    top: 1em;
-    height: 2em;
+    left: 45em;
+    top: 0;
 }
-div#environment>div {
-    font-size: 2em;
-    font-weight: bold;
+div#environment > div {
+    font-size: 1em;
 }
-header#header,
-div#header {
+#header {
     height: 30px !important;
     line-height: 25px !important;
     padding: 10px 10px;
     background: var(--header-bg);
     color: var(--header-fg);
 }
+#environment,
 #header a:link,
 #logout-form button,
 #user-tools,

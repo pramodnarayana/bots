@@ -3,17 +3,26 @@
  */
 
 @media (max-width: 1024px) {
-
-    .now,
-    #user-tools {
-        display: none;
+    #header {
+        flex-direction: unset;
+        justify-content: space-between;
+        padding: 10px 10px;
+        padding-bottom: 1px;
+    }
+    div#logo {
+        height: 3em;
+    }
+    div#environment {
+        left: 37.5em;
     }
     #bots-nav a:after {
         content: '';
     }
+/*
     #bots-nav li:hover > a.after-title:after {
         content: attr(title);
     }
+*/
     .ico-home:before {
         content: var(--ico-house);
     }
@@ -40,6 +49,7 @@
     .popup :not(.inline-related) .collapse summary {
         top: 8em;
     }
+
     /* Admin popup add form */
     .popup.change-form h1 + #content-main fieldset.module.aligned > h2,
     .popup.change-form h1 + #content-main .collapse summary {
@@ -48,6 +58,12 @@
 }
 
 @media (max-width: 800px) {
+
+    .now,
+    #user-tools {
+        display: none;
+    }
+
     /* Sticky > relative */
     .object-tools,
     .action-top,
