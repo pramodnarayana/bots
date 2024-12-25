@@ -400,6 +400,15 @@ div#content h1 + h2,
     top: 7em;
     z-index: 9;
 }
+.change-form h1 + #content-main .submit-row {
+    top: 5.2em;
+}
+.popup.change-form .submit-row {
+    top: 3.6em;
+}
+.popup.change-form h1 + #content-main .submit-row {
+    top: 2em;
+}
 fieldset.module.aligned > h2,
 :not(.inline-related) .collapse summary {
     position: sticky;
@@ -410,15 +419,10 @@ fieldset.module.aligned > h2,
 .popup :not(.inline-related) .collapse summary {
     top: 8.6em;
 }
-
-.change-form h1 + #content-main .submit-row {
-    top: 5.2em;
-}
-.popup.change-form .submit-row {
-    top: 3.6em;
-}
-.popup.change-form h1 + #content-main .submit-row {
-    top: 2em;
+/* Admin add form */
+.change-form h1 + #content-main fieldset.module.aligned > h2,
+.change-form h1 + #content-main .collapse summary {
+    top: 10.2em;
 }
 .popup.change-form h1 + #content-main fieldset.module.aligned > h2,
 .popup.change-form h1 + #content-main .collapse summary {

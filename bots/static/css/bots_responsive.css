@@ -41,6 +41,8 @@
         top: unset;
         z-index: 9;
     }
+
+    /* Admin change form */
     fieldset.module.aligned > h2,
     :not(.inline-related) .collapse summary {
         top: 11.5em;
@@ -50,7 +52,11 @@
         top: 8em;
     }
 
-    /* Admin popup add form */
+    /* Admin add form */
+    .change-form h1 + #content-main fieldset.module.aligned > h2,
+    .change-form h1 + #content-main .collapse summary {
+        top: 9.8em;
+    }
     .popup.change-form h1 + #content-main fieldset.module.aligned > h2,
     .popup.change-form h1 + #content-main .collapse summary {
         top: 6.2em;
@@ -65,12 +71,14 @@
     }
 
     /* Sticky > relative */
+    fieldset.module.aligned > h2,
+    .collapse summary,
+    .change-form .submit-row,
     .object-tools,
     .action-top,
     .bots .action-top,
     .bots label.action-top {
         position: relative;
-        top: unset;
-        z-index: 9;
+        top: unset  !important;
     }
 }
