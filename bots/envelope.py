@@ -78,7 +78,7 @@ def mergemessages(startstatus, endstatus, idroute, rootidta=None, **kwargs):
     # rsrv3 : user defined enveloping criterium
     # frompartner,topartner,testindicator,charset,nrmessages: needed for envelope (edifact, x12)
     for row in botslib.query(
-            """SELECT editype,messagetype,envelope,rsrv3,frompartner,topartner,testindicator,charset,rsrv5,sum(nrmessages) as nrmessages
+            """SELECT editype,messagetype,envelope,rsrv3,frompartner,topartner,testindicator,charset,sum(nrmessages) as nrmessages
                FROM ta
                WHERE idta>%(rootidta)s
                AND status=%(status)s
