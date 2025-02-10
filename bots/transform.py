@@ -151,7 +151,6 @@ def _translate_one_file(row, routedict, endstatus, userscript, scriptname):
                 # for confirmations in userscript; the idta of 'confirming message'
                 inn_splitup.ta_info['idta'] = ta_splitup.idta
 
-                number_of_loops_with_same_alt = 0
                 number_of_loops_with_same_alt_dict = {}
                 while True:
                     # more than one translation can be done via 'alt';
@@ -278,8 +277,8 @@ def _translate_one_file(row, routedict, endstatus, userscript, scriptname):
                         elif doalttranslation['type'] == 'no_check_on_infinite_loop':
                             # do chained translation: allow many loops with same alt-value.
                             # mapping script will have to handle this correctly.
-                            number_of_loops_with_same_alt = 0
-                            number_of_loops_with_same_alt_dict = {}
+                            if number_of_loops_with_same_alt_dict.get(doalttranslation['alt']):
+                                number_of_loops_with_same_alt_dict[doalttranslation['alt']] = 0
                             handle_out_message(out_translated, ta_translated)
                             # get the alt-value for the next chained translation
                             inn_splitup.ta_info['alt'] = doalttranslation['alt']
