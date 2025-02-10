@@ -152,6 +152,7 @@ def _translate_one_file(row, routedict, endstatus, userscript, scriptname):
                 inn_splitup.ta_info['idta'] = ta_splitup.idta
 
                 number_of_loops_with_same_alt = 0
+                number_of_loops_with_same_alt_dict = {}
                 while True:
                     # more than one translation can be done via 'alt';
                     # there is an explicit break if no more translation need to be done.
@@ -222,8 +223,7 @@ def _translate_one_file(row, routedict, endstatus, userscript, scriptname):
                     translationscript, scriptfilename = botslib.botsimport(
                         'mappings', inn_splitup.ta_info['editype'], tscript
                     )
-                    # needed to check for infinite loop
-                    alt_from_previous_run = inn_splitup.ta_info['alt']
+
                     # both inn.ta_info and out.ta_info can be written in mapping script.
                     doalttranslation = botslib.runscript(
                         translationscript,
@@ -256,10 +256,11 @@ def _translate_one_file(row, routedict, endstatus, userscript, scriptname):
                     if isinstance(doalttranslation, dict):
                         # some extended cases; a dict is returned that contains 'instructions'
                         # for some type of chained translations
-                        if alt_from_previous_run == doalttranslation['alt']:
-                            number_of_loops_with_same_alt += 1
+                        if number_of_loops_with_same_alt_dict.get(doalttranslation['alt']):
+                            number_of_loops_with_same_alt_dict[doalttranslation['alt']] = number_of_loops_with_same_alt_dict.get(doalttranslation['alt']) + 1
                         else:
-                            number_of_loops_with_same_alt = 0
+                            number_of_loops_with_same_alt_dict[doalttranslation['alt']] = 1     
+    
                         if doalttranslation['type'] == 'out_as_inn':
                             # do chained translation:
                             # use the out-object as inn-object, new out-object
@@ -275,9 +276,10 @@ def _translate_one_file(row, routedict, endstatus, userscript, scriptname):
                             inn_splitup.ta_info.setdefault('topartner', '')
                             inn_splitup.ta_info.pop('statust')
                         elif doalttranslation['type'] == 'no_check_on_infinite_loop':
-                            # do chained translation: allow many loops wit hsame alt-value.
+                            # do chained translation: allow many loops with same alt-value.
                             # mapping script will have to handle this correctly.
                             number_of_loops_with_same_alt = 0
+                            number_of_loops_with_same_alt_dict = {}
                             handle_out_message(out_translated, ta_translated)
                             # get the alt-value for the next chained translation
                             inn_splitup.ta_info['alt'] = doalttranslation['alt']
@@ -292,22 +294,26 @@ def _translate_one_file(row, routedict, endstatus, userscript, scriptname):
                             )
                     else:
                         # note: this includes alt '' (empty string)
-                        if alt_from_previous_run == doalttranslation:
-                            number_of_loops_with_same_alt += 1
+                        if number_of_loops_with_same_alt_dict.get(doalttranslation):
+                            number_of_loops_with_same_alt_dict[doalttranslation] = number_of_loops_with_same_alt_dict.get(doalttranslation) + 1
                         else:
-                            number_of_loops_with_same_alt = 0
+                            number_of_loops_with_same_alt_dict[doalttranslation] = 1     
+
                         # do normal chained translation: same inn-object, new out-object
                         handle_out_message(out_translated, ta_translated)
                         # get the alt-value for the next chained translation
                         inn_splitup.ta_info['alt'] = doalttranslation
-                    if number_of_loops_with_same_alt > 10:
+
+                    if number_of_loops_with_same_alt_dict.get(doalttranslation,0) > 10:
                         raise botslib.BotsError(
                             _(
-                                'Mappingscript returns same alt value over and over again'
-                                ' (infinite loop?). Alt: "%(doalttranslation)s".'
+                                'Mappingscript returns same alt values over and over again'
+                                ' (infinite loop?). Alt: %(errortxt)s.'
+                                '\nIf it is controlled in the mapping, use type "no_check_on_infinite_loop" '
                             ),
-                            {'doalttranslation': doalttranslation},
+                            {'errortxt':list(number_of_loops_with_same_alt_dict.keys())},
                         )
+
                 # end of while-loop ***************************************************************
 
             # exceptions file_out-level: exception in mappingscript or writing of out-file
@@ -384,7 +390,7 @@ def handle_out_message(out_translated, ta_translated):
             _('Start writing output file editype "%(editype)s" messagetype "%(messagetype)s".'),
             out_translated.ta_info,
         )
-        # values set here bij mapping (out.ta_info) are overwritten by values in grammars.
+        # values set here by mapping (out.ta_info) are overwritten by values in grammars.
         # bots3.3: option to set value in mapping
         # Fixing now: make copy, overwrite over grammar values are read/updated
         # write result of translation.
