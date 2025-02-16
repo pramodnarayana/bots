@@ -415,7 +415,7 @@ class Outmessage(message.Message):
 
     def _formatfield(self, value, field_definition, structure_record, node_instance):
         """
-        Input: value (normally a string, except for putraw() under JSON) and field definition.
+        Input: value (as a string) and field definition.
         Some parameters of self.syntax are used, eg decimaal
         Format is checked and converted (if needed).
         return the formatted value
@@ -455,19 +455,6 @@ class Outmessage(message.Message):
                         'min': field_definition[MINLENGTH],
                     }
                 )
-        elif field_definition[BFORMAT] == 'B': #Boolean (json)
-            if not isinstance(value, bool):
-                self.add2errorlist(
-                    _(
-                        '[F35]: Record "%(record)s" field "%(field)s"' 
-                        ' is not of type bool.\n'
-                    )
-                    % {
-                        'record':self.mpathformat(structure_record[MPATH]),
-                        'field':field_definition[ID],
-                        'content':value
-                    }
-                )        
         elif field_definition[BFORMAT] in 'DT':
             lenght = len(value)
             if field_definition[BFORMAT] == 'D':
@@ -562,7 +549,7 @@ class Outmessage(message.Message):
                             'min': field_definition[MINLENGTH],
                         }
                     )
-        elif isinstance(value, basestring): #only if text, not when a raw numeric value is given (putraw() json)
+        else:
             # numerics
 
             # if value[0] == '-':
@@ -1104,8 +1091,8 @@ class xmlnocheck(xml):
 
 class json(Outmessage):
     def _initwrite(self):
-        super(json, self)._initwrite()
-        # either write list of messages or one message
+        super(json,self)._initwrite()
+        #either write list of messages or one message
         if self.defmessage.structure[0][MAX] > 1 or self.ta_info['force_list']:
             self.write_json_list = True
         else:
@@ -1113,42 +1100,35 @@ class json(Outmessage):
         if self.write_json_list:
             self._outstream.write('[')
 
-    def _write(self, node_instance):
-        """
-        convert node tree to appropriate python object.
-        python objects are written to json by simplejson.
-        """
+    def _write(self,node_instance):
+        ''' convert node tree to appropriate python object.
+            python objects are written to json by simplejson.
+        '''
         if self.nrmessagewritten:
             self._outstream.write(',')
         if self.ta_info['named_root_object']:
-            jsonobject = {node_instance.record['BOTSID']: self._node2json(node_instance)}
+            jsonobject = {node_instance.record['BOTSID']:self._node2json(node_instance)}
         else:
             jsonobject = self._node2json(node_instance)
-        indent = 2 if self.ta_info['indented'] else None
-        simplejson.dump(
-            jsonobject,
-            self._outstream,
-            skipkeys=False,
-            ensure_ascii=False,
-            check_circular=False,
-            indent=indent,
-        )
+        if self.ta_info['indented']:
+            indent = 2
+        else:
+            indent = None
+        simplejson.dump(jsonobject, self._outstream, skipkeys=False, ensure_ascii=False, check_circular=False, indent=indent)
 
     def _closewrite(self):
-        if self.write_json_list:
+        if self.write_json_list :
             self._outstream.write(']')
-        super(json, self)._closewrite()
+        super(json,self)._closewrite()
 
-    def _node2json(self, node_instance):
-        """recursive method."""
-        # newjsonobject is the json object assembled in the function.
-        # init newjsonobject with record fields from node
-        newjsonobject = node_instance.record.copy()
-        # fill newjsonobject with the lex_records from childnodes.
-        for childnode in node_instance.children:
+    def _node2json(self,node_instance):
+        ''' recursive method.
+        '''
+        #newjsonobject is the json object assembled in the function.
+        newjsonobject = node_instance.record.copy()    #init newjsonobject with record fields from node
+        for childnode in node_instance.children: #fill newjsonobject with the lex_records from childnodes.
             key = childnode.record['BOTSID']
-            if childnode.linpos_info == 'OK':
-                # linpos_info indicates here this node occurs only once -> dict in json, not a list of dicts
+            if childnode.linpos_info == 'OK':           #linpos_info indicates here this node occurs only once -> dict in json, not a list of dicts
                 newjsonobject[key] = self._node2json(childnode)
             else:
                 if key in newjsonobject:
@@ -1156,74 +1136,54 @@ class json(Outmessage):
                 else:
                     newjsonobject[key] = [self._node2json(childnode)]
         del newjsonobject['BOTSID']
-        newjsonobject.pop('BOTSIDnr', None)
+        newjsonobject.pop('BOTSIDnr',None)
         return newjsonobject
 
-    def _canonicaltree(self, node_instance, structure):
-        """some specific handling: if max one occurence of record: not as a list, but as a record.
-        """
-        # verify as usual
-        super(json, self)._canonicaltree(node_instance, structure)
+    def _canonicaltree(self,node_instance,structure):
+        ''' some specific handling: if max one occurence of record: not as a list, but as a record.
+        '''
+        super(json, self)._canonicaltree(node_instance,structure)   #verify as usual
         if not self.ta_info['force_list']:
-            self.correct_max_one_occurence(node_instance, structure)
+            self.correct_max_one_occurence(node_instance,structure)
 
-    def correct_max_one_occurence(self, node_instance, structure):
-        """if for record max occurences is 1: use object, not a list.
+    def correct_max_one_occurence(self,node_instance,structure):
+        ''' if for record max occurences is 1: use object, not a list.
             this is marked in node tree by setting linpos_info = 'OK'
-        """
+        '''
         if node_instance.structure is None:
             node_instance.structure = structure
         if LEVEL in structure:
-            # for every record_definition (in grammar) of this level
-            for record_definition in structure[LEVEL]:
-                # for every node in mpathtree; SPEED: delete nodes from list when found
-                for childnode in node_instance.children:
-                    # if it is not the right NODE":
-                    if childnode.record['BOTSID'] != record_definition[ID] \
-                            or childnode.record['BOTSIDnr'] != record_definition[BOTSIDNR]:
+            for record_definition in structure[LEVEL]:  #for every record_definition (in grammar) of this level
+                for childnode in node_instance.children:            #for every node in mpathtree; SPEED: delete nodes from list when found
+                    if childnode.record['BOTSID'] != record_definition[ID] or childnode.record['BOTSIDnr'] != record_definition[BOTSIDNR]:   #if it is not the right NODE":
                         continue
                     if record_definition[MAX] == 1:
-                        # misuse linpos_info to indicate this node occurs only once -> dict in json,
-                        # not a list of dicts
-                        childnode.linpos_info = 'OK'
-                    # use rest of index in deeper level
-                    self.correct_max_one_occurence(childnode, record_definition)
+                        childnode.linpos_info = 'OK'        #misuse linpos_info to indicate this node occurs only once -> dict in json, not a list of dicts
+                    self.correct_max_one_occurence(childnode,record_definition)         #use rest of index in deeper level
 
-    def _canonicalfields(self, node_instance, record_definition):
-        """
-        subclassed method; sorts using OrderedDict
-        For all fields: check M/C, format.
-        Fields are sorted according to grammar.
-        Fields are never added.
-        """
+    def _canonicalfields(self,node_instance,record_definition):
+        ''' subclassed method; sorts using OrderedDict
+            For all fields: check M/C, format.
+            Fields are sorted according to grammar.
+            Fields are never added.
+        '''
         noderecord = node_instance.record
         new_noderecord = OrderedDict()
-        # loop over fields in grammar
-        for field_definition in record_definition[FIELDS]:
+        for field_definition in record_definition[FIELDS]:       #loop over fields in grammar
             value = noderecord.get(field_definition[ID])
             if not value:
                 if field_definition[MANDATORY]:
-                    self.add2errorlist(
-                        _('[F02]%(linpos)s: Record "%(mpath)s" field "%(field)s" is mandatory.\n')
-                        % {
-                            'linpos': node_instance.linpos(),
-                            'mpath': self.mpathformat(record_definition[MPATH]),
-                            'field': field_definition[ID],
-                        }
-                    )
-                if value is None:
-                    # None-values are not used
+                    self.add2errorlist('[F02]%(linpos)s: Record "%(mpath)s" field "%(field)s" is mandatory.\n'%
+                                        {'linpos':node_instance.linpos(),'mpath':self.mpathformat(record_definition[MPATH]),'field':field_definition[ID]})
+                if value is None:   #None-values are not used
                     continue
-            new_noderecord[field_definition[ID]] = self._formatfield(
-                value, field_definition, record_definition, node_instance
-            )
-        # json has numerical types (int, floats).
+            new_noderecord[field_definition[ID]] = self._formatfield(value,field_definition,record_definition,node_instance)
+        # json has numerical types (int, floats). 
         # bots <= 3.2 only used string, so json contained strings.
         # if indicated in syntax: use int or float.
         # note that floats can have rounding/inaccuracy problems....
         if self.ta_info['json_write_numericals']:
-            # loop over fields in grammar
-            for field_definition in record_definition[FIELDS]:
+            for field_definition in record_definition[FIELDS]:       #loop over fields in grammar
                 if field_definition[BFORMAT] in 'RN':
                     try:
                         new_noderecord[field_definition[ID]] = int(new_noderecord[field_definition[ID]])
@@ -1231,30 +1191,26 @@ class json(Outmessage):
                         new_noderecord[field_definition[ID]] = float(new_noderecord[field_definition[ID]])
         node_instance.record = new_noderecord
 
-
 class jsonnocheck(json):
-    """ """
-
     def _initwrite(self):
-        super(jsonnocheck, self)._initwrite()
+        super(json,self)._initwrite()
         self.write_json_list = True
         if self.write_json_list:
             self._outstream.write('[')
-
-    def _node2json(self, node_instance):
-        """recursive method."""
-        # newjsonobject is the json object assembled in the function.
-        # init newjsonobject with record fields from node; sorted
-        newjsonobject = OrderedDict(sorted(node_instance.record.items()))
-        # fill newjsonobject with the lex_records from childnodes.
-        for childnode in node_instance.children:
+    
+    def _node2json(self,node_instance):
+        ''' recursive method.
+        '''
+        #newjsonobject is the json object assembled in the function.
+        newjsonobject = OrderedDict(sorted(node_instance.record.items()))    #init newjsonobject with record fields from node; sorted
+        for childnode in node_instance.children: #fill newjsonobject with the lex_records from childnodes.
             key = childnode.record['BOTSID']
             if key in newjsonobject:
                 newjsonobject[key].append(self._node2json(childnode))
             else:
                 newjsonobject[key] = [self._node2json(childnode)]
         del newjsonobject['BOTSID']
-        newjsonobject.pop('BOTSIDnr', None)
+        newjsonobject.pop('BOTSIDnr',None)
         return newjsonobject
 
 
