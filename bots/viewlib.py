@@ -21,17 +21,17 @@ from .botslib import gettext as _
 from .models import urllib_quote
 
 
-DATE_FORMAT = '%Y-%m-%d'
-TIME_FORMAT = '%H:%M:%S'
-DATETIME_FORMAT = '%s %s' % (DATE_FORMAT, TIME_FORMAT)
+DATE_FORMAT = "%Y-%m-%d"
+TIME_FORMAT = "%H:%M:%S"
+DATETIME_FORMAT = "%s %s" % (DATE_FORMAT, TIME_FORMAT)
 
 
 def get_selection_dir(form):
     return os.path.join(
-        botsglobal.ini.get('directories', 'users'),
+        botsglobal.ini.get("directories", "users"),
         str(form.request.user.id),
-        'selections',
-        form.action.split('/')[-1],
+        "selections",
+        form.action.split("/")[-1],
     )
 
 
@@ -46,65 +46,74 @@ def get_user_selections(form):
     if form.request:
         selection_dir = get_selection_dir(form)
         selections = os.listdir(selection_dir) if os.path.isdir(selection_dir) else []
-    return [('', '------- %s -------' % _('Selection'))] + [(v, v) for v in sorted(selections)]
+    return [("", "------- %s -------" % _("Selection"))] + [
+        (v, v) for v in sorted(selections)
+    ]
 
 
 def save_selection(form):
     """Save cleaned_data to json file"""
     cleaned_data = form.cleaned_data
-    selection = cleaned_data.pop('selection_name', None) or cleaned_data.pop('selection', None)
+    selection = cleaned_data.pop("selection_name", None) or cleaned_data.pop(
+        "selection", None
+    )
     if not selection:
-        selection = 'default'
-        if os.path.isfile(get_selection_file(form, selection)) or cleaned_data.get('datefrom') \
-                or cleaned_data.get('dateuntil'):
-            selection = datetime.datetime.now().strftime('%Y%m%d_%H%M%S')
-    cleaned_data['selection'] = selection
+        selection = "default"
+        if (
+            os.path.isfile(get_selection_file(form, selection))
+            or cleaned_data.get("datefrom")
+            or cleaned_data.get("dateuntil")
+        ):
+            selection = datetime.datetime.now().strftime("%Y%m%d_%H%M%S")
+    cleaned_data["selection"] = selection
     selection_file = get_selection_file(form, selection)
     botslib.dirshouldbethere(os.path.dirname(selection_file))
     cleaned_data = cleaned_data.copy()
-    cleaned_data['datefrom'] = str(cleaned_data.get('datefrom', '') or '')
-    cleaned_data['dateuntil'] = str(cleaned_data.get('dateuntil', '') or '')
-    with open(selection_file, 'w') as selectionf:
+    cleaned_data["datefrom"] = str(cleaned_data.get("datefrom", "") or "")
+    cleaned_data["dateuntil"] = str(cleaned_data.get("dateuntil", "") or "")
+    with open(selection_file, "w") as selectionf:
         json.dump(cleaned_data, selectionf)
-    botsglobal.logger.info('User selection saved: %s', selection_file)
+    botsglobal.logger.info("User selection saved: %s", selection_file)
     messages.add_message(
-        form.request, messages.INFO, _("Selection '%s' saved.") % selection)
+        form.request, messages.INFO, _("Selection '%s' saved.") % selection
+    )
 
 
-def load_selection(request, form, selection='default'):
+def load_selection(request, form, selection="default"):
     """
     Load cleaned_data from json file
 
     :return: dict
     """
-    if request.GET and not request.GET.get('selection'):
+    if request.GET and not request.GET.get("selection"):
         return None
-    selection = request.GET.get('selection', selection)
+    selection = request.GET.get("selection", selection)
     if selection:
         selection_file = os.path.join(
-            botsglobal.ini.get('directories', 'users'),
+            botsglobal.ini.get("directories", "users"),
             str(request.user.id),
-            'selections',
-            form.action.split('/')[-1],
+            "selections",
+            form.action.split("/")[-1],
             selection,
         )
         if os.path.isfile(selection_file):
-            with open(selection_file, 'r') as selectionf:
+            with open(selection_file, "r") as selectionf:
                 return json.load(selectionf)
     return None
 
 
 def delete_selection(form):
     """Delete selection file"""
-    selection = form.cleaned_data['selection']
+    selection = form.cleaned_data["selection"]
     selection_file = get_selection_file(form, selection)
     if os.path.isfile(selection_file) and os.access(selection_file, os.W_OK):
         try:
             os.remove(selection_file)
-            botsglobal.logger.info('User selection deleted: %s', selection_file)
+            botsglobal.logger.info("User selection deleted: %s", selection_file)
             messages.add_message(
-                form.request, messages.INFO, _("Selection '%s' deleted.") % selection)
-            form.cleaned_data['selection'] = ''
+                form.request, messages.INFO, _("Selection '%s' deleted.") % selection
+            )
+            form.cleaned_data["selection"] = ""
             return True
         except:
             pass
@@ -115,12 +124,12 @@ def get_selection_url(form):
     """Return permanent url of selection"""
     url = form.action
     for key, val in form.cleaned_data.items():
-        if not val and val != 0 and key not in ['datefrom', 'dateuntil']:
+        if not val and val != 0 and key not in ["datefrom", "dateuntil"]:
             continue
-        if key != 'selection':
-            sep = '&' if '?' in url else '?'
-            val = urllib_quote(str(val).encode('utf-8')) if val or val == 0 else ''
-            url += '%s%s=%s' % (sep, key, val)
+        if key != "selection":
+            sep = "&" if "?" in url else "?"
+            val = urllib_quote(str(val).encode("utf-8")) if val or val == 0 else ""
+            url += "%s%s=%s" % (sep, key, val)
     return url
 
 
@@ -133,26 +142,27 @@ def safe_int(value):
 
 def preparereport2view(post, runidta):
     terugpost = post.copy()
-    for key in ['selection', 'idta']:
+    for key in ["selection", "idta"]:
         terugpost.pop(key, None)
     thisrun = models.report.objects.filter(idta=runidta).first()
     if thisrun:
-        terugpost['datefrom'] = thisrun.ts
+        terugpost["datefrom"] = thisrun.ts
         try:
             nextrun = thisrun.get_next_by_ts()
-            terugpost['dateuntil'] = nextrun.ts
+            terugpost["dateuntil"] = nextrun.ts
         except:
-            terugpost['dateuntil'] = datetimeuntil()
-    terugpost['sortedby'] = 'ts'
+            terugpost["dateuntil"] = datetimeuntil()
+    terugpost["sortedby"] = "ts"
     return terugpost
 
 
 def get_reportidta(data):
     """return report idta from any ta.idta"""
-    inidta = data.get('inidta')
-    if data.get('outidta'):
+    inidta = data.get("inidta")
+    if data.get("outidta"):
         rootta = django_trace_origin(
-            safe_int(data.get('outidta')), {'status': EXTERNIN})
+            safe_int(data.get("outidta")), {"status": EXTERNIN}
+        )
         if rootta:
             inidta = rootta[0].idta
     if inidta:
@@ -164,74 +174,83 @@ def get_reportidta(data):
 
 def report2dates(data):
     """Search report with reportidta value and add report dates(from/until)"""
-    if data.get('reportidta'):
-        report = models.report.objects.filter(idta=data.get('reportidta')).first()
+    if data.get("reportidta"):
+        report = models.report.objects.filter(idta=data.get("reportidta")).first()
         if report:
-            data['datefrom'] = report.ts
+            data["datefrom"] = report.ts
             try:
                 nextrun = report.get_next_by_ts()
-                data['dateuntil'] = nextrun.ts
+                data["dateuntil"] = nextrun.ts
             except:
-                data['dateuntil'] = datetimeuntil()
+                data["dateuntil"] = datetimeuntil()
 
 
 def changepostparameters(post, soort):
     terugpost = post.copy()
-    for key in ['selection', 'idta']:
+    for key in ["selection", "idta"]:
         terugpost.pop(key, None)
-    if soort == 'confirm2in':
-        if terugpost.get('confirmtype', '').startswith('ask'):
-            terugpost['outeditype'] = terugpost.pop('editype')[0]
-            terugpost['outmessagetype'] = terugpost.pop('messagetype')[0]
+    if soort == "confirm2in":
+        if terugpost.get("confirmtype", "").startswith("ask"):
+            terugpost["outeditype"] = terugpost.pop("editype")[0]
+            terugpost["outmessagetype"] = terugpost.pop("messagetype")[0]
         else:
-            terugpost['ineditype'] = terugpost.pop('editype')[0]
-            terugpost['inmessagetype'] = terugpost.pop('messagetype')[0]
-        for key in ['confirmtype', 'confirmed']:
+            terugpost["ineditype"] = terugpost.pop("editype")[0]
+            terugpost["inmessagetype"] = terugpost.pop("messagetype")[0]
+        for key in ["confirmtype", "confirmed"]:
             terugpost.pop(key)
-    elif soort == 'confirm2out':
-        for key in ['confirmtype', 'confirmed', 'fromchannel']:
+    elif soort == "confirm2out":
+        for key in ["confirmtype", "confirmed", "fromchannel"]:
             terugpost.pop(key)
-    elif soort == 'out2in':
-        terugpost['outeditype'] = terugpost.pop('editype')[0]
-        terugpost['outmessagetype'] = terugpost.pop('messagetype')[0]
-        terugpost['outfilename'] = terugpost.pop('filename')[0]
-    elif soort == 'out2confirm':
-        for key in ['lastrun']:
+    elif soort == "out2in":
+        terugpost["outeditype"] = terugpost.pop("editype")[0]
+        terugpost["outmessagetype"] = terugpost.pop("messagetype")[0]
+        terugpost["outfilename"] = terugpost.pop("filename")[0]
+    elif soort == "out2confirm":
+        for key in ["lastrun"]:
             terugpost.pop(key, None)
-    elif soort == 'in2out':
-        terugpost['editype'] = terugpost.pop('outeditype')[0]
-        terugpost['messagetype'] = terugpost.pop('outmessagetype')[0]
-        terugpost['filename'] = terugpost.pop('outfilename')[0]
-        for key in ['ineditype', 'inmessagetype']:
+    elif soort == "in2out":
+        terugpost["editype"] = terugpost.pop("outeditype")[0]
+        terugpost["messagetype"] = terugpost.pop("outmessagetype")[0]
+        terugpost["filename"] = terugpost.pop("outfilename")[0]
+        for key in ["ineditype", "inmessagetype"]:
             terugpost.pop(key)
-    elif soort == 'in2confirm':
-        terugpost['editype'] = terugpost.pop('outeditype')[0]
-        terugpost['messagetype'] = terugpost.pop('outmessagetype')[0]
-        for key in ['lastrun', 'statust', 'ineditype', 'inmessagetype']:
+    elif soort == "in2confirm":
+        terugpost["editype"] = terugpost.pop("outeditype")[0]
+        terugpost["messagetype"] = terugpost.pop("outmessagetype")[0]
+        for key in ["lastrun", "statust", "ineditype", "inmessagetype"]:
             terugpost.pop(key, None)
-    elif soort.endswith('2report'):
+    elif soort.endswith("2report"):
         # when going from in/out (Not used but is working)
-        idta = terugpost.pop('idta', None) or terugpost.pop('2report', None)
+        idta = terugpost.pop("idta", None) or terugpost.pop("2report", None)
         for key in list(terugpost.keys()):
-            if key not in ['datefrom', 'dateuntil', 'limit', 'popup', 'admlink']:
+            if key not in ["datefrom", "dateuntil", "limit", "popup", "admlink"]:
                 terugpost.pop(key)
         if idta:
-            terugpost['%sidta' % ('in' if soort.startswith('in') else 'out')] = idta[0]
-    elif soort == '2process':
+            terugpost["%sidta" % ("in" if soort.startswith("in") else "out")] = idta[0]
+    elif soort == "2process":
         # when going to process, most parameters are deleted.
         for key in list(terugpost.keys()):
             if key in [
-                    'datefrom', 'dateuntil', 'lastrun', 'idroute', 'fromchannel', 'tochannel',
-                    'errortext', 'limit', 'popup', 'admlink']:
+                "datefrom",
+                "dateuntil",
+                "lastrun",
+                "idroute",
+                "fromchannel",
+                "tochannel",
+                "errortext",
+                "limit",
+                "popup",
+                "admlink",
+            ]:
                 # keep these
                 continue
             terugpost.pop(key)
-    elif soort == 'fromprocess':
+    elif soort == "fromprocess":
         # is OK, all values are used
         pass
-    terugpost['sortedby'] = 'ts'
-    terugpost['sortedasc'] = False
-    terugpost['page'] = 1
+    terugpost["sortedby"] = "ts"
+    terugpost["sortedasc"] = False
+    terugpost["page"] = 1
     return terugpost
 
 
@@ -269,7 +288,8 @@ def django_trace_origin(idta, where):
                 yield models.ta.objects.get(idta=ta_object.parent)
         else:
             for parent in models.ta.objects.filter(
-                    idta__range=(ta_object.script, ta_object.idta), child=ta_object.idta):
+                idta__range=(ta_object.script, ta_object.idta), child=ta_object.idta
+            ):
                 if parent.idta in donelijst:
                     continue
                 yield parent
@@ -299,13 +319,13 @@ def trace_document(pquery):
                 # no result
                 return
         if child.confirmasked:
-            if not hasattr(ta_object, 'confirmtext'):
-                ta_object.confirmtext = ''
-            ta_object.confirmtext += '%(confirmtype)s\n'
+            if not hasattr(ta_object, "confirmtext"):
+                ta_object.confirmtext = ""
+            ta_object.confirmtext += "%(confirmtype)s\n"
             ta_object.confirmtext %= {
-                'confirmasked': child.confirmasked,
-                'confirmed': child.confirmed,
-                'confirmtype': child.confirmtype,
+                "confirmasked": child.confirmasked,
+                "confirmed": child.confirmed,
+                "confirmtype": child.confirmtype,
             }
             ta_object.confirmidta = child.confirmidta
         if child.status == EXTERNOUT:
@@ -327,13 +347,13 @@ def trace_document(pquery):
                 # no result
                 return
         if parent.confirmasked:
-            if not hasattr(ta_object, 'confirmtext'):
-                ta_object.confirmtext = ''
-            ta_object.confirmtext += '%(confirmtype)s\n'
+            if not hasattr(ta_object, "confirmtext"):
+                ta_object.confirmtext = ""
+            ta_object.confirmtext += "%(confirmtype)s\n"
             ta_object.confirmtext %= {
-                'confirmasked': parent.confirmasked,
-                'confirmed': parent.confirmed,
-                'confirmtype': parent.confirmtype,
+                "confirmasked": parent.confirmasked,
+                "confirmed": parent.confirmed,
+                "confirmtype": parent.confirmtype,
             }
             ta_object.confirmidta = parent.confirmidta
         if parent.status == EXTERNIN:
@@ -343,7 +363,7 @@ def trace_document(pquery):
 
     # main for trace_document*****************
     for taorg in pquery.object_list:
-        taorg.confirmtext = ''
+        taorg.confirmtext = ""
         if taorg.status == SPLITUP:
             trace_back(taorg)
         else:
@@ -368,15 +388,15 @@ def gettrace(ta_object):
 def trace2detail(ta_object):
     def newbranche(ta_object, level=0):
         def dota(ta_object, isfirststep=False):
-            levelindicator = (level) * '| '
+            levelindicator = (level) * "| "
             if isfirststep and level:
-                ta_object.ind = levelindicator[:-2] + '___'
+                ta_object.ind = levelindicator[:-2] + "___"
             elif ta_object.status == FILEOUT and ta_object.nrmessages > 1:
                 ta_object.ind = levelindicator
             elif ta_object.status == EXTERNOUT:
                 ta_object.ind = levelindicator[:-2]
                 if levelindicator:
-                    ta_object.ind += 'o=='
+                    ta_object.ind += "o=="
             else:
                 ta_object.ind = levelindicator
             # ~ ta_object.action = models.ta.objects.only('filename').get(idta=ta_object.script)
@@ -401,47 +421,50 @@ def trace2detail(ta_object):
 
 def datetimefrom():
     terug = datetime.datetime.today() - datetime.timedelta(
-        days=botsglobal.ini.getint('settings', 'maxdays', 30)
+        days=botsglobal.ini.getint("settings", "maxdays", 30)
     )
     return datetime.datetime.strptime(
-        terug.strftime('%s 00:00:00'% DATE_FORMAT), DATETIME_FORMAT)
+        terug.strftime("%s 00:00:00" % DATE_FORMAT), DATETIME_FORMAT
+    )
 
 
 def datetimeuntil():
     terug = datetime.datetime.today()
     return datetime.datetime.strptime(
-        terug.strftime('%s 23:59:59'% DATE_FORMAT), DATETIME_FORMAT)
+        terug.strftime("%s 23:59:59" % DATE_FORMAT), DATETIME_FORMAT
+    )
 
 
 def handlepagination(requestpost, formin):
     """use requestpost to set criteria for pagination in cleaned_data"""
     cleaned_data = formin.cleaned_data
-    if 'first' in requestpost:
-        cleaned_data['page'] = 1
-    elif 'previous' in requestpost:
-        cleaned_data['page'] -= 1
-    elif 'next' in requestpost:
-        cleaned_data['page'] += 1
-    elif 'last' in requestpost:
-        cleaned_data['page'] = sys.maxsize
-    elif 'order' in requestpost:
+    if "first" in requestpost:
+        cleaned_data["page"] = 1
+    elif "previous" in requestpost:
+        cleaned_data["page"] -= 1
+    elif "next" in requestpost:
+        cleaned_data["page"] += 1
+    elif "last" in requestpost:
+        cleaned_data["page"] = sys.maxsize
+    elif "order" in requestpost:
         # change the sorting order
-        if requestpost['order'] == cleaned_data['sortedby']:
+        if requestpost["order"] == cleaned_data["sortedby"]:
             # sort same row, but desc->asc etc
-            cleaned_data['sortedasc'] = not cleaned_data['sortedasc']
+            cleaned_data["sortedasc"] = not cleaned_data["sortedasc"]
         else:
-            order = requestpost['order'].lower()
+            order = requestpost["order"].lower()
             if order in formin.Meta.fields:
-                cleaned_data['sortedby'] = order
-                cleaned_data['sortedasc'] = bool(order not in ['idta', 'ts'])
+                cleaned_data["sortedby"] = order
+                cleaned_data["sortedasc"] = bool(order not in ["idta", "ts"])
             elif not order:
-                cleaned_data['sortedby'] = ''
-                cleaned_data['sortedasc'] = False
+                cleaned_data["sortedby"] = ""
+                cleaned_data["sortedasc"] = False
 
 
 def getidtalastrun():
     return models.filereport.objects.all().aggregate(
-        django.db.models.Max('reportidta'))['reportidta__max']
+        django.db.models.Max("reportidta")
+    )["reportidta__max"]
 
 
 def filterquery_contains(query, cleaned_data, field):
@@ -454,12 +477,12 @@ def filterquery_contains(query, cleaned_data, field):
     Or several values:
         cleaned_data['reference'] = '123 xx1 xx2 -xx3 ...'
     """
-    for val in cleaned_data.pop(field).split(' '):
+    for val in cleaned_data.pop(field).split(" "):
         query_filter = query.filter
-        if val[0] == '-' and val[1:]:
+        if val[0] == "-" and val[1:]:
             val = val[1:]
             query_filter = query.exclude
-        query = query_filter(**{'%s__contains' % field: val})
+        query = query_filter(**{"%s__contains" % field: val})
     return query
 
 
@@ -468,21 +491,28 @@ def filterquery(query, org_cleaned_data, **kwargs):
     filter query using the data of the form (mostly in hidden fields).
     parameter 'paginate' controls if pagination is used or not.
     """
-    org_cleaned_data.pop('actions', None)
+    org_cleaned_data.pop("actions", None)
     # copy because it it destroyed in setting up query
     cleaned_data = copy.copy(org_cleaned_data)
     # do not use this in query, use in paginator
-    page = cleaned_data.pop('page', None) or 1
-    limit = cleaned_data.pop('limit', None) or botsglobal.ini.getint('settings', 'limit', 30)
-    kwargs.get('context', {})['admlink'] = cleaned_data.pop('admlink', False)
-    if cleaned_data.get('sortedby'):
-        query = query.order_by('%s%s' % (
-            '' if cleaned_data.pop('sortedasc', False) else '-', cleaned_data.pop('sortedby')))
-    if cleaned_data.pop('lastrun', None):
+    page = cleaned_data.pop("page", None) or 1
+    limit = cleaned_data.pop("limit", None) or botsglobal.ini.getint(
+        "settings", "limit", 30
+    )
+    kwargs.get("context", {})["admlink"] = cleaned_data.pop("admlink", False)
+    if cleaned_data.get("sortedby"):
+        query = query.order_by(
+            "%s%s"
+            % (
+                "" if cleaned_data.pop("sortedasc", False) else "-",
+                cleaned_data.pop("sortedby"),
+            )
+        )
+    if cleaned_data.pop("lastrun", None):
         idtalastrun = getidtalastrun()
         if idtalastrun:
             # no result (=None): there are no filereports.
-            if kwargs.get('incoming'):
+            if kwargs.get("incoming"):
                 # incoming detected: do other selection
                 query = query.filter(reportidta=idtalastrun)
             else:
@@ -491,35 +521,55 @@ def filterquery(query, org_cleaned_data, **kwargs):
         if not value and value != 0:
             del cleaned_data[key]
             continue
-        if key == 'datefrom':
+        if key == "datefrom":
             query = query.filter(ts__gte=cleaned_data.pop(key))
             continue
-        if key == 'dateuntil':
+        if key == "dateuntil":
             query = query.filter(ts__lt=cleaned_data.pop(key))
             continue
         if key in [
-                'acceptance', 'status', 'statust',
-                'idta', 'reportidta', 'retransmit', 'confirmidta']:
+            "acceptance",
+            "status",
+            "statust",
+            "idta",
+            "reportidta",
+            "retransmit",
+            "confirmidta",
+        ]:
             if value < 0:
                 # Negative int value is for query.exclude()
                 query = query.exclude(**{key: -cleaned_data.pop(key)})
             continue
-        if key in ['refresh', 'selection', 'selection_name', 'popup', 'sortedasc', 'allstatus']:
+        if key in [
+            "refresh",
+            "selection",
+            "selection_name",
+            "popup",
+            "sortedasc",
+            "allstatus",
+        ]:
             cleaned_data.pop(key, None)
             continue
-        if key in ['frompartner', 'topartner']:
+        if key in ["frompartner", "topartner"]:
             query = filterpartnerinquery(query, cleaned_data.pop(key), key)
             continue
-        if key.startswith('rsrv') or key in [
-                'infilename', 'outfilename', 'filename', 'divtext',
-                'reference', 'errortext', 'contenttype', 'testindicator']:
+        if key.startswith("rsrv") or key in [
+            "infilename",
+            "outfilename",
+            "filename",
+            "divtext",
+            "reference",
+            "errortext",
+            "contenttype",
+            "testindicator",
+        ]:
             query = filterquery_contains(query, cleaned_data, key)
             continue
-        if value.startswith('-'):
-            query = query.exclude(**{key: cleaned_data.pop(key).lstrip('-')})
+        if value.startswith("-"):
+            query = query.exclude(**{key: cleaned_data.pop(key).lstrip("-")})
 
     query = query.filter(**cleaned_data)
-    if kwargs.get('paginate', True):
+    if kwargs.get("paginate", True):
         paginator = Paginator(query, limit)
         try:
             return paginator.page(page)
@@ -527,7 +577,7 @@ def filterquery(query, org_cleaned_data, **kwargs):
             # page does not exist: use last page
             lastpage = paginator.num_pages
             # change value in form as well
-            org_cleaned_data['page'] = lastpage
+            org_cleaned_data["page"] = lastpage
             return paginator.page(lastpage)
     # do not use paginator; return everything
     return query
@@ -540,22 +590,30 @@ def filterpartnerinquery(query, idpartner, partnerfield):
     else: select the partner
     """
     qfilter = query.filter
-    if idpartner.startswith('-'):
-        idpartner = idpartner.lstrip('-')
+    if idpartner.startswith("-"):
+        idpartner = idpartner.lstrip("-")
         qfilter = query.exclude
-    isgroup = models.partner.objects.values_list('isgroup', flat=True).filter(idpartner=idpartner)
+    isgroup = models.partner.objects.values_list("isgroup", flat=True).filter(
+        idpartner=idpartner
+    )
     if isgroup[0]:
-        return qfilter(**{'%s__in' % partnerfield: models.partner.objects.values_list(
-            'idpartner', flat=True).filter(group=idpartner)})
+        return qfilter(
+            **{
+                "%s__in"
+                % partnerfield: models.partner.objects.values_list(
+                    "idpartner", flat=True
+                ).filter(group=idpartner)
+            }
+        )
     return qfilter(**{partnerfield: idpartner})
 
 
 def indent_x12(content, **kwargs):
-    if content.count('\n') > 6:
+    if content.count("\n") > 6:
         return content
     count = 0
     for char in content[:200].lstrip():
-        if char in '\r\n' and count != 105:  # pos 105: is record_sep, could be \r\n
+        if char in "\r\n" and count != 105:  # pos 105: is record_sep, could be \r\n
             continue
         count += 1
         if count == 106:
@@ -565,7 +623,7 @@ def indent_x12(content, **kwargs):
         return content
     if sep.isalnum() or sep.isspace():
         return content
-    return content.replace(sep, sep + '\n')
+    return content.replace(sep, sep + "\n")
 
 
 EDIFACT_INDENT = re.compile(
@@ -585,7 +643,7 @@ def indent_edifact(content, **kwargs):
     2 block mode: lines of fixed lengths eg 80 chars
     3 one string, one line
     """
-    if content.count('\n') > 4:
+    if content.count("\n") > 4:
         return content
     return EDIFACT_INDENT.sub("'\n", content)
 
@@ -597,7 +655,11 @@ def indent_json(content, **kwargs):
     try:
         parsed = json.loads(content)
         return json.dumps(
-            parsed, indent=int(kwargs.get('indent', 4)), sort_keys=False, separators=(',', ': '))
+            parsed,
+            indent=int(kwargs.get("indent", 4)),
+            sort_keys=False,
+            separators=(",", ": "),
+        )
     except:
         return content
 
@@ -607,12 +669,12 @@ indent_jsonnocheck = indent_json
 
 def indent_xml(content, **kwargs):
     """Display xml in nice indented format."""
-    doc = etree.parse(kwargs.get('filename') or BytesIO(content.encode()))
-    etree.indent(doc, space=kwargs.get('indent', ' ' * 4))
+    doc = etree.parse(kwargs.get("filename") or BytesIO(content.encode()))
+    etree.indent(doc, space=kwargs.get("indent", " " * 4))
     return etree.tostring(
         doc,
         pretty_print=True,
-        method=kwargs.get('method', 'xml'),
+        method=kwargs.get("method", "xml"),
         # with_comments=True,
         # encoding=doc.docinfo.encoding,
     ).decode()

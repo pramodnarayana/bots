@@ -4,10 +4,12 @@ import re
 import sqlite3
 import sys
 
-reformatparamstyle = re.compile('%\((?P<name>[^)]+)\)s')
+reformatparamstyle = re.compile("%\((?P<name>[^)]+)\)s")
 
-sqlite3.register_adapter(bool, int)                                 # python type -> SQL type
-sqlite3.register_converter(str('BOOLEAN'), lambda s: bool(int(s)))  # SQL type -> python type
+sqlite3.register_adapter(bool, int)  # python type -> SQL type
+sqlite3.register_converter(
+    str("BOOLEAN"), lambda s: bool(int(s))
+)  # SQL type -> python type
 
 
 def connect(database):
@@ -16,10 +18,10 @@ def connect(database):
         factory=BotsConnection,
         detect_types=sqlite3.PARSE_DECLTYPES,
         timeout=99.0,
-        isolation_level='EXCLUSIVE'
+        isolation_level="EXCLUSIVE",
     )
     con.row_factory = sqlite3.Row
-    con.execute('''PRAGMA synchronous=OFF''')
+    con.execute("""PRAGMA synchronous=OFF""")
     return con
 
 
@@ -41,6 +43,6 @@ class BotsCursor(sqlite3.Cursor):
         if parameters is None:
             sqlite3.Cursor.execute(self, string)
         else:
-            query = reformatparamstyle.sub(''':\g<name>''', string)
+            query = reformatparamstyle.sub(""":\g<name>""", string)
             # botsglobal.logger.debug('sqlite3.Cursor.execute("""%s""")', query)
             sqlite3.Cursor.execute(self, query, parameters)

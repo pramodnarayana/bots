@@ -31,23 +31,25 @@ def startmulti(grammardir, editype):
 
     for filename in glob.iglob(grammardir):
         filename_basename = os.path.basename(filename)
-        if filename_basename in ['__init__.py', 'envelope.py']:
+        if filename_basename in ["__init__.py", "envelope.py"]:
             continue
         if (
-                filename_basename.startswith('edifact')
-                or filename_basename.startswith('records')
-                or filename_basename.endswith('records.py')
+            filename_basename.startswith("edifact")
+            or filename_basename.startswith("records")
+            or filename_basename.endswith("records.py")
         ):
             continue
-        if filename_basename.endswith('pyc'):
+        if filename_basename.endswith("pyc"):
             continue
         filename_noextension = os.path.splitext(filename_basename)[0]
         try:
-            grammar.grammarread(editype, filename_noextension, typeofgrammarfile='grammars')
+            grammar.grammarread(
+                editype, filename_noextension, typeofgrammarfile="grammars"
+            )
         except:
-            print(botslib.txtexc(), end='\n\n')
+            print(botslib.txtexc(), end="\n\n")
         else:
-            print('OK - no error found in grammar', filename, end='\n\n')
+            print("OK - no error found in grammar", filename, end="\n\n")
 
 
 def start():
@@ -67,20 +69,22 @@ def start():
         %(name)s -cconfig  C:/python27/lib/site-packages/bots/usersys/grammars/edifact/ORDERSD96AUNEAN008.py
         
     """ % {
-        'name': os.path.basename(sys.argv[0]),
-        'version': botsglobal.version,
+        "name": os.path.basename(sys.argv[0]),
+        "version": botsglobal.version,
     }
     configdir = None
-    editype = ''
-    messagetype = ''
+    editype = ""
+    messagetype = ""
     for arg in sys.argv[1:]:
-        if arg.startswith('-c'):
+        if arg.startswith("-c"):
             configdir = arg[2:]
             if not configdir:
                 print(usage)
-                print('Error: configuration directory indicated, but no directory name.')
+                print(
+                    "Error: configuration directory indicated, but no directory name."
+                )
                 sys.exit(1)
-        elif arg in ['?', '/?', '-h', '--help'] or arg.startswith('-'):
+        elif arg in ["?", "/?", "-h", "--help"] or arg.startswith("-"):
             print(usage)
             sys.exit(0)
         else:
@@ -95,9 +99,9 @@ def start():
                 messagetype = arg
     if not (editype and messagetype):
         print(usage)
-        print('Error: both editype and messagetype, or a file path, are required.')
+        print("Error: both editype and messagetype, or a file path, are required.")
         sys.exit(1)
-    print('grammarcheck', editype, messagetype)
+    print("grammarcheck", editype, messagetype)
     # ***end handling command line arguments**************************
 
     # find locating of bots, configfiles, init paths etc.
@@ -106,14 +110,14 @@ def start():
     atexit.register(logging.shutdown)
 
     try:
-        grammar.grammarread(editype, messagetype, typeofgrammarfile='grammars')
+        grammar.grammarread(editype, messagetype, typeofgrammarfile="grammars")
     except:
-        print('Found error in grammar: ', botslib.txtexc())
+        print("Found error in grammar: ", botslib.txtexc())
         sys.exit(1)
     else:
-        print('OK - no error found in grammar')
+        print("OK - no error found in grammar")
         sys.exit(0)
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     start()

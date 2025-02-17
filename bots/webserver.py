@@ -21,12 +21,13 @@ except ImportError:
     from cherrypy.wsgiserver import (
         get_ssl_adapter_class,
         CherryPyWSGIServer as Server,
-        WSGIPathInfoDispatcher as PathInfoDispatcher
+        WSGIPathInfoDispatcher as PathInfoDispatcher,
     )
 
 
 def error_page(status, message, traceback, version):
-    return """\
+    return (
+        """\
 <!DOCTYPE html>
 <html>
 <head>
@@ -36,7 +37,9 @@ def error_page(status, message, traceback, version):
 <h2>%(status)s</h2>
 <p>%(message)s</p>
 </body>
-</html>""" % locals()
+</html>"""
+        % locals()
+    )
 
 
 def start():
@@ -53,15 +56,20 @@ def start():
     Options:
         -c<directory>   directory for configuration files (default: config).
 
-    """ % {'name': os.path.basename(sys.argv[0]), 'version': botsglobal.version}
+    """ % {
+        "name": os.path.basename(sys.argv[0]),
+        "version": botsglobal.version,
+    }
 
     # ***command line arguments**************************
     configdir = None
     for arg in sys.argv[1:]:
-        if arg.startswith('-c'):
+        if arg.startswith("-c"):
             configdir = arg[2:]
             if not configdir:
-                print('Error: configuration directory indicated, but no directory name.')
+                print(
+                    "Error: configuration directory indicated, but no directory name."
+                )
                 sys.exit(1)
         else:
             print(usage)
@@ -75,75 +83,79 @@ def start():
     # initialise file-logging for web-server.
     # This logging only contains the logging from bots-webserver, not from cherrypy.
     botsglobal.logger = botsinit.initserverlogging(__name__)
-    botsglobal.logger.log(STARTINFO, _('Starting ...'))
+    botsglobal.logger.log(STARTINFO, _("Starting ..."))
 
     # ***init cherrypy as webserver*********************************************
     # global configuration for cherrypy
-    cherrypy.config.update({
-        'global': {
-            'log.screen': False,
-            'server.environment': botsglobal.ini.get('webserver', 'environment', 'production'),
-        },
-        # error 404
-        'error_page.404': error_page,
-    })
+    cherrypy.config.update(
+        {
+            "global": {
+                "log.screen": False,
+                "server.environment": botsglobal.ini.get(
+                    "webserver", "environment", "production"
+                ),
+            },
+            # error 404
+            "error_page.404": error_page,
+        }
+    )
 
     # cherrypy log
     for handler in botsglobal.logger.handlers:
         cherrypy.log.error_log.addHandler(handler)
-        if botsglobal.ini.getboolean('webserver', 'log_cherrypy_access', False):
+        if botsglobal.ini.getboolean("webserver", "log_cherrypy_access", False):
             cherrypy.log.access_log.addHandler(handler)
 
     # /static
     static_root = settings.STATIC_ROOT.rstrip(os.path.sep)
-    if not os.path.isdir(static_root) and not os.access(os.path.dirname(static_root), os.W_OK):
-        botsglobal.logger.warning(_('Invalid STATIC_ROOT: %s'), settings.STATIC_ROOT)
+    if not os.path.isdir(static_root) and not os.access(
+        os.path.dirname(static_root), os.W_OK
+    ):
+        botsglobal.logger.warning(_("Invalid STATIC_ROOT: %s"), settings.STATIC_ROOT)
     else:
-        management.call_command('collectstatic', '--noinput')
+        management.call_command("collectstatic", "--noinput")
 
     # cherrypy handling of static files
     staticdir = settings.STATIC_ROOT.split(os.sep)
-    conf = {'/': {
-        'tools.staticdir.on': True,
-        'tools.staticdir.dir': staticdir[-1],
-        'tools.staticdir.root': os.sep.join((staticdir[:-1])),
-    }}
+    conf = {
+        "/": {
+            "tools.staticdir.on": True,
+            "tools.staticdir.dir": staticdir[-1],
+            "tools.staticdir.root": os.sep.join((staticdir[:-1])),
+        }
+    }
     # None: no cherrypy application (as this only serves static files)
-    servestaticfiles = cherrypy.tree.mount(
-        None,
-        settings.STATIC_URL.rstrip('/'),
-        conf
-    )
+    servestaticfiles = cherrypy.tree.mount(None, settings.STATIC_URL.rstrip("/"), conf)
 
     # cherrypy handling of django
     servedjango = WSGIHandler()
     # cherrypy uses a dispatcher in order to handle the serving of static files and django.
     # UNICODEPROBLEM: needs to be binary
-    dispatcher = PathInfoDispatcher({
-        '/': servedjango,
-        str(settings.STATIC_URL.rstrip('/')): servestaticfiles}
+    dispatcher = PathInfoDispatcher(
+        {"/": servedjango, str(settings.STATIC_URL.rstrip("/")): servestaticfiles}
     )
     botswebserver = Server(
-        bind_addr=('0.0.0.0', botsglobal.ini.getint('webserver', 'port', 8080)),
+        bind_addr=("0.0.0.0", botsglobal.ini.getint("webserver", "port", 8080)),
         wsgi_app=dispatcher,
-        server_name=botsglobal.ini.get('webserver', 'name', 'bots-webserver')
+        server_name=botsglobal.ini.get("webserver", "name", "bots-webserver"),
     )
     botsglobal.logger.log(
         STARTINFO,
         _('configdir: "%(configdir)s".'),
-        {'configdir': botsglobal.ini.get('directories', 'config')}
+        {"configdir": botsglobal.ini.get("directories", "config")},
     )
-    ssl_certificate = botsglobal.ini.get('webserver', 'ssl_certificate', None)
-    ssl_private_key = botsglobal.ini.get('webserver', 'ssl_private_key', None)
+    ssl_certificate = botsglobal.ini.get("webserver", "ssl_certificate", None)
+    ssl_private_key = botsglobal.ini.get("webserver", "ssl_private_key", None)
     if ssl_certificate and ssl_private_key:
-        adapter_class = get_ssl_adapter_class('builtin')
+        adapter_class = get_ssl_adapter_class("builtin")
         botswebserver.ssl_adapter = adapter_class(ssl_certificate, ssl_private_key)
-        botsglobal.logger.log(STARTINFO, _('using ssl (https).'))
+        botsglobal.logger.log(STARTINFO, _("using ssl (https)."))
     else:
-        botsglobal.logger.log(STARTINFO, _('using plain http (no ssl).'))
+        botsglobal.logger.log(STARTINFO, _("using plain http (no ssl)."))
     botsglobal.logger.log(
-        STARTINFO, _('Serving at port: "%(port)s".'),
-        {'port': botsglobal.ini.getint('webserver', 'port', 8080)}
+        STARTINFO,
+        _('Serving at port: "%(port)s".'),
+        {"port": botsglobal.ini.getint("webserver", "port", 8080)},
     )
 
     # start the cherrypy webserver.************************************************
@@ -153,9 +165,9 @@ def start():
     except (KeyboardInterrupt, SystemExit):
         sys.stderr.write(os.linesep)
 
-    botsglobal.logger.log(STARTINFO, _('Exiting ...'))
+    botsglobal.logger.log(STARTINFO, _("Exiting ..."))
     botswebserver.stop()
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     start()

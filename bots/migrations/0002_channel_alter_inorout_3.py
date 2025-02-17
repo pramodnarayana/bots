@@ -7,13 +7,17 @@ from django.db import migrations, models
 class Migration(migrations.Migration):
 
     dependencies = [
-        ('bots', '0001_initial'),
+        ("bots", "0001_initial"),
     ]
 
     operations = [
         migrations.AlterField(
-            model_name='channel',
-            name='inorout',
-            field=bots.models.StripCharField(choices=[('in', 'in'), ('out', 'out')], max_length=3, verbose_name='in/out'),
+            model_name="channel",
+            name="inorout",
+            field=bots.models.StripCharField(
+                choices=[("in", "in"), ("out", "out")],
+                max_length=3,
+                verbose_name="in/out",
+            ),
         ),
     ]

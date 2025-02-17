@@ -7,13 +7,16 @@ from django.db import migrations, models
 class Migration(migrations.Migration):
 
     dependencies = [
-        ('bots', '0001_initial'),
+        ("bots", "0001_initial"),
     ]
 
     operations = [
         migrations.AddField(
-            model_name='routes',
-            name='dirmonitor',
-            field=models.BooleanField(default=False, help_text='Monitor fromchannel (file) with bots-dirmonitor to trigger this route. Note that bots-dirmonitor need to be restarted !'),
+            model_name="routes",
+            name="dirmonitor",
+            field=models.BooleanField(
+                default=False,
+                help_text="Monitor fromchannel (file) with bots-dirmonitor to trigger this route. Note that bots-dirmonitor need to be restarted !",
+            ),
         ),
     ]

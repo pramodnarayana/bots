@@ -11,100 +11,98 @@ import sys
 setup_dir = os.path.abspath(os.path.dirname(__file__))
 
 about = {}
-with open(os.path.join(setup_dir, 'bots', '__about__.py')) as f:
+with open(os.path.join(setup_dir, "bots", "__about__.py")) as f:
     exec(f.read(), about)
 
-with open(os.path.join(setup_dir, 'README.rst')) as rst:
+with open(os.path.join(setup_dir, "README.rst")) as rst:
     long_description = rst.read()
 
-test_suite = 'tests.run_unitests'
+test_suite = "tests.run_unitests"
 
 setup_requires = [
-    'setuptools',
+    "setuptools",
 ]
 
-if len(sys.argv) > 1 and 'pytest' in sys.argv[1:]:
-    setup_requires.append('pytest-runner')
+if len(sys.argv) > 1 and "pytest" in sys.argv[1:]:
+    setup_requires.append("pytest-runner")
 
 install_requires = [
-    'Django>=1.11',
-    'cheroot',
-    'Cherrypy',
-    'lxml',
+    "Django>=1.11",
+    "cheroot",
+    "Cherrypy",
+    "lxml",
 ]
 
 tests_require = [
-    'pytest',
-    'pytest-cov',
+    "pytest",
+    "pytest-cov",
     # 'pytest-django',
 ]
 
 extras_require = {
-    'docs': [
-        'sphinx',
-        'sphinx_rtd_theme',
+    "docs": [
+        "sphinx",
+        "sphinx_rtd_theme",
     ],
-    'tools': [
-        'Genshi',         # for using templates/mapping to HTML)
-        'paramiko>=2',    # SFTP
-        'pdfminer',       # parse pdf-files
-        'xlrd',           # parse excel-files
+    "tools": [
+        "Genshi",  # for using templates/mapping to HTML)
+        "paramiko>=2",  # SFTP
+        "pdfminer",  # parse pdf-files
+        "xlrd",  # parse excel-files
     ],
-
     # Tests
-    'testing': tests_require,
-
-    ':python_version <= "3.4"': ['cheroot==8.6.0', 'Cherrypy==16.0.3', 'django<2'],
-    ':python_version == "3.4"': ['django<2.1'],
+    "testing": tests_require,
+    ':python_version <= "3.4"': ["cheroot==8.6.0", "Cherrypy==16.0.3", "django<2"],
+    ':python_version == "3.4"': ["django<2.1"],
     # OS dependencies
-    ':sys_platform == "linux" or sys_platform == "linux2"': ['pyinotify'],
-    ':sys_platform == "win32" and python_version != "3.4"': ['pywin32'],
-    ':sys_platform == "win32" and python_version == "3.4"': ['pypiwin32==219'],
+    ':sys_platform == "linux" or sys_platform == "linux2"': ["pyinotify"],
+    ':sys_platform == "win32" and python_version != "3.4"': ["pywin32"],
+    ':sys_platform == "win32" and python_version == "3.4"': ["pypiwin32==219"],
 }
 
 scripts = []
 
-python_requires = '>=2.7, !=3.0.*, !=3.1.*, !=3.2.*, !=3.3.*, <4'
+python_requires = ">=2.7, !=3.0.*, !=3.1.*, !=3.2.*, !=3.3.*, <4"
 
 # Add specific bdist_
-if len(sys.argv) > 1 and 'bdist_wininst' in sys.argv[1:] or 'bdist_msi' in sys.argv[1:]:
-    scripts.append('postinstall-bots-win.py')
+if len(sys.argv) > 1 and "bdist_wininst" in sys.argv[1:] or "bdist_msi" in sys.argv[1:]:
+    scripts.append("postinstall-bots-win.py")
 
 
 classifiers = [
-    'Development Status :: 5 - Production/Stable',
-    'Operating System :: OS Independent',
-    'Programming Language :: Python',
-    'Programming Language :: Python :: 2',
-    'Programming Language :: Python :: 2.7',
-    'Programming Language :: Python :: 3',
-    'Programming Language :: Python :: 3.4',
-    'Programming Language :: Python :: 3.5',
-    'Programming Language :: Python :: 3.6',
-    'Programming Language :: Python :: 3.7',
-    'Programming Language :: Python :: 3.8',
-    'Programming Language :: Python :: 3.9',
-    'License :: OSI Approved :: GNU General Public License (GPL)',
-    'Topic :: Office/Business',
-    'Topic :: Office/Business :: Financial',
-    'Topic :: Other/Nonlisted Topic',
-    'Topic :: Communications',
-    'Environment :: Console',
-    'Environment :: Web Environment',
+    "Development Status :: 5 - Production/Stable",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python",
+    "Programming Language :: Python :: 2",
+    "Programming Language :: Python :: 2.7",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.4",
+    "Programming Language :: Python :: 3.5",
+    "Programming Language :: Python :: 3.6",
+    "Programming Language :: Python :: 3.7",
+    "Programming Language :: Python :: 3.8",
+    "Programming Language :: Python :: 3.9",
+    "License :: OSI Approved :: GNU General Public License (GPL)",
+    "Topic :: Office/Business",
+    "Topic :: Office/Business :: Financial",
+    "Topic :: Other/Nonlisted Topic",
+    "Topic :: Communications",
+    "Environment :: Console",
+    "Environment :: Web Environment",
 ]
 
 setuptools.setup(
-    name=about['__title__'],
-    version=about['__version__'],
-    description=about['__summary__'],
-    author=about['__author__'],
-    author_email=about['__email__'],
-    url=about['__url__'],
+    name=about["__title__"],
+    version=about["__version__"],
+    description=about["__summary__"],
+    author=about["__author__"],
+    author_email=about["__email__"],
+    url=about["__url__"],
     long_description=long_description,
-    platforms='OS Independent (Written in an interpreted language)',
-    license=about['__license__'],
-    keywords='edi edifact x12 tradacoms xml fixedfile csv',
-    packages=setuptools.find_packages(where='.', exclude=['tests']),
+    platforms="OS Independent (Written in an interpreted language)",
+    license=about["__license__"],
+    keywords="edi edifact x12 tradacoms xml fixedfile csv",
+    packages=setuptools.find_packages(where=".", exclude=["tests"]),
     include_package_data=True,
     exclude_package_data={"": ["*.c", "*.pyx", "*.po"]},
     zip_safe=False,
@@ -117,24 +115,24 @@ setuptools.setup(
     extras_require=extras_require,
     scripts=scripts,
     entry_points={
-        'console_scripts': [
-            'bots-dirmonitor = bots.dirmonitor:start',
-            'bots-engine = bots.engine:start',
-            'bots-engine2 = bots.engine2:start',
-            'bots-grammarcheck = bots.grammarcheck:start',
-            'bots-job2queue = bots.job2queue:start',
-            'bots-jobqueueserver = bots.jobqueueserver:start',
-            'bots-plugoutindex = bots.plugoutindex:start',
-            'bots-updatedb = bots.botsupdatedb:start',
-            'bots-configure = bots.configure:start',
-            'bots-webserver = bots.webserver:start',
-            'bots-xml2botsgrammar = bots.xml2botsgrammar:start',
+        "console_scripts": [
+            "bots-dirmonitor = bots.dirmonitor:start",
+            "bots-engine = bots.engine:start",
+            "bots-engine2 = bots.engine2:start",
+            "bots-grammarcheck = bots.grammarcheck:start",
+            "bots-job2queue = bots.job2queue:start",
+            "bots-jobqueueserver = bots.jobqueueserver:start",
+            "bots-plugoutindex = bots.plugoutindex:start",
+            "bots-updatedb = bots.botsupdatedb:start",
+            "bots-configure = bots.configure:start",
+            "bots-webserver = bots.webserver:start",
+            "bots-xml2botsgrammar = bots.xml2botsgrammar:start",
         ]
     },
     project_urls={
-        'Bug Reports': 'https://gitlab.com/bots-ediint/bots/issues',
+        "Bug Reports": "https://gitlab.com/bots-ediint/bots/issues",
         # 'Funding': '',
         # 'Say Thanks!': '',
-        'Source': about['__url__'],
+        "Source": about["__url__"],
     },
 )

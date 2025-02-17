@@ -27,11 +27,11 @@ def _(txt):
 
 
 JOBQUEUEMESSAGE2TXT = {
-    0: _('OK, job added to queue.'),
-    1: _('Error, job not added to queue. Can not contact jobqueue-server !'),
-    2: _('Error, no task specified.'),
-    3: _('Error, invalid task !'),
-    4: _('Duplicate, job already in queue, not added.'),
+    0: _("OK, job added to queue."),
+    1: _("Error, job not added to queue. Can not contact jobqueue-server !"),
+    2: _("Error, no task specified."),
+    3: _("Error, invalid task !"),
+    4: _("Duplicate, job already in queue, not added."),
 }
 
 
@@ -46,12 +46,13 @@ def send_job_to_jobqueue(task_args, priority=5):
     """
     try:
         remote_server = xmlrpclib.ServerProxy(
-            'http://localhost:' + unicode(botsglobal.ini.getint('jobqueue', 'port', 28082))
+            "http://localhost:"
+            + unicode(botsglobal.ini.getint("jobqueue", "port", 28082))
         )
         return remote_server.addjob(task_args, priority)
 
     except socket.error as exc:
-        print('socket.error', exc)
+        print("socket.error", exc)
         # jobqueueserver server not active
         return 1
 
@@ -86,32 +87,36 @@ def start():
         %(name)s -p1 bots-engine -cconfig2 myroute
         
     """ % {
-        'name': os.path.basename(sys.argv[0]),
-        'version': botsglobal.version,
+        "name": os.path.basename(sys.argv[0]),
+        "version": botsglobal.version,
     }
     configdir = None
     # default value
     priority = 5
     task_args = []
     for arg in sys.argv[1:]:
-        if arg.startswith('-c'):
+        if arg.startswith("-c"):
             if not configdir:
                 configdir = arg[2:]
                 if not configdir:
-                    print(_('Error: configuration directory indicated, but no directory name.'))
+                    print(
+                        _(
+                            "Error: configuration directory indicated, but no directory name."
+                        )
+                    )
                     sys.exit(1)
             if task_args:
                 task_args.append(arg)
             continue
         if not task_args:
-            if arg.startswith('-p'):
+            if arg.startswith("-p"):
                 try:
                     priority = int(arg[2:])
                 except:
-                    print(_('Error: priority should be numeric (1=highest, 9=lowest).'))
+                    print(_("Error: priority should be numeric (1=highest, 9=lowest)."))
                     sys.exit(1)
                 continue
-            if arg in ['?', '/?', '-h', '--help']:
+            if arg in ["?", "/?", "-h", "--help"]:
                 print(usage)
                 sys.exit(0)
         task_args.append(arg)
@@ -124,20 +129,23 @@ def start():
         sys.exit(2)
 
     botsinit.generalinit(configdir)
-    if not botsglobal.ini.getboolean('jobqueue', 'enabled', False):
+    if not botsglobal.ini.getboolean("jobqueue", "enabled", False):
         print(
             _(
-                'Error: bots jobqueue is not enabled in %(configdir)s/bots.ini'
-                % {'configdir': botsglobal.ini.get('directories', 'config')}
+                "Error: bots jobqueue is not enabled in %(configdir)s/bots.ini"
+                % {"configdir": botsglobal.ini.get("directories", "config")}
             )
         )
         sys.exit(1)
 
     # Custom AUTHORIZED_TASKS
-    if botsglobal.ini.get('jobqueue', 'authorized_tasks', False):
-        authorized_tasks = botsglobal.ini.get('jobqueue', 'authorized_tasks').strip()
-        globals()['AUTHORIZED_TASKS'] += list(filter(
-            bool, authorized_tasks.replace(',', ' ').replace(';', ' ').split(' ')))
+    if botsglobal.ini.get("jobqueue", "authorized_tasks", False):
+        authorized_tasks = botsglobal.ini.get("jobqueue", "authorized_tasks").strip()
+        globals()["AUTHORIZED_TASKS"] += list(
+            filter(
+                bool, authorized_tasks.replace(",", " ").replace(";", " ").split(" ")
+            )
+        )
 
     # Invalid task
     if task_args[0] not in AUTHORIZED_TASKS:
@@ -150,5 +158,5 @@ def start():
     sys.exit(terug)
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     start()

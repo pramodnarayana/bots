@@ -31,7 +31,7 @@ if sys.version_info[0] > 2:
 
 # used in this module to indicate part of grammar is already read and/or has errors
 # no record should be called like this ;-))
-ERROR_IN_GRAMMAR = 'BOTS_error_1$%3@7#!%+_)_+[{]}'
+ERROR_IN_GRAMMAR = "BOTS_error_1$%3@7#!%+_)_+[{]}"
 
 
 def grammarread(editype, grammarname, typeofgrammarfile):
@@ -49,29 +49,29 @@ def grammarread(editype, grammarname, typeofgrammarfile):
         raise botslib.GrammarError(
             _(
                 'Read grammar for editype "%(editype)s" messagetype "%(messagetype)s",'
-                ' but editype is unknown.'
+                " but editype is unknown."
             ),
-            {'editype': editype, 'messagetype': grammarname},
+            {"editype": editype, "messagetype": grammarname},
         )
 
-    if typeofgrammarfile == 'grammars':
+    if typeofgrammarfile == "grammars":
         # read grammar for a certain editype/messagetype
         messagegrammar = classtocall(
-            typeofgrammarfile='grammars', editype=editype, grammarname=grammarname
+            typeofgrammarfile="grammars", editype=editype, grammarname=grammarname
         )
         # Get right syntax: 1. start with classtocall.defaultsyntax
         messagegrammar.syntax = classtocall.defaultsyntax.copy()
         # Find out what envelope is used:
         envelope = (
-            messagegrammar.original_syntaxfromgrammar.get('envelope')
-            or messagegrammar.syntax['envelope']
+            messagegrammar.original_syntaxfromgrammar.get("envelope")
+            or messagegrammar.syntax["envelope"]
         )
         if envelope and envelope != grammarname:
             # when reading messagetype 'edifact' envelope will also be edifact->so do not read it.
             try:
                 # read envelope grammar
                 envelopegrammar = classtocall(
-                    typeofgrammarfile='grammars', editype=editype, grammarname=envelope
+                    typeofgrammarfile="grammars", editype=editype, grammarname=envelope
                 )
                 # Get right syntax: 2. update with syntax from envelope
                 messagegrammar.syntax.update(envelopegrammar.original_syntaxfromgrammar)
@@ -83,18 +83,21 @@ def grammarread(editype, grammarname, typeofgrammarfile):
         messagegrammar._init_restofgrammar()
         return messagegrammar
 
-    if typeofgrammarfile == 'envelope':
+    if typeofgrammarfile == "envelope":
         # Read grammar for enveloping (outgoing). For 'noenvelope' no grammar is read.
         # Read grammar for messagetype first -> to find out envelope.
         messagegrammar = classtocall(
-            typeofgrammarfile='grammars', editype=editype, grammarname=grammarname
+            typeofgrammarfile="grammars", editype=editype, grammarname=grammarname
         )
         # Get right syntax: 1. start with default syntax
         syntax = classtocall.defaultsyntax.copy()
-        envelope = messagegrammar.original_syntaxfromgrammar.get('envelope') or syntax['envelope']
+        envelope = (
+            messagegrammar.original_syntaxfromgrammar.get("envelope")
+            or syntax["envelope"]
+        )
         try:
             envelopegrammar = classtocall(
-                typeofgrammarfile='grammars', editype=editype, grammarname=envelope
+                typeofgrammarfile="grammars", editype=editype, grammarname=envelope
             )
             # Get right syntax: 2. update with envelope syntax
             syntax.update(envelopegrammar.original_syntaxfromgrammar)
@@ -108,7 +111,7 @@ def grammarread(editype, grammarname, typeofgrammarfile):
 
     # typeofgrammarfile == 'partners':
     messagegrammar = classtocall(
-        typeofgrammarfile='partners', editype=editype, grammarname=grammarname
+        typeofgrammarfile="partners", editype=editype, grammarname=grammarname
     )
     messagegrammar.syntax = messagegrammar.original_syntaxfromgrammar.copy()
     return messagegrammar
@@ -149,35 +152,42 @@ class Grammar(object):
 
     def __init__(self, typeofgrammarfile, editype, grammarname):
         """import grammar; read syntax"""
-        self.module, self.grammarname = botslib.botsimport(typeofgrammarfile, editype, grammarname)
+        self.module, self.grammarname = botslib.botsimport(
+            typeofgrammarfile, editype, grammarname
+        )
         # get syntax from grammar file
-        self.original_syntaxfromgrammar = getattr(self.module, 'syntax', {})
+        self.original_syntaxfromgrammar = getattr(self.module, "syntax", {})
         if not isinstance(self.original_syntaxfromgrammar, dict):
             raise botslib.GrammarError(
-                _('Grammar "%(grammar)s": syntax is not a dict{}.'), {'grammar': self.grammarname}
+                _('Grammar "%(grammar)s": syntax is not a dict{}.'),
+                {"grammar": self.grammarname},
             )
         self.syntax = self.original_syntaxfromgrammar
 
     def _init_restofgrammar(self):
-        self.nextmessage = getattr(self.module, 'nextmessage', None)
-        self.nextmessage2 = getattr(self.module, 'nextmessage2', None)
-        self.nextmessageblock = getattr(self.module, 'nextmessageblock', None)
+        self.nextmessage = getattr(self.module, "nextmessage", None)
+        self.nextmessage2 = getattr(self.module, "nextmessage2", None)
+        self.nextmessageblock = getattr(self.module, "nextmessageblock", None)
         # checks on nextmessage, nextmessage2, nextmessageblock
         if self.nextmessage is None:
             if self.nextmessage2 is not None:
                 raise botslib.GrammarError(
-                    _('Grammar "%(grammar)s": if nextmessage2: nextmessage has to be used.'),
-                    {'grammar': self.grammarname},
+                    _(
+                        'Grammar "%(grammar)s": if nextmessage2: nextmessage has to be used.'
+                    ),
+                    {"grammar": self.grammarname},
                 )
         else:
             if self.nextmessageblock is not None:
                 raise botslib.GrammarError(
-                    _('Grammar "%(grammar)s": nextmessageblock and nextmessage not both allowed.'),
-                    {'grammar': self.grammarname},
+                    _(
+                        'Grammar "%(grammar)s": nextmessageblock and nextmessage not both allowed.'
+                    ),
+                    {"grammar": self.grammarname},
                 )
 
         # most grammars have a structure; but eg templatehtml not (only syntax)
-        if self.syntax['has_structure']:
+        if self.syntax["has_structure"]:
             # read recorddefs.
             # recorddefs are checked and changed,
             # so need to indicate if recordsdef has already been checked and changed.
@@ -224,17 +234,18 @@ class Grammar(object):
         2. adapt in field-records: normalise length lists, set bool ISFIELD, etc
         """
         try:
-            self.recorddefs = getattr(self.module, 'recorddefs')
+            self.recorddefs = getattr(self.module, "recorddefs")
         except AttributeError:
             _exception = botslib.GrammarPartMissing(
                 _('Grammar "%(grammar)s": no recorddefs, is required.'),
-                {'grammar': self.grammarname},
+                {"grammar": self.grammarname},
             )
             _exception.__cause__ = None
             raise _exception
         if not isinstance(self.recorddefs, dict):
             raise botslib.GrammarPartMissing(
-                _('Grammar "%(grammar)s": recorddefs is not a dict.'), {'grammar': self.grammarname}
+                _('Grammar "%(grammar)s": recorddefs is not a dict.'),
+                {"grammar": self.grammarname},
             )
 
         if ERROR_IN_GRAMMAR in self.recorddefs:
@@ -244,9 +255,9 @@ class Grammar(object):
                 raise botslib.GrammarError(
                     _(
                         'Grammar "%(grammar)s": recorddefs has error'
-                        ' that is already reported in this run.'
+                        " that is already reported in this run."
                     ),
-                    {'grammar': self.grammarname},
+                    {"grammar": self.grammarname},
                 )
             # already did checks - result OK! skip checks
             return
@@ -256,43 +267,43 @@ class Grammar(object):
                 raise botslib.GrammarError(
                     _(
                         'Grammar "%(grammar)s", in recorddefs, record "%(record)s":'
-                        ' is not a string.'
+                        " is not a string."
                     ),
-                    {'grammar': self.grammarname, 'record': recordid},
+                    {"grammar": self.grammarname, "record": recordid},
                 )
             if not recordid:
                 raise botslib.GrammarError(
                     _(
                         'Grammar "%(grammar)s", in recorddefs, record "%(record)s":'
-                        ' recordid with empty string.'
+                        " recordid with empty string."
                     ),
-                    {'grammar': self.grammarname, 'record': recordid},
+                    {"grammar": self.grammarname, "record": recordid},
                 )
             if not isinstance(fields, list):
                 raise botslib.GrammarError(
                     _(
                         'Grammar "%(grammar)s", in recorddefs, record "%(record)s":'
-                        ' no correct fields found.'
+                        " no correct fields found."
                     ),
-                    {'grammar': self.grammarname, 'record': recordid},
+                    {"grammar": self.grammarname, "record": recordid},
                 )
             if isinstance(self, (xml, json)):
                 if len(fields) < 1:
                     raise botslib.GrammarError(
                         _(
                             'Grammar "%(grammar)s", in recorddefs, record "%(record)s":'
-                            ' too few fields.'
+                            " too few fields."
                         ),
-                        {'grammar': self.grammarname, 'record': recordid},
+                        {"grammar": self.grammarname, "record": recordid},
                     )
             else:
                 if len(fields) < 2:
                     raise botslib.GrammarError(
                         _(
                             'Grammar "%(grammar)s", in recorddefs, record "%(record)s":'
-                            ' too few fields.'
+                            " too few fields."
                         ),
-                        {'grammar': self.grammarname, 'record': recordid},
+                        {"grammar": self.grammarname, "record": recordid},
                     )
 
             # to check if BOTSID is present
@@ -310,26 +321,30 @@ class Grammar(object):
                                 _(
                                     'Grammar "%(grammar)s", in recorddefs, record "%(record)s":'
                                     ' field "%(field)s" appears twice.'
-                                    ' Field names should be unique within a record.'
+                                    " Field names should be unique within a record."
                                 ),
                                 {
-                                    'grammar': self.grammarname,
-                                    'record': recordid,
-                                    'field': sfield[ID],
+                                    "grammar": self.grammarname,
+                                    "record": recordid,
+                                    "field": sfield[ID],
                                 },
                             )
                         fieldnamelist.append(sfield[ID])
                 else:
-                    if field[ID] == 'BOTSID':
+                    if field[ID] == "BOTSID":
                         has_botsid = True
                     if field[ID] in fieldnamelist:
                         raise botslib.GrammarError(
                             _(
                                 'Grammar "%(grammar)s", in recorddefs, record "%(record)s":'
                                 ' field "%(field)s" appears twice.'
-                                ' Field names should be unique within a record.'
+                                " Field names should be unique within a record."
                             ),
-                            {'grammar': self.grammarname, 'record': recordid, 'field': field[ID]},
+                            {
+                                "grammar": self.grammarname,
+                                "record": recordid,
+                                "field": field[ID],
+                            },
                         )
                     fieldnamelist.append(field[ID])
 
@@ -338,9 +353,9 @@ class Grammar(object):
                 raise botslib.GrammarError(
                     _(
                         'Grammar "%(grammar)s", in recorddefs, record "%(record)s":'
-                        ' no field BOTSID.'
+                        " no field BOTSID."
                     ),
-                    {'grammar': self.grammarname, 'record': recordid},
+                    {"grammar": self.grammarname, "record": recordid},
                 )
 
     def _checkfield(self, field, recordid):
@@ -348,10 +363,10 @@ class Grammar(object):
         len_field = len(field)
         if len_field == 3:
             # that is: composite
-            field += [None, False, None, None, 'A', 1]
+            field += [None, False, None, None, "A", 1]
         elif len_field == 4:
             # that is: field (not a composite)
-            field += [True, 0, 0, 'A', 1]
+            field += [True, 0, 0, "A", 1]
         # each field is now equal length list
         # ~ elif len_field == 9:
         #       # this happens when there are errors in a table and table is read again
@@ -364,7 +379,7 @@ class Grammar(object):
                     'Grammar "%(grammar)s", in recorddefs, record "%(record)s",'
                     ' field "%(field)s": list has invalid number of arguments.'
                 ),
-                {'grammar': self.grammarname, 'record': recordid, 'field': field[ID]},
+                {"grammar": self.grammarname, "record": recordid, "field": field[ID]},
             )
         if not isinstance(field[ID], basestring) or not field[ID]:
             raise botslib.GrammarError(
@@ -372,18 +387,22 @@ class Grammar(object):
                     'Grammar "%(grammar)s", in recorddefs, record "%(record)s",'
                     ' field "%(field)s": fieldID has to be a string.'
                 ),
-                {'grammar': self.grammarname, 'record': recordid, 'field': field[ID]},
+                {"grammar": self.grammarname, "record": recordid, "field": field[ID]},
             )
         if isinstance(field[MANDATORY], basestring):
-            if field[MANDATORY] not in 'MC':
+            if field[MANDATORY] not in "MC":
                 raise botslib.GrammarError(
                     _(
                         'Grammar "%(grammar)s", in recorddefs, record "%(record)s",'
                         ' field "%(field)s": mandatory/conditional must be "M" or "C".'
                     ),
-                    {'grammar': self.grammarname, 'record': recordid, 'field': field[ID]},
+                    {
+                        "grammar": self.grammarname,
+                        "record": recordid,
+                        "field": field[ID],
+                    },
                 )
-            field[MANDATORY] = 0 if field[MANDATORY] == 'C' else 1
+            field[MANDATORY] = 0 if field[MANDATORY] == "C" else 1
         elif isinstance(field[MANDATORY], tuple):
             if not isinstance(field[MANDATORY][0], basestring):
                 raise botslib.GrammarError(
@@ -391,15 +410,23 @@ class Grammar(object):
                         'Grammar "%(grammar)s", in recorddefs, record "%(record)s",'
                         ' field "%(field)s": mandatory/conditional must be "M" or "C".'
                     ),
-                    {'grammar': self.grammarname, 'record': recordid, 'field': field[ID]},
+                    {
+                        "grammar": self.grammarname,
+                        "record": recordid,
+                        "field": field[ID],
+                    },
                 )
-            if field[MANDATORY][0] not in 'MC':
+            if field[MANDATORY][0] not in "MC":
                 raise botslib.GrammarError(
                     _(
                         'Grammar "%(grammar)s", in recorddefs, record "%(record)s",'
                         ' field "%(field)s": mandatory/conditional must be "M" or "C".'
                     ),
-                    {'grammar': self.grammarname, 'record': recordid, 'field': field[ID]},
+                    {
+                        "grammar": self.grammarname,
+                        "record": recordid,
+                        "field": field[ID],
+                    },
                 )
             if not isinstance(field[MANDATORY][1], int):
                 raise botslib.GrammarError(
@@ -407,18 +434,22 @@ class Grammar(object):
                         'Grammar "%(grammar)s", in recorddefs, record "%(record)s",'
                         ' field "%(field)s": number of repeats must be integer.'
                     ),
-                    {'grammar': self.grammarname, 'record': recordid, 'field': field[ID]},
+                    {
+                        "grammar": self.grammarname,
+                        "record": recordid,
+                        "field": field[ID],
+                    },
                 )
             field[MAXREPEAT] = field[MANDATORY][1]
-            field[MANDATORY] = 0 if field[MANDATORY][0] == 'C' else 1
+            field[MANDATORY] = 0 if field[MANDATORY][0] == "C" else 1
         else:
             raise botslib.GrammarError(
                 _(
                     'Grammar "%(grammar)s", in recorddefs, record "%(record)s",'
                     ' field "%(field)s": mandatory/conditional has to be a string'
-                    ' (or tuple in case of repeating field).'
+                    " (or tuple in case of repeating field)."
                 ),
-                {'grammar': self.grammarname, 'record': recordid, 'field': field[ID]},
+                {"grammar": self.grammarname, "record": recordid, "field": field[ID]},
             )
         if field[ISFIELD]:
             # that is: field, and not a composite
@@ -434,10 +465,10 @@ class Grammar(object):
                             ' field "%(field)s": min length "%(min)s" has to be a number.'
                         ),
                         {
-                            'grammar': self.grammarname,
-                            'record': recordid,
-                            'field': field[ID],
-                            'min': field[LENGTH][0],
+                            "grammar": self.grammarname,
+                            "record": recordid,
+                            "field": field[ID],
+                            "min": field[LENGTH][0],
                         },
                     )
                 if not isinstance(field[LENGTH][1], (int, float)):
@@ -447,10 +478,10 @@ class Grammar(object):
                             ' field "%(field)s": max length "%(max)s" has to be a number.'
                         ),
                         {
-                            'grammar': self.grammarname,
-                            'record': recordid,
-                            'field': field[ID],
-                            'max': field[LENGTH][1],
+                            "grammar": self.grammarname,
+                            "record": recordid,
+                            "field": field[ID],
+                            "max": field[LENGTH][1],
                         },
                     )
                 if field[LENGTH][0] > field[LENGTH][1]:
@@ -460,11 +491,11 @@ class Grammar(object):
                             ' field "%(field)s": min length "%(min)s" must be > max length "%(max)s".'
                         ),
                         {
-                            'grammar': self.grammarname,
-                            'record': recordid,
-                            'field': field[ID],
-                            'min': field[LENGTH][0],
-                            'max': field[LENGTH][1],
+                            "grammar": self.grammarname,
+                            "record": recordid,
+                            "field": field[ID],
+                            "min": field[LENGTH][0],
+                            "max": field[LENGTH][1],
                         },
                     )
                 field[MINLENGTH] = field[LENGTH][0]
@@ -476,10 +507,10 @@ class Grammar(object):
                         ' field "%(field)s": length "%(len)s" has to be number or (min,max).'
                     ),
                     {
-                        'grammar': self.grammarname,
-                        'record': recordid,
-                        'field': field[ID],
-                        'len': field[LENGTH],
+                        "grammar": self.grammarname,
+                        "record": recordid,
+                        "field": field[ID],
+                        "len": field[LENGTH],
                     },
                 )
             if field[LENGTH] < 1:
@@ -489,10 +520,10 @@ class Grammar(object):
                         ' field "%(field)s": length "%(len)s" has to be at least 1.'
                     ),
                     {
-                        'grammar': self.grammarname,
-                        'record': recordid,
-                        'field': field[ID],
-                        'len': field[LENGTH],
+                        "grammar": self.grammarname,
+                        "record": recordid,
+                        "field": field[ID],
+                        "len": field[LENGTH],
                     },
                 )
             if field[MINLENGTH] < 0:
@@ -502,10 +533,10 @@ class Grammar(object):
                         ' field "%(field)s": minlength "%(len)s" has to be at least 0.'
                     ),
                     {
-                        'grammar': self.grammarname,
-                        'record': recordid,
-                        'field': field[ID],
-                        'len': field[LENGTH],
+                        "grammar": self.grammarname,
+                        "record": recordid,
+                        "field": field[ID],
+                        "len": field[LENGTH],
                     },
                 )
             # format
@@ -516,19 +547,17 @@ class Grammar(object):
                         ' field "%(field)s": format "%(format)s" has to be a string.'
                     ),
                     {
-                        'grammar': self.grammarname,
-                        'record': recordid,
-                        'field': field[ID],
-                        'format': field[FORMAT],
+                        "grammar": self.grammarname,
+                        "record": recordid,
+                        "field": field[ID],
+                        "format": field[FORMAT],
                     },
                 )
             self._manipulatefieldformat(field, recordid)
-            if field[BFORMAT] in 'NIR':
+            if field[BFORMAT] in "NIR":
                 if isinstance(field[LENGTH], float):
                     # Does not work for more than 9 decimal places.
-                    field[DECIMALS] = int(
-                        (field[LENGTH] % 1) * 10.0001
-                    )
+                    field[DECIMALS] = int((field[LENGTH] % 1) * 10.0001)
                     field[LENGTH] = int(field[LENGTH])
                     if field[DECIMALS] >= field[LENGTH]:
                         raise botslib.GrammarError(
@@ -537,10 +566,10 @@ class Grammar(object):
                                 ' field "%(field)s": field length "%(len)s" has to be greater that nr of decimals "%(decimals)s".'
                             ),
                             {
-                                'grammar': self.grammarname,
-                                'record': recordid,
-                                'field': field[ID],
-                                'decimals': field[DECIMALS],
+                                "grammar": self.grammarname,
+                                "record": recordid,
+                                "field": field[ID],
+                                "decimals": field[DECIMALS],
                             },
                         )
                 if isinstance(field[MINLENGTH], float):
@@ -553,11 +582,11 @@ class Grammar(object):
                             ' field "%(field)s": if format "%(format)s", no length "%(len)s".'
                         ),
                         {
-                            'grammar': self.grammarname,
-                            'record': recordid,
-                            'field': field[ID],
-                            'format': field[FORMAT],
-                            'len': field[LENGTH],
+                            "grammar": self.grammarname,
+                            "record": recordid,
+                            "field": field[ID],
+                            "format": field[FORMAT],
+                            "len": field[LENGTH],
                         },
                     )
                 if isinstance(field[MINLENGTH], float):
@@ -567,11 +596,11 @@ class Grammar(object):
                             ' field "%(field)s": if format "%(format)s", no minlength "%(len)s".'
                         ),
                         {
-                            'grammar': self.grammarname,
-                            'record': recordid,
-                            'field': field[ID],
-                            'format': field[FORMAT],
-                            'len': field[MINLENGTH],
+                            "grammar": self.grammarname,
+                            "record": recordid,
+                            "field": field[ID],
+                            "format": field[FORMAT],
+                            "len": field[MINLENGTH],
                         },
                     )
         else:
@@ -582,7 +611,11 @@ class Grammar(object):
                         'Grammar "%(grammar)s", in recorddefs, record "%(record)s",'
                         ' field "%(field)s": is a composite field, has to have subfields.'
                     ),
-                    {'grammar': self.grammarname, 'record': recordid, 'field': field[ID]},
+                    {
+                        "grammar": self.grammarname,
+                        "record": recordid,
+                        "field": field[ID],
+                    },
                 )
             if len(field[SUBFIELDS]) < 2:
                 raise botslib.GrammarError(
@@ -590,7 +623,11 @@ class Grammar(object):
                         'Grammar "%(grammar)s", in recorddefs, record "%(record)s",'
                         ' field "%(field)s" has < 2 sfields.'
                     ),
-                    {'grammar': self.grammarname, 'record': recordid, 'field': field[ID]},
+                    {
+                        "grammar": self.grammarname,
+                        "record": recordid,
+                        "field": field[ID],
+                    },
                 )
 
     def _linkrecorddefs2structure(self, structure):
@@ -608,9 +645,9 @@ class Grammar(object):
                 _exception = botslib.GrammarError(
                     _(
                         'Grammar "%(grammar)s": record "%(record)s"',
-                        ' is in structure but not in recorddefs.'
+                        " is in structure but not in recorddefs.",
                     ),
-                    {'grammar': self.grammarname, 'record': i[ID]},
+                    {"grammar": self.grammarname, "record": i[ID]},
                 )
                 # _exception.__cause__ = None
                 raise _exception
@@ -625,33 +662,34 @@ class Grammar(object):
            (so when grammar is read again, no checking/adapt needed)
         """
         try:
-            self.structure = getattr(self.module, 'structure')
+            self.structure = getattr(self.module, "structure")
         except AttributeError:
             _exception = botslib.GrammarPartMissing(
                 _('Grammar "%(grammar)s": no structure, is required.'),
-                {'grammar': self.grammarname},
+                {"grammar": self.grammarname},
             )
             _exception.__cause__ = None
             raise _exception
         if not isinstance(self.structure, list):
             raise botslib.GrammarPartMissing(
-                _('Grammar "%(grammar)s": structure is not a list.'), {'grammar': self.grammarname}
+                _('Grammar "%(grammar)s": structure is not a list.'),
+                {"grammar": self.grammarname},
             )
         if len(self.structure) != 1:
             raise botslib.GrammarPartMissing(
                 _(
                     'Grammar "%(grammar)s", in structure:'
-                    ' structure must have exactlty one root record.'
+                    " structure must have exactlty one root record."
                 ),
-                {'grammar': self.grammarname},
+                {"grammar": self.grammarname},
             )
         if not isinstance(self.structure[0], dict):
             raise botslib.GrammarPartMissing(
                 _(
                     'Grammar "%(grammar)s": in structure:'
-                    ' expect a dict for root record, but did not find that.'
+                    " expect a dict for root record, but did not find that."
                 ),
-                {'grammar': self.grammarname},
+                {"grammar": self.grammarname},
             )
 
         if ERROR_IN_GRAMMAR in self.structure[0]:
@@ -661,15 +699,15 @@ class Grammar(object):
                 raise botslib.GrammarError(
                     _(
                         'Grammar "%(grammar)s": structure has error'
-                        ' that is already reported in this run.'
+                        " that is already reported in this run."
                     ),
-                    {'grammar': self.grammarname},
+                    {"grammar": self.grammarname},
                 )
             # already did checks - result OK! skip checks
             return
         # not checked (in this run): so check the structure
         self._checkstructure(self.structure, [])
-        if self.syntax['checkcollision']:
+        if self.syntax["checkcollision"]:
             self._checkbackcollision(self.structure)
             self._checknestedcollision(self.structure)
         self._checkbotscollision(self.structure)
@@ -683,7 +721,7 @@ class Grammar(object):
         if not isinstance(structure, list):
             raise botslib.GrammarError(
                 _('Grammar "%(grammar)s", in structure, at "%(mpath)s": not a list.'),
-                {'grammar': self.grammarname, 'mpath': mpath},
+                {"grammar": self.grammarname, "mpath": mpath},
             )
         for i in structure:
             if not isinstance(i, dict):
@@ -692,7 +730,7 @@ class Grammar(object):
                         'Grammar "%(grammar)s", in structure, at "%(mpath)s":'
                         ' record should be a dict: "%(record)s".'
                     ),
-                    {'grammar': self.grammarname, 'mpath': mpath, 'record': i},
+                    {"grammar": self.grammarname, "mpath": mpath, "record": i},
                 )
             if ID not in i:
                 raise botslib.GrammarError(
@@ -700,7 +738,7 @@ class Grammar(object):
                         'Grammar "%(grammar)s", in structure, at "%(mpath)s":'
                         ' record without ID: "%(record)s".'
                     ),
-                    {'grammar': self.grammarname, 'mpath': mpath, 'record': i},
+                    {"grammar": self.grammarname, "mpath": mpath, "record": i},
                 )
             if not isinstance(i[ID], basestring):
                 raise botslib.GrammarError(
@@ -708,7 +746,7 @@ class Grammar(object):
                         'Grammar "%(grammar)s", in structure, at "%(mpath)s":'
                         ' recordid of record is not a string: "%(record)s".'
                     ),
-                    {'grammar': self.grammarname, 'mpath': mpath, 'record': i},
+                    {"grammar": self.grammarname, "mpath": mpath, "record": i},
                 )
             if not i[ID]:
                 raise botslib.GrammarError(
@@ -716,7 +754,7 @@ class Grammar(object):
                         'Grammar "%(grammar)s", in structure, at "%(mpath)s":'
                         ' recordid of record is empty: "%(record)s".'
                     ),
-                    {'grammar': self.grammarname, 'mpath': mpath, 'record': i},
+                    {"grammar": self.grammarname, "mpath": mpath, "record": i},
                 )
             if MIN not in i:
                 raise botslib.GrammarError(
@@ -724,7 +762,7 @@ class Grammar(object):
                         'Grammar "%(grammar)s", in structure, at "%(mpath)s":'
                         ' record without MIN: "%(record)s".'
                     ),
-                    {'grammar': self.grammarname, 'mpath': mpath, 'record': i},
+                    {"grammar": self.grammarname, "mpath": mpath, "record": i},
                 )
             if MAX not in i:
                 raise botslib.GrammarError(
@@ -732,7 +770,7 @@ class Grammar(object):
                         'Grammar "%(grammar)s", in structure, at "%(mpath)s":'
                         ' record without MAX: "%(record)s".'
                     ),
-                    {'grammar': self.grammarname, 'mpath': mpath, 'record': i},
+                    {"grammar": self.grammarname, "mpath": mpath, "record": i},
                 )
             if not isinstance(i[MIN], int):
                 raise botslib.GrammarError(
@@ -740,7 +778,7 @@ class Grammar(object):
                         'Grammar "%(grammar)s", in structure, at "%(mpath)s":'
                         ' record where MIN is not whole number: "%(record)s".'
                     ),
-                    {'grammar': self.grammarname, 'mpath': mpath, 'record': i},
+                    {"grammar": self.grammarname, "mpath": mpath, "record": i},
                 )
             if not isinstance(i[MAX], int):
                 raise botslib.GrammarError(
@@ -748,7 +786,7 @@ class Grammar(object):
                         'Grammar "%(grammar)s", in structure, at "%(mpath)s":'
                         ' record where MAX is not whole number: "%(record)s".'
                     ),
-                    {'grammar': self.grammarname, 'mpath': mpath, 'record': i},
+                    {"grammar": self.grammarname, "mpath": mpath, "record": i},
                 )
             if not i[MAX]:
                 raise botslib.GrammarError(
@@ -756,7 +794,7 @@ class Grammar(object):
                         'Grammar "%(grammar)s", in structure, at "%(mpath)s":'
                         ' MAX is zero: "%(record)s".'
                     ),
-                    {'grammar': self.grammarname, 'mpath': mpath, 'record': i},
+                    {"grammar": self.grammarname, "mpath": mpath, "record": i},
                 )
             if i[MIN] > i[MAX]:
                 raise botslib.GrammarError(
@@ -764,7 +802,11 @@ class Grammar(object):
                         'Grammar "%(grammar)s", in structure, at "%(mpath)s":'
                         ' record where MIN > MAX: "%(record)s".'
                     ),
-                    {'grammar': self.grammarname, 'mpath': mpath, 'record': unicode(i)[:100]},
+                    {
+                        "grammar": self.grammarname,
+                        "mpath": mpath,
+                        "record": unicode(i)[:100],
+                    },
                 )
             i[MPATH] = mpath + [i[ID]]
             if LEVEL in i:
@@ -789,7 +831,7 @@ class Grammar(object):
                         'Grammar "%(grammar)s", in structure:'
                         ' back-collision detected at record "%(mpath)s".'
                     ),
-                    {'grammar': self.grammarname, 'mpath': i[MPATH]},
+                    {"grammar": self.grammarname, "mpath": i[MPATH]},
                 )
             if i[MIN]:
                 headerissave = True
@@ -805,7 +847,9 @@ class Grammar(object):
                 collision.append(i[ID])
             if LEVEL in i:
                 if i[MIN] == i[MAX] == 1:
-                    returncollision, returnheaderissave = self._checkbackcollision(i[LEVEL])
+                    returncollision, returnheaderissave = self._checkbackcollision(
+                        i[LEVEL]
+                    )
                 else:
                     returncollision, returnheaderissave = self._checkbackcollision(
                         i[LEVEL], [i[ID]]
@@ -831,7 +875,7 @@ class Grammar(object):
                 i[BOTSIDNR] = unicode(collision[i[ID]] + 1)
                 collision[i[ID]] = collision[i[ID]] + 1
             else:
-                i[BOTSIDNR] = '1'
+                i[BOTSIDNR] = "1"
                 collision[i[ID]] = 1
             if LEVEL in i:
                 self._checkbotscollision(i[LEVEL])
@@ -852,7 +896,9 @@ class Grammar(object):
         for i in reversed(structure):
             if LEVEL in i:
                 if i[MIN] == i[MAX] == 1 or i[MAX] == 1:
-                    isa_safeheadersegment = self._checknestedcollision(i[LEVEL], levelcollision)
+                    isa_safeheadersegment = self._checknestedcollision(
+                        i[LEVEL], levelcollision
+                    )
                 else:
                     isa_safeheadersegment = self._checknestedcollision(
                         i[LEVEL], levelcollision + [i[ID]]
@@ -869,7 +915,7 @@ class Grammar(object):
                         'Grammar "%(grammar)s", in structure:'
                         ' nesting collision detected at record "%(mpath)s".'
                     ),
-                    {'grammar': self.grammarname, 'mpath': i[MPATH]},
+                    {"grammar": self.grammarname, "mpath": i[MPATH]},
                 )
             if i[MIN]:
                 levelcollision = []  # empty uppercollision
@@ -884,9 +930,9 @@ class Grammar(object):
         For debugging.
         """
         for i in structure:
-            print('Record: ', i[MPATH], i)
+            print("Record: ", i[MPATH], i)
             for field in i[FIELDS]:
-                print('    Field: ', field)
+                print("    Field: ", field)
             if LEVEL in i:
                 self.display(i[LEVEL], level + 1)
 
@@ -896,20 +942,20 @@ class Grammar(object):
     # subclasses can have their own list.
     # this makes it possible to use x12-formats for x12, edifact-formats for edifact etc
     formatconvert = {
-        'A': 'A',  #     # alfanumerical
-        'AN': 'A',  #    # alfanumerical
+        "A": "A",  #     # alfanumerical
+        "AN": "A",  #    # alfanumerical
         # ~ 'AR':'A',  # # right aligned alfanumerical field, used in fixed records.
-        'D': 'D',  #     # date
-        'DT': 'D',  #    # date-time
-        'T': 'T',  #     # time
-        'TM': 'T',  #    # time
-        'N': 'N',  #     # numerical, fixed decimal. Fixed nr of decimals; if no decimal used: whole number, integer
+        "D": "D",  #     # date
+        "DT": "D",  #    # date-time
+        "T": "T",  #     # time
+        "TM": "T",  #    # time
+        "N": "N",  #     # numerical, fixed decimal. Fixed nr of decimals; if no decimal used: whole number, integer
         # ~ 'NL':'N',  #     # numerical, fixed decimal. In fixed format: no preceding zeros, left aligned,
         # ~ 'NR':'N',  #     # numerical, fixed decimal. In fixed format: preceding blancs, right aligned,
-        'R': 'R',  #     # numerical, any number of decimals; the decimal point is 'floating'
+        "R": "R",  #     # numerical, any number of decimals; the decimal point is 'floating'
         # ~ 'RL':'R',  #     # numerical, any number of decimals. fixed: no preceding zeros, left aligned
         # ~ 'RR':'R',  #     # numerical, any number of decimals. fixed: preceding blancs, right aligned
-        'I': 'I',  #     # numercial, implicit decimal
+        "I": "I",  #     # numercial, implicit decimal
     }
 
     def _manipulatefieldformat(self, field, recordid):
@@ -922,11 +968,11 @@ class Grammar(object):
                     ' format "%(format)s" has to be one of "%(keys)s".'
                 ),
                 {
-                    'grammar': self.grammarname,
-                    'record': recordid,
-                    'field': field[ID],
-                    'format': field[FORMAT],
-                    'keys': self.formatconvert.keys(),
+                    "grammar": self.grammarname,
+                    "record": recordid,
+                    "field": field[ID],
+                    "format": field[FORMAT],
+                    "keys": self.formatconvert.keys(),
                 },
             )
 
@@ -936,61 +982,61 @@ class test(Grammar):
     """For unit tests"""
 
     defaultsyntax = {
-        'has_structure': True,  # is True, read structure, recorddef, check these
-        'checkcollision': True,
-        'noBOTSID': False,
+        "has_structure": True,  # is True, read structure, recorddef, check these
+        "checkcollision": True,
+        "noBOTSID": False,
     }
 
 
 class csv(Grammar):
     def class_specific_tests(self):
-        if self.syntax['noBOTSID'] and len(self.recorddefs) != 2:
+        if self.syntax["noBOTSID"] and len(self.recorddefs) != 2:
             raise botslib.GrammarError(
                 _(
                     'Grammar "%(grammar)s": if syntax["noBOTSID"]:'
-                    ' there can be only one record in recorddefs.'
+                    " there can be only one record in recorddefs."
                 ),
-                {'grammar': self.grammarname},
+                {"grammar": self.grammarname},
             )
         if self.nextmessageblock is not None and len(self.recorddefs) != 2:
             raise botslib.GrammarError(
                 _(
                     'Grammar "%(grammar)s": if nextmessageblock: there can be only one record in recorddefs.'
                 ),
-                {'grammar': self.grammarname},
+                {"grammar": self.grammarname},
             )
 
     defaultsyntax = {
-        'add_crlfafterrecord_sep': '',
-        'allow_lastrecordnotclosedproperly': False,  # in csv sometimes the last record is no closed correctly. This is related to communciation over email. Beware: when using this, other checks will not be enforced!
-        'charset': 'utf-8',
-        'checkcharsetin': 'strict',  # strict, ignore or botsreplace (replace with char as set in bots.ini).
-        'checkcharsetout': 'strict',  # strict, ignore or botsreplace (replace with char as set in bots.ini).
-        'contenttype': 'text/csv',
-        'decimaal': '.',
-        'envelope': '',
-        'escape': '',
-        'field_sep': ':',
-        'forcequote': 1,  # (if quote_char is set) 0:no force: only quote if necessary:1:always force: 2:quote if alfanumeric
-        'merge': True,
-        'noBOTSID': False,  # allow csv records without record ID.
-        'pass_all': True,  # (csv only) if only one recordtype and no nextmessageblock: would pass record for record to mapping. this fixes that.
-        'quote_char': "'",
-        'record_sep': '\r\n',  # better is  "\n" (got some strange errors for this?)
-        'skip_char': '',
-        'skip_firstline': False,  # often first line in CSV is fieldnames. Usage: either False/True, or number of lines. If True, number of lines is 1
-        'triad': '',
-        'wrap_length': 0,  # for producing wrapped format, where a file consists of fixed length records ending with crr/lf. Often seen in mainframe, as400
+        "add_crlfafterrecord_sep": "",
+        "allow_lastrecordnotclosedproperly": False,  # in csv sometimes the last record is no closed correctly. This is related to communciation over email. Beware: when using this, other checks will not be enforced!
+        "charset": "utf-8",
+        "checkcharsetin": "strict",  # strict, ignore or botsreplace (replace with char as set in bots.ini).
+        "checkcharsetout": "strict",  # strict, ignore or botsreplace (replace with char as set in bots.ini).
+        "contenttype": "text/csv",
+        "decimaal": ".",
+        "envelope": "",
+        "escape": "",
+        "field_sep": ":",
+        "forcequote": 1,  # (if quote_char is set) 0:no force: only quote if necessary:1:always force: 2:quote if alfanumeric
+        "merge": True,
+        "noBOTSID": False,  # allow csv records without record ID.
+        "pass_all": True,  # (csv only) if only one recordtype and no nextmessageblock: would pass record for record to mapping. this fixes that.
+        "quote_char": "'",
+        "record_sep": "\r\n",  # better is  "\n" (got some strange errors for this?)
+        "skip_char": "",
+        "skip_firstline": False,  # often first line in CSV is fieldnames. Usage: either False/True, or number of lines. If True, number of lines is 1
+        "triad": "",
+        "wrap_length": 0,  # for producing wrapped format, where a file consists of fixed length records ending with crr/lf. Often seen in mainframe, as400
         # settings needed as defaults, but not useful for this editype
-        'checkunknownentities': True,
-        'record_tag_sep': '',  # Tradacoms/GTDI
-        'reserve': '',
-        'sfield_sep': '',
+        "checkunknownentities": True,
+        "record_tag_sep": "",  # Tradacoms/GTDI
+        "reserve": "",
+        "sfield_sep": "",
         # bots internal, never change/overwrite
-        'has_structure': True,  # is True, read structure, recorddef, check these
-        'checkcollision': True,
-        'lengthnumericbare': False,
-        'stripfield_sep': False,
+        "has_structure": True,  # is True, read structure, recorddef, check these
+        "checkcollision": True,
+        "lengthnumericbare": False,
+        "stripfield_sep": False,
     }
 
 
@@ -1000,68 +1046,68 @@ class excel(csv):
 
 class fixed(Grammar):
     def class_specific_tests(self):
-        if self.syntax['noBOTSID'] and len(self.recorddefs) != 2:
+        if self.syntax["noBOTSID"] and len(self.recorddefs) != 2:
             raise botslib.GrammarError(
                 _(
                     'Grammar "%(grammar)s": if syntax["noBOTSID"]:'
-                    ' there can be only one record in recorddefs.'
+                    " there can be only one record in recorddefs."
                 ),
-                {'grammar': self.grammarname},
+                {"grammar": self.grammarname},
             )
         if self.nextmessageblock is not None and len(self.recorddefs) != 2:
             raise botslib.GrammarError(
                 _(
                     'Grammar "%(grammar)s": if nextmessageblock:'
-                    ' there can be only one record in recorddefs.'
+                    " there can be only one record in recorddefs."
                 ),
-                {'grammar': self.grammarname},
+                {"grammar": self.grammarname},
             )
 
     formatconvert = {
-        'A': 'A',  #  alfanumerical
-        'AN': 'A',  # alfanumerical
-        'AR': 'A',  # right aligned alfanumerical field, used in fixed records.
-        'D': 'D',  #  date
-        'DT': 'D',  # date-time
-        'T': 'T',  #  time
-        'TM': 'T',  # time
-        'N': 'N',  #  numerical, fixed decimal. Fixed nr of decimals; if no decimal used: whole number, integer
-        'NL': 'N',  # numerical, fixed decimal. In fixed format: no preceding zeros, left aligned,
-        'NR': 'N',  # numerical, fixed decimal. In fixed format: preceding blancs, right aligned,
-        'R': 'R',  #  numerical, any number of decimals; the decimal point is 'floating'
-        'RL': 'R',  # numerical, any number of decimals. fixed: no preceding zeros, left aligned
-        'RR': 'R',  # numerical, any number of decimals. fixed: preceding blancs, right aligned
-        'I': 'I',  #  numercial, implicit decimal
+        "A": "A",  #  alfanumerical
+        "AN": "A",  # alfanumerical
+        "AR": "A",  # right aligned alfanumerical field, used in fixed records.
+        "D": "D",  #  date
+        "DT": "D",  # date-time
+        "T": "T",  #  time
+        "TM": "T",  # time
+        "N": "N",  #  numerical, fixed decimal. Fixed nr of decimals; if no decimal used: whole number, integer
+        "NL": "N",  # numerical, fixed decimal. In fixed format: no preceding zeros, left aligned,
+        "NR": "N",  # numerical, fixed decimal. In fixed format: preceding blancs, right aligned,
+        "R": "R",  #  numerical, any number of decimals; the decimal point is 'floating'
+        "RL": "R",  # numerical, any number of decimals. fixed: no preceding zeros, left aligned
+        "RR": "R",  # numerical, any number of decimals. fixed: preceding blancs, right aligned
+        "I": "I",  #  numercial, implicit decimal
     }
     defaultsyntax = {
-        'charset': 'us-ascii',
-        'checkcharsetin': 'strict',  # strict, ignore or botsreplace (replace with char as set in bots.ini).
-        'checkcharsetout': 'strict',  # strict, ignore or botsreplace (replace with char as set in bots.ini).
-        'checkfixedrecordtoolong': True,
-        'checkfixedrecordtooshort': False,
-        'contenttype': 'text/plain',
-        'decimaal': '.',
-        'envelope': '',
-        'merge': True,
-        'noBOTSID': False,  # allow fixed records without record ID.
-        'triad': '',
+        "charset": "us-ascii",
+        "checkcharsetin": "strict",  # strict, ignore or botsreplace (replace with char as set in bots.ini).
+        "checkcharsetout": "strict",  # strict, ignore or botsreplace (replace with char as set in bots.ini).
+        "checkfixedrecordtoolong": True,
+        "checkfixedrecordtooshort": False,
+        "contenttype": "text/plain",
+        "decimaal": ".",
+        "envelope": "",
+        "merge": True,
+        "noBOTSID": False,  # allow fixed records without record ID.
+        "triad": "",
         # settings needed as defaults, but not useful for this editype
-        'add_crlfafterrecord_sep': '',
-        'checkunknownentities': True,
-        'escape': '',
-        'field_sep': '',
-        'forcequote': 0,  # csv only
-        'quote_char': '',
-        'record_sep': '\r\n',
-        'record_tag_sep': '',  # Tradacoms/GTDI
-        'reserve': '',
-        'sfield_sep': '',
-        'skip_char': '',
+        "add_crlfafterrecord_sep": "",
+        "checkunknownentities": True,
+        "escape": "",
+        "field_sep": "",
+        "forcequote": 0,  # csv only
+        "quote_char": "",
+        "record_sep": "\r\n",
+        "record_tag_sep": "",  # Tradacoms/GTDI
+        "reserve": "",
+        "sfield_sep": "",
+        "skip_char": "",
         # bots internal, never change/overwrite
-        'has_structure': True,  # is True, read structure, recorddef, check these
-        'checkcollision': True,
-        'lengthnumericbare': False,
-        'stripfield_sep': False,
+        "has_structure": True,  # is True, read structure, recorddef, check these
+        "checkcollision": True,
+        "lengthnumericbare": False,
+        "stripfield_sep": False,
     }
     is_first_record = True
 
@@ -1079,45 +1125,46 @@ class fixed(Grammar):
                 _exception = botslib.GrammarError(
                     _(
                         'Grammar "%(grammar)s": record "%(record)s"'
-                        ' is in structure but not in recorddefs.'
+                        " is in structure but not in recorddefs."
                     ),
-                    {'grammar': self.grammarname, 'record': i[ID]},
+                    {"grammar": self.grammarname, "record": i[ID]},
                 )
                 # _exception.__cause__ = None
                 raise _exception
             # For fixed records do extra things in _linkrecorddefs2structure:
             position_in_record = 0
             for field in i[FIELDS]:
-                if field[ID] == 'BOTSID':
+                if field[ID] == "BOTSID":
                     if self.is_first_record:
                         # for first record: 1. determine start/end of BOTSID;
                         # this is needed when reading/parsing fixed records.
                         self.is_first_record = False
-                        self.syntax['startrecordID'] = position_in_record
-                        self.syntax['endrecordID'] = position_in_record + field[LENGTH]
+                        self.syntax["startrecordID"] = position_in_record
+                        self.syntax["endrecordID"] = position_in_record + field[LENGTH]
                     else:
                         # for non-first records: 2. check if start/end of BOTSID is the same for all records;
                         # this is needed to correctly parse fixed files.
                         if (
-                                self.syntax['startrecordID'] != position_in_record
-                                or self.syntax['endrecordID'] != position_in_record + field[LENGTH]
+                            self.syntax["startrecordID"] != position_in_record
+                            or self.syntax["endrecordID"]
+                            != position_in_record + field[LENGTH]
                         ):
                             raise botslib.GrammarError(
                                 _(
                                     'Grammar "%(grammar)s", record %(key)s:'
-                                    ' position and length of BOTSID should be equal'
-                                    ' in all records.'
+                                    " position and length of BOTSID should be equal"
+                                    " in all records."
                                 ),
-                                {'grammar': self.grammarname, 'key': i[ID]},
+                                {"grammar": self.grammarname, "key": i[ID]},
                             )
                     break
                 position_in_record += field[LENGTH]
             # 3. calculate record length
             i[FIXED_RECORD_LENGTH] = sum(field[LENGTH] for field in i[FIELDS])
-            if self.syntax['noBOTSID']:
+            if self.syntax["noBOTSID"]:
                 # correct record-length if noBOTSID
                 i[FIXED_RECORD_LENGTH] -= -(
-                    self.syntax['endrecordID'] - self.syntax['startrecordID']
+                    self.syntax["endrecordID"] - self.syntax["startrecordID"]
                 )
             # and go recursive
             if LEVEL in i:
@@ -1126,282 +1173,282 @@ class fixed(Grammar):
 
 class idoc(fixed):
     defaultsyntax = {
-        'automaticcount': True,
-        'charset': 'us-ascii',
-        'checkcharsetin': 'strict',  # strict, ignore or botsreplace (replace with char as set in bots.ini).
-        'checkcharsetout': 'strict',  # strict, ignore or botsreplace (replace with char as set in bots.ini).
-        'checkfixedrecordtoolong': False,
-        'checkfixedrecordtooshort': False,
-        'contenttype': 'text/plain',
-        'decimaal': '.',
-        'envelope': '',
-        'merge': False,
-        'MANDT': '0',
-        'DOCNUM': '0',
+        "automaticcount": True,
+        "charset": "us-ascii",
+        "checkcharsetin": "strict",  # strict, ignore or botsreplace (replace with char as set in bots.ini).
+        "checkcharsetout": "strict",  # strict, ignore or botsreplace (replace with char as set in bots.ini).
+        "checkfixedrecordtoolong": False,
+        "checkfixedrecordtooshort": False,
+        "contenttype": "text/plain",
+        "decimaal": ".",
+        "envelope": "",
+        "merge": False,
+        "MANDT": "0",
+        "DOCNUM": "0",
         # settings needed as defaults, but not useful for this editype
-        'add_crlfafterrecord_sep': '',
-        'checkunknownentities': True,
-        'escape': '',
-        'field_sep': '',
-        'forcequote': 0,  # csv only
-        'noBOTSID': False,  # allow fixed records without record ID.
-        'quote_char': '',
-        'record_sep': '\r\n',
-        'record_tag_sep': '',  # Tradacoms/GTDI
-        'reserve': '',
-        'sfield_sep': '',
-        'skip_char': '',
-        'triad': '',
+        "add_crlfafterrecord_sep": "",
+        "checkunknownentities": True,
+        "escape": "",
+        "field_sep": "",
+        "forcequote": 0,  # csv only
+        "noBOTSID": False,  # allow fixed records without record ID.
+        "quote_char": "",
+        "record_sep": "\r\n",
+        "record_tag_sep": "",  # Tradacoms/GTDI
+        "reserve": "",
+        "sfield_sep": "",
+        "skip_char": "",
+        "triad": "",
         # bots internal, never change/overwrite
-        'has_structure': True,  # is True, read structure, recorddef, check these
-        'checkcollision': True,
-        'lengthnumericbare': False,
-        'stripfield_sep': False,
+        "has_structure": True,  # is True, read structure, recorddef, check these
+        "checkcollision": True,
+        "lengthnumericbare": False,
+        "stripfield_sep": False,
     }
 
 
 class xml(Grammar):
     def class_specific_tests(self):
-        if not self.syntax['envelope'] and self.syntax['merge']:
+        if not self.syntax["envelope"] and self.syntax["merge"]:
             raise botslib.GrammarError(
                 _(
                     'Grammar "%(grammar)s": in this xml grammar merge is "True"'
-                    ' but no (user) enveloping is specified.'
-                    ' This will lead to invalid xml files'
+                    " but no (user) enveloping is specified."
+                    " This will lead to invalid xml files"
                 ),
-                {'grammar': self.grammarname},
+                {"grammar": self.grammarname},
             )
 
     defaultsyntax = {
-        'attributemarker': '__',
-        'charset': 'utf-8',
-        'checkcharsetin': 'strict',  # strict, ignore or botsreplace (replace with char as set in bots.ini).
-        'checkcharsetout': 'strict',  # strict, ignore or botsreplace (replace with char as set in bots.ini).
-        'checkunknownentities': True,
-        'contenttype': 'text/xml',
-        'decimaal': '.',
-        'DOCTYPE': '',  # doctype declaration to use in xml header. 'DOCTYPE': 'mydoctype SYSTEM "mydoctype.dtd"'  will lead to: <!DOCTYPE mydoctype SYSTEM "mydoctype.dtd">
-        'envelope': '',
-        'extra_character_entity': {},  # additional character entities to resolve when parsing XML; mostly html character entities. Example: {'euro':'','nbsp':unichr(160),'apos':'\u0027'}
-        'indented': False,  # False: xml output is one string (no cr/lf); True: xml output is indented/human readable
-        'merge': False,
-        'namespace_prefixes': None,  # to over-ride default namespace prefixes (ns0, ns1 etc) for outgoing xml. is a list, consisting of tuples, each tuple consists of prefix and uri.
+        "attributemarker": "__",
+        "charset": "utf-8",
+        "checkcharsetin": "strict",  # strict, ignore or botsreplace (replace with char as set in bots.ini).
+        "checkcharsetout": "strict",  # strict, ignore or botsreplace (replace with char as set in bots.ini).
+        "checkunknownentities": True,
+        "contenttype": "text/xml",
+        "decimaal": ".",
+        "DOCTYPE": "",  # doctype declaration to use in xml header. 'DOCTYPE': 'mydoctype SYSTEM "mydoctype.dtd"'  will lead to: <!DOCTYPE mydoctype SYSTEM "mydoctype.dtd">
+        "envelope": "",
+        "extra_character_entity": {},  # additional character entities to resolve when parsing XML; mostly html character entities. Example: {'euro':'','nbsp':unichr(160),'apos':'\u0027'}
+        "indented": False,  # False: xml output is one string (no cr/lf); True: xml output is indented/human readable
+        "merge": False,
+        "namespace_prefixes": None,  # to over-ride default namespace prefixes (ns0, ns1 etc) for outgoing xml. is a list, consisting of tuples, each tuple consists of prefix and uri.
         # Example: 'namespace_prefixes':[('orders','http://www.company.com/EDIOrders'),]
-        'processing_instructions': None,  # to generate processing instruction in xml prolog. is a list, consisting of tuples, each tuple consists of type of instruction and text for instruction.
+        "processing_instructions": None,  # to generate processing instruction in xml prolog. is a list, consisting of tuples, each tuple consists of type of instruction and text for instruction.
         # Example: 'processing_instructions': [('xml-stylesheet' ,'href="mystylesheet.xsl" type="text/xml"'),('type-of-ppi' ,'attr1="value1" attr2="value2"')]
         # leads to this output in xml-file:  <?xml-stylesheet href="mystylesheet.xsl" type="text/xml"?><?type-of-ppi attr1="value1" attr2="value2"?>
-        'standalone': None,  # as used in xml prolog; values: 'yes' , 'no' or None (not used)
-        'triad': '',
-        'version': '1.0',  # as used in xml prolog
+        "standalone": None,  # as used in xml prolog; values: 'yes' , 'no' or None (not used)
+        "triad": "",
+        "version": "1.0",  # as used in xml prolog
         # settings needed as defaults, but not useful for this editype
-        'add_crlfafterrecord_sep': '',
-        'escape': '',
-        'field_sep': '',
-        'forcequote': 0,  # csv only
-        'quote_char': '',
-        'record_sep': '',
-        'record_tag_sep': '',  # Tradacoms/GTDI
-        'reserve': '',
-        'sfield_sep': '',
-        'skip_char': '',
+        "add_crlfafterrecord_sep": "",
+        "escape": "",
+        "field_sep": "",
+        "forcequote": 0,  # csv only
+        "quote_char": "",
+        "record_sep": "",
+        "record_tag_sep": "",  # Tradacoms/GTDI
+        "reserve": "",
+        "sfield_sep": "",
+        "skip_char": "",
         # bots internal, never change/overwrite
-        'has_structure': True,  # is True, read structure, recorddef, check these
-        'checkcollision': False,
-        'lengthnumericbare': False,
-        'stripfield_sep': False,
+        "has_structure": True,  # is True, read structure, recorddef, check these
+        "checkcollision": False,
+        "lengthnumericbare": False,
+        "stripfield_sep": False,
     }
 
 
 class xmlnocheck(xml):
     defaultsyntax = {
-        'attributemarker': '__',
-        'charset': 'utf-8',
-        'checkcharsetin': 'strict',  # strict, ignore or botsreplace (replace with char as set in bots.ini).
-        'checkcharsetout': 'strict',  # strict, ignore or botsreplace (replace with char as set in bots.ini).
-        'checkunknownentities': False,
-        'contenttype': 'text/xml',
-        'decimaal': '.',
-        'DOCTYPE': '',  # doctype declaration to use in xml header. DOCTYPE = 'mydoctype SYSTEM "mydoctype.dtd"'  will lead to: <!DOCTYPE mydoctype SYSTEM "mydoctype.dtd">
-        'envelope': '',
-        'extra_character_entity': {},  # additional character entities to resolve when parsing XML; mostly html character entities. Example: {'euro':'','nbsp':unichr(160),'apos':'\u0027'}
-        'indented': False,  # False: xml output is one string (no cr/lf); True: xml output is indented/human readable
-        'merge': False,
-        'namespace_prefixes': None,  # to over-ride default namespace prefixes (ns0, ns1 etc) for outgoing xml. is a list, consisting of tuples, each tuple consists of prefix and uri.
+        "attributemarker": "__",
+        "charset": "utf-8",
+        "checkcharsetin": "strict",  # strict, ignore or botsreplace (replace with char as set in bots.ini).
+        "checkcharsetout": "strict",  # strict, ignore or botsreplace (replace with char as set in bots.ini).
+        "checkunknownentities": False,
+        "contenttype": "text/xml",
+        "decimaal": ".",
+        "DOCTYPE": "",  # doctype declaration to use in xml header. DOCTYPE = 'mydoctype SYSTEM "mydoctype.dtd"'  will lead to: <!DOCTYPE mydoctype SYSTEM "mydoctype.dtd">
+        "envelope": "",
+        "extra_character_entity": {},  # additional character entities to resolve when parsing XML; mostly html character entities. Example: {'euro':'','nbsp':unichr(160),'apos':'\u0027'}
+        "indented": False,  # False: xml output is one string (no cr/lf); True: xml output is indented/human readable
+        "merge": False,
+        "namespace_prefixes": None,  # to over-ride default namespace prefixes (ns0, ns1 etc) for outgoing xml. is a list, consisting of tuples, each tuple consists of prefix and uri.
         # Example: 'namespace_prefixes':[('orders','http://www.company.com/EDIOrders'),]
-        'processing_instructions': None,  # to generate processing instruction in xml prolog. is a list, consisting of tuples, each tuple consists of type of instruction and text for instruction.
+        "processing_instructions": None,  # to generate processing instruction in xml prolog. is a list, consisting of tuples, each tuple consists of type of instruction and text for instruction.
         # Example: processing_instructions': [('xml-stylesheet' ,'href="mystylesheet.xsl" type="text/xml"'),('type-of-ppi' ,'attr1="value1" attr2="value2"')]
         # leads to this output in xml-file:  <?xml-stylesheet href="mystylesheet.xsl" type="text/xml"?><?type-of-ppi attr1="value1" attr2="value2"?>
-        'standalone': None,  # as used in xml prolog; values: 'yes' , 'no' or None (not used)
-        'triad': '',
-        'version': '1.0',  # as used in xml prolog
+        "standalone": None,  # as used in xml prolog; values: 'yes' , 'no' or None (not used)
+        "triad": "",
+        "version": "1.0",  # as used in xml prolog
         # settings needed as defaults, but not useful for this editype
-        'add_crlfafterrecord_sep': '',
-        'escape': '',
-        'field_sep': '',
-        'forcequote': 0,  # csv only
-        'quote_char': '',
-        'record_sep': '',
-        'record_tag_sep': '',  # Tradacoms/GTDI
-        'reserve': '',
-        'sfield_sep': '',
-        'skip_char': '',
+        "add_crlfafterrecord_sep": "",
+        "escape": "",
+        "field_sep": "",
+        "forcequote": 0,  # csv only
+        "quote_char": "",
+        "record_sep": "",
+        "record_tag_sep": "",  # Tradacoms/GTDI
+        "reserve": "",
+        "sfield_sep": "",
+        "skip_char": "",
         # bots internal, never change/overwrite
-        'has_structure': False,  # is True, read structure, recorddef, check these
-        'checkcollision': False,
-        'lengthnumericbare': False,
-        'stripfield_sep': False,
+        "has_structure": False,  # is True, read structure, recorddef, check these
+        "checkcollision": False,
+        "lengthnumericbare": False,
+        "stripfield_sep": False,
     }
 
 
 class templatehtml(Grammar):
     defaultsyntax = {
-        'charset': 'utf-8',
-        'checkcharsetin': 'strict',  # strict, ignore or botsreplace (replace with char as set in bots.ini).
-        'checkcharsetout': 'strict',  # strict, ignore or botsreplace (replace with char as set in bots.ini).
-        'contenttype': 'text/html',
-        'decimaal': '.',
-        'envelope': 'templatehtml',
-        'envelope-template': '',
-        'merge': True,
+        "charset": "utf-8",
+        "checkcharsetin": "strict",  # strict, ignore or botsreplace (replace with char as set in bots.ini).
+        "checkcharsetout": "strict",  # strict, ignore or botsreplace (replace with char as set in bots.ini).
+        "contenttype": "text/html",
+        "decimaal": ".",
+        "envelope": "templatehtml",
+        "envelope-template": "",
+        "merge": True,
         # settings needed as defaults, but not useful for this editype
-        'add_crlfafterrecord_sep': '',
-        'checkunknownentities': True,
-        'escape': '',
-        'field_sep': '',
-        'forcequote': 0,  # csv only
-        'quote_char': '',
-        'print_as_row': [],  # to indicate what should be printed as a table with 1 row per record (instead of 1 record->1 table)
-        'record_sep': '',
-        'record_tag_sep': '',  # Tradacoms/GTDI
-        'reserve': '',
-        'sfield_sep': '',
-        'skip_char': '',
-        'triad': '',
+        "add_crlfafterrecord_sep": "",
+        "checkunknownentities": True,
+        "escape": "",
+        "field_sep": "",
+        "forcequote": 0,  # csv only
+        "quote_char": "",
+        "print_as_row": [],  # to indicate what should be printed as a table with 1 row per record (instead of 1 record->1 table)
+        "record_sep": "",
+        "record_tag_sep": "",  # Tradacoms/GTDI
+        "reserve": "",
+        "sfield_sep": "",
+        "skip_char": "",
+        "triad": "",
         # bots internal, never change/overwrite
-        'has_structure': False,  # is True, read structure, recorddef, check these
-        'checkcollision': False,
-        'lengthnumericbare': False,
-        'stripfield_sep': False,
+        "has_structure": False,  # is True, read structure, recorddef, check these
+        "checkcollision": False,
+        "lengthnumericbare": False,
+        "stripfield_sep": False,
     }
 
 
 class edifact(Grammar):
     defaultsyntax = {
-        'add_crlfafterrecord_sep': '\r\n',
-        'charset': 'UNOA',
-        'checkcharsetin': 'strict',  # strict, ignore or botsreplace (replace with char as set in bots.ini).
-        'checkcharsetout': 'strict',  # strict, ignore or botsreplace (replace with char as set in bots.ini).
-        'contenttype': 'application/EDIFACT',
-        'decimaal': '.',
-        'envelope': 'edifact',
-        'escape': '?',
-        'field_sep': '+',
-        'forceUNA': False,
-        'merge': True,
-        'record_sep': "'",
-        'reserve': '*',
-        'sfield_sep': ':',
-        'skip_char': '\r\n',
-        'version': '3',
-        'UNB.S001.0080': '',
-        'UNB.S001.0133': '',
-        'UNB.S002.0007': '14',
-        'UNB.S002.0008': '',
-        'UNB.S002.0042': '',
-        'UNB.S003.0007': '14',
-        'UNB.S003.0014': '',
-        'UNB.S003.0046': '',
-        'UNB.S005.0022': '',
-        'UNB.S005.0025': '',
-        'UNB.0026': '',
-        'UNB.0029': '',
-        'UNB.0031': '',
-        'UNB.0032': '',
-        'UNB.0035': '0',
+        "add_crlfafterrecord_sep": "\r\n",
+        "charset": "UNOA",
+        "checkcharsetin": "strict",  # strict, ignore or botsreplace (replace with char as set in bots.ini).
+        "checkcharsetout": "strict",  # strict, ignore or botsreplace (replace with char as set in bots.ini).
+        "contenttype": "application/EDIFACT",
+        "decimaal": ".",
+        "envelope": "edifact",
+        "escape": "?",
+        "field_sep": "+",
+        "forceUNA": False,
+        "merge": True,
+        "record_sep": "'",
+        "reserve": "*",
+        "sfield_sep": ":",
+        "skip_char": "\r\n",
+        "version": "3",
+        "UNB.S001.0080": "",
+        "UNB.S001.0133": "",
+        "UNB.S002.0007": "14",
+        "UNB.S002.0008": "",
+        "UNB.S002.0042": "",
+        "UNB.S003.0007": "14",
+        "UNB.S003.0014": "",
+        "UNB.S003.0046": "",
+        "UNB.S005.0022": "",
+        "UNB.S005.0025": "",
+        "UNB.0026": "",
+        "UNB.0029": "",
+        "UNB.0031": "",
+        "UNB.0032": "",
+        "UNB.0035": "0",
         # settings needed as defaults, but not useful for this editype
-        'checkunknownentities': True,
-        'forcequote': 0,  # csv only
-        'quote_char': '',
-        'record_tag_sep': '',  # Tradacoms/GTDI
-        'triad': '',
+        "checkunknownentities": True,
+        "forcequote": 0,  # csv only
+        "quote_char": "",
+        "record_tag_sep": "",  # Tradacoms/GTDI
+        "triad": "",
         # bots internal, never change/overwrite
-        'has_structure': True,  # is True, read structure, recorddef, check these
-        'checkcollision': True,
-        'lengthnumericbare': True,
-        'stripfield_sep': True,
+        "has_structure": True,  # is True, read structure, recorddef, check these
+        "checkcollision": True,
+        "lengthnumericbare": True,
+        "stripfield_sep": True,
     }
-    formatconvert = {'A': 'A', 'AN': 'A', 'N': 'R'}
+    formatconvert = {"A": "A", "AN": "A", "N": "R"}
 
 
 class x12(Grammar):
     defaultsyntax = {
-        'add_crlfafterrecord_sep': '\r\n',
-        'charset': 'us-ascii',
-        'checkcharsetin': 'strict',  # strict, ignore or botsreplace (replace with char as set in bots.ini).
-        'checkcharsetout': 'strict',  # strict, ignore or botsreplace (replace with char as set in bots.ini).
-        'contenttype': 'application/X12',
-        'decimaal': '.',
-        'envelope': 'x12',
-        'escape': '',
-        'field_sep': '*',
-        'functionalgroup': 'XX',
-        'merge': True,
-        'record_sep': '~',
+        "add_crlfafterrecord_sep": "\r\n",
+        "charset": "us-ascii",
+        "checkcharsetin": "strict",  # strict, ignore or botsreplace (replace with char as set in bots.ini).
+        "checkcharsetout": "strict",  # strict, ignore or botsreplace (replace with char as set in bots.ini).
+        "contenttype": "application/X12",
+        "decimaal": ".",
+        "envelope": "x12",
+        "escape": "",
+        "field_sep": "*",
+        "functionalgroup": "XX",
+        "merge": True,
+        "record_sep": "~",
         # if separator found, replace by this character;
         # if replacechar is an empty string: raise error
-        'replacechar': '',
-        'reserve': '^',
-        'sfield_sep': '>',  # advised '\'?
-        'skip_char': '\r\n',
-        'version': '00403',
-        'ISA01': '00',
-        'ISA02': '          ',
-        'ISA03': '00',
-        'ISA04': '          ',
-        'ISA05': '01',
-        'ISA07': '01',
+        "replacechar": "",
+        "reserve": "^",
+        "sfield_sep": ">",  # advised '\'?
+        "skip_char": "\r\n",
+        "version": "00403",
+        "ISA01": "00",
+        "ISA02": "          ",
+        "ISA03": "00",
+        "ISA04": "          ",
+        "ISA05": "01",
+        "ISA07": "01",
         # since ISA version 00403 this is the reserve/repetition separator.
         # Bots does not use this anymore for ISA version >00403
-        'ISA11': 'U',
-        'ISA14': '0',
-        'ISA15': 'P',
-        'GS07': 'X',
+        "ISA11": "U",
+        "ISA14": "0",
+        "ISA15": "P",
+        "GS07": "X",
         # settings needed as defaults, but not useful for this editype
-        'checkunknownentities': True,
-        'forcequote': 0,  # csv only
-        'quote_char': '',
-        'record_tag_sep': '',  # Tradacoms/GTDI
-        'triad': '',
+        "checkunknownentities": True,
+        "forcequote": 0,  # csv only
+        "quote_char": "",
+        "record_tag_sep": "",  # Tradacoms/GTDI
+        "triad": "",
         # bots internal, never change/overwrite
         # is True, read structure, recorddef, check these
-        'has_structure': True,
-        'checkcollision': True,
-        'lengthnumericbare': True,
-        'stripfield_sep': True,
+        "has_structure": True,
+        "checkcollision": True,
+        "lengthnumericbare": True,
+        "stripfield_sep": True,
     }
     formatconvert = {
-        'AN': 'A',
-        'DT': 'D',
-        'TM': 'T',
-        'N': 'I',
-        'N0': 'I',
-        'N1': 'I',
-        'N2': 'I',
-        'N3': 'I',
-        'N4': 'I',
-        'N5': 'I',
-        'N6': 'I',
-        'N7': 'I',
-        'N8': 'I',
-        'N9': 'I',
-        'R': 'R',
-        'B': 'A',
-        'ID': 'A',
+        "AN": "A",
+        "DT": "D",
+        "TM": "T",
+        "N": "I",
+        "N0": "I",
+        "N1": "I",
+        "N2": "I",
+        "N3": "I",
+        "N4": "I",
+        "N5": "I",
+        "N6": "I",
+        "N7": "I",
+        "N8": "I",
+        "N9": "I",
+        "R": "R",
+        "B": "A",
+        "ID": "A",
     }
 
     def _manipulatefieldformat(self, field, recordid):
         super(x12, self)._manipulatefieldformat(field, recordid)
-        if field[BFORMAT] == 'I':
+        if field[BFORMAT] == "I":
             if field[FORMAT][1:]:
                 field[DECIMALS] = int(field[FORMAT][1])
             else:
@@ -1410,108 +1457,108 @@ class x12(Grammar):
 
 class json(Grammar):
     defaultsyntax = {
-        'charset': 'utf-8',
-        'checkcharsetin': 'strict',  # strict, ignore or botsreplace (replace with char as set in bots.ini).
-        'checkcharsetout': 'strict',  # strict, ignore or botsreplace (replace with char as set in bots.ini).
-        'checkunknownentities': True,
-        'named_root_object': True,  # outgoing: when True: as default in bots 3.2. Output: True: {'ROOT':{...}} false: {...}
-        'force_list': False,  # outgoing. when True: max 1: object, max > 1
-        'json_write_numericals': False,  # outgoing. when False: write nums as strings
-        'contenttype': 'application/json',
-        'decimaal': '.',
-        'envelope': '',
-        'indented': False,  # False:  output is one string (no cr/lf); True:  output is indented/human readable
-        'merge': False,
-        'triad': '',
+        "charset": "utf-8",
+        "checkcharsetin": "strict",  # strict, ignore or botsreplace (replace with char as set in bots.ini).
+        "checkcharsetout": "strict",  # strict, ignore or botsreplace (replace with char as set in bots.ini).
+        "checkunknownentities": True,
+        "named_root_object": True,  # outgoing: when True: as default in bots 3.2. Output: True: {'ROOT':{...}} false: {...}
+        "force_list": False,  # outgoing. when True: max 1: object, max > 1
+        "json_write_numericals": False,  # outgoing. when False: write nums as strings
+        "contenttype": "application/json",
+        "decimaal": ".",
+        "envelope": "",
+        "indented": False,  # False:  output is one string (no cr/lf); True:  output is indented/human readable
+        "merge": False,
+        "triad": "",
         # settings needed as defaults, but not useful for this editype
-        'add_crlfafterrecord_sep': '',
-        'escape': '',
-        'field_sep': '',
-        'forcequote': 0,  # csv only
-        'quote_char': '',
-        'record_sep': '',
-        'record_tag_sep': '',  # Tradacoms/GTDI
-        'reserve': '',
-        'sfield_sep': '',
-        'skip_char': '',
+        "add_crlfafterrecord_sep": "",
+        "escape": "",
+        "field_sep": "",
+        "forcequote": 0,  # csv only
+        "quote_char": "",
+        "record_sep": "",
+        "record_tag_sep": "",  # Tradacoms/GTDI
+        "reserve": "",
+        "sfield_sep": "",
+        "skip_char": "",
         # bots internal, never change/overwrite
-        'has_structure': True,  # is True, read structure, recorddef, check these
-        'checkcollision': False,
-        'lengthnumericbare': False,
-        'stripfield_sep': False,
+        "has_structure": True,  # is True, read structure, recorddef, check these
+        "checkcollision": False,
+        "lengthnumericbare": False,
+        "stripfield_sep": False,
     }
 
 
 class jsonnocheck(json):
     defaultsyntax = {
-        'charset': 'utf-8',
-        'checkcharsetin': 'strict',  # strict, ignore or botsreplace (replace with char as set in bots.ini).
-        'checkcharsetout': 'strict',  # strict, ignore or botsreplace (replace with char as set in bots.ini).
-        'checkunknownentities': False,
-        'named_root_object': True,  # outgoing: when True: as default in bots 3.2. Output: True: {'ROOT':{...}} false: {...}
-        'contenttype': 'application/json',
-        'decimaal': '.',
-        'defaultBOTSIDroot': 'ROOT',  # only for jsonnocheck
-        'envelope': '',
-        'indented': False,  # False:  output is one string (no cr/lf); True: output is indented/human readable
-        'merge': False,
-        'triad': '',
+        "charset": "utf-8",
+        "checkcharsetin": "strict",  # strict, ignore or botsreplace (replace with char as set in bots.ini).
+        "checkcharsetout": "strict",  # strict, ignore or botsreplace (replace with char as set in bots.ini).
+        "checkunknownentities": False,
+        "named_root_object": True,  # outgoing: when True: as default in bots 3.2. Output: True: {'ROOT':{...}} false: {...}
+        "contenttype": "application/json",
+        "decimaal": ".",
+        "defaultBOTSIDroot": "ROOT",  # only for jsonnocheck
+        "envelope": "",
+        "indented": False,  # False:  output is one string (no cr/lf); True: output is indented/human readable
+        "merge": False,
+        "triad": "",
         # settings needed as defaults, but not useful for this editype
-        'add_crlfafterrecord_sep': '',
-        'escape': '',
-        'field_sep': '',
-        'forcequote': 0,  # csv only
-        'quote_char': '',
-        'record_sep': '',
-        'record_tag_sep': '',  # Tradacoms/GTDI
-        'reserve': '',
-        'sfield_sep': '',
-        'skip_char': '',
+        "add_crlfafterrecord_sep": "",
+        "escape": "",
+        "field_sep": "",
+        "forcequote": 0,  # csv only
+        "quote_char": "",
+        "record_sep": "",
+        "record_tag_sep": "",  # Tradacoms/GTDI
+        "reserve": "",
+        "sfield_sep": "",
+        "skip_char": "",
         # bots internal, never change/overwrite
-        'has_structure': False,  # is True, read structure, recorddef, check these
-        'checkcollision': False,
-        'lengthnumericbare': False,
-        'stripfield_sep': False,
+        "has_structure": False,  # is True, read structure, recorddef, check these
+        "checkcollision": False,
+        "lengthnumericbare": False,
+        "stripfield_sep": False,
     }
 
 
 class tradacoms(Grammar):
     defaultsyntax = {
-        'add_crlfafterrecord_sep': '\r\n',
-        'charset': 'us-ascii',
-        'checkcharsetin': 'strict',  # strict, ignore or botsreplace (replace with char as set in bots.ini).
-        'checkcharsetout': 'strict',  # strict, ignore or botsreplace (replace with char as set in bots.ini).
-        'contenttype': 'application/text',
-        'decimaal': '.',
-        'envelope': 'tradacoms',
-        'escape': '?',
-        'field_sep': '+',
-        'merge': False,
-        'record_sep': "'",
-        'record_tag_sep': '=',  # Tradacoms/GTDI
-        'sfield_sep': ':',
-        'STX.STDS1': 'ANA',
-        'STX.STDS2': '1',
-        'STX.FROM.02': '',
-        'STX.UNTO.02': '',
-        'STX.APRF': '',
-        'STX.PRCD': '',
+        "add_crlfafterrecord_sep": "\r\n",
+        "charset": "us-ascii",
+        "checkcharsetin": "strict",  # strict, ignore or botsreplace (replace with char as set in bots.ini).
+        "checkcharsetout": "strict",  # strict, ignore or botsreplace (replace with char as set in bots.ini).
+        "contenttype": "application/text",
+        "decimaal": ".",
+        "envelope": "tradacoms",
+        "escape": "?",
+        "field_sep": "+",
+        "merge": False,
+        "record_sep": "'",
+        "record_tag_sep": "=",  # Tradacoms/GTDI
+        "sfield_sep": ":",
+        "STX.STDS1": "ANA",
+        "STX.STDS2": "1",
+        "STX.FROM.02": "",
+        "STX.UNTO.02": "",
+        "STX.APRF": "",
+        "STX.PRCD": "",
         # settings needed as defaults, but not useful for this editype
-        'checkunknownentities': True,
-        'forcequote': 0,  # csv only
-        'indented': False,  # False:  output is one string (no cr/lf); True:  output is indented/human readable
-        'quote_char': '',
-        'reserve': '',
-        'skip_char': '\r\n',
-        'triad': '',
+        "checkunknownentities": True,
+        "forcequote": 0,  # csv only
+        "indented": False,  # False:  output is one string (no cr/lf); True:  output is indented/human readable
+        "quote_char": "",
+        "reserve": "",
+        "skip_char": "\r\n",
+        "triad": "",
         # bots internal, never change/overwrite
-        'has_structure': True,  # is True, read structure, recorddef, check these
-        'checkcollision': True,
-        'lengthnumericbare': True,
-        'stripfield_sep': True,
+        "has_structure": True,  # is True, read structure, recorddef, check these
+        "checkcollision": True,
+        "lengthnumericbare": True,
+        "stripfield_sep": True,
     }
     formatconvert = {
-        'X': 'A',
-        '9': 'R',
-        '9V9': 'I',
+        "X": "A",
+        "9": "R",
+        "9V9": "I",
     }

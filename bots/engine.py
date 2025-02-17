@@ -26,17 +26,18 @@ if sys.version_info[0] > 2:
 def logging_exit():
     """Shutown logging and move log file if requested"""
     logging.shutdown()
-    if botsglobal.ini.get('settings', 'log_when', None) == 'report' \
-            and getattr(botsglobal.currentrun, 'minta4query', None):
+    if botsglobal.ini.get("settings", "log_when", None) == "report" and getattr(
+        botsglobal.currentrun, "minta4query", None
+    ):
         # Not for classic logging, dailly or rotating
         # Rename engine.log with "botsglobal.currentrun.minta4query
         os.rename(
             botsglobal.logger.handlers[0].baseFilename,
             os.path.join(
-                botsglobal.ini.get('directories', 'logging'),
-                botsglobal.logger.name.replace('%s.' % __package__, ''),
-                str(botsglobal.currentrun.minta4query)
-            )
+                botsglobal.ini.get("directories", "logging"),
+                botsglobal.logger.name.replace("%s." % __package__, ""),
+                str(botsglobal.currentrun.minta4query),
+            ),
         )
 
 
@@ -69,26 +70,33 @@ def start():
     Routes: list of routes to run. Default: all active routes (in the database)
 
     """ % {
-        'name': os.path.basename(sys.argv[0]),
-        'version': botsglobal.version,
+        "name": os.path.basename(sys.argv[0]),
+        "version": botsglobal.version,
     }
     configdir = None
-    commandspossible = ['--automaticretrycommunication', '--resend', '--rereceive', '--new']
+    commandspossible = [
+        "--automaticretrycommunication",
+        "--resend",
+        "--rereceive",
+        "--new",
+    ]
     commandstorun = []
     # list with routes to run
     routestorun = []
     do_cleanup = False
     for arg in sys.argv[1:]:
-        if arg.startswith('-c'):
+        if arg.startswith("-c"):
             configdir = arg[2:]
             if not configdir:
-                print('Error: configuration directory indicated, but no directory name.')
+                print(
+                    "Error: configuration directory indicated, but no directory name."
+                )
                 sys.exit(1)
         elif arg in commandspossible:
             commandstorun.append(arg)
-        elif arg == '--cleanup':
+        elif arg == "--cleanup":
             do_cleanup = True
-        elif arg in ['?', '/?', '-h', '--help'] or arg.startswith('-'):
+        elif arg in ["?", "/?", "-h", "--help"] or arg.startswith("-"):
             print(usage)
             sys.exit(0)
         else:
@@ -96,16 +104,18 @@ def start():
             routestorun.append(arg)
     if not commandstorun and not do_cleanup:
         # no command on command line, use new (default)
-        commandstorun = ['--new']
+        commandstorun = ["--new"]
     # sort commands
-    commandstorun = [command[2:] for command in commandspossible if command in commandstorun]
+    commandstorun = [
+        command[2:] for command in commandspossible if command in commandstorun
+    ]
     # ***********end handling command line arguments**************************
 
     # find locating of bots, configfiles, init paths etc.
     botsinit.generalinit(configdir)
     # set working directory to bots installation. advantage:
     #   when using relative paths it is clear that this point paths within bots installation.
-    os.chdir(botsglobal.ini.get('directories', 'botspath'))
+    os.chdir(botsglobal.ini.get("directories", "botspath"))
 
     # **************check if another instance of bots-engine is running/if port is free************
     try:
@@ -118,7 +128,7 @@ def start():
     # **************initialise logging******************************
     botsglobal.logger = botsinit.initenginelogging(__name__)
     atexit.register(logging_exit)
-    if botsglobal.ini.get('settings', 'log_when', None) != 'daily':
+    if botsglobal.ini.get("settings", "log_when", None) != "daily":
         botsglobal.logger.info(botslib.botsinfo_display())
 
     # **************connect to database**********************************
@@ -127,39 +137,39 @@ def start():
     except Exception as exc:
         botsglobal.logger.exception(
             _(
-                'Could not connect to database. Database settings are in bots/config/settings.py.'
+                "Could not connect to database. Database settings are in bots/config/settings.py."
                 ' Error: "%(exc)s".'
             ),
-            {'exc': exc},
+            {"exc": exc},
         )
         sys.exit(1)
     else:
-        botsglobal.logger.info(_('Connected to database.'))
+        botsglobal.logger.info(_("Connected to database."))
         atexit.register(botsglobal.db.close)
     # ************initialise user exits for the whole bots-engine*************************
     try:
-        userscript, scriptname = botslib.botsimport('routescripts', 'botsengine')
+        userscript, scriptname = botslib.botsimport("routescripts", "botsengine")
     except botslib.BotsImportError:
         # userscript is not there; other errors like syntax errors are not catched
         userscript = scriptname = None
     # ***acceptance tests: initialiase acceptance user script******************************
     acceptance_userscript = acceptance_scriptname = None
-    if botsglobal.ini.getboolean('acceptance', 'runacceptancetest', False):
+    if botsglobal.ini.getboolean("acceptance", "runacceptancetest", False):
         botsglobal.logger.info(
             _(
                 'This run is an acceptance test - as indicated in option "runacceptancetest"'
-                ' in bots.ini.'
+                " in bots.ini."
             )
         )
         try:
             acceptance_userscript, acceptance_scriptname = botslib.botsimport(
-                'routescripts', 'bots_acceptancetest'
+                "routescripts", "bots_acceptancetest"
             )
         except botslib.BotsImportError:
             botsglobal.logger.info(
                 _(
                     'In acceptance test there is no script file "bots_acceptancetest.py"'
-                    ' to check the results of the acceptance test.'
+                    " to check the results of the acceptance test."
                 )
             )
 
@@ -169,33 +179,38 @@ def start():
     #   an earlier instance of bots-engine was terminated unexpectedly.
     if not botslib.set_database_lock():
         # for SQLite: do a integrity check on the database
-        if botsglobal.settings.DATABASES['default']['ENGINE'] == 'django.db.backends.sqlite3':
+        if (
+            botsglobal.settings.DATABASES["default"]["ENGINE"]
+            == "django.db.backends.sqlite3"
+        ):
             cursor = botsglobal.db.execute("""PRAGMA integrity_check""")
             result = cursor.fetchone()
-            if result[0] != 'ok':
+            if result[0] != "ok":
                 warn = _(
-                    '!Bots database is locked!\n'
-                    'Bots did an integrity check on the database, but database was not OK.\n'
-                    'Manual action is needed!\n'
-                    'Bots has stopped processing EDI files.'
+                    "!Bots database is locked!\n"
+                    "Bots did an integrity check on the database, but database was not OK.\n"
+                    "Manual action is needed!\n"
+                    "Bots has stopped processing EDI files."
                 )
                 botsglobal.logger.critical(warn)
-                botslib.sendbotserrorreport(_('[Bots severe error]Database is damaged'), warn)
+                botslib.sendbotserrorreport(
+                    _("[Bots severe error]Database is damaged"), warn
+                )
                 sys.exit(1)
         warn = _(
-            '!Bots database is locked!\n'
-            'Bots-engine has ended in an unexpected way during the last run.\n'
-            'Most likely causes: sudden power-down, system crash, problems with disk I/O,'
-            ' bots-engine terminated by user, etc.\n'
-            'Bots will do an automatic crash recovery now.'
+            "!Bots database is locked!\n"
+            "Bots-engine has ended in an unexpected way during the last run.\n"
+            "Most likely causes: sudden power-down, system crash, problems with disk I/O,"
+            " bots-engine terminated by user, etc.\n"
+            "Bots will do an automatic crash recovery now."
         )
         botsglobal.logger.critical(warn)
-        botslib.sendbotserrorreport(_('[Bots severe error]Database is locked'), warn)
+        botslib.sendbotserrorreport(_("[Bots severe error]Database is locked"), warn)
         # there is a database lock. Add a crashrecovery as first command to run.
-        commandstorun.insert(0, 'crashrecovery')
+        commandstorun.insert(0, "crashrecovery")
     atexit.register(botslib.remove_database_lock)
 
-    warnings.simplefilter('error', UnicodeWarning)
+    warnings.simplefilter("error", UnicodeWarning)
 
     # **************run the routes**********************************************
     # commandstorun determines the type(s) of run. eg: ['automaticretrycommunication','new']
@@ -203,10 +218,17 @@ def start():
         botslib.prepare_confirmrules()
         # in acceptance tests: run a user script before running eg to clean output directories
         botslib.tryrunscript(
-            acceptance_userscript, acceptance_scriptname, 'pretest', routestorun=routestorun
+            acceptance_userscript,
+            acceptance_scriptname,
+            "pretest",
+            routestorun=routestorun,
         )
         botslib.tryrunscript(
-            userscript, scriptname, 'pre', commandstorun=commandstorun, routestorun=routestorun
+            userscript,
+            scriptname,
+            "pre",
+            commandstorun=commandstorun,
+            routestorun=routestorun,
         )
         # detect if there has been some error.
         # Only used for correct exit() code
@@ -219,56 +241,64 @@ def start():
                 first_command_2_run = False
             else:
                 time.sleep(1)
-            botsglobal.logger.info(_('Run "%(command)s".'), {'command': command})
+            botsglobal.logger.info(_('Run "%(command)s".'), {"command": command})
             # ************get list of routes to run*******************************
             if routestorun:
                 use_routestorun = routestorun[:]
                 botsglobal.logger.info(
                     _('Run routes from command line: "%(routes)s".'),
-                    {'routes': unicode(use_routestorun)},
+                    {"routes": unicode(use_routestorun)},
                 )
-            elif command == 'new':
+            elif command == "new":
                 # fetch all active routes from database unless 'not in default run' or not active.
                 use_routestorun = []
                 for row in botslib.query(
-                        """SELECT DISTINCT idroute
+                    """SELECT DISTINCT idroute
                            FROM routes
                            WHERE active=%(active)s
                            AND (notindefaultrun=%(notindefaultrun)s OR notindefaultrun IS NULL)
                            ORDER BY idroute """,
-                        {'active': True, 'notindefaultrun': False}):
-                    use_routestorun.append(row[str('idroute')])
+                    {"active": True, "notindefaultrun": False},
+                ):
+                    use_routestorun.append(row[str("idroute")])
                 botsglobal.logger.info(
-                    _('Run active routes from database that are in default run: "%(routes)s".'),
-                    {'routes': unicode(use_routestorun)},
+                    _(
+                        'Run active routes from database that are in default run: "%(routes)s".'
+                    ),
+                    {"routes": unicode(use_routestorun)},
                 )
             else:
                 # for command other than 'new': use all active routes.
                 use_routestorun = []
                 for row in botslib.query(
-                        """SELECT DISTINCT idroute
+                    """SELECT DISTINCT idroute
                            FROM routes
                            WHERE active=%(active)s
                            ORDER BY idroute """,
-                        {'active': True}):
-                    use_routestorun.append(row[str('idroute')])
+                    {"active": True},
+                ):
+                    use_routestorun.append(row[str("idroute")])
                 botsglobal.logger.info(
                     _('Run all active routes from database: "%(routes)s".'),
-                    {'routes': unicode(use_routestorun)},
+                    {"routes": unicode(use_routestorun)},
                 )
             # ************run routes for this command******************************
             botslib.tryrunscript(
-                userscript, scriptname, 'pre' + command, routestorun=use_routestorun
+                userscript, scriptname, "pre" + command, routestorun=use_routestorun
             )
             errorinrun += router.rundispatcher(command, use_routestorun)
             botslib.tryrunscript(
-                userscript, scriptname, 'post' + command, routestorun=use_routestorun
+                userscript, scriptname, "post" + command, routestorun=use_routestorun
             )
             # *********finished running routes for this command****************************
         # *********finished all commands****************************************
 
         botslib.tryrunscript(
-            userscript, scriptname, 'post', commandstorun=commandstorun, routestorun=routestorun
+            userscript,
+            scriptname,
+            "post",
+            commandstorun=commandstorun,
+            routestorun=routestorun,
         )
         try:
             # in acceptance tests: run a user script.
@@ -277,7 +307,7 @@ def start():
             botslib.tryrunscript(
                 acceptance_userscript,
                 acceptance_scriptname,
-                'posttest',
+                "posttest",
                 routestorun=routestorun,
             )
         except Exception as exc:
@@ -287,7 +317,7 @@ def start():
     except Exception as exc:
         # of course this 'should' not happen.
         botsglobal.logger.exception(
-            _('Severe error in bots system:\n%(exc)s'), {'exc': unicode(exc)}
+            _("Severe error in bots system:\n%(exc)s"), {"exc": unicode(exc)}
         )
         sys.exit(1)
     else:
@@ -299,5 +329,5 @@ def start():
             sys.exit(0)
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     start()
