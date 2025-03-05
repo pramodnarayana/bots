@@ -7,13 +7,13 @@ from django.db import migrations, models
 class Migration(migrations.Migration):
 
     dependencies = [
-        ('bots', '0001_initial'),
+        ("bots", "0001_initial"),
     ]
 
     operations = [
         migrations.AlterField(
-            model_name='report',
-            name='rsrv1',
+            model_name="report",
+            name="rsrv1",
             field=bots.models.StripCharField(blank=True, max_length=256, null=True),
         ),
     ]

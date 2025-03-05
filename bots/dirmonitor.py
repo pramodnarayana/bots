@@ -5,6 +5,7 @@ directories to wachs are in config/bots.ini
 runs as a daemon/service.
 this module contains separate implementations for linux and windows
 """
+
 from __future__ import print_function
 from __future__ import unicode_literals
 
@@ -17,6 +18,7 @@ import sys
 import threading
 import time
 
+
 # bots-modules
 from . import botsinit
 from . import botsglobal
@@ -25,7 +27,9 @@ from .botsinit import STARTINFO
 from .botslib import sendbotserrorreport, gettext as _
 
 # get path to bots-engine
-BOTSENGINEPATH = os.path.join(os.path.dirname(os.path.abspath(sys.argv[0])), 'bots-engine')
+BOTSENGINEPATH = os.path.join(
+    os.path.dirname(os.path.abspath(sys.argv[0])), "bots-engine"
+)
 
 logger = logging.getLogger(__name__)
 
@@ -35,22 +39,22 @@ def add_job(task):
     logger.info(
         _('Sending job to queue: "%(path)s %(config)s %(task)s".'),
         {
-            'path': BOTSENGINEPATH,
-            'config': '-c' + botsglobal.configdir,
-            'task': task,
+            "path": BOTSENGINEPATH,
+            "config": "-c" + botsglobal.configdir,
+            "task": task,
         },
     )
-    task_args = ['bots-engine']
-    if os.path.dirname(BOTSENGINEPATH) not in os.environ['PATH'].split(':'):
+    task_args = ["bots-engine"]
+    if os.path.dirname(BOTSENGINEPATH) not in os.environ["PATH"].split(":"):
         task_args = [BOTSENGINEPATH]
-    task_args.append('-c%s' % botsglobal.configdir)
+    task_args.append("-c%s" % botsglobal.configdir)
     task_args.append(task)
-    logger.debug('task args: %s', task_args)
+    logger.debug("task args: %s", task_args)
     ret = job2queue.send_job_to_jobqueue(task_args)
     if ret == 0:
         logger.info(job2queue.JOBQUEUEMESSAGE2TXT[ret])
     elif ret == 1:
-        err = 'Task: %s, ' % task
+        err = "Task: %s, " % task
         err += job2queue.JOBQUEUEMESSAGE2TXT[ret]
         logger.error(err)
         sendbotserrorreport(__name__, err)
@@ -61,68 +65,76 @@ def add_job(task):
 
 def process_existing_files(dir_watch_data):
     """Launch route of watching directories if files are found in it."""
-    logger.info(_('Looking for files in watched directories ...'))
+    logger.info(_("Looking for files in watched directories ..."))
     for dir_watch in dir_watch_data:
         match = False
-        if dir_watch['idroute'] == 'dirmonitor-trigger':
-            dirmonitor_trigger = botsglobal.ini.get('dirmonitor', 'trigger')
+        if dir_watch["idroute"] == "dirmonitor-trigger":
+            dirmonitor_trigger = botsglobal.ini.get("dirmonitor", "trigger")
             if os.path.isfile(dirmonitor_trigger):
                 # Clear dirmonitor_trigger
                 if os.access(dirmonitor_trigger, os.W_OK):
                     os.remove(dirmonitor_trigger)
                 else:
                     logger.critical(
-                        _('dirminitor trigger file could not be deleted: %s'), dirmonitor_trigger)
+                        _("dirminitor trigger file could not be deleted: %s"),
+                        dirmonitor_trigger,
+                    )
             continue
         # Verify if route.fromchannel remove files
-        if dir_watch.get('route') and not dir_watch['route'].fromchannel.remove:
+        if dir_watch.get("route") and not dir_watch["route"].fromchannel.remove:
             logger.info(
-                _('Skip processing (not removed) files from file channel : %s'),
-                dir_watch['route'].fromchannel)
+                _("Skip processing (not removed) files from file channel : %s"),
+                dir_watch["route"].fromchannel,
+            )
             continue
-        if dir_watch['rec']:
-            for key in os.walk(dir_watch['path']):
+        if dir_watch["rec"]:
+            for key in os.walk(dir_watch["path"]):
                 for filename in key[2]:
-                    if fnmatch.fnmatch(filename, dir_watch['filemask']):
-                        logger.debug('File(s) to process found: %s', os.path.join(key[0], filename))
+                    if fnmatch.fnmatch(filename, dir_watch["filemask"]):
+                        logger.debug(
+                            "File(s) to process found: %s",
+                            os.path.join(key[0], filename),
+                        )
                         match = True
                         break
                 if match:
                     break
         else:
-            for filename in glob.iglob(os.path.join(dir_watch['path'], dir_watch['filemask'])):
+            for filename in glob.iglob(
+                os.path.join(dir_watch["path"], dir_watch["filemask"])
+            ):
                 if os.path.isfile(filename):
-                    logger.info('File(s) to process found: %s', filename)
+                    logger.info("File(s) to process found: %s", filename)
                     match = True
                     break
         if match:
-            logger.debug('File(s) in directory: %s', dir_watch['path'])
-            add_job(dir_watch['idroute'])
+            logger.debug("File(s) in directory: %s", dir_watch["path"])
+            add_job(dir_watch["idroute"])
 
 
-if os.name == 'nt':
+if os.name == "nt":
     try:
         import win32file
         import win32con
     except ImportError:
         raise ImportError(
             _(
-                'Dependency failure: bots directory monitoring'
+                "Dependency failure: bots directory monitoring"
                 ' requires python library "Python Win32 Extensions" on windows.'
             )
         )
 
     def windows_event_handler(dir_watch, cond, tasks):
         ACTIONS = {
-            1: 'Created  ',  # tekst for printing results
-            2: 'Deleted  ',
-            3: 'Updated  ',
-            4: 'Rename from',
-            5: 'Rename to',
+            1: "Created  ",  # tekst for printing results
+            2: "Deleted  ",
+            3: "Updated  ",
+            4: "Rename from",
+            5: "Rename to",
         }
         FILE_LIST_DIRECTORY = 0x0001
         hdir = win32file.CreateFile(
-            dir_watch['path'],  # path to directory
+            dir_watch["path"],  # path to directory
             FILE_LIST_DIRECTORY,  # access (read/write) mode
             # share mode: FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE
             win32con.FILE_SHARE_READ
@@ -143,7 +155,7 @@ if os.name == 'nt':
             results = win32file.ReadDirectoryChangesW(
                 hdir,
                 8192,  # buffer size was 1024, do not want to miss anything
-                dir_watch['rec'],  # recursive
+                dir_watch["rec"],  # recursive
                 win32con.FILE_NOTIFY_CHANGE_FILE_NAME |
                 # ~ win32con.FILE_NOTIFY_CHANGE_DIR_NAME |
                 # ~ win32con.FILE_NOTIFY_CHANGE_ATTRIBUTES |
@@ -159,14 +171,18 @@ if os.name == 'nt':
                 # for each incoming event: place route to run in a set. Main thread takes action.
                 for action, filename in results:
                     logger.debug(
-                        'Event: %(action)s %(filename)s',
-                        {'action': ACTIONS.get(action, 'Unknown'), 'filename': filename},
+                        "Event: %(action)s %(filename)s",
+                        {
+                            "action": ACTIONS.get(action, "Unknown"),
+                            "filename": filename,
+                        },
                     )
                 for action, filename in results:
                     if action in [1, 3, 5] and filename in glob.glob(
-                            os.path.join(dir_watch['path'], dir_watch['filemask'])):
+                        os.path.join(dir_watch["path"], dir_watch["filemask"])
+                    ):
                         cond.acquire()
-                        tasks.add(dir_watch['idroute'])
+                        tasks.add(dir_watch["idroute"])
                         cond.notify()
                         cond.release()
                         # the route is triggered, do not need to trigger more often
@@ -174,7 +190,7 @@ if os.name == 'nt':
 
     # end of windows-specific #####################################################################
 
-elif os.name == 'posix':
+elif os.name == "posix":
     # linux specific ##############################################################################
     try:
         import pyinotify
@@ -182,7 +198,7 @@ elif os.name == 'posix':
     except ImportError:
         raise ImportError(
             _(
-                'Dependency failure: bots directory monitoring'
+                "Dependency failure: bots directory monitoring"
                 ' requires python library "pyinotify" on linux.'
             )
         )
@@ -230,22 +246,24 @@ elif os.name == 'posix':
             # ~ if event.mask == pyinotify.IN_CLOSE_WRITE \
             # ~         and event.dir and self.watch_data[event.wd][2]:
             # ~ logger.info('new directory!!"%s %s".',event.)
-            logger.debug('Process event: %s', event)
+            logger.debug("Process event: %s", event)
             for dir_watch in self.dir_watch_data:
-                if event.pathname.startswith(dir_watch['path'].split('*')[0]):
+                if event.pathname.startswith(dir_watch["path"].split("*")[0]):
                     if event.pathname in glob.glob(
-                            os.path.join(dir_watch['path'], dir_watch['filemask'])):
-                        logger.debug('Event match: %s', dir_watch)
+                        os.path.join(dir_watch["path"], dir_watch["filemask"])
+                    ):
+                        logger.debug("Event match: %s", dir_watch)
                         # if os.path.isfile(event.pathname):
                         logger.info(
-                            'New file for route %s: %s',
-                            dir_watch['idroute'], event.pathname)
+                            "New file for route %s: %s",
+                            dir_watch["idroute"],
+                            event.pathname,
+                        )
                         self.cond.acquire()
-                        self.tasks.add(dir_watch['idroute'])
+                        self.tasks.add(dir_watch["idroute"])
                         self.cond.notify()
                         self.cond.release()
                         break
-
 
     MASK = (
         pyinotify.IN_CLOSE_WRITE
@@ -253,7 +271,6 @@ elif os.name == 'posix':
         # | pyinotify.IN_MODIFY
         | pyinotify.IN_CREATE
     )
-
 
     class WatchManager(pyinotify.WatchManager):
         """
@@ -263,23 +280,20 @@ elif os.name == 'posix':
         def __init__(self, dir_watch_data, *args, **kwargs):
             super(WatchManager, self).__init__(*args, **kwargs)
             for dir_watch in dir_watch_data:
-                logger.info(_('Watched directory: %s'), dir_watch['path'])
+                logger.info(_("Watched directory: %s"), dir_watch["path"])
                 self.add_watch(
-                    path=dir_watch['path'].split('*')[0],
+                    path=dir_watch["path"].split("*")[0],
                     mask=MASK,
-                    rec=dir_watch['rec'],
-                    auto_add='*' in dir_watch['path'],
-                    do_glob=True
+                    rec=dir_watch["rec"],
+                    auto_add="*" in dir_watch["path"],
+                    do_glob=True,
                 )
-
 
     def linux_event_handler(dir_watch_data, cond, tasks):
         """Function to watch and notify watched paths. (Obsolete)"""
         watch_manager = WatchManager(dir_watch_data)
         handler = LinuxEventHandler(
-            dir_watch_data=dir_watch_data,
-            cond=cond,
-            tasks=tasks
+            dir_watch_data=dir_watch_data, cond=cond, tasks=tasks
         )
         # notifier = pyinotify.Notifier(watch_manager, handler, pid_file='/tmp/pyinotify.pid')
         notifier = pyinotify.Notifier(watch_manager, handler)
@@ -288,7 +302,7 @@ elif os.name == 'posix':
     # end of linux-specific #######################################################################
 
 else:
-    raise Exception(_('Unsupported operating system: %s') % os.name)
+    raise Exception(_("Unsupported operating system: %s") % os.name)
 
 
 def start():
@@ -305,19 +319,23 @@ def start():
         --reload        Reload bots-dirmonitor if already running.
         
     """ % {
-        'name': os.path.basename(sys.argv[0]),
-        'version': botsglobal.version,
+        "name": os.path.basename(sys.argv[0]),
+        "version": botsglobal.version,
     }
     # ***command line arguments**************************
     configdir = None
     reload_dirmonitor = False
     for arg in sys.argv[1:]:
-        if arg.startswith('-c'):
+        if arg.startswith("-c"):
             configdir = arg[2:]
             if not configdir:
-                print(_('Error: configuration directory indicated, but no directory name.'))
+                print(
+                    _(
+                        "Error: configuration directory indicated, but no directory name."
+                    )
+                )
                 sys.exit(1)
-        elif arg == '--reload':
+        elif arg == "--reload":
             reload_dirmonitor = True
         else:
             print(usage)
@@ -326,36 +344,36 @@ def start():
 
     # find locating of bots, configfiles, init paths etc.
     botsinit.generalinit(configdir)
-    if not botsglobal.ini.getboolean('jobqueue', 'enabled', False):
+    if not botsglobal.ini.getboolean("jobqueue", "enabled", False):
         print(
             _(
-                'Error: bots jobqueue is not enabled in %(configdir)s/bots.ini'
-                % {'configdir': botsglobal.ini.get('directories', 'config')}
+                "Error: bots jobqueue is not enabled in %(configdir)s/bots.ini"
+                % {"configdir": botsglobal.ini.get("directories", "config")}
             )
         )
         sys.exit(1)
 
     # Verify if jobqueue server is up
-    if job2queue.send_job_to_jobqueue(['isup']) == 1:
-        print(job2queue.JOBQUEUEMESSAGE2TXT[1].split('. ')[-1])
+    if job2queue.send_job_to_jobqueue(["isup"]) == 1:
+        print(job2queue.JOBQUEUEMESSAGE2TXT[1].split(". ")[-1])
         sys.exit(1)
 
     # TODO: Catch if dirmonitor is already running ?
     # print(_('Error: bots dirmonitor already running'))
 
     if reload_dirmonitor:
-        dirmonitor_trigger = botsglobal.ini.get('dirmonitor', 'trigger')
-        open(dirmonitor_trigger, 'w').write('reload')
-        print(_('bots dirmonitor reload task sent'))
+        dirmonitor_trigger = botsglobal.ini.get("dirmonitor", "trigger")
+        open(dirmonitor_trigger, "w").write("reload")
+        print(_("bots dirmonitor reload task sent"))
         sys.exit(0)
 
     botsglobal.logger = botsinit.initserverlogging(__name__)
     atexit.register(logging.shutdown)
-    logger.log(STARTINFO, _('Starting ...'))
+    logger.log(STARTINFO, _("Starting ..."))
     logger.log(
         STARTINFO,
         _('configdir: "%(configdir)s".'),
-        {'configdir': botsglobal.ini.get('directories', 'config')},
+        {"configdir": botsglobal.ini.get("directories", "config")},
     )
     tasks = set()
     while dirmonitoring(tasks):
@@ -371,76 +389,100 @@ def dirmonitoring(tasks):
     watched_path = {}
     # Add dirmonitor sections in bots.ini
     for section in botsglobal.ini.sections():
-        if section.startswith('dirmonitor') and section[len('dirmonitor'):]:
+        if section.startswith("dirmonitor") and section[len("dirmonitor") :]:
             watch_data = {
-                'path': botsglobal.ini.get(section, 'path'),
-                'rec': botsglobal.ini.getboolean(section, 'recursive', False),
-                'filemask': botsglobal.ini.get(section, 'filemask', '*'),
-                'idroute': botsglobal.ini.get(section, 'route', ''),
+                "path": botsglobal.ini.get(section, "path"),
+                "rec": botsglobal.ini.getboolean(section, "recursive", False),
+                "filemask": botsglobal.ini.get(section, "filemask", "*"),
+                "idroute": botsglobal.ini.get(section, "route", ""),
             }
-            watched_path.setdefault(watch_data['path'], {})
-            if watched_path.get(watch_data['path']):
-                if watched_path[watch_data['path']].get(watch_data['filemask']):
+            watched_path.setdefault(watch_data["path"], {})
+            if watched_path.get(watch_data["path"]):
+                if watched_path[watch_data["path"]].get(watch_data["filemask"]):
                     logger.warning(
                         'Skipping already watched path for route "%s": %s%s%s',
-                        watch_data['idroute'], watch_data['path'], os.sep, watch_data['filemask'])
-                    if watched_path[watch_data['path']][watch_data['filemask']] != watch_data['idroute']:
+                        watch_data["idroute"],
+                        watch_data["path"],
+                        os.sep,
+                        watch_data["filemask"],
+                    )
+                    if (
+                        watched_path[watch_data["path"]][watch_data["filemask"]]
+                        != watch_data["idroute"]
+                    ):
                         logger.error(
                             'Several routes to run for same watched path/filemask: "%s" != "%s"',
-                            watch_data['idroute'],
-                            watched_path[watch_data['path']][watch_data['filemask']])
+                            watch_data["idroute"],
+                            watched_path[watch_data["path"]][watch_data["filemask"]],
+                        )
                     continue
             logger.info(
                 'Watched path added for route "%s": %s',
-                watch_data['idroute'], os.path.join(watch_data['path'], watch_data['filemask']))
-            watched_path[watch_data['path']][watch_data['filemask']] = watch_data['idroute']
+                watch_data["idroute"],
+                os.path.join(watch_data["path"], watch_data["filemask"]),
+            )
+            watched_path[watch_data["path"]][watch_data["filemask"]] = watch_data[
+                "idroute"
+            ]
             dir_watch_data.append(watch_data)
 
     # Add dirmonitored route with fromchannel (file)
     for route in models.routes.objects.filter(active=True, dirmonitor=True):
-        logger.info('Monitored route found: %s', route)
+        logger.info("Monitored route found: %s", route)
         watch_data = {
-            'path': route.fromchannel.path,
-            'rec': '*' in route.fromchannel.path,
-            'filemask': route.fromchannel.filename,
-            'idroute': route.idroute,
-            'route': route,
+            "path": route.fromchannel.path,
+            "rec": "*" in route.fromchannel.path,
+            "filemask": route.fromchannel.filename,
+            "idroute": route.idroute,
+            "route": route,
         }
-        watched_path.setdefault(watch_data['path'], {})
-        if watched_path.get(watch_data['path']):
-            if watched_path[watch_data['path']].get(watch_data['filemask']):
+        watched_path.setdefault(watch_data["path"], {})
+        if watched_path.get(watch_data["path"]):
+            if watched_path[watch_data["path"]].get(watch_data["filemask"]):
                 logger.warning(
                     'Skipping already watched path for route "%s": %s%s%s',
-                    watch_data['route'], watch_data['path'], os.sep, watch_data['filemask'])
-                if watched_path[watch_data['path']][watch_data['filemask']] != watch_data['route']:
+                    watch_data["route"],
+                    watch_data["path"],
+                    os.sep,
+                    watch_data["filemask"],
+                )
+                if (
+                    watched_path[watch_data["path"]][watch_data["filemask"]]
+                    != watch_data["route"]
+                ):
                     logger.error(
                         'Several routes to run for same watched path/filemask: "%s" != "%s"',
-                        watch_data['route'],
-                        watched_path[watch_data['path']][watch_data['filemask']])
+                        watch_data["route"],
+                        watched_path[watch_data["path"]][watch_data["filemask"]],
+                    )
                 continue
         logger.info(
             'Watched path added for route "%s": %s',
-            watch_data['route'], os.path.join(watch_data['path'], watch_data['filemask']))
-        watched_path[watch_data['path']][watch_data['filemask']] = watch_data['idroute']
+            watch_data["route"],
+            os.path.join(watch_data["path"], watch_data["filemask"]),
+        )
+        watched_path[watch_data["path"]][watch_data["filemask"]] = watch_data["idroute"]
         dir_watch_data.append(watch_data)
 
     if not dir_watch_data:
-        logger.warning(_('No directory to monitor found.'))
+        logger.warning(_("No directory to monitor found."))
 
     # Add dirmonitor trigger
-    dirmonitor_trigger = botsglobal.ini.get('dirmonitor', 'trigger')
-    dir_watch_data.append({
-        'path': os.path.dirname(dirmonitor_trigger),
-        'rec': False,
-        'filemask': os.path.basename(dirmonitor_trigger),
-        'idroute': 'dirmonitor-trigger',
-    })
+    dirmonitor_trigger = botsglobal.ini.get("dirmonitor", "trigger")
+    dir_watch_data.append(
+        {
+            "path": os.path.dirname(dirmonitor_trigger),
+            "rec": False,
+            "filemask": os.path.basename(dirmonitor_trigger),
+            "idroute": "dirmonitor-trigger",
+        }
+    )
 
     # process existings files before watcher
-    if botsglobal.ini.getboolean('dirmonitor', 'process_existing', True):
+    if botsglobal.ini.getboolean("dirmonitor", "process_existing", True):
         process_existing_files(dir_watch_data)
 
-    if os.name == 'nt':
+    if os.name == "nt":
         # for windows: start a thread per directory watcher
         dir_watch_threads = []
         for dir_watch in dir_watch_data:
@@ -476,7 +518,7 @@ def dirmonitoring(tasks):
     active_receiving = False
     timeout = 2.0
     cond.acquire()
-    logger.info(_('Started.'))
+    logger.info(_("Started."))
     try:
         while True:
             # this functions as a buffer: all events go into set tasks.
@@ -503,56 +545,69 @@ def dirmonitoring(tasks):
                         try:
                             while tasks:
                                 task = tasks.pop()
-                                if task and task == 'dirmonitor-trigger':
+                                if task and task == "dirmonitor-trigger":
                                     if os.path.isfile(dirmonitor_trigger):
-                                        todos = open(dirmonitor_trigger, 'r').read().strip().split(' ')
+                                        todos = (
+                                            open(dirmonitor_trigger, "r")
+                                            .read()
+                                            .strip()
+                                            .split(" ")
+                                        )
                                         # Delete dirmonitor_trigger
                                         if os.access(dirmonitor_trigger, os.W_OK):
                                             os.remove(dirmonitor_trigger)
                                         else:
                                             logger.critical(
-                                                'dirmonitor trigger file could not be deleted: %s',
-                                                dirmonitor_trigger)
+                                                "dirmonitor trigger file could not be deleted: %s",
+                                                dirmonitor_trigger,
+                                            )
                                         if todos:
-                                            logger.info('%s: %s', task, todos)
+                                            logger.info("%s: %s", task, todos)
                                             for todo in todos:
-                                                if todo == 'reload':
+                                                if todo == "reload":
                                                     # Reload dirmonitor
-                                                    logger.info('Reloading dirmonitor ...')
-                                                    if os.name == 'posix':
+                                                    logger.info(
+                                                        "Reloading dirmonitor ..."
+                                                    )
+                                                    if os.name == "posix":
                                                         notifier.stop()
                                                         if task in tasks:
                                                             tasks.remove(task)
-                                                    elif os.name == 'nt':
-                                                        for dir_watch_thread in dir_watch_threads:
-                                                            dir_watch_thread.do_run = False
+                                                    elif os.name == "nt":
+                                                        for (
+                                                            dir_watch_thread
+                                                        ) in dir_watch_threads:
+                                                            dir_watch_thread.do_run = (
+                                                                False
+                                                            )
                                                             dir_watch_thread.join()
                                                     cond.release()
                                                     return True
                                                 if todo:
-                                                    logger.error(_('Unknown request: %s'), todo)
+                                                    logger.error(
+                                                        _("Unknown request: %s"), todo
+                                                    )
                                 else:
                                     add_job(task)
                         except Exception as exc:
                             logger.error(
-                                _('Error in running task: "%(exc)s".'),
-                                {'exc': exc}
+                                _('Error in running task: "%(exc)s".'), {"exc": exc}
                             )
                         active_receiving = False
                     else:
                         # cond.wait returned probably because of a timeout
-                        logger.debug(_('time difference to small.'))
+                        logger.debug(_("time difference to small."))
                         last_time = current_time
 
     except (KeyboardInterrupt, SystemExit):
         sys.stderr.write(os.linesep)
 
-    logger.info(_('Exiting ...'))
-    if os.name == 'posix':
+    logger.info(_("Exiting ..."))
+    if os.name == "posix":
         notifier.stop()
     if cond._is_owned():
         cond.release()
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     start()

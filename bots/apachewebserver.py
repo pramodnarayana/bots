@@ -1,9 +1,11 @@
 #!/usr/bin/env python
 from __future__ import unicode_literals
-#bots-modules
+
+# bots-modules
 from . import botsglobal
 from . import botsinit
-''' This source file starts up bots monitor when using apache2 as webserver.
+
+""" This source file starts up bots monitor when using apache2 as webserver.
 
 WSGI SCRIPT EXAMPLE (outside bots directory, imports and starts this script apachewebserver.py):
 import sys
@@ -17,8 +19,8 @@ from bots import apachewebserver
 config = mod_wsgi.process_group
 apachewebserver.start(config)
 application = django.core.handlers.wsgi.WSGIHandler()
-'''
-'''
+"""
+"""
 APACHE CONFIG FILE EXAMPLE:
 WSGIScriptAlias /    <wsgi script>
 Alias /media    <media directory>
@@ -29,9 +31,14 @@ NameVirtualHost *:8080
 WSGIDaemonProcess config user=xxxxx
 WSGIProcessGroup config
 </VirtualHost>
-'''
+"""
+
 
 def start(configdir):
-    botsinit.generalinit(configdir)     #find locating of bots, configfiles, init paths etc.
-    process_name = 'apache_webserver_' + configdir
-    botsglobal.logger = botsinit.initserverlogging(process_name)    #initialise file-logging for web-server. This logging only contains the logging from bots-webserver.
+    botsinit.generalinit(
+        configdir
+    )  # find locating of bots, configfiles, init paths etc.
+    process_name = "apache_webserver_" + configdir
+    botsglobal.logger = botsinit.initserverlogging(
+        process_name
+    )  # initialise file-logging for web-server. This logging only contains the logging from bots-webserver.

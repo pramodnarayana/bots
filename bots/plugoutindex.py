@@ -22,15 +22,17 @@ def start():
         -c<directory>   directory for configuration files (default: config).
         
     """ % {
-        'name': os.path.basename(sys.argv[0]),
-        'version': botsglobal.version,
+        "name": os.path.basename(sys.argv[0]),
+        "version": botsglobal.version,
     }
     configdir = None
     for arg in sys.argv[1:]:
-        if arg.startswith('-c'):
+        if arg.startswith("-c"):
             configdir = arg[2:]
             if not configdir:
-                print('Error: configuration directory indicated, but no directory name.')
+                print(
+                    "Error: configuration directory indicated, but no directory name."
+                )
                 sys.exit(1)
         else:
             print(usage)
@@ -43,15 +45,15 @@ def start():
     # import here, import at start of file gives error; first initialize.
     from . import pluglib
 
-    usersys = botsglobal.ini.get('directories', 'usersysabs')
-    index_filename = os.path.join(usersys, 'index.py')
+    usersys = botsglobal.ini.get("directories", "usersysabs")
+    index_filename = os.path.join(usersys, "index.py")
     dummy_for_cleaned_data = {
-        'databaseconfiguration': True,
-        'umlists': botsglobal.ini.getboolean('settings', 'codelists_in_plugin', True),
-        'databasetransactions': False,
+        "databaseconfiguration": True,
+        "umlists": botsglobal.ini.getboolean("settings", "codelists_in_plugin", True),
+        "databasetransactions": False,
     }
     pluglib.make_index(dummy_for_cleaned_data, index_filename)
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     start()

@@ -10,16 +10,17 @@ def bots_info(configdir=None, **kwargs):
     """
     Display Bots Environment informations.
     """
-    kwargs.setdefault('interactive', True)
+    kwargs.setdefault("interactive", True)
     configdir = botsinit.initbotsenv(**kwargs)
     if configdir:
         botsinit.generalinit(configdir)
-        infos = os.linesep + '---------- [Bots Environment] ----------' + os.linesep
+        infos = os.linesep + "---------- [Bots Environment] ----------" + os.linesep
         infos += os.linesep.join(
-            ['    %-22s: %s' % (key, value) for key, value in botslib.botsinfo()])
+            ["    %-22s: %s" % (key, value) for key, value in botslib.botsinfo()]
+        )
         infos += os.linesep + "-" * 40
         return infos
-    return 'Bots env not configured for config dir: %s' % kwargs.get('configdir')
+    return "Bots env not configured for config dir: %s" % kwargs.get("configdir")
 
 
 def start():
@@ -42,25 +43,25 @@ This is "%(name)s" version %(version)s,
 
         -y|--yes                                Skip interactive mode and keep going with positive reponse.
     """ % {
-        'name': os.path.basename(sys.argv[0]),
-        'version': botsglobal.version,
+        "name": os.path.basename(sys.argv[0]),
+        "version": botsglobal.version,
     }
-    locals()['interactive'] = True
+    locals()["interactive"] = True
     for arg in sys.argv[1:]:
-        if arg.startswith('-c'):
-            locals()['configdir'] = arg[2:]
-        elif '=' in arg:
-            arg, val = arg.split('=')
-            if arg not in ['configdir', 'botsenv', 'botsenv_path']:
+        if arg.startswith("-c"):
+            locals()["configdir"] = arg[2:]
+        elif "=" in arg:
+            arg, val = arg.split("=")
+            if arg not in ["configdir", "botsenv", "botsenv_path"]:
                 print(usage)
                 return
             locals()[arg] = val
-        elif arg in ['-y', '--yes']:
-            locals()['interactive'] = False
-        elif arg in ['?', '/?', '-h', '--help']:
+        elif arg in ["-y", "--yes"]:
+            locals()["interactive"] = False
+        elif arg in ["?", "/?", "-h", "--help"]:
             print(usage)
             return
 
-    locals()['configdir'] = botsinit.initbotsenv(**locals())
-    if locals()['configdir']:
+    locals()["configdir"] = botsinit.initbotsenv(**locals())
+    if locals()["configdir"]:
         print(bots_info(**locals()), file=sys.stderr)

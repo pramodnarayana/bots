@@ -37,7 +37,7 @@ if sys.version_info[0] > 2:
     basestring = unicode = str
 
 
-data_storage = 'botssys/data2'
+data_storage = "botssys/data2"
 
 
 def abspathdata(filename):
@@ -46,7 +46,7 @@ def abspathdata(filename):
     else (only filename): return absolute path (datadir).
     for engine2 the current abspathdata is overwritten, as this uses subdirectories.
     """
-    if '/' in filename:
+    if "/" in filename:
         # filename already contains path
         return botslib.join(filename)
     return botslib.join(data_storage, filename)
@@ -77,17 +77,19 @@ def start():
         -c<directory>        directory for configuration files (default: config).
 
     """ % {
-        'name': os.path.basename(sys.argv[0]),
-        'version': botsglobal.version,
+        "name": os.path.basename(sys.argv[0]),
+        "version": botsglobal.version,
     }
     configdir = None
     for arg in sys.argv[1:]:
-        if arg.startswith('-c'):
+        if arg.startswith("-c"):
             configdir = arg[2:]
             if not configdir:
-                print('Error: configuration directory indicated, but no directory name.')
+                print(
+                    "Error: configuration directory indicated, but no directory name."
+                )
                 sys.exit(1)
-        elif arg in ['?', '/?', '-h', '--help'] or arg.startswith('-'):
+        elif arg in ["?", "/?", "-h", "--help"] or arg.startswith("-"):
             print(usage)
             sys.exit(0)
     # ***********end handling command line arguments**************************
@@ -96,12 +98,12 @@ def start():
     botsinit.generalinit(configdir)
     # set working directory to bots installation.
     # advantage: when using relative paths it is clear that this point paths within bots installation.
-    os.chdir(botsglobal.ini.get('directories', 'botspath'))
+    os.chdir(botsglobal.ini.get("directories", "botspath"))
 
     # **************initialise logging******************************
     botsglobal.logger = botsinit.initenginelogging(__name__)
     atexit.register(logging_exit)
-    if botsglobal.ini.get('settings', 'log_when', None) != 'daily':
+    if botsglobal.ini.get("settings", "log_when", None) != "daily":
         botsglobal.logger.info(botslib.botsinfo_display())
     # **************connect to database**********************************
     try:
@@ -109,26 +111,28 @@ def start():
     except Exception as exc:
         botsglobal.logger.exception(
             _(
-                'Could not connect to database.'
+                "Could not connect to database."
                 ' Database settings are in bots/config/settings.py. Error: "%(exc)s".'
             ),
-            {'exc': exc},
+            {"exc": exc},
         )
         sys.exit(1)
     else:
-        botsglobal.logger.info(_('Connected to database.'))
+        botsglobal.logger.info(_("Connected to database."))
         atexit.register(botsglobal.db.close)
 
-    warnings.simplefilter('error', UnicodeWarning)
+    warnings.simplefilter("error", UnicodeWarning)
 
     # import global scripts for bots-engine
     try:
-        userscript, scriptname = botslib.botsimport('routescripts', 'botsengine')
-    except botslib.BotsImportError:  # userscript is not there; other errors like syntax errors are not catched
+        userscript, scriptname = botslib.botsimport("routescripts", "botsengine")
+    except (
+        botslib.BotsImportError
+    ):  # userscript is not there; other errors like syntax errors are not catched
         userscript = scriptname = None
     # ***acceptance tests: initialiase acceptance user script******************************
     acceptance_userscript = acceptance_scriptname = None
-    if botsglobal.ini.getboolean('acceptance', 'runacceptancetest', False):
+    if botsglobal.ini.getboolean("acceptance", "runacceptancetest", False):
         botsglobal.logger.info(
             _(
                 'This run is an acceptance test - as indicated in option "runacceptancetest" in bots.ini.'
@@ -136,7 +140,7 @@ def start():
         )
         try:
             acceptance_userscript, acceptance_scriptname = botslib.botsimport(
-                'routescripts', 'bots_acceptancetest'
+                "routescripts", "bots_acceptancetest"
             )
         except botslib.BotsImportError:
             botsglobal.logger.info(
@@ -148,13 +152,13 @@ def start():
     try:
         # ~ botslib.prepare_confirmrules()
         # in acceptance tests: run a user script before running eg to clean output directories******************************
-        botslib.tryrunscript(acceptance_userscript, acceptance_scriptname, 'pretest')
-        botslib.tryrunscript(userscript, scriptname, 'pre')
+        botslib.tryrunscript(acceptance_userscript, acceptance_scriptname, "pretest")
+        botslib.tryrunscript(userscript, scriptname, "pre")
         errorinrun = engine2_run()
     except Exception as exc:
         # of course this 'should' not happen.
         botsglobal.logger.exception(
-            _('Severe error in bots system:\n%(exc)s'), {'exc': unicode(exc)}
+            _("Severe error in bots system:\n%(exc)s"), {"exc": unicode(exc)}
         )
         sys.exit(1)
     else:
@@ -200,37 +204,39 @@ def get_control_information():
     For the moment: hard-coded
     """
     run = Run()
-    run.inpath = 'botssys/infile/edifact_xml/edifact'
-    run.infilename = '*'
-    run.outpath = 'botssys/outfile'
-    run.outfilename = '{messagetype}_{infile:name}_{datetime:%Y%m%d}_*.{editype}'
+    run.inpath = "botssys/infile/edifact_xml/edifact"
+    run.infilename = "*"
+    run.outpath = "botssys/outfile"
+    run.outfilename = "{messagetype}_{infile:name}_{datetime:%Y%m%d}_*.{editype}"
     # no tscript etc: will do lookup in translate-table
-    run.translation = dict(editype='edifact', messagetype='edifact')
+    run.translation = dict(editype="edifact", messagetype="edifact")
     # ~ run.translation = dict(editype='edifact',messagetype='edifact',tscript='orders_edifact2xml',toeditype='xml',tomessagetype='orders')
     return run
 
 
 def read_incoming(run):
     outputdir = botslib.join(run.inpath, run.infilename)
-    filelist = sorted(filename for filename in glob.iglob(outputdir) if os.path.isfile(filename))
+    filelist = sorted(
+        filename for filename in glob.iglob(outputdir) if os.path.isfile(filename)
+    )
     for infilename in filelist:
         try:
-            filename = transform.unique('bots_file_name')
+            filename = transform.unique("bots_file_name")
             abs_filename = botslib.abspathdata(filename)
             # move if to be delted
             shutil.copy(infilename, abs_filename)
         except:
             txt = botslib.txtexc()
         else:
-            txt = ''  # no errors
+            txt = ""  # no errors
         finally:
             run.incoming.append(
                 {
-                    'infilename': infilename,
-                    'filename': filename,
-                    'error': txt,
-                    'editype': run.translation['editype'],
-                    'messagetype': run.translation['messagetype'],
+                    "infilename": infilename,
+                    "filename": filename,
+                    "error": txt,
+                    "editype": run.translation["editype"],
+                    "messagetype": run.translation["messagetype"],
                 }
             )
 
@@ -241,17 +247,17 @@ def translate(run):
             # read whole edi-file: read, parse and made into a inmessage-object.
             # Message is represented as a tree (inmessage.root is the root of the tree).
             edifile = inmessage.parse_edi_file(
-                frompartner='',
-                topartner='',
-                filename=messagedict['filename'],
-                messagetype=run.translation['messagetype'],
-                testindicator='',
-                editype=run.translation['editype'],
-                charset='',
-                alt='',
-                fromchannel='',
-                idroute='',
-                command='',
+                frompartner="",
+                topartner="",
+                filename=messagedict["filename"],
+                messagetype=run.translation["messagetype"],
+                testindicator="",
+                editype=run.translation["editype"],
+                charset="",
+                alt="",
+                fromchannel="",
+                idroute="",
+                command="",
             )
             # no exception if infile has been lexed and parsed OK else raises an error
             edifile.checkforerrorlist()
@@ -261,35 +267,43 @@ def translate(run):
             # ~ continue    #file is parsed; no errors. no translation
 
             # edifile.ta_info contains info about incoming file: QUERIES, charset etc
-            for inn_splitup in edifile.nextmessage():  # splitup messages in parsed edifile
+            for (
+                inn_splitup
+            ) in edifile.nextmessage():  # splitup messages in parsed edifile
                 try:
                     # inn_splitup.ta_info: parameters from inmessage.parse_edi_file(), syntax-information and parse-information
                     number_of_loops_with_same_alt = 0
                     while True:
                         # continue as long as there are (alt-)translations
                         # lookup the translation************************
-                        tscript, toeditype, tomessagetype = 'orders_edifact2xml', 'xml', 'orders'
-                        if 'tscript' in run.translation:
-                            tscript = run.translation['tscript']
-                            toeditype = run.translation['toeditype']
-                            tomessagetype = run.translation['tomessagetype']
+                        tscript, toeditype, tomessagetype = (
+                            "orders_edifact2xml",
+                            "xml",
+                            "orders",
+                        )
+                        if "tscript" in run.translation:
+                            tscript = run.translation["tscript"]
+                            toeditype = run.translation["toeditype"]
+                            tomessagetype = run.translation["tomessagetype"]
                         else:
-                            tscript, toeditype, tomessagetype = botslib.lookup_translation(
-                                fromeditype=inn_splitup.ta_info['editype'],
-                                frommessagetype=inn_splitup.ta_info['messagetype'],
-                                frompartner=inn_splitup.ta_info['frompartner'],
-                                topartner=inn_splitup.ta_info['topartner'],
-                                alt=inn_splitup.ta_info['alt'],
+                            tscript, toeditype, tomessagetype = (
+                                botslib.lookup_translation(
+                                    fromeditype=inn_splitup.ta_info["editype"],
+                                    frommessagetype=inn_splitup.ta_info["messagetype"],
+                                    frompartner=inn_splitup.ta_info["frompartner"],
+                                    topartner=inn_splitup.ta_info["topartner"],
+                                    alt=inn_splitup.ta_info["alt"],
+                                )
                             )
 
                         # run mapping script************************
-                        filename_translated = transform.unique('bots_file_name')
+                        filename_translated = transform.unique("bots_file_name")
                         # make outmessage object
                         out_translated = outmessage.outmessage_init(
                             editype=toeditype,
                             messagetype=tomessagetype,
                             filename=filename_translated,
-                            reference=transform.unique('messagecounter'),
+                            reference=transform.unique("messagecounter"),
                             statust=OK,
                             divtext=tscript,
                         )
@@ -298,30 +312,37 @@ def translate(run):
                         # ~ {'tscript':tscript,'messagetype':inn_splitup.ta_info['messagetype'],'tomessagetype':out_translated.ta_info['messagetype']})
                         # import mappingscript
                         translationscript, scriptfilename = botslib.botsimport(
-                            'mappings', inn_splitup.ta_info['editype'], tscript
+                            "mappings", inn_splitup.ta_info["editype"], tscript
                         )
                         # needed to check for infinite loop
-                        alt_from_previous_run = inn_splitup.ta_info['alt']
+                        alt_from_previous_run = inn_splitup.ta_info["alt"]
                         doalttranslation = botslib.runscript(
                             translationscript,
                             scriptfilename,
-                            'main',
+                            "main",
                             inn=inn_splitup,
                             out=out_translated,
                         )
                         botsglobal.logger.debug(
-                            _('Mappingscript "%(tscript)s" finished.'), {'tscript': tscript}
+                            _('Mappingscript "%(tscript)s" finished.'),
+                            {"tscript": tscript},
                         )
 
                         # manipulate for some attributes after mapping script
-                        if 'topartner' not in out_translated.ta_info:
+                        if "topartner" not in out_translated.ta_info:
                             # out_translated does not contain values from run......
-                            out_translated.ta_info['topartner'] = inn_splitup.ta_info['topartner']
-                        if 'botskey' in inn_splitup.ta_info:
-                            inn_splitup.ta_info['reference'] = inn_splitup.ta_info['botskey']
-                        if 'botskey' in out_translated.ta_info:
+                            out_translated.ta_info["topartner"] = inn_splitup.ta_info[
+                                "topartner"
+                            ]
+                        if "botskey" in inn_splitup.ta_info:
+                            inn_splitup.ta_info["reference"] = inn_splitup.ta_info[
+                                "botskey"
+                            ]
+                        if "botskey" in out_translated.ta_info:
                             # out_translated does not contain values from run......
-                            out_translated.ta_info['reference'] = out_translated.ta_info['botskey']
+                            out_translated.ta_info["reference"] = (
+                                out_translated.ta_info["botskey"]
+                            )
 
                         # check the value received from the mappingscript to determine
                         # what to do in this while-loop.
@@ -341,18 +362,21 @@ def translate(run):
                         elif isinstance(doalttranslation, dict):
                             # some extended cases;
                             # a dict is returned that contains 'instructions' for some type of chained translations
-                            if 'type' not in doalttranslation or 'alt' not in doalttranslation:
+                            if (
+                                "type" not in doalttranslation
+                                or "alt" not in doalttranslation
+                            ):
                                 raise botslib.BotsError(
                                     _(
                                         'Mappingscript returned "%(alt)s". This dict should not have "type" and "alt".'
                                     ),
-                                    {'alt': doalttranslation},
+                                    {"alt": doalttranslation},
                                 )
-                            if alt_from_previous_run == doalttranslation['alt']:
+                            if alt_from_previous_run == doalttranslation["alt"]:
                                 number_of_loops_with_same_alt += 1
                             else:
                                 number_of_loops_with_same_alt = 0
-                            if doalttranslation['type'] == 'out_as_inn':
+                            if doalttranslation["type"] == "out_as_inn":
                                 # do chained translation: use the out-object as inn-object, new out-object
                                 # use case: detected error in incoming file; use out-object to generate warning email
                                 # TODO: fix broken var, ta_translated var ??
@@ -363,13 +387,15 @@ def translate(run):
                                     # for fixed: strip all values in node
                                     inn_splitup.root.stripnode()
                                 # get the alt-value for the next chained translation
-                                inn_splitup.ta_info['alt'] = doalttranslation['alt']
-                                if not 'frompartner' in inn_splitup.ta_info:
-                                    inn_splitup.ta_info['frompartner'] = ''
-                                if not 'topartner' in inn_splitup.ta_info:
-                                    inn_splitup.ta_info['topartner'] = ''
-                                inn_splitup.ta_info.pop('statust')
-                            elif doalttranslation['type'] == 'no_check_on_infinite_loop':
+                                inn_splitup.ta_info["alt"] = doalttranslation["alt"]
+                                if not "frompartner" in inn_splitup.ta_info:
+                                    inn_splitup.ta_info["frompartner"] = ""
+                                if not "topartner" in inn_splitup.ta_info:
+                                    inn_splitup.ta_info["topartner"] = ""
+                                inn_splitup.ta_info.pop("statust")
+                            elif (
+                                doalttranslation["type"] == "no_check_on_infinite_loop"
+                            ):
                                 # do chained translation: allow many loops wit hsame alt-value.
                                 # mapping script will have to handle this correctly.
                                 number_of_loops_with_same_alt = 0
@@ -377,14 +403,14 @@ def translate(run):
                                 handle_out_message(out_translated, ta_translated)
                                 del out_translated
                                 # get the alt-value for the next chained translation
-                                inn_splitup.ta_info['alt'] = doalttranslation['alt']
+                                inn_splitup.ta_info["alt"] = doalttranslation["alt"]
                             else:
                                 # there is nothing else
                                 raise botslib.BotsError(
                                     _(
                                         'Mappingscript returned dict with an unknown "type": "%(doalttranslation)s".'
                                     ),
-                                    {'doalttranslation': doalttranslation},
+                                    {"doalttranslation": doalttranslation},
                                 )
                         else:
                             # note: this includes alt '' (empty string)
@@ -396,13 +422,13 @@ def translate(run):
                             out_translated.writeall()
                             del out_translated
                             # get the alt-value for the next chained translation
-                            inn_splitup.ta_info['alt'] = doalttranslation
+                            inn_splitup.ta_info["alt"] = doalttranslation
                         if number_of_loops_with_same_alt > 10:
                             raise botslib.BotsError(
                                 _(
                                     'Mappingscript returns same alt value over and over again (infinite loop?). Alt: "%(doalttranslation)s".'
                                 ),
-                                {'doalttranslation': doalttranslation},
+                                {"doalttranslation": doalttranslation},
                             )
                     # end of while-loop (trans**********************************************************************************
                 # exceptions file_out-level: exception in mappingscript or writing of out-file
@@ -410,7 +436,7 @@ def translate(run):
                     # 2 modes: either every error leads to skipping of  whole infile (old  mode) or errors in mappingscript/outfile only affect that branche
                     txt = botslib.txtexc()
                     print(txt)
-                    messagedict['error'] += txt.strip()
+                    messagedict["error"] += txt.strip()
                 else:
                     pass
         # exceptions file_in-level
@@ -422,7 +448,7 @@ def translate(run):
             print(txt)
         except:
             txt = botslib.txtexc()
-            messagedict['error'] += txt.strip()
+            messagedict["error"] += txt.strip()
             # ~ edifile.handleconfirm(ta_fromfile,error=True)
             # ~ botsglobal.logger.debug('Error in translating input file "%(filename)s":\n%(exc)s',{'filename':row['filename'],'exc':txt})
         else:
@@ -431,26 +457,28 @@ def translate(run):
 
 def mergemessages(run):
     names_envelope_criteria = (
-        'editype',
-        'messagetype',
-        'frompartner',
-        'topartner',
-        'testindicator',
-        'charset',
-        'contenttype',
-        'envelope',
-        'rsrv3',
+        "editype",
+        "messagetype",
+        "frompartner",
+        "topartner",
+        "testindicator",
+        "charset",
+        "contenttype",
+        "envelope",
+        "rsrv3",
     )
     merge_yes = {}
     # can be non-unique: as a list
     merge_no = []
     # walk over run.translated; sort by envelope-criteria in 2 dicts
     for translated in run.translated:
-        filename = translated.get('filename')
-        infilename = translated.get('infilename')
-        nrmessages = translated.get('nrmessages')
-        if translated.get('merge'):
-            env_criteria = tuple(translated.get(field) for field in names_envelope_criteria)
+        filename = translated.get("filename")
+        infilename = translated.get("infilename")
+        nrmessages = translated.get("nrmessages")
+        if translated.get("merge"):
+            env_criteria = tuple(
+                translated.get(field) for field in names_envelope_criteria
+            )
             if env_criteria in merge_yes:
                 merge_yes[env_criteria][0].append(filename)
                 merge_yes[env_criteria][1].append(infilename)
@@ -458,36 +486,38 @@ def mergemessages(run):
             else:
                 merge_yes[env_criteria] = [[filename], [infilename], nrmessages]
         else:
-            ta_info = dict((field, translated.get(field)) for field in names_envelope_criteria)
-            ta_info['nrmessages'] = nrmessages
+            ta_info = dict(
+                (field, translated.get(field)) for field in names_envelope_criteria
+            )
+            ta_info["nrmessages"] = nrmessages
             merge_no.append((ta_info, [filename], [infilename]))
     # envelope
     for env_criteria, rest_of_info in merge_yes.items():
         ta_info = dict(zip(names_envelope_criteria, env_criteria))
         # create filename for enveloped message
-        ta_info['filename'] = transform.unique('bots_file_name')
-        ta_info['nrmessages'] = rest_of_info[2]
+        ta_info["filename"] = transform.unique("bots_file_name")
+        ta_info["nrmessages"] = rest_of_info[2]
         # for reference: list of infilenames
-        ta_info['infilename'] = rest_of_info[1]
-        ta_info['error'] = ''
+        ta_info["infilename"] = rest_of_info[1]
+        ta_info["error"] = ""
         try:
             envelope.envelope(ta_info, rest_of_info[0])
         except:
             txt = botslib.txtexc()
-            ta_info['error'] = txt.strip()
+            ta_info["error"] = txt.strip()
         finally:
             run.outgoing.append(ta_info)
     for ta_info, filenames, infilenames in merge_no:
         # create filename for enveloped message
-        ta_info['filename'] = transform.unique('bots_file_name')
+        ta_info["filename"] = transform.unique("bots_file_name")
         # for reference: list of infilenames
-        ta_info['infilename'] = infilenames
-        ta_info['error'] = ''
+        ta_info["infilename"] = infilenames
+        ta_info["error"] = ""
         try:
             envelope.envelope(ta_info, filenames)
         except:
             txt = botslib.txtexc()
-            ta_info['error'] = txt.strip()
+            ta_info["error"] = txt.strip()
         finally:
             run.outgoing.append(ta_info)
 
@@ -496,17 +526,17 @@ def write_outgoing(run):
     outputdir = botslib.join(run.outpath)
     botslib.dirshouldbethere(outputdir)
     for outgoing in run.outgoing:
-        if not outgoing['error']:
+        if not outgoing["error"]:
             try:
                 unique_filename = filename_formatter(run.outfilename, outgoing)
                 tofilepath = botslib.join(outputdir, unique_filename)
-                fromfilepath = botslib.abspathdata(outgoing['filename'])
+                fromfilepath = botslib.abspathdata(outgoing["filename"])
                 shutil.move(fromfilepath, tofilepath)
             except:
                 txt = botslib.txtexc()
-                outgoing.update({'error': txt})
+                outgoing.update({"error": txt})
             else:
-                outgoing.update({'outfilename': tofilepath})
+                outgoing.update({"outfilename": tofilepath})
 
 
 def filename_formatter(filename_mask, ta_info):
@@ -517,35 +547,39 @@ def filename_formatter(filename_mask, ta_info):
             if not format_spec:
                 return unicode(self)
             name, ext = os.path.splitext(unicode(self))
-            if format_spec == 'ext':
-                if ext.startswith('.'):
+            if format_spec == "ext":
+                if ext.startswith("."):
                     ext = ext[1:]
                 return ext
-            if format_spec == 'name':
+            if format_spec == "name":
                 return name
             raise botslib.CommunicationOutError(
                 _('Error in format of "{filename}": unknown format: "%(format)s".'),
-                {'format': format_spec},
+                {"format": format_spec},
             )
 
     # create unique part for filename
-    unique = unicode(botslib.unique('bots_outgoing_file_name'))
+    unique = unicode(botslib.unique("bots_outgoing_file_name"))
     # filename_mask is filename in channel where '*' is replaced by idta
-    tofilename = filename_mask.replace('*', unique)
-    if '{' in tofilename:
-        if botsglobal.ini.getboolean('acceptance', 'runacceptancetest', False):
-            datetime_object = datetime.datetime.strptime('2013-01-23 01:23:45', '%Y-%m-%d %H:%M:%S')
+    tofilename = filename_mask.replace("*", unique)
+    if "{" in tofilename:
+        if botsglobal.ini.getboolean("acceptance", "runacceptancetest", False):
+            datetime_object = datetime.datetime.strptime(
+                "2013-01-23 01:23:45", "%Y-%m-%d %H:%M:%S"
+            )
         else:
             datetime_object = datetime.datetime.now()
         # there is always an infile!
-        infilename = infilestr(os.path.basename(ta_info['infilename'][0]))
-        tofilename = tofilename.format(infile=infilename, datetime=datetime_object, **ta_info)
+        infilename = infilestr(os.path.basename(ta_info["infilename"][0]))
+        tofilename = tofilename.format(
+            infile=infilename, datetime=datetime_object, **ta_info
+        )
     return tofilename
 
 
 def trace(run):
     for incoming in run.incoming:
-        if incoming['error']:
+        if incoming["error"]:
             run.errorinrun += 1
             continue
         # note: no search in translated: errors are in run.incoming
@@ -554,17 +588,17 @@ def trace(run):
             # no translation is done
             found = False
             for outgoing in run.outgoing:
-                if incoming['infilename'] in outgoing['infilename']:
+                if incoming["infilename"] in outgoing["infilename"]:
                     found = True
-                    if outgoing['error']:
-                        incoming['error'] += outgoing['error']
+                    if outgoing["error"]:
+                        incoming["error"] += outgoing["error"]
             if not found:
                 # debug sanity check
-                raise Exception('incoming not in outgoing!')
+                raise Exception("incoming not in outgoing!")
     # count enveloping errors; delete these (no valid output)
     newlist = []
     for outgoing in run.outgoing:
-        if outgoing['error']:
+        if outgoing["error"]:
             run.errorinrun += 1
         else:
             newlist.append(outgoing)
@@ -583,7 +617,7 @@ def dict2xml(d):
             node.text = content
         elif isinstance(content, list):
             # change node tag
-            node.tag = tag + 's'
+            node.tag = tag + "s"
             for element in content:
                 node.append(makenode(tag, element))
         elif isinstance(content, dict):
@@ -605,22 +639,22 @@ def filterlist(lijst, names):
 
 
 def report(run):
-    in_filter = ('infilename', 'error', 'editype', 'messagetype')
+    in_filter = ("infilename", "error", "editype", "messagetype")
     out_filter = (
-        'outfilename',
-        'editype',
-        'messagetype',
-        'frompartner',
-        'topartner',
-        'infilename',
-        'nrmessages',
+        "outfilename",
+        "editype",
+        "messagetype",
+        "frompartner",
+        "topartner",
+        "infilename",
+        "nrmessages",
     )
     xml_string = dict2xml(
         {
-            'root': {
-                'nr_errors': run.errorinrun,
-                'incoming': filterlist(run.incoming, in_filter),
-                'outgoing': filterlist(run.outgoing, out_filter),
+            "root": {
+                "nr_errors": run.errorinrun,
+                "incoming": filterlist(run.incoming, in_filter),
+                "outgoing": filterlist(run.outgoing, out_filter),
             }
         }
     )

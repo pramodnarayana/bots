@@ -40,9 +40,9 @@ from .botsconfig import (
 from .botsinit import LOG_LEVELS
 from .botslib import gettext as _
 
-if os.name == 'nt':
+if os.name == "nt":
     import msvcrt
-elif os.name == 'posix':
+elif os.name == "posix":
     import fcntl
 
 if sys.version_info[0] > 2:
@@ -56,20 +56,20 @@ MAXLINE = 100000000
 class LoggerPipe(object):
     """Class to redirect stderr, stdout write(msg)/flush(), print() text to a logger."""
 
-    def __init__(self, logger=botsglobal.logger, level=LOG_LEVELS['DEBUG']):
+    def __init__(self, logger=botsglobal.logger, level=LOG_LEVELS["DEBUG"]):
         self.logger = logger
         self.level = level
-        self.buffer = ''
+        self.buffer = ""
 
     def write(self, txt):
         self.buffer += txt
-        if txt.endswith('\n'):
+        if txt.endswith("\n"):
             self.flush()
 
     def flush(self):
         if self.buffer:
             self.logger.log(self.level, self.buffer.rstrip())
-            self.buffer = ''
+            self.buffer = ""
 
 
 @botslib.log_session
@@ -78,42 +78,44 @@ def run(idchannel, command, idroute, rootidta=None):
     if rootidta is None:
         rootidta = botsglobal.currentrun.get_minta4query()
     for row in botslib.query(
-            """SELECT *
+        """SELECT *
                FROM channel
                WHERE idchannel=%(idchannel)s""",
-            {'idchannel': idchannel}):
+        {"idchannel": idchannel},
+    ):
         # convert to real dictionary ()
         channeldict = dict(row)
         botsglobal.logger.log(
-            LOG_LEVELS['START'],
-            _('Start communication channel %(inorout)s: %(idchannel)s (%(type)s)'), channeldict
+            LOG_LEVELS["START"],
+            _("Start communication channel %(inorout)s: %(idchannel)s (%(type)s)"),
+            channeldict,
         )
         # for acceptance testing bots has an option to turn of external communication in channels
-        if botsglobal.ini.getboolean('acceptance', 'runacceptancetest', False):
+        if botsglobal.ini.getboolean("acceptance", "runacceptancetest", False):
             # override values in channels for acceptance testing.
             # testpath is used to 'trigger' this: if testpath has value, use acceptance.
-            if channeldict['testpath']:
+            if channeldict["testpath"]:
                 # use the testpath to specify where to find acceptance  tests.
-                channeldict['path'] = channeldict['testpath']
+                channeldict["path"] = channeldict["testpath"]
                 # never remove during acceptance testing
-                channeldict['remove'] = False
-                if channeldict['type'] in ['file', 'mimefile', 'trash']:
+                channeldict["remove"] = False
+                if channeldict["type"] in ["file", "mimefile", "trash"]:
                     # do nothing, same type
                     pass
-                elif channeldict['type'] in [
-                        'smtp',
-                        'smtps',
-                        'smtpstarttls',
-                        'pop3',
-                        'pop3s',
-                        'pop3apop',
-                        'imap4',
-                        'imap4s',
-                    ]:
-                    channeldict['type'] = 'mimefile'
+                elif channeldict["type"] in [
+                    "smtp",
+                    "smtps",
+                    "smtpstarttls",
+                    "pop3",
+                    "pop3s",
+                    "pop3apop",
+                    "imap4",
+                    "imap4s",
+                ]:
+                    channeldict["type"] = "mimefile"
                 else:
                     # channeldict['type'] in ['ftp','ftps','ftpis','sftp','xmlrpc','ftp','ftp','communicationscript','db',]
-                    channeldict['type'] = 'file'
+                    channeldict["type"] = "file"
             botsglobal.logger.debug(
                 'Channel "%(idchannel)s" adapted for acceptance test:'
                 ' type "%(type)s", testpath "%(testpath)s".',
@@ -122,45 +124,47 @@ def run(idchannel, command, idroute, rootidta=None):
 
         # update communication/run process with idchannel
         ta_run = botslib.OldTransaction(botslib._Transaction.processlist[-1])
-        if channeldict['inorout'] == 'in':
-            ta_run.update(fromchannel=channeldict['idchannel'])
+        if channeldict["inorout"] == "in":
+            ta_run.update(fromchannel=channeldict["idchannel"])
         else:
-            ta_run.update(tochannel=channeldict['idchannel'])
+            ta_run.update(tochannel=channeldict["idchannel"])
 
         try:
             userscript, scriptname = botslib.botsimport(
-                'communicationscripts', channeldict['idchannel']
+                "communicationscripts", channeldict["idchannel"]
             )
         except botslib.BotsImportError:
             # communicationscript is not there; other errors like syntax errors are not catched
             userscript = scriptname = None
         # get the communication class to use:
         # check communication class in userscript (sub classing)
-        if userscript and hasattr(userscript, channeldict['type']):
-            classtocall = getattr(userscript, channeldict['type'])
+        if userscript and hasattr(userscript, channeldict["type"]):
+            classtocall = getattr(userscript, channeldict["type"])
         # check for communication class called 'UserCommunicationClass' in userscript.
         # 20110920: Obsolete, depreciated. Keep this for now.
-        elif userscript and hasattr(userscript, 'UserCommunicationClass'):
+        elif userscript and hasattr(userscript, "UserCommunicationClass"):
             # 20130206: does have advantages...like for testing etc (no dependent upon type)
-            classtocall = getattr(userscript, 'UserCommunicationClass')
+            classtocall = getattr(userscript, "UserCommunicationClass")
         else:
             # get the communication class from this module
-            classtocall = globals()[channeldict['type']]
+            classtocall = globals()[channeldict["type"]]
 
         # call the class for this type of channel
-        comclass = classtocall(channeldict, idroute, userscript, scriptname, command, rootidta)
+        comclass = classtocall(
+            channeldict, idroute, userscript, scriptname, command, rootidta
+        )
         comclass.run()
         botsglobal.logger.log(
-            LOG_LEVELS['DONE'],
-            _('Finished communication channel %(inorout)s: %(idchannel)s (%(type)s)'),
-            channeldict
+            LOG_LEVELS["DONE"],
+            _("Finished communication channel %(inorout)s: %(idchannel)s (%(type)s)"),
+            channeldict,
         )
         # there can only be one channel;
         # this break takes care that if found, the 'else'-clause is skipped
         break
     else:
         raise botslib.CommunicationError(
-            _('Channel "%(idchannel)s" is unknown.'), {'idchannel': idchannel}
+            _('Channel "%(idchannel)s" is unknown.'), {"idchannel": idchannel}
         )
 
 
@@ -193,13 +197,13 @@ class _comsession(object):
         self.requests = None
         self.listoftamarkedfordelete = None
         self.maxsecondsperchannel = None
-        self.debug = channeldict.get('debug')
+        self.debug = channeldict.get("debug")
 
     def stderr2log(self):
-        logging.addLevelName(LOG_LEVELS['COM'], self.__class__.__name__.upper())
+        logging.addLevelName(LOG_LEVELS["COM"], self.__class__.__name__.upper())
         if self.debug:
-            sys.stderr = LoggerPipe(botsglobal.logger, LOG_LEVELS['COM'])
-            sys.stdout = LoggerPipe(botsglobal.logger, LOG_LEVELS['STDOUT'])
+            sys.stderr = LoggerPipe(botsglobal.logger, LOG_LEVELS["COM"])
+            sys.stdout = LoggerPipe(botsglobal.logger, LOG_LEVELS["STDOUT"])
 
     def stderr2log_release(self):
         # Keep it, overided each connect() (imap4s, ...)
@@ -211,13 +215,16 @@ class _comsession(object):
             sys.stdout = sys.__stdout__
 
     def run(self):
-        if self.channeldict['inorout'] == 'out':
+        if self.channeldict["inorout"] == "out":
             self.precommunicate()
             # connect
             # maxconnectiontries: channel.rsrv1 should be integer, but only textfields were left.
             # so might be None->use 0.
-            maxconnectiontries = int(self.channeldict['rsrv1']) if self.channeldict['rsrv1']\
-                else botsglobal.ini.getint('settings', 'maxconnectiontries', 0)
+            maxconnectiontries = (
+                int(self.channeldict["rsrv1"])
+                if self.channeldict["rsrv1"]
+                else botsglobal.ini.getint("settings", "maxconnectiontries", 0)
+            )
             connect_tries = 0
             while True:
                 connect_tries += 1
@@ -226,19 +233,23 @@ class _comsession(object):
                     # out-connection OK
                     if self.debug:
                         botsglobal.logger.debug(
-                            _('Out channel connected: %s'),
-                            self.channeldict['idchannel'])
+                            _("Out channel connected: %s"),
+                            self.channeldict["idchannel"],
+                        )
                     break
                 except Exception as exc:
                     self.stderr2log_release()
                     botsglobal.logger.error(
-                        _('Outgoing connection failure %(connect_tries)s'
-                          ' on channel %(channel)s: %(exc)s'),
+                        _(
+                            "Outgoing connection failure %(connect_tries)s"
+                            " on channel %(channel)s: %(exc)s"
+                        ),
                         {
-                            'connect_tries': connect_tries,
-                            'channel': self.channeldict['idchannel'],
-                            'exc': exc,
-                        })
+                            "connect_tries": connect_tries,
+                            "channel": self.channeldict["idchannel"],
+                            "exc": exc,
+                        },
+                    )
                     if connect_tries >= maxconnectiontries:
                         raise
             self.outcommunicate()
@@ -247,27 +258,34 @@ class _comsession(object):
         else:
             # self.channeldict['inorout'] == 'in'
             # do incommunication
-            if self.command == 'new':
+            if self.command == "new":
                 # only in-communicate for new run
                 # handle maxsecondsperchannel:
                 #   - use global value from bots.ini unless specified in channel.
                 # (In database this is field 'rsrv2'.)
                 self.maxsecondsperchannel = (
-                    self.channeldict['rsrv2']
-                    if self.channeldict['rsrv2'] is not None and self.channeldict['rsrv2'] > 0
-                    else botsglobal.ini.getint('settings', 'maxsecondsperchannel', sys.maxsize)
+                    self.channeldict["rsrv2"]
+                    if self.channeldict["rsrv2"] is not None
+                    and self.channeldict["rsrv2"] > 0
+                    else botsglobal.ini.getint(
+                        "settings", "maxsecondsperchannel", sys.maxsize
+                    )
                 )
                 # Max failures (channel.rsrv1)
 
                 # In-channel: bots keeps count of consecutive failures across runs
                 # for an in-channel before reporting a process error
                 # should be integer, but only textfields were left. so might be None->use 0.
-                maxfailures = int(self.channeldict['rsrv1']) if self.channeldict['rsrv1'] else 0
-                domain = 'bots_communication_failure_%s' % self.channeldict['idchannel']
+                maxfailures = (
+                    int(self.channeldict["rsrv1"]) if self.channeldict["rsrv1"] else 0
+                )
+                domain = "bots_communication_failure_%s" % self.channeldict["idchannel"]
 
                 # bots tries to connect several times.
                 # this is probably a better stategy than having long time-outs.
-                maxconnectiontries = botsglobal.ini.getint('settings', 'maxconnectiontries', 3)
+                maxconnectiontries = botsglobal.ini.getint(
+                    "settings", "maxconnectiontries", 3
+                )
                 connect_tries = 0
                 while True:
                     connect_tries += 1
@@ -282,13 +300,16 @@ class _comsession(object):
                     except Exception as exc:
                         self.stderr2log_release()
                         botsglobal.logger.error(
-                            _('Communication try %(connect_tries)s error'
-                              ' on channel %(channel)s: %(exc)s'),
+                            _(
+                                "Communication try %(connect_tries)s error"
+                                " on channel %(channel)s: %(exc)s"
+                            ),
                             {
-                                'connect_tries': connect_tries,
-                                'channel': self.channeldict['idchannel'],
-                                'exc': exc,
-                            })
+                                "connect_tries": connect_tries,
+                                "channel": self.channeldict["idchannel"],
+                                "exc": exc,
+                            },
+                        )
                         # check if maxconnectiontries is reached
                         if connect_tries >= maxconnectiontries:
                             # in-connection failed (no files are received yet via this channel)
@@ -299,14 +320,17 @@ class _comsession(object):
                                 # update nr_failures in database
                                 nr_failures = botslib.unique(domain)
                                 botsglobal.logger.error(
-                                    _('Communication failure %(nr_failures)s/%(maxfailures)s'
-                                      ' on channel %(channel)s: %(exc)s'),
+                                    _(
+                                        "Communication failure %(nr_failures)s/%(maxfailures)s"
+                                        " on channel %(channel)s: %(exc)s"
+                                    ),
                                     {
-                                        'nr_failures': nr_failures,
-                                        'maxfailures': maxfailures,
-                                        'channel': self.channeldict['idchannel'],
-                                        'exc': exc,
-                                    })
+                                        "nr_failures": nr_failures,
+                                        "maxfailures": maxfailures,
+                                        "channel": self.channeldict["idchannel"],
+                                        "exc": exc,
+                                    },
+                                )
                                 if nr_failures >= maxfailures:
                                     # maxfailures is reached: reset nr_failures to zero and raise
                                     botslib.unique(domain, updatewith=0)
@@ -325,103 +349,115 @@ class _comsession(object):
         archivepath is the root directory for the archive (for this channel).
         within the archivepath files are stored by default as [archivepath]/[date]/[unique_filename]
         """
-        if not self.channeldict['archivepath']:
+        if not self.channeldict["archivepath"]:
             # do not archive if not indicated
             return
-        if botsglobal.ini.getboolean('acceptance', 'runacceptancetest', False):
+        if botsglobal.ini.getboolean("acceptance", "runacceptancetest", False):
             # do not archive in acceptance testing
             return
-        if self.channeldict['filename'] and self.channeldict['type'] in [
-                'file',
-                'ftp',
-                'ftps',
-                'ftpis',
-                'sftp',
-                'mimefile',
-                'communicationscript',
-                ]:
+        if self.channeldict["filename"] and self.channeldict["type"] in [
+            "file",
+            "ftp",
+            "ftps",
+            "ftpis",
+            "sftp",
+            "mimefile",
+            "communicationscript",
+        ]:
             # use external filename in archive
             archiveexternalname = botsglobal.ini.getboolean(
-                'settings', 'archiveexternalname', False
+                "settings", "archiveexternalname", False
             )
         else:
             archiveexternalname = False
-        if self.channeldict['inorout'] == 'in':
+        if self.channeldict["inorout"] == "in":
             status = FILEIN
             statust = OK
-            channel = 'fromchannel'
+            channel = "fromchannel"
         else:
             if archiveexternalname:
                 status = EXTERNOUT
             else:
                 status = FILEOUT
             statust = DONE
-            channel = 'tochannel'
+            channel = "tochannel"
         # user script can manipulate archivepath
-        if self.userscript and hasattr(self.userscript, 'archivepath'):
+        if self.userscript and hasattr(self.userscript, "archivepath"):
             archivepath = botslib.runscript(
-                self.userscript, self.scriptname, 'archivepath', channeldict=self.channeldict
+                self.userscript,
+                self.scriptname,
+                "archivepath",
+                channeldict=self.channeldict,
             )
         else:
-            archivepath = botslib.join(self.channeldict['archivepath'], time.strftime('%Y%m%d'))
+            archivepath = botslib.join(
+                self.channeldict["archivepath"], time.strftime("%Y%m%d")
+            )
         # archive to zip or not
-        archivezip = botsglobal.ini.getboolean('settings', 'archivezip', False)
+        archivezip = botsglobal.ini.getboolean("settings", "archivezip", False)
         if archivezip:
-            archivepath += '.zip'
+            archivepath += ".zip"
         # for a outchannel that is less used, lots of empty dirs will be created.
         # This var is used to check within loop if dir exist, but this is only checked one time.
         checkedifarchivepathisthere = False
         for row in botslib.query(
-                """SELECT filename,idta
+            """SELECT filename,idta
                    FROM  ta
                    WHERE idta>%(rootidta)s
                    AND   status=%(status)s
                    AND   statust=%(statust)s
                    AND   """
-                + channel
-                + """=%(idchannel)s""",
-                {
-                    'idchannel': self.channeldict['idchannel'],
-                    'status': status,
-                    'statust': statust,
-                    'rootidta': self.rootidta,
-                }):
+            + channel
+            + """=%(idchannel)s""",
+            {
+                "idchannel": self.channeldict["idchannel"],
+                "status": status,
+                "statust": statust,
+                "rootidta": self.rootidta,
+            },
+        ):
             if not checkedifarchivepathisthere:
                 if archivezip:
                     botslib.dirshouldbethere(os.path.dirname(archivepath))
-                    archivezipfilehandler = zipfile.ZipFile(archivepath, 'a', zipfile.ZIP_DEFLATED)
+                    archivezipfilehandler = zipfile.ZipFile(
+                        archivepath, "a", zipfile.ZIP_DEFLATED
+                    )
                 else:
                     botslib.dirshouldbethere(archivepath)
                 checkedifarchivepathisthere = True
 
             if archiveexternalname:
-                if self.channeldict['inorout'] == 'in':
+                if self.channeldict["inorout"] == "in":
                     # we have internal filename, get external
-                    absfilename = botslib.abspathdata(row[str('filename')])
-                    taparent = botslib.OldTransaction(idta=row[str('idta')])
-                    ta_list = botslib.trace_origin(ta=taparent, where={'status': EXTERNIN})
+                    absfilename = botslib.abspathdata(row[str("filename")])
+                    taparent = botslib.OldTransaction(idta=row[str("idta")])
+                    ta_list = botslib.trace_origin(
+                        ta=taparent, where={"status": EXTERNIN}
+                    )
                     if ta_list:
                         archivename = os.path.basename(ta_list[-1].filename)
                     else:
-                        archivename = row[str('filename')]
+                        archivename = row[str("filename")]
                 else:
                     # we have external filename, get internal
-                    archivename = os.path.basename(row[str('filename')])
-                    taparent = botslib.OldTransaction(idta=row[str('idta')])
-                    ta_list = botslib.trace_origin(ta=taparent, where={'status': FILEOUT})
+                    archivename = os.path.basename(row[str("filename")])
+                    taparent = botslib.OldTransaction(idta=row[str("idta")])
+                    ta_list = botslib.trace_origin(
+                        ta=taparent, where={"status": FILEOUT}
+                    )
                     absfilename = botslib.abspathdata(ta_list[0].filename)
             else:
                 # use internal name in archive
-                absfilename = botslib.abspathdata(row[str('filename')])
-                archivename = os.path.basename(row[str('filename')])
+                absfilename = botslib.abspathdata(row[str("filename")])
+                archivename = os.path.basename(row[str("filename")])
 
-            if self.userscript and hasattr(self.userscript, 'archivename'):
+            if self.userscript and hasattr(self.userscript, "archivename"):
                 archivename = botslib.runscript(
                     self.userscript,
                     self.scriptname,
-                    'archivename',
+                    "archivename",
                     channeldict=self.channeldict,
-                    idta=row[str('idta')],
+                    idta=row[str("idta")],
                     filename=absfilename,
                 )
 
@@ -432,7 +468,7 @@ class _comsession(object):
                 if os.path.isfile(botslib.join(archivepath, archivename)):
                     archivename = (
                         os.path.splitext(archivename)[0]
-                        + time.strftime('_%H%M%S')
+                        + time.strftime("_%H%M%S")
                         + os.path.splitext(archivename)[1]
                     )
                 shutil.copy(absfilename, botslib.join(archivepath, archivename))
@@ -454,7 +490,7 @@ class _comsession(object):
         """
         # select files with right statust, status and channel.
         for row in botslib.query(
-                """SELECT idta,filename,frompartner,topartner,charset,contenttype,editype,frommail,tomail,cc
+            """SELECT idta,filename,frompartner,topartner,charset,contenttype,editype,frommail,tomail,cc
                    FROM ta
                    WHERE idta>%(rootidta)s
                    AND status=%(status)s
@@ -462,57 +498,60 @@ class _comsession(object):
                    AND tochannel=%(idchannel)s
                    ORDER BY idta
                 """,
-                {
-                    'idchannel': self.channeldict['idchannel'],
-                    'status': FILEOUT,
-                    'statust': OK,
-                    'idroute': self.idroute,
-                    'rootidta': self.rootidta,
-                }):
+            {
+                "idchannel": self.channeldict["idchannel"],
+                "status": FILEOUT,
+                "statust": OK,
+                "idroute": self.idroute,
+                "rootidta": self.rootidta,
+            },
+        ):
             try:
-                ta_from = botslib.OldTransaction(row[str('idta')])
+                ta_from = botslib.OldTransaction(row[str("idta")])
                 ta_to = ta_from.copyta(status=FILEOUT)
                 # needed for user exits: get all parameters of ta_to from database;
                 ta_to.synall()
-                confirmtype = ''
+                confirmtype = ""
                 confirmasked = False
-                charset = row[str('charset')]
+                charset = row[str("charset")]
 
-                if row[str('editype')] == 'email-confirmation' \
-                        or self.command == 'automaticretrycommunication':
+                if (
+                    row[str("editype")] == "email-confirmation"
+                    or self.command == "automaticretrycommunication"
+                ):
                     # outgoing MDN: message is already assembled
-                    outfilename = row[str('filename')]
+                    outfilename = row[str("filename")]
                 else:
                     # assemble message: headers and payload.
                     # Bots uses simple MIME-envelope; by default payload is an attachment
                     message = email.message.Message()
                     # set frompartner/sender/'from' header
-                    frommail = row[str('frommail')]
-                    if self.userscript and hasattr(self.userscript, 'frommail'):
+                    frommail = row[str("frommail")]
+                    if self.userscript and hasattr(self.userscript, "frommail"):
                         # user exit to determine to-address/sender
                         frommail = botslib.runscript(
                             self.userscript,
                             self.scriptname,
-                            'frommail',
+                            "frommail",
                             channeldict=self.channeldict,
                             ta=ta_to,
                         )
                     if not frommail:
                         # lookup email address for partnerID
                         frommail, ccfrom_not_used_variable = self.idpartner2mailaddress(
-                            row[str('frompartner')]
+                            row[str("frompartner")]
                         )
-                    message.add_header('From', frommail)
+                    message.add_header("From", frommail)
 
                     # set topartner/receiver/'to' header
-                    tomail = row[str('tomail')]
-                    ccto = row[str('cc')]
+                    tomail = row[str("tomail")]
+                    ccto = row[str("cc")]
                     if self.userscript:
                         tomailscript = None
-                        if hasattr(self.userscript, 'tomail'):
-                            tomailscript = 'tomail'
-                        elif hasattr(self.userscript, 'getmailaddressforreceiver'):
-                            tomailscript = 'getmailaddressforreceiver'
+                        if hasattr(self.userscript, "tomail"):
+                            tomailscript = "tomail"
+                        elif hasattr(self.userscript, "getmailaddressforreceiver"):
+                            tomailscript = "getmailaddressforreceiver"
                         if tomailscript:
                             # user exit to determine to-address/receiver
                             tomail = botslib.runscript(
@@ -528,16 +567,20 @@ class _comsession(object):
                                 tomail = tomail[0]
                     if not tomail:
                         # lookup email address for partnerID
-                        tomail, ccto = self.idpartner2mailaddress(row[str('topartner')])
-                    message.add_header('To', tomail)
+                        tomail, ccto = self.idpartner2mailaddress(row[str("topartner")])
+                    message.add_header("To", tomail)
                     if ccto:
-                        message.add_header('CC', ccto)
+                        message.add_header("CC", ccto)
 
-                    if botsglobal.ini.getboolean('acceptance', 'runacceptancetest', False):
-                        reference = '123message-ID email should be unique123'
+                    if botsglobal.ini.getboolean(
+                        "acceptance", "runacceptancetest", False
+                    ):
+                        reference = "123message-ID email should be unique123"
                         email_datetime = email.utils.formatdate(
                             timeval=time.mktime(
-                                time.strptime('2013-01-23 01:23:45', '%Y-%m-%d %H:%M:%S')
+                                time.strptime(
+                                    "2013-01-23 01:23:45", "%Y-%m-%d %H:%M:%S"
+                                )
                             ),
                             localtime=True,
                         )
@@ -545,58 +588,64 @@ class _comsession(object):
                         # use transaction idta in message id.
                         reference = email.utils.make_msgid(unicode(ta_to.idta))
                         email_datetime = email.utils.formatdate(localtime=True)
-                    message.add_header('Message-ID', reference)
-                    message.add_header('Date', email_datetime)
+                    message.add_header("Message-ID", reference)
+                    message.add_header("Date", email_datetime)
                     # update now (in order to use correct & updated ta_to in userscript)
                     # 20220131  for now field 'reference' is max 256
                     ta_to.update(
-                        frommail=frommail, tomail=tomail, cc=ccto, reference=reference[:256]
+                        frommail=frommail,
+                        tomail=tomail,
+                        cc=ccto,
+                        reference=reference[:256],
                     )
                     # set Disposition-Notification-To: ask/ask not a a MDN?
                     if botslib.checkconfirmrules(
-                            'ask-email-MDN',
-                            idroute=self.idroute,
-                            idchannel=self.channeldict['idchannel'],
-                            frompartner=row[str('frompartner')],
-                            topartner=row[str('topartner')]):
-                        message.add_header('Disposition-Notification-To', frommail)
-                        confirmtype = 'ask-email-MDN'
+                        "ask-email-MDN",
+                        idroute=self.idroute,
+                        idchannel=self.channeldict["idchannel"],
+                        frompartner=row[str("frompartner")],
+                        topartner=row[str("topartner")],
+                    ):
+                        message.add_header("Disposition-Notification-To", frommail)
+                        confirmtype = "ask-email-MDN"
                         confirmasked = True
 
                     # set subject
-                    subject = unicode(row[str('idta')])
-                    if botsglobal.ini.getboolean('acceptance', 'runacceptancetest', False):
-                        subject = '12345678'
+                    subject = unicode(row[str("idta")])
+                    if botsglobal.ini.getboolean(
+                        "acceptance", "runacceptancetest", False
+                    ):
+                        subject = "12345678"
                     # get attachment from data file
-                    content = botslib.readdata_bin(row[str('filename')])
-                    if self.userscript and hasattr(self.userscript, 'subject'):
+                    content = botslib.readdata_bin(row[str("filename")])
+                    if self.userscript and hasattr(self.userscript, "subject"):
                         # user exit to determine subject
                         subject = botslib.runscript(
                             self.userscript,
                             self.scriptname,
-                            'subject',
+                            "subject",
                             channeldict=self.channeldict,
                             ta=ta_to,
                             subjectstring=subject,
                             content=content,
                         )
-                    message.add_header('Subject', subject)
+                    message.add_header("Subject", subject)
 
                     # set MIME-version
-                    message.add_header('MIME-Version', '1.0')
+                    message.add_header("MIME-Version", "1.0")
 
                     # set attachment filename
-                    filename_mask = self.channeldict['filename'] or '*'
+                    filename_mask = self.channeldict["filename"] or "*"
                     attachmentfilename = self.filename_formatter(filename_mask, ta_to)
 
                     # set multipart message ?
                     filemessage = message
-                    if 'multipart' in self.channeldict['sendmdn']:
-                        message.add_header('Content-Type', 'multipart/mixed')
+                    if "multipart" in self.channeldict["sendmdn"]:
+                        message.add_header("Content-Type", "multipart/mixed")
                         filemessage = email.message.Message()
 
                     # is message send as body or attachment ?
-                    if attachmentfilename and 'body' not in self.channeldict['sendmdn']:
+                    if attachmentfilename and "body" not in self.channeldict["sendmdn"]:
                         # there is an field in channel for this:
                         #    'sendmdn' (in interface this is called: 'as body or as attachment')
                         # another option is to use user scripting (set attachmentfilename - or not)
@@ -608,28 +657,33 @@ class _comsession(object):
                         #     if 'As body or attachment' is 'body' or if there is not attachmentfilename
                         # attachmentfilename can be set to None or '' via user exit 'filename'
 
-                        if 'attach' in self.channeldict['sendmdn']:
+                        if "attach" in self.channeldict["sendmdn"]:
                             filemessage.add_header(
-                                'Content-Disposition', 'attachment', filename=attachmentfilename
+                                "Content-Disposition",
+                                "attachment",
+                                filename=attachmentfilename,
                             )
 
                     # set Content-Type and charset
                     charset = self.convertcodecformime(charset)
                     # contenttype is set in grammar.syntax
                     filemessage.add_header(
-                        'Content-Type', row[str('contenttype')].lower(),
-                        **{'charset': charset} if charset else {}
+                        "Content-Type",
+                        row[str("contenttype")].lower(),
+                        **{"charset": charset} if charset else {}
                     )
 
                     # set attachment/payload; the Content-Transfer-Encoding is set by python encoder
                     # do not use charset; this lead to unwanted encodings...bots always uses base64
                     filemessage.set_payload(content)
 
-                    if self.channeldict['askmdn'] == 'never':
+                    if self.channeldict["askmdn"] == "never":
                         # channeldict['askmdn'] is the Mime encoding
                         # no encoding; but the Content-Transfer-Encoding is set to 7-bit or 8-bt
                         email.encoders.encode_7or8bit(filemessage)
-                    elif self.channeldict['askmdn'] == 'ascii' and charset == 'us-ascii':
+                    elif (
+                        self.channeldict["askmdn"] == "ascii" and charset == "us-ascii"
+                    ):
                         # do nothing: ascii is default encoding
                         pass
                     else:
@@ -637,15 +691,15 @@ class _comsession(object):
                         # and charset!='us-ascii'): use base64
                         email.encoders.encode_base64(filemessage)
 
-                    if 'multipart' in self.channeldict['sendmdn']:
+                    if "multipart" in self.channeldict["sendmdn"]:
                         message.attach(filemessage)
 
                     # set/change email header in user scripting
-                    if self.userscript and hasattr(self.userscript, 'headers'):
+                    if self.userscript and hasattr(self.userscript, "headers"):
                         headers = botslib.runscript(
                             self.userscript,
                             self.scriptname,
-                            'headers',
+                            "headers",
                             message=message,
                             channeldict=self.channeldict,
                             ta=ta_to,
@@ -660,15 +714,19 @@ class _comsession(object):
 
                     # *******write email to file***************************
                     outfilename = unicode(ta_to.idta)
-                    with botslib.opendata_bin(outfilename, 'wb') as outfile:
+                    with botslib.opendata_bin(outfilename, "wb") as outfile:
                         if sys.version_info[0] > 2:
                             generator = email.generator.BytesGenerator(
-                                outfile, mangle_from_=False, maxheaderlen=78,
+                                outfile,
+                                mangle_from_=False,
+                                maxheaderlen=78,
                                 policy=email.policy.SMTP,
                             )
                         else:
                             generator = email.generator.Generator(
-                                outfile, mangle_from_=False, maxheaderlen=78,
+                                outfile,
+                                mangle_from_=False,
+                                maxheaderlen=78,
                             )
                         generator.flatten(message, unixfrom=False)
             except:
@@ -680,9 +738,9 @@ class _comsession(object):
                     filename=outfilename,
                     confirmtype=confirmtype,
                     confirmasked=confirmasked,
-                    contenttype='message/rfc822',
+                    contenttype="message/rfc822",
                     charset=charset,
-                    rsrv2=1
+                    rsrv2=1,
                 )
             finally:
                 ta_from.update(statust=DONE)
@@ -699,25 +757,29 @@ class _comsession(object):
          - filter emails/attachments based on contenttype
          - email-address should be know by bots (can be turned off)
         """
-        allowlist_multipart = set([
-            'multipart/mixed',
-            'multipart/digest',
-            'multipart/signed',
-            'multipart/report',
-            'message/rfc822',
-            'multipart/alternative',
-            'multipart/related',
-        ])
-        allowlist_major = ['text', 'application']
-        blocklist_contenttype = set([
-            'text/html',
-            'text/enriched',
-            'text/rtf',
-            'text/richtext',
-            'application/postscript',
-            'text/vcard',
-            'text/css',
-        ])
+        allowlist_multipart = set(
+            [
+                "multipart/mixed",
+                "multipart/digest",
+                "multipart/signed",
+                "multipart/report",
+                "message/rfc822",
+                "multipart/alternative",
+                "multipart/related",
+            ]
+        )
+        allowlist_major = ["text", "application"]
+        blocklist_contenttype = set(
+            [
+                "text/html",
+                "text/enriched",
+                "text/rtf",
+                "text/richtext",
+                "application/postscript",
+                "text/vcard",
+                "text/css",
+            ]
+        )
 
         def savemime(msg):
             """
@@ -737,20 +799,24 @@ class _comsession(object):
                         nrmimesaved += savemime(part)
             else:
                 # is not a multipart
-                if msg.get_content_maintype() not in allowlist_major \
-                        or contenttype in blocklist_contenttype:
+                if (
+                    msg.get_content_maintype() not in allowlist_major
+                    or contenttype in blocklist_contenttype
+                ):
                     return 0
                 content = msg.get_payload(decode=True)
                 if not content or content.isspace():
                     return 0
-                charset = msg.get_content_charset('ascii')
+                charset = msg.get_content_charset("ascii")
                 content_disposition = msg.get_content_disposition()
-                filename = msg.get_filename('body')
-                if self.userscript and hasattr(self.userscript, 'accept_incoming_attachment'):
+                filename = msg.get_filename("body")
+                if self.userscript and hasattr(
+                    self.userscript, "accept_incoming_attachment"
+                ):
                     accept_attachment = botslib.runscript(
                         self.userscript,
                         self.scriptname,
-                        'accept_incoming_attachment',
+                        "accept_incoming_attachment",
                         channeldict=self.channeldict,
                         ta=ta_from,
                         charset=charset,
@@ -764,7 +830,7 @@ class _comsession(object):
                 filesize = len(content)
                 ta_file = ta_from.copyta(status=FILEIN)
                 outfilename = unicode(ta_file.idta)
-                with botslib.opendata_bin(outfilename, 'wb') as outfile:
+                with botslib.opendata_bin(outfilename, "wb") as outfile:
                     outfile.write(content)
                 nrmimesaved += 1
                 ta_file.update(
@@ -780,18 +846,21 @@ class _comsession(object):
         # *****************end of nested function savemime***************************
         @botslib.log_session
         def mdnreceive():
-            tmp = msg.get_param('reporttype')
-            if tmp is None or email.utils.collapse_rfc2231_value(tmp) != 'disposition-notification':
+            tmp = msg.get_param("reporttype")
+            if (
+                tmp is None
+                or email.utils.collapse_rfc2231_value(tmp) != "disposition-notification"
+            ):
                 # invalid MDN
-                raise botslib.CommunicationInError(_('Received email-MDN with errors.'))
+                raise botslib.CommunicationInError(_("Received email-MDN with errors."))
             for part in msg.get_payload():
-                if part.get_content_type() == 'message/disposition-notification':
-                    originalmessageid = part['original-message-id']
+                if part.get_content_type() == "message/disposition-notification":
+                    originalmessageid = part["original-message-id"]
                     if originalmessageid is not None:
                         break
             else:
                 # invalid MDN: 'message/disposition-notification' not in email
-                raise botslib.CommunicationInError(_('Received email-MDN with errors.'))
+                raise botslib.CommunicationInError(_("Received email-MDN with errors."))
             botslib.changeq(
                 """UPDATE ta
                    SET confirmed=%(confirmed)s, confirmidta=%(confirmidta)s
@@ -801,12 +870,12 @@ class _comsession(object):
                    AND confirmtype=%(confirmtype)s
                 """,
                 {
-                    'status': FILEOUT,
-                    'reference': originalmessageid,
-                    'confirmed': True,
-                    'confirmtype': 'ask-email-MDN',
-                    'confirmidta': ta_from.idta,
-                    'confirmasked': True,
+                    "status": FILEOUT,
+                    "reference": originalmessageid,
+                    "confirmed": True,
+                    "confirmtype": "ask-email-MDN",
+                    "confirmidta": ta_from.idta,
+                    "confirmasked": True,
                 },
             )
             # for now no checking if processing was OK.....
@@ -815,38 +884,44 @@ class _comsession(object):
         @botslib.log_session
         def mdnsend(ta_from):
             if not botslib.checkconfirmrules(
-                    'send-email-MDN',
-                    idroute=self.idroute,
-                    idchannel=self.channeldict['idchannel'],
-                    frompartner=frompartner,
-                    topartner=topartner,
-                ):
+                "send-email-MDN",
+                idroute=self.idroute,
+                idchannel=self.channeldict["idchannel"],
+                frompartner=frompartner,
+                topartner=topartner,
+            ):
                 return 0  # do not send
             # make message
             message = email.message.Message()
-            message.add_header('From', tomail)
-            dispositionnotificationto = email.utils.parseaddr(msg['disposition-notification-to'])[1]
-            message.add_header('To', dispositionnotificationto)
-            message.add_header('Subject', 'Return Receipt (displayed) - ' + subject)
-            message.add_header('MIME-Version', '1.0')
+            message.add_header("From", tomail)
+            dispositionnotificationto = email.utils.parseaddr(
+                msg["disposition-notification-to"]
+            )[1]
+            message.add_header("To", dispositionnotificationto)
+            message.add_header("Subject", "Return Receipt (displayed) - " + subject)
+            message.add_header("MIME-Version", "1.0")
             message.add_header(
-                'Content-Type', 'multipart/report', reporttype='disposition-notification'
+                "Content-Type",
+                "multipart/report",
+                reporttype="disposition-notification",
             )
             # ~ message.set_type('multipart/report')
             # ~ message.set_param('reporttype','disposition-notification')
 
             # make human readable message
             humanmessage = email.message.Message()
-            humanmessage.add_header('Content-Type', 'text/plain')
+            humanmessage.add_header("Content-Type", "text/plain")
             humanmessage.set_payload(
-                'This is an return receipt for the mail that you send to ' + tomail
+                "This is an return receipt for the mail that you send to " + tomail
             )
             message.attach(humanmessage)
 
             # make machine readable message
             machinemessage = email.message.Message()
-            machinemessage.add_header('Content-Type', 'message/disposition-notification')
-            machinemessage.add_header('Original-Message-ID', reference)
+            machinemessage.add_header(
+                "Content-Type", "message/disposition-notification"
+            )
+            machinemessage.add_header("Original-Message-ID", reference)
             nep = email.message.Message()
             machinemessage.attach(nep)
             message.attach(machinemessage)
@@ -855,44 +930,50 @@ class _comsession(object):
             # new transaction for group-file
             ta_mdn = botslib.NewTransaction(status=MERGED)
 
-            if botsglobal.ini.getboolean('acceptance', 'runacceptancetest', False):
-                mdn_reference = '123message-ID email should be unique123'
+            if botsglobal.ini.getboolean("acceptance", "runacceptancetest", False):
+                mdn_reference = "123message-ID email should be unique123"
                 mdn_datetime = email.utils.formatdate(
-                    timeval=time.mktime(time.strptime('2013-01-23 01:23:45', '%Y-%m-%d %H:%M:%S')),
+                    timeval=time.mktime(
+                        time.strptime("2013-01-23 01:23:45", "%Y-%m-%d %H:%M:%S")
+                    ),
                     localtime=True,
                 )
             else:
                 # we first have to get the mda-ta to make this reference
                 mdn_reference = email.utils.make_msgid(unicode(ta_mdn.idta))
                 mdn_datetime = email.utils.formatdate(localtime=True)
-            message.add_header('Date', mdn_datetime)
-            message.add_header('Message-ID', mdn_reference)
+            message.add_header("Date", mdn_datetime)
+            message.add_header("Message-ID", mdn_reference)
 
             mdnfilename = unicode(ta_mdn.idta)
-            with botslib.opendata_bin(mdnfilename, 'wb') as mdnfile:
+            with botslib.opendata_bin(mdnfilename, "wb") as mdnfile:
                 if sys.version_info[0] > 2:
                     generator = email.generator.BytesGenerator(
-                        mdnfile, mangle_from_=False, maxheaderlen=78,
+                        mdnfile,
+                        mangle_from_=False,
+                        maxheaderlen=78,
                         policy=email.policy.SMTP,
                     )
                 else:
                     generator = email.generator.Generator(
-                        mdnfile, mangle_from_=False, maxheaderlen=78,
+                        mdnfile,
+                        mangle_from_=False,
+                        maxheaderlen=78,
                     )
                 generator.flatten(message, unixfrom=False)
             ta_mdn.update(
                 statust=OK,
                 idroute=self.idroute,
                 filename=mdnfilename,
-                editype='email-confirmation',
+                editype="email-confirmation",
                 frompartner=topartner,
                 topartner=frompartner,
                 frommail=tomail,
                 tomail=dispositionnotificationto,
                 reference=mdn_reference,
-                content='multipart/report',
-                fromchannel=self.channeldict['idchannel'],
-                charset='ascii',
+                content="multipart/report",
+                fromchannel=self.channeldict["idchannel"],
+                charset="ascii",
                 parent=ta_from.idta,
             )
             return ta_mdn.idta
@@ -900,30 +981,31 @@ class _comsession(object):
         # *****************end of nested function dispositionnotification***************************
         # get received mails for channel
         for row in botslib.query(
-                """SELECT idta,filename
+            """SELECT idta,filename
                    FROM ta
                    WHERE idta>%(rootidta)s
                    AND status=%(status)s
                    AND statust=%(statust)s
                    AND fromchannel=%(fromchannel)s
                 """,
-                {
-                    'status': FILEIN,
-                    'statust': OK,
-                    'rootidta': self.rootidta,
-                    'fromchannel': self.channeldict['idchannel'],
-                    'idroute': self.idroute,
-                }):
+            {
+                "status": FILEIN,
+                "statust": OK,
+                "rootidta": self.rootidta,
+                "fromchannel": self.channeldict["idchannel"],
+                "idroute": self.idroute,
+            },
+        ):
             try:
                 # default values for sending MDN; used to update ta if MDN is not asked
-                confirmtype = ''
+                confirmtype = ""
                 confirmed = False
                 confirmasked = False
                 confirmidta = 0
 
                 # read & parse email
-                ta_from = botslib.OldTransaction(row[str('idta')])
-                with botslib.opendata_bin(row[str('filename')], 'rb') as infile:
+                ta_from = botslib.OldTransaction(row[str("idta")])
+                with botslib.opendata_bin(row[str("filename")], "rb") as infile:
                     # read and parse mail
                     if sys.version_info[0] > 2:
                         msg = email.message_from_binary_file(infile)
@@ -931,17 +1013,19 @@ class _comsession(object):
                         msg = email.message_from_file(infile)
 
                 # ******get information from email (sender, receiver etc)*************************
-                reference = self.checkheaderforcharset(msg['message-id']) or ''
-                botsglobal.logger.info('Email received: %s', reference)
-                subject = self.checkheaderforcharset(msg['subject']) or ''
-                botsglobal.logger.info('Subject: %s', subject)
+                reference = self.checkheaderforcharset(msg["message-id"]) or ""
+                botsglobal.logger.info("Email received: %s", reference)
+                subject = self.checkheaderforcharset(msg["subject"]) or ""
+                botsglobal.logger.info("Subject: %s", subject)
                 contenttype = self.checkheaderforcharset(msg.get_content_type())
 
                 # frompartner
-                frommail = self.checkheaderforcharset(email.utils.parseaddr(msg['from'])[1])
+                frommail = self.checkheaderforcharset(
+                    email.utils.parseaddr(msg["from"])[1]
+                )
                 botsglobal.logger.info('From: "%s"', frommail)
-                frompartner = ''
-                if not self.channeldict['starttls']:
+                frompartner = ""
+                if not self.channeldict["starttls"]:
                     # authorise frompartner or skip authorisation.
                     # starttls in channeldict is: 'no check on "from:" email adress'
                     frompartner = self.mailaddress2idpartner(frommail)
@@ -951,26 +1035,33 @@ class _comsession(object):
                                 '"From" emailaddress(es) %(email)s not authorised/unknown'
                                 ' for channel "%(idchannel)s".'
                             ),
-                            {'email': frommail, 'idchannel': self.channeldict['idchannel']},
+                            {
+                                "email": frommail,
+                                "idchannel": self.channeldict["idchannel"],
+                            },
                         )
-                    botsglobal.logger.log(LOG_LEVELS['COM'], 'frompartner: "%s"', frompartner)
+                    botsglobal.logger.log(
+                        LOG_LEVELS["COM"], 'frompartner: "%s"', frompartner
+                    )
 
                 # topartner, cc
                 list_to_address = [
                     self.checkheaderforcharset(address)
                     for name_not_used_variable, address in email.utils.getaddresses(
-                        msg.get_all('to', [])
+                        msg.get_all("to", [])
                     )
                 ]
                 list_cc_address = [
                     self.checkheaderforcharset(address)
                     for name_not_used_variable, address in email.utils.getaddresses(
-                        msg.get_all('cc', [])
+                        msg.get_all("cc", [])
                     )
                 ]
                 # in cc field goes complete list of addresses.
-                cc_content = ','.join(address for address in list_to_address + list_cc_address)
-                if not self.channeldict['apop']:
+                cc_content = ",".join(
+                    address for address in list_to_address + list_cc_address
+                )
+                if not self.channeldict["apop"]:
                     # authorise topartner or skip authorisation. 'apop' in channeldict is:
                     #   'no check on "to:" email adress'
                     for address in list_to_address:
@@ -988,12 +1079,15 @@ class _comsession(object):
                                 '"To" emailaddress(es) %(email)s not authorised/unknown'
                                 ' for channel "%(idchannel)s".'
                             ),
-                            {'email': list_to_address, 'idchannel': self.channeldict['idchannel']},
+                            {
+                                "email": list_to_address,
+                                "idchannel": self.channeldict["idchannel"],
+                            },
                         )
-                    botsglobal.logger.log(LOG_LEVELS['COM'], 'topartner: %s', topartner)
+                    botsglobal.logger.log(LOG_LEVELS["COM"], "topartner: %s", topartner)
                 else:
-                    topartner = ''
-                    tomail = list_to_address[0] if list_to_address else ''
+                    topartner = ""
+                    tomail = list_to_address[0] if list_to_address else ""
                 botsglobal.logger.info('To: "%s"', tomail)
 
                 # update transaction of mail with information found in mail
@@ -1002,28 +1096,30 @@ class _comsession(object):
                 ta_from.update(
                     frommail=frommail,
                     tomail=tomail,
-                    reference=reference[:256],  # 20220131  for now field 'reference' is max 256
+                    reference=reference[
+                        :256
+                    ],  # 20220131  for now field 'reference' is max 256
                     contenttype=contenttype,
                     frompartner=frompartner,
                     topartner=topartner,
                     cc=cc_content,
                     rsrv1=subject[:128],
                 )
-                if contenttype == 'multipart/report':
+                if contenttype == "multipart/report":
                     # process received MDN confirmation
                     mdnreceive()
                 else:
-                    if 'disposition-notification-to' in msg:
+                    if "disposition-notification-to" in msg:
                         # sender requests a MDN
                         confirmidta = mdnsend(ta_from)
                         if confirmidta:
-                            confirmtype = 'send-email-MDN'
+                            confirmtype = "send-email-MDN"
                             confirmed = True
                             confirmasked = True
                     nrmimesaved = savemime(msg)
                     if not nrmimesaved:
                         raise botslib.CommunicationInError(
-                            _('No valid attachment in received email')
+                            _("No valid attachment in received email")
                         )
             except:
                 txt = botslib.txtexc()
@@ -1049,11 +1145,11 @@ class _comsession(object):
                 return header.decode(encoding)
             # test if valid; use case: spam...
             # need to test because database-storage will give errors otherwise.
-            header.encode('utf8')
+            header.encode("utf8")
             return header
         except:
             raise botslib.CommunicationInError(
-                _('Email header invalid - probably issues with characterset.')
+                _("Email header invalid - probably issues with characterset.")
             )
 
     def mailaddress2idpartner(self, mailaddress):
@@ -1061,56 +1157,61 @@ class _comsession(object):
         mailaddress_lower = mailaddress.lower()
         # first check in chanpar email-addresses for this channel
         for row in botslib.query(
-                """SELECT chanpar.idpartner_id as idpartner
+            """SELECT chanpar.idpartner_id as idpartner
                    FROM chanpar,channel,partner
                    WHERE chanpar.idchannel_id=channel.idchannel
                    AND chanpar.idpartner_id=partner.idpartner
                    AND partner.active=%(active)s
                    AND chanpar.idchannel_id=%(idchannel)s
                    AND LOWER(chanpar.mail)=%(mail)s""",
-                {
-                    'active': True, 'idchannel': self.channeldict['idchannel'],
-                    'mail': mailaddress_lower
-                }):
-            return row[str('idpartner')]
+            {
+                "active": True,
+                "idchannel": self.channeldict["idchannel"],
+                "mail": mailaddress_lower,
+            },
+        ):
+            return row[str("idpartner")]
         # if not found, check in partner-tabel (is less specific).
         for row in botslib.query(
-                """SELECT idpartner
+            """SELECT idpartner
                    FROM partner
                    WHERE active=%(active)s
                    AND LOWER(mail) = %(mail)s """,
-                {'active': True, 'mail': mailaddress_lower}):
-            return row[str('idpartner')]
+            {"active": True, "mail": mailaddress_lower},
+        ):
+            return row[str("idpartner")]
         # indicate email address is unknown
         return None
 
     def idpartner2mailaddress(self, idpartner):
         for row in botslib.query(
-                """SELECT chanpar.mail as mail,chanpar.cc as cc
+            """SELECT chanpar.mail as mail,chanpar.cc as cc
                    FROM chanpar,channel,partner
                    WHERE chanpar.idchannel_id=channel.idchannel
                    AND chanpar.idpartner_id=partner.idpartner
                    AND partner.active=%(active)s
                    AND chanpar.idchannel_id=%(idchannel)s
                    AND chanpar.idpartner_id=%(idpartner)s""",
-                {
-                    'active': True,
-                    'idchannel': self.channeldict['idchannel'],
-                    'idpartner': idpartner},
-                ):
-            if row[str('mail')]:
-                return row[str('mail')], row[str('cc')]
+            {
+                "active": True,
+                "idchannel": self.channeldict["idchannel"],
+                "idpartner": idpartner,
+            },
+        ):
+            if row[str("mail")]:
+                return row[str("mail")], row[str("cc")]
         for row in botslib.query(
-                """SELECT mail,cc
+            """SELECT mail,cc
                    FROM partner
                    WHERE active=%(active)s
                    AND idpartner=%(idpartner)s""",
-                {'active': True, 'idpartner': idpartner}):
-            if row[str('mail')]:
-                return row[str('mail')], row[str('cc')]
+            {"active": True, "idpartner": idpartner},
+        ):
+            if row[str("mail")]:
+                return row[str("mail")], row[str("cc")]
         raise botslib.CommunicationOutError(
             _('No mail-address for partner "%(partner)s" (channel "%(idchannel)s").'),
-            {'partner': idpartner, 'idchannel': self.channeldict['idchannel']},
+            {"partner": idpartner, "idchannel": self.channeldict["idchannel"]},
         )
 
     def connect(self):
@@ -1122,12 +1223,12 @@ class _comsession(object):
     @staticmethod
     def convertcodecformime(codec_in):
         convertdict = {
-            'ascii': 'us-ascii',
-            'unoa': 'us-ascii',
-            'unob': 'us-ascii',
-            'unoc': 'iso-8859-1',
+            "ascii": "us-ascii",
+            "unoa": "us-ascii",
+            "unob": "us-ascii",
+            "unoc": "iso-8859-1",
         }
-        codec_in = codec_in.lower().replace('_', '-')
+        codec_in = codec_in.lower().replace("_", "-")
         return convertdict.get(codec_in, codec_in)
 
     def filename_formatter(self, filename_mask, ta, runuserscript=True):
@@ -1164,19 +1265,19 @@ class _comsession(object):
         """
 
         class infilestr(str):
-            """class for the {infile} parameter """
+            """class for the {infile} parameter"""
 
             def __format__(self, format_spec):
                 if not format_spec:
                     return unicode(self)
                 name, ext = os.path.splitext(unicode(self))
-                if format_spec == 'ext':
-                    return ext[1:] if ext.startswith('.') else ext
-                if format_spec == 'name':
+                if format_spec == "ext":
+                    return ext[1:] if ext.startswith(".") else ext
+                if format_spec == "name":
                     return name
                 raise botslib.CommunicationOutError(
                     _('Error in format of "{filename}": unknown format: "%(format)s".'),
-                    {'format': format_spec},
+                    {"format": format_spec},
                 )
 
         # handling of the 'unique' part in the filename
@@ -1184,34 +1285,40 @@ class _comsession(object):
         # Reason for change: more options in format via python formatstrings
         # old way (asteriks) will keep working
         # create unique part for attachment-filename; stoe in ta-obejct so is assesible for {unique}
-        ta.unique = unicode(botslib.unique(self.channeldict['idchannel']))
+        ta.unique = unicode(botslib.unique(self.channeldict["idchannel"]))
         # replace 'old' way of making filenames unique by new way.
-        tofilename = filename_mask.replace('*', '{unique}')
+        tofilename = filename_mask.replace("*", "{unique}")
         ta.synall()
-        if '{infile' in tofilename:
-            ta_list = botslib.trace_origin(ta=ta, where={'status': EXTERNIN})
+        if "{infile" in tofilename:
+            ta_list = botslib.trace_origin(ta=ta, where={"status": EXTERNIN})
             if ta_list:
-                ta.infile = ta.infilename = infilestr(os.path.basename(ta_list[-1].filename))
+                ta.infile = ta.infilename = infilestr(
+                    os.path.basename(ta_list[-1].filename)
+                )
             else:
-                ta.infilename = ''
-        if '{datetime' in tofilename:
+                ta.infilename = ""
+        if "{datetime" in tofilename:
             ta.datetime = datetime.datetime.now()
-            if botsglobal.ini.getboolean('acceptance', 'runacceptancetest', False):
-                ta.datetime = datetime.datetime.strptime('2013-01-23 01:23:45', '%Y-%m-%d %H:%M:%S')
+            if botsglobal.ini.getboolean("acceptance", "runacceptancetest", False):
+                ta.datetime = datetime.datetime.strptime(
+                    "2013-01-23 01:23:45", "%Y-%m-%d %H:%M:%S"
+                )
         try:
             # do the actual formatting
             tofilename = tofilename.format(**ta.__dict__)
         except:
             txt = botslib.txtexc()
             raise botslib.CommunicationOutError(
-                _('Error in formatting outgoing filename "%(filename)s". Error: "%(error)s".'),
-                {'filename': tofilename, 'error': txt},
+                _(
+                    'Error in formatting outgoing filename "%(filename)s". Error: "%(error)s".'
+                ),
+                {"filename": tofilename, "error": txt},
             )
-        if runuserscript and self.userscript and hasattr(self.userscript, 'filename'):
+        if runuserscript and self.userscript and hasattr(self.userscript, "filename"):
             return botslib.runscript(
                 self.userscript,
                 self.scriptname,
-                'filename',
+                "filename",
                 channeldict=self.channeldict,
                 filename=tofilename,
                 ta=ta,
@@ -1221,18 +1328,22 @@ class _comsession(object):
 
 class file(_comsession):
     def connect(self):
-        if self.channeldict['lockname']:
+        if self.channeldict["lockname"]:
             # directory locking: create lock-file.
             # If the lockfile is already present an exception is raised.
-            self.lockname = botslib.join(self.channeldict['path'], self.channeldict['lockname'])
+            self.lockname = botslib.join(
+                self.channeldict["path"], self.channeldict["lockname"]
+            )
             lock = os.open(self.lockname, os.O_WRONLY | os.O_CREAT | os.O_EXCL)
             os.close(lock)
 
     @botslib.log_session
     def incommunicate(self):
         """gets files from filesystem."""
-        frompath = botslib.join(self.channeldict['path'], self.channeldict['filename'])
-        filelist = sorted(filename for filename in glob.iglob(frompath) if os.path.isfile(filename))
+        frompath = botslib.join(self.channeldict["path"], self.channeldict["filename"])
+        filelist = sorted(
+            filename for filename in glob.iglob(frompath) if os.path.isfile(filename)
+        )
         startdatetime = datetime.datetime.now()
         remove_ta = False
         for fromfilename in filelist:
@@ -1240,24 +1351,26 @@ class file(_comsession):
                 ta_from = botslib.NewTransaction(
                     filename=fromfilename,
                     status=EXTERNIN,
-                    fromchannel=self.channeldict['idchannel'],
+                    fromchannel=self.channeldict["idchannel"],
                     idroute=self.idroute,
                 )
                 ta_to = ta_from.copyta(status=FILEIN)
                 remove_ta = True
                 # open fromfile, syslock if indicated
-                fromfile = open(fromfilename, 'rb')
+                fromfile = open(fromfilename, "rb")
                 filesize = os.fstat(fromfile.fileno()).st_size
-                if self.channeldict['syslock']:
-                    if os.name == 'nt':
-                        msvcrt.locking(fromfile.fileno(), msvcrt.LK_LOCK, 0x0fffffff)
-                    elif os.name == 'posix':
+                if self.channeldict["syslock"]:
+                    if os.name == "nt":
+                        msvcrt.locking(fromfile.fileno(), msvcrt.LK_LOCK, 0x0FFFFFFF)
+                    elif os.name == "posix":
                         fcntl.lockf(fromfile.fileno(), fcntl.LOCK_SH | fcntl.LOCK_NB)
                     else:
-                        raise botslib.LockedFileError(_('Can not do a systemlock on this platform'))
+                        raise botslib.LockedFileError(
+                            _("Can not do a systemlock on this platform")
+                        )
                 # open tofile
                 tofilename = unicode(ta_to.idta)
-                tofile = botslib.opendata_bin(tofilename, 'wb')
+                tofile = botslib.opendata_bin(tofilename, "wb")
                 # copy
                 shutil.copyfileobj(fromfile, tofile, 1048576)
                 tofile.close()
@@ -1265,7 +1378,9 @@ class file(_comsession):
             except:
                 txt = botslib.txtexc()
                 botslib.ErrorProcess(
-                    functionname='file-incommunicate', errortext=txt, channeldict=self.channeldict
+                    functionname="file-incommunicate",
+                    errortext=txt,
+                    channeldict=self.channeldict,
                 )
                 if remove_ta:
                     try:
@@ -1276,11 +1391,13 @@ class file(_comsession):
             else:
                 ta_to.update(filename=tofilename, statust=OK, filesize=filesize)
                 ta_from.update(statust=DONE)
-                if self.channeldict['remove']:
+                if self.channeldict["remove"]:
                     os.remove(fromfilename)
             finally:
                 remove_ta = False
-                if (datetime.datetime.now() - startdatetime).seconds >= self.maxsecondsperchannel:
+                if (
+                    datetime.datetime.now() - startdatetime
+                ).seconds >= self.maxsecondsperchannel:
                     break
 
     @botslib.log_session
@@ -1293,18 +1410,20 @@ class file(_comsession):
             File has to have a unique name.
         """
         # check if output dir exists, else create it.
-        outputdir = botslib.join(self.channeldict['path'])
+        outputdir = botslib.join(self.channeldict["path"])
         botslib.dirshouldbethere(outputdir)
         # get right filename_mask & determine if fixed name (append) or files with unique names
-        filename_mask = self.channeldict['filename'] if self.channeldict['filename'] else '*'
-        if '{overwrite}' in filename_mask:
-            filename_mask = filename_mask.replace('{overwrite}', '')
-            mode = 'wb'
+        filename_mask = (
+            self.channeldict["filename"] if self.channeldict["filename"] else "*"
+        )
+        if "{overwrite}" in filename_mask:
+            filename_mask = filename_mask.replace("{overwrite}", "")
+            mode = "wb"
         else:
-            mode = 'ab'
+            mode = "ab"
         # select the db-ta's for this channel
         for row in botslib.query(
-                """SELECT idta,filename,numberofresends
+            """SELECT idta,filename,numberofresends
                    FROM ta
                    WHERE idta>%(rootidta)s
                    AND status=%(status)s
@@ -1312,29 +1431,32 @@ class file(_comsession):
                    AND tochannel=%(tochannel)s
                    ORDER BY idta
                 """,
-                {
-                    'tochannel': self.channeldict['idchannel'],
-                    'rootidta': self.rootidta,
-                    'status': FILEOUT,
-                    'statust': OK,
-                }):
+            {
+                "tochannel": self.channeldict["idchannel"],
+                "rootidta": self.rootidta,
+                "status": FILEOUT,
+                "statust": OK,
+            },
+        ):
             try:
                 # for each db-ta:
-                ta_from = botslib.OldTransaction(row[str('idta')])
+                ta_from = botslib.OldTransaction(row[str("idta")])
                 ta_to = ta_from.copyta(status=EXTERNOUT)
                 # open tofile, incl syslock if indicated
                 tofilename = self.filename_formatter(filename_mask, ta_from)
                 tofilename = botslib.join(outputdir, tofilename)
                 tofile = open(tofilename, mode)
-                if self.channeldict['syslock']:
-                    if os.name == 'nt':
-                        msvcrt.locking(tofile.fileno(), msvcrt.LK_LOCK, 0x0fffffff)
-                    elif os.name == 'posix':
+                if self.channeldict["syslock"]:
+                    if os.name == "nt":
+                        msvcrt.locking(tofile.fileno(), msvcrt.LK_LOCK, 0x0FFFFFFF)
+                    elif os.name == "posix":
                         fcntl.lockf(tofile.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
                     else:
-                        raise botslib.LockedFileError(_('Can not do a systemlock on this platform'))
+                        raise botslib.LockedFileError(
+                            _("Can not do a systemlock on this platform")
+                        )
                 # open fromfile
-                fromfile = botslib.opendata_bin(row[str('filename')], 'rb')
+                fromfile = botslib.opendata_bin(row[str("filename")], "rb")
                 # copy
                 shutil.copyfileobj(fromfile, tofile, 1048576)
                 fromfile.close()
@@ -1344,27 +1466,31 @@ class file(_comsession):
                 # to read the file while it is being written.
                 # This is safe because file rename is atomic within same file system
                 # (?what about network shares?)
-                if self.channeldict['mdnchannel']:
+                if self.channeldict["mdnchannel"]:
                     tofilename_old = tofilename
-                    tofilename = botslib.rreplace(tofilename_old, self.channeldict['mdnchannel'])
+                    tofilename = botslib.rreplace(
+                        tofilename_old, self.channeldict["mdnchannel"]
+                    )
                     os.rename(tofilename_old, tofilename)
             except:
                 txt = botslib.txtexc()
                 ta_to.update(
-                    statust=ERROR, errortext=txt, numberofresends=row[str('numberofresends')] + 1
+                    statust=ERROR,
+                    errortext=txt,
+                    numberofresends=row[str("numberofresends")] + 1,
                 )
             else:
                 ta_to.update(
                     statust=DONE,
                     filename=tofilename,
-                    numberofresends=row[str('numberofresends')] + 1,
+                    numberofresends=row[str("numberofresends")] + 1,
                 )
             finally:
                 ta_from.update(statust=DONE)
 
     def disconnect(self):
         """delete directory-lockfile"""
-        if self.channeldict['lockname']:
+        if self.channeldict["lockname"]:
             os.remove(self.lockname)
 
 
@@ -1376,14 +1502,14 @@ class pop3(_comsession):
         # there has to be 'some' limit. This is 10Mb *outlook.com, hotmail.
         poplib._MAXLINE = MAXLINE
         self.session = poplib.POP3(
-            host=self.channeldict['host'], port=int(self.channeldict['port'])
+            host=self.channeldict["host"], port=int(self.channeldict["port"])
         )
         # if used, gives information about session (on screen), for debugging pop3
         if self.debug is None:
-            self.debug = botsglobal.ini.getint('settings', 'pop3debug', 0)
+            self.debug = botsglobal.ini.getint("settings", "pop3debug", 0)
         self.session.set_debuglevel(self.debug)
-        self.session.user(self.channeldict['username'])
-        self.session.pass_(self.channeldict['secret'])
+        self.session.user(self.channeldict["username"])
+        self.session.pass_(self.channeldict["secret"])
 
     @botslib.log_session
     def incommunicate(self):
@@ -1404,11 +1530,10 @@ class pop3(_comsession):
         for mail in maillist:
             try:
                 ta_from = botslib.NewTransaction(
-                    filename='pop3://%s@%s' % (
-                        self.channeldict['username'],
-                        self.channeldict['host']),
+                    filename="pop3://%s@%s"
+                    % (self.channeldict["username"], self.channeldict["host"]),
                     status=EXTERNIN,
-                    fromchannel=self.channeldict['idchannel'],
+                    fromchannel=self.channeldict["idchannel"],
                     idroute=self.idroute,
                 )
                 ta_to = ta_from.copyta(status=FILEIN)
@@ -1418,11 +1543,11 @@ class pop3(_comsession):
                 mailid = int(mail.split()[0])
                 # alt: (header, messagelines, octets) = popsession.retr(messageID)
                 maillines = self.session.retr(mailid)[1]
-                content = b'\n'.join(maillines)
+                content = b"\n".join(maillines)
                 filesize = len(content)
-                with botslib.opendata_bin(tofilename, 'wb') as tofile:
+                with botslib.opendata_bin(tofilename, "wb") as tofile:
                     tofile.write(content)
-                if self.channeldict['remove']:
+                if self.channeldict["remove"]:
                     # on server side mail is marked to be deleted.
                     # The pop3-server will actually delete the file if the QUIT commnd is receieved!
                     self.session.dele(mailid)
@@ -1434,7 +1559,9 @@ class pop3(_comsession):
                 # something went wrong for this mail.
                 txt = botslib.txtexc()
                 botslib.ErrorProcess(
-                    functionname='pop3-incommunicate', errortext=txt, channeldict=self.channeldict
+                    functionname="pop3-incommunicate",
+                    errortext=txt,
+                    channeldict=self.channeldict,
                 )
                 if remove_ta:
                     try:
@@ -1454,23 +1581,25 @@ class pop3(_comsession):
                 ta_from.update(statust=DONE)
             finally:
                 remove_ta = False
-                if (datetime.datetime.now() - startdatetime).seconds >= self.maxsecondsperchannel:
+                if (
+                    datetime.datetime.now() - startdatetime
+                ).seconds >= self.maxsecondsperchannel:
                     break
 
     def disconnect(self):
         try:
             self.stderr2log_release()
             if not self.session:
-                raise Exception(_('Pop3 connection not OK'))
+                raise Exception(_("Pop3 connection not OK"))
             # pop3 server will now actually delete the mails
             resp = self.session.quit()
-            if not resp.startswith(b'+'):
-                raise Exception(_('QUIT command to POP3 server failed'))
+            if not resp.startswith(b"+"):
+                raise Exception(_("QUIT command to POP3 server failed"))
         except Exception:
             # connection is gone. Delete everything that is received to avoid double receiving.
             botslib.ErrorProcess(
-                functionname='pop3-incommunicate',
-                errortext='Could not fetch emails via POP3; probably communication problems',
+                functionname="pop3-incommunicate",
+                errortext="Could not fetch emails via POP3; probably communication problems",
                 channeldict=self.channeldict,
             )
             for idta in self.listoftamarkedfordelete:
@@ -1490,17 +1619,17 @@ class pop3s(pop3):
         # there has to be 'some' limit. This is 10Mb *outlook.com, hotmail.
         poplib._MAXLINE = MAXLINE
         self.session = poplib.POP3_SSL(
-            host=self.channeldict['host'],
-            port=int(self.channeldict['port']),
-            keyfile=self.channeldict['keyfile'],
-            certfile=self.channeldict['certfile'],
+            host=self.channeldict["host"],
+            port=int(self.channeldict["port"]),
+            keyfile=self.channeldict["keyfile"],
+            certfile=self.channeldict["certfile"],
         )
         # if used, gives information about session (on screen), for debugging pop3
         if self.debug is None:
-            self.debug = botsglobal.ini.getint('settings', 'pop3debug', 0)
+            self.debug = botsglobal.ini.getint("settings", "pop3debug", 0)
         self.session.set_debuglevel(self.debug)
-        self.session.user(self.channeldict['username'])
-        self.session.pass_(self.channeldict['secret'])
+        self.session.user(self.channeldict["username"])
+        self.session.pass_(self.channeldict["secret"])
 
 
 class pop3apop(pop3):
@@ -1511,14 +1640,14 @@ class pop3apop(pop3):
         # there has to be 'some' limit. This is 10Mb *outlook.com, hotmail.
         poplib._MAXLINE = MAXLINE
         self.session = poplib.POP3(
-            host=self.channeldict['host'], port=int(self.channeldict['port'])
+            host=self.channeldict["host"], port=int(self.channeldict["port"])
         )
         # if used, gives information about session (on screen), for debugging pop3
         if self.debug is None:
-            self.debug = botsglobal.ini.getint('settings', 'pop3debug', 0)
+            self.debug = botsglobal.ini.getint("settings", "pop3debug", 0)
         self.session.set_debuglevel(self.debug)
         # python handles apop password encryption
-        self.session.apop(self.channeldict['username'], self.channeldict['secret'])
+        self.session.apop(self.channeldict["username"], self.channeldict["secret"])
 
 
 class imap4(_comsession):
@@ -1529,32 +1658,34 @@ class imap4(_comsession):
 
         # if used, gives information about session (on screen), for debugging imap4
         if self.debug is None:
-            self.debug = botsglobal.ini.getint('settings', 'imap4debug', 0)
+            self.debug = botsglobal.ini.getint("settings", "imap4debug", 0)
         self.stderr2log()
         imaplib.Debug = self.debug
         self.session = imaplib.IMAP4(
-            host=self.channeldict['host'], port=int(self.channeldict['port'])
+            host=self.channeldict["host"], port=int(self.channeldict["port"])
         )
-        self.session.login(self.channeldict['username'], self.channeldict['secret'])
+        self.session.login(self.channeldict["username"], self.channeldict["secret"])
 
     @botslib.log_session
     def incommunicate(self):
         """Fetch messages from imap4-mailbox."""
 
         # path may contain a mailbox name, otherwise use INBOX
-        mailbox_name = self.channeldict.get('path') or 'INBOX'
-        botsglobal.logger.log(LOG_LEVELS['COM'], 'Fetching mail(s) in: %s', mailbox_name)
+        mailbox_name = self.channeldict.get("path") or "INBOX"
+        botsglobal.logger.log(
+            LOG_LEVELS["COM"], "Fetching mail(s) in: %s", mailbox_name
+        )
 
         response, data = self.session.select(mailbox_name)
-        if response != 'OK':
+        if response != "OK":
             # eg. mailbox does not exist
-            raise botslib.CommunicationInError(mailbox_name + ': ' + data[0].decode())
+            raise botslib.CommunicationInError(mailbox_name + ": " + data[0].decode())
 
         # Get the message UIDs that should be read
-        response, data = self.session.uid('search', None, '(UNDELETED)')
-        if response != 'OK':
+        response, data = self.session.uid("search", None, "(UNDELETED)")
+        if response != "OK":
             # have never seen this happen, but just in case!
-            raise botslib.CommunicationInError(mailbox_name + ': ' + data[0].decode())
+            raise botslib.CommunicationInError(mailbox_name + ": " + data[0].decode())
 
         maillist = data[0].split()
         startdatetime = datetime.datetime.now()
@@ -1562,27 +1693,28 @@ class imap4(_comsession):
         for mail in maillist:
             try:
                 ta_from = botslib.NewTransaction(
-                    filename='imap4://%s@%s' % (
-                        self.channeldict['username'],
-                        self.channeldict['host']),
+                    filename="imap4://%s@%s"
+                    % (self.channeldict["username"], self.channeldict["host"]),
                     status=EXTERNIN,
-                    fromchannel=self.channeldict['idchannel'],
+                    fromchannel=self.channeldict["idchannel"],
                     idroute=self.idroute,
                 )
                 ta_to = ta_from.copyta(status=FILEIN)
                 remove_ta = True
                 filename = unicode(ta_to.idta)
                 # Get the message (header and body)
-                response, msg_data = self.session.uid('fetch', mail, '(RFC822)')
+                response, msg_data = self.session.uid("fetch", mail, "(RFC822)")
                 filesize = len(msg_data[0][1])
-                with botslib.opendata_bin(filename, 'wb') as filehandler:
+                with botslib.opendata_bin(filename, "wb") as filehandler:
                     filehandler.write(msg_data[0][1])
                 # Flag message for deletion AND expunge.
                 # Direct expunge has advantages for bad (internet)connections.
             except:
                 txt = botslib.txtexc()
                 botslib.ErrorProcess(
-                    functionname='imap4-incommunicate', errortext=txt, channeldict=self.channeldict
+                    functionname="imap4-incommunicate",
+                    errortext=txt,
+                    channeldict=self.channeldict,
                 )
                 if remove_ta:
                     try:
@@ -1593,12 +1725,14 @@ class imap4(_comsession):
             else:
                 ta_to.update(statust=OK, filename=filename, filesize=filesize)
                 ta_from.update(statust=DONE)
-                if self.channeldict['remove']:
-                    self.session.uid('store', mail, '+FLAGS', r'(\Deleted)')
+                if self.channeldict["remove"]:
+                    self.session.uid("store", mail, "+FLAGS", r"(\Deleted)")
                     self.session.expunge()
             finally:
                 remove_ta = False
-                if (datetime.datetime.now() - startdatetime).seconds >= self.maxsecondsperchannel:
+                if (
+                    datetime.datetime.now() - startdatetime
+                ).seconds >= self.maxsecondsperchannel:
                     break
 
         # Close currently selected mailbox. This is the recommended command before 'LOGOUT'.
@@ -1620,16 +1754,16 @@ class imap4s(imap4):
 
         # if used, gives information about session (on screen), for debugging imap4
         if self.debug is None:
-            self.debug = botsglobal.ini.getint('settings', 'imap4debug', 0)
+            self.debug = botsglobal.ini.getint("settings", "imap4debug", 0)
         self.stderr2log()
         imaplib.Debug = self.debug
         self.session = imaplib.IMAP4_SSL(
-            host=self.channeldict['host'],
-            port=int(self.channeldict['port']),
-            keyfile=self.channeldict['keyfile'],
-            certfile=self.channeldict['certfile'],
+            host=self.channeldict["host"],
+            port=int(self.channeldict["port"]),
+            keyfile=self.channeldict["keyfile"],
+            certfile=self.channeldict["certfile"],
         )
-        self.session.login(self.channeldict['username'], self.channeldict['secret'])
+        self.session.login(self.channeldict["username"], self.channeldict["secret"])
 
 
 class smtp(_comsession):
@@ -1640,31 +1774,31 @@ class smtp(_comsession):
 
     def connect(self):
         if self.debug is None:
-            self.debug = botsglobal.ini.getint('settings', 'smtpdebug', 0)
+            self.debug = botsglobal.ini.getint("settings", "smtpdebug", 0)
         self.stderr2log()
         # make connection
         self.session = smtplib.SMTP(
-            host=self.channeldict['host'], port=int(self.channeldict['port'])
+            host=self.channeldict["host"], port=int(self.channeldict["port"])
         )
         # if used, gives information about session (on screen), for debugging smtp
         self.session.set_debuglevel(min(self.debug, 1))
         self.login()
 
     def login(self):
-        if self.channeldict['username'] and self.channeldict['secret']:
+        if self.channeldict["username"] and self.channeldict["secret"]:
             try:
                 # error in python 2.6.4....user and password can not be unicode
                 self.session.login(
-                    str(self.channeldict['username']), str(self.channeldict['secret'])
+                    str(self.channeldict["username"]), str(self.channeldict["secret"])
                 )
             except smtplib.SMTPAuthenticationError:
                 raise botslib.CommunicationOutError(
-                    _('SMTP server did not accept user/password combination.')
+                    _("SMTP server did not accept user/password combination.")
                 )
             except:
                 txt = botslib.txtexc()
                 raise botslib.CommunicationOutError(
-                    _('SMTP login failed. Error:\n%(txt)s'), {'txt': txt}
+                    _("SMTP login failed. Error:\n%(txt)s"), {"txt": txt}
                 )
 
     @botslib.log_session
@@ -1676,44 +1810,43 @@ class smtp(_comsession):
         """
         # send messages
         for row in botslib.query(
-                """SELECT idta,filename,frommail,tomail,cc,numberofresends
+            """SELECT idta,filename,frommail,tomail,cc,numberofresends
                    FROM ta
                    WHERE idta>%(rootidta)s
                    AND status=%(status)s
                    AND statust=%(statust)s
                    AND tochannel=%(tochannel)s
                 """,
-                {
-                    'status': FILEOUT,
-                    'statust': OK,
-                    'rootidta': self.rootidta,
-                    'tochannel': self.channeldict['idchannel'],
-                }):
+            {
+                "status": FILEOUT,
+                "statust": OK,
+                "rootidta": self.rootidta,
+                "tochannel": self.channeldict["idchannel"],
+            },
+        ):
             try:
-                ta_from = botslib.OldTransaction(row[str('idta')])
+                ta_from = botslib.OldTransaction(row[str("idta")])
                 ta_to = ta_from.copyta(status=EXTERNOUT)
-                addresslist = row[str('tomail')].split(',') + row[str('cc')].split(',')
+                addresslist = row[str("tomail")].split(",") + row[str("cc")].split(",")
                 addresslist = [x.strip() for x in addresslist if x.strip()]
-                with botslib.opendata_bin(row[str('filename')], 'rb') as sendfile:
+                with botslib.opendata_bin(row[str("filename")], "rb") as sendfile:
                     msg = sendfile.read()
-                self.session.sendmail(row[str('frommail')], addresslist, msg)
+                self.session.sendmail(row[str("frommail")], addresslist, msg)
             except:
                 txt = botslib.txtexc()
                 ta_to.update(
                     statust=ERROR,
                     errortext=txt,
-                    filename='smtp://%s@%s' % (
-                        self.channeldict['username'],
-                        self.channeldict['host']),
-                    numberofresends=row[str('numberofresends')] + 1,
+                    filename="smtp://%s@%s"
+                    % (self.channeldict["username"], self.channeldict["host"]),
+                    numberofresends=row[str("numberofresends")] + 1,
                 )
             else:
                 ta_to.update(
                     statust=DONE,
-                    filename='smtp://%s@%s' % (
-                        self.channeldict['username'],
-                        self.channeldict['host']),
-                    numberofresends=row[str('numberofresends')] + 1,
+                    filename="smtp://%s@%s"
+                    % (self.channeldict["username"], self.channeldict["host"]),
+                    numberofresends=row[str("numberofresends")] + 1,
                 )
             finally:
                 ta_from.update(statust=DONE)
@@ -1735,13 +1868,13 @@ class smtps(smtp):
     def connect(self):
         """make smpts connection"""
         if self.debug is None:
-            self.debug = botsglobal.ini.getint('settings', 'smtpdebug', 0)
+            self.debug = botsglobal.ini.getint("settings", "smtpdebug", 0)
         self.stderr2log()
         self.session = smtplib.SMTP_SSL(
-            host=self.channeldict['host'],
-            port=int(self.channeldict['port']),
-            keyfile=self.channeldict['keyfile'],
-            certfile=self.channeldict['certfile'],
+            host=self.channeldict["host"],
+            port=int(self.channeldict["port"]),
+            keyfile=self.channeldict["keyfile"],
+            certfile=self.channeldict["certfile"],
         )
         # if used, gives information about session (on screen), for debugging smtp
         self.session.set_debuglevel(self.debug)
@@ -1753,16 +1886,16 @@ class smtpstarttls(smtp):
     def connect(self):
         """make smptttls connection"""
         if self.debug is None:
-            self.debug = botsglobal.ini.getint('settings', 'smtpdebug', 0)
+            self.debug = botsglobal.ini.getint("settings", "smtpdebug", 0)
         self.stderr2log()
         self.session = smtplib.SMTP(
-            host=self.channeldict['host'], port=int(self.channeldict['port'])
+            host=self.channeldict["host"], port=int(self.channeldict["port"])
         )
         # if used, gives information about session (on screen), for debugging smtp
         self.session.set_debuglevel(self.debug)
         self.session.ehlo()
         self.session.starttls(
-            keyfile=self.channeldict['keyfile'], certfile=self.channeldict['certfile']
+            keyfile=self.channeldict["keyfile"], certfile=self.channeldict["certfile"]
         )
         self.session.ehlo()
         self.login()
@@ -1783,27 +1916,29 @@ class ftp(_comsession):
 
     def connect(self):
         if self.debug is None:
-            self.debug = botsglobal.ini.getint('settings', 'ftpdebug', 0)
+            self.debug = botsglobal.ini.getint("settings", "ftpdebug", 0)
         self.stderr2log()
-        botslib.settimeout(botsglobal.ini.getint('settings', 'ftptimeout', 10))
+        botslib.settimeout(botsglobal.ini.getint("settings", "ftptimeout", 10))
         self.session = ftplib.FTP()
         # set debug level (0=no, 1=medium, 2=full debug)
         self.session.set_debuglevel(min(self.debug, 2))
         # active or passive ftp
-        self.session.set_pasv(not self.channeldict['ftpactive'])
-        self.session.connect(host=self.channeldict['host'], port=int(self.channeldict['port']))
+        self.session.set_pasv(not self.channeldict["ftpactive"])
+        self.session.connect(
+            host=self.channeldict["host"], port=int(self.channeldict["port"])
+        )
         self.session.login(
-            user=self.channeldict['username'],
-            passwd=self.channeldict['secret'],
-            acct=self.channeldict['ftpaccount'],
+            user=self.channeldict["username"],
+            passwd=self.channeldict["secret"],
+            acct=self.channeldict["ftpaccount"],
         )
         self.set_cwd()
 
     def set_cwd(self):
         self.dirpath = self.session.pwd()
-        if self.channeldict['path']:
+        if self.channeldict["path"]:
             self.dirpath = posixpath.normpath(
-                posixpath.join(self.dirpath, self.channeldict['path'])
+                posixpath.join(self.dirpath, self.channeldict["path"])
             )
             try:
                 # set right path on ftp-server
@@ -1824,7 +1959,7 @@ class ftp(_comsession):
 
         def writeline_callback(line):
             """inline function to write to file for non-binary ftp"""
-            tofile.write(line + '\n')
+            tofile.write(line + "\n")
 
         startdatetime = datetime.datetime.now()
         files = []
@@ -1833,40 +1968,42 @@ class ftp(_comsession):
             # catch these errors here
             files = self.session.nlst()
         except (ftplib.error_perm, ftplib.error_temp) as exc:
-            if unicode(exc)[:3] not in ['550', '450']:
+            if unicode(exc)[:3] not in ["550", "450"]:
                 raise
 
-        lijst = fnmatch.filter(files, self.channeldict['filename'])
+        lijst = fnmatch.filter(files, self.channeldict["filename"])
         remove_ta = False
         # fetch messages from ftp-server.
         for fromfilename in lijst:
             try:
                 ta_from = botslib.NewTransaction(
-                    filename='ftp:/' + posixpath.join(self.dirpath, fromfilename),
+                    filename="ftp:/" + posixpath.join(self.dirpath, fromfilename),
                     status=EXTERNIN,
-                    fromchannel=self.channeldict['idchannel'],
+                    fromchannel=self.channeldict["idchannel"],
                     idroute=self.idroute,
                 )
                 ta_to = ta_from.copyta(status=FILEIN)
                 remove_ta = True
                 tofilename = unicode(ta_to.idta)
                 try:
-                    if self.channeldict['ftpbinary']:
-                        tofile = botslib.opendata_bin(tofilename, 'wb')
-                        self.session.retrbinary('RETR ' + fromfilename, tofile.write)
+                    if self.channeldict["ftpbinary"]:
+                        tofile = botslib.opendata_bin(tofilename, "wb")
+                        self.session.retrbinary("RETR " + fromfilename, tofile.write)
                     else:
                         # python3 gives back a 'string'.
-                        tofile = botslib.opendata(tofilename, 'wb', charset='latin-1')
-                        self.session.retrlines('RETR ' + fromfilename, writeline_callback)
+                        tofile = botslib.opendata(tofilename, "wb", charset="latin-1")
+                        self.session.retrlines(
+                            "RETR " + fromfilename, writeline_callback
+                        )
                 except ftplib.error_perm as exc:
-                    if unicode(exc)[:3] in ['550']:
+                    if unicode(exc)[:3] in ["550"]:
                         # we are trying to download a directory...
-                        raise botslib.BotsError('To be catched')
+                        raise botslib.BotsError("To be catched")
                     raise
                 tofile.close()
                 filesize = os.path.getsize(botslib.abspathdata(tofilename))
                 if not filesize:
-                    raise botslib.BotsError('To be catched; directory (or empty file)')
+                    raise botslib.BotsError("To be catched; directory (or empty file)")
             except botslib.BotsError:
                 # directory or empty file; handle exception but generate no error.
                 if remove_ta:
@@ -1878,7 +2015,9 @@ class ftp(_comsession):
             except:
                 txt = botslib.txtexc()
                 botslib.ErrorProcess(
-                    functionname='ftp-incommunicate', errortext=txt, channeldict=self.channeldict
+                    functionname="ftp-incommunicate",
+                    errortext=txt,
+                    channeldict=self.channeldict,
                 )
                 if remove_ta:
                     try:
@@ -1889,11 +2028,13 @@ class ftp(_comsession):
             else:
                 ta_to.update(filename=tofilename, statust=OK, filesize=filesize)
                 ta_from.update(statust=DONE)
-                if self.channeldict['remove']:
+                if self.channeldict["remove"]:
                     self.session.delete(fromfilename)
             finally:
                 remove_ta = False
-                if (datetime.datetime.now() - startdatetime).seconds >= self.maxsecondsperchannel:
+                if (
+                    datetime.datetime.now() - startdatetime
+                ).seconds >= self.maxsecondsperchannel:
                     break
 
     @botslib.log_session
@@ -1905,14 +2046,16 @@ class ftp(_comsession):
         NB: ftp command APPE should be supported by server
         """
         # get right filename_mask & determine if fixed name (append) or files with unique names
-        filename_mask = self.channeldict['filename'] if self.channeldict['filename'] else '*'
-        if '{overwrite}' in filename_mask:
-            filename_mask = filename_mask.replace('{overwrite}', '')
-            mode = 'STOR '
+        filename_mask = (
+            self.channeldict["filename"] if self.channeldict["filename"] else "*"
+        )
+        if "{overwrite}" in filename_mask:
+            filename_mask = filename_mask.replace("{overwrite}", "")
+            mode = "STOR "
         else:
-            mode = 'APPE '
+            mode = "APPE "
         for row in botslib.query(
-                """SELECT idta,filename,numberofresends
+            """SELECT idta,filename,numberofresends
                    FROM ta
                    WHERE idta>%(rootidta)s
                    AND status=%(status)s
@@ -1920,41 +2063,44 @@ class ftp(_comsession):
                    AND tochannel=%(tochannel)s
                    ORDER BY idta
                 """,
-                {
-                    'tochannel': self.channeldict['idchannel'],
-                    'rootidta': self.rootidta,
-                    'status': FILEOUT,
-                    'statust': OK,
-                }):
+            {
+                "tochannel": self.channeldict["idchannel"],
+                "rootidta": self.rootidta,
+                "status": FILEOUT,
+                "statust": OK,
+            },
+        ):
             try:
-                ta_from = botslib.OldTransaction(row[str('idta')])
+                ta_from = botslib.OldTransaction(row[str("idta")])
                 ta_to = ta_from.copyta(status=EXTERNOUT)
                 tofilename = self.filename_formatter(filename_mask, ta_from)
-                with botslib.opendata_bin(row[str('filename')], 'rb') as fromfile:
-                    if self.channeldict['ftpbinary']:
+                with botslib.opendata_bin(row[str("filename")], "rb") as fromfile:
+                    if self.channeldict["ftpbinary"]:
                         self.session.storbinary(mode + tofilename, fromfile)
                     else:
                         self.session.storlines(mode + tofilename, fromfile)
                 # Rename filename after writing file.
                 # Function: safe file writing:
                 #   do not want another process to read the file while it is being written.
-                if self.channeldict['mdnchannel']:
+                if self.channeldict["mdnchannel"]:
                     tofilename_old = tofilename
-                    tofilename = botslib.rreplace(tofilename_old, self.channeldict['mdnchannel'])
+                    tofilename = botslib.rreplace(
+                        tofilename_old, self.channeldict["mdnchannel"]
+                    )
                     self.session.rename(tofilename_old, tofilename)
             except:
                 txt = botslib.txtexc()
                 ta_to.update(
                     statust=ERROR,
                     errortext=txt,
-                    filename='ftp:/' + posixpath.join(self.dirpath, tofilename),
-                    numberofresends=row[str('numberofresends')] + 1,
+                    filename="ftp:/" + posixpath.join(self.dirpath, tofilename),
+                    numberofresends=row[str("numberofresends")] + 1,
                 )
             else:
                 ta_to.update(
                     statust=DONE,
-                    filename='ftp:/' + posixpath.join(self.dirpath, tofilename),
-                    numberofresends=row[str('numberofresends')] + 1,
+                    filename="ftp:/" + posixpath.join(self.dirpath, tofilename),
+                    numberofresends=row[str("numberofresends")] + 1,
                 )
             finally:
                 ta_from.update(statust=DONE)
@@ -1964,7 +2110,7 @@ class ftp(_comsession):
             self.session.quit()
         except:
             self.session.close()
-        botslib.settimeout(botsglobal.ini.getint('settings', 'globaltimeout', 10))
+        botslib.settimeout(botsglobal.ini.getint("settings", "globaltimeout", 10))
         self.stderr2log_release()
 
 
@@ -1976,34 +2122,36 @@ class ftps(ftp):
     """
 
     def connect(self):
-        if not hasattr(ftplib, 'FTP_TLS'):
+        if not hasattr(ftplib, "FTP_TLS"):
             raise botslib.CommunicationError(
-                _('ftps is not supported by your python version, use >=2.7')
+                _("ftps is not supported by your python version, use >=2.7")
             )
         if self.debug is None:
-            self.debug = botsglobal.ini.getint('settings', 'ftpdebug', 0)
+            self.debug = botsglobal.ini.getint("settings", "ftpdebug", 0)
         self.stderr2log()
-        botslib.settimeout(botsglobal.ini.getint('settings', 'ftptimeout', 10))
+        botslib.settimeout(botsglobal.ini.getint("settings", "ftptimeout", 10))
         self.session = ftplib.FTP_TLS(
-            keyfile=self.channeldict['keyfile'], certfile=self.channeldict['certfile']
+            keyfile=self.channeldict["keyfile"], certfile=self.channeldict["certfile"]
         )
         # set debug level (0=no, 1=medium, 2=full debug)
         self.session.set_debuglevel(min(self.debug, 2))
         # active or passive ftp
-        self.session.set_pasv(not self.channeldict['ftpactive'])
-        self.session.connect(host=self.channeldict['host'], port=int(self.channeldict['port']))
+        self.session.set_pasv(not self.channeldict["ftpactive"])
+        self.session.connect(
+            host=self.channeldict["host"], port=int(self.channeldict["port"])
+        )
         self.session.auth()
         self.session.login(
-            user=self.channeldict['username'],
-            passwd=self.channeldict['secret'],
-            acct=self.channeldict['ftpaccount'],
+            user=self.channeldict["username"],
+            passwd=self.channeldict["secret"],
+            acct=self.channeldict["ftpaccount"],
         )
         self.session.prot_p()
         self.set_cwd()
 
 
 # sub classing of ftplib for ftpis
-if hasattr(ftplib, 'FTP_TLS'):
+if hasattr(ftplib, "FTP_TLS"):
 
     class Ftp_tls_implicit(ftplib.FTP_TLS):
         """
@@ -2012,10 +2160,10 @@ if hasattr(ftplib, 'FTP_TLS'):
         (code is nicked from ftplib.ftp v. 2.7; additions/changes are indicated)
         """
 
-        def connect(self, host='', port=0, timeout=-999):
+        def connect(self, host="", port=0, timeout=-999):
             # added hje 20110713: directly use SSL in FTPIS
             # end added
-            if host != '':
+            if host != "":
                 self.host = host
             if port > 0:
                 self.port = port
@@ -2029,9 +2177,9 @@ if hasattr(ftplib, 'FTP_TLS'):
             )
             # end added
             if sys.version_info[0] > 2:
-                self.file = self.sock.makefile('r', encoding=self.encoding)
+                self.file = self.sock.makefile("r", encoding=self.encoding)
             else:
-                self.file = self.sock.makefile('rb')
+                self.file = self.sock.makefile("rb")
             self.welcome = self.getresp()
             return self.welcome
 
@@ -2040,11 +2188,11 @@ if hasattr(ftplib, 'FTP_TLS'):
             # vsftp does not work without these commands.
             # These errors are just catched, nothing is done with them.
             try:
-                self.voidcmd('PBSZ 0')
+                self.voidcmd("PBSZ 0")
             except ftplib.error_perm:
                 pass
             try:
-                resp = self.voidcmd('PROT P')
+                resp = self.voidcmd("PROT P")
             except ftplib.error_perm:
                 resp = None
             self._prot_p = True
@@ -2069,29 +2217,31 @@ class ftpis(ftp):
     """
 
     def connect(self):
-        if not hasattr(ftplib, 'FTP_TLS'):
+        if not hasattr(ftplib, "FTP_TLS"):
             raise botslib.CommunicationError(
-                _('ftpis is not supported by your python version, use >=2.7')
+                _("ftpis is not supported by your python version, use >=2.7")
             )
         if self.debug is None:
-            self.debug = botsglobal.ini.getint('settings', 'ftpdebug', 0)
+            self.debug = botsglobal.ini.getint("settings", "ftpdebug", 0)
         self.stderr2log()
-        botslib.settimeout(botsglobal.ini.getint('settings', 'ftptimeout', 10))
+        botslib.settimeout(botsglobal.ini.getint("settings", "ftptimeout", 10))
         self.session = Ftp_tls_implicit(
-            keyfile=self.channeldict['keyfile'], certfile=self.channeldict['certfile']
+            keyfile=self.channeldict["keyfile"], certfile=self.channeldict["certfile"]
         )
-        if self.channeldict['parameters']:
-            self.session.ssl_version = int(self.channeldict['parameters'])
+        if self.channeldict["parameters"]:
+            self.session.ssl_version = int(self.channeldict["parameters"])
         # set debug level (0=no, 1=medium, 2=full debug)
         self.session.set_debuglevel(min(self.debug, 2))
         # active or passive ftp
-        self.session.set_pasv(not self.channeldict['ftpactive'])
-        self.session.connect(host=self.channeldict['host'], port=int(self.channeldict['port']))
+        self.session.set_pasv(not self.channeldict["ftpactive"])
+        self.session.connect(
+            host=self.channeldict["host"], port=int(self.channeldict["port"])
+        )
         # ~ self.session.auth()
         self.session.login(
-            user=self.channeldict['username'],
-            passwd=self.channeldict['secret'],
-            acct=self.channeldict['ftpaccount'],
+            user=self.channeldict["username"],
+            passwd=self.channeldict["secret"],
+            acct=self.channeldict["ftpaccount"],
         )
         self.session.prot_p()
         self.set_cwd()
@@ -2115,19 +2265,22 @@ class sftp(_comsession):
                 _(
                     'Dependency failure: communicationtype "sftp"'
                     ' requires python library "paramiko".'
-                ))
-        if paramiko.__version__ < '2.0':
+                )
+            )
+        if paramiko.__version__ < "2.0":
             raise ImportError(
                 'Dependency failure: communicationtype "sftp" requires python library'
-                ' "paramiko" version 2.0 or higher (version %s installed)' % paramiko.__version__)
+                ' "paramiko" version 2.0 or higher (version %s installed)'
+                % paramiko.__version__
+            )
 
         # setup logging if required
         if self.debug is None:
-            self.debug = botsglobal.ini.getint('settings', 'ftpdebug', 0) or None
+            self.debug = botsglobal.ini.getint("settings", "ftpdebug", 0) or None
         if self.debug is not None:
             # log_file = botslib.join(botsglobal.ini.get('directories', 'logging'), 'sftp.log')
             # paramiko.util.log_to_file(log_file, (5 - self.debug) * 10)
-            logger = logging.getLogger('paramiko')
+            logger = logging.getLogger("paramiko")
             # Convert debug level to logging level:
             # (0=nolog, 1=50=critical, 2=40=error, 3=30=warn, 4=20=info, 5=10=debug)
             if self.debug == 0:
@@ -2141,18 +2294,22 @@ class sftp(_comsession):
                 logger.addHandler(handler)
 
         # Get hostname and port to use
-        hostname = self.channeldict['host']
+        hostname = self.channeldict["host"]
         try:
-            port = int(self.channeldict['port'])
+            port = int(self.channeldict["port"])
         except:
             # default port for sftp
             port = 22
 
         # Server authentication: hostkey to validate a server's identity. only via user scripting
         hostkey = None
-        if self.userscript and hasattr(self.userscript, 'hostkey'):
+        if self.userscript and hasattr(self.userscript, "hostkey"):
             hostkey = botslib.runscript(
-                self.userscript, self.scriptname, 'hostkey', channeldict=self.channeldict)
+                self.userscript,
+                self.scriptname,
+                "hostkey",
+                channeldict=self.channeldict,
+            )
         # Client identification
         # either:
         # 1 user-password
@@ -2160,22 +2317,29 @@ class sftp(_comsession):
         # 2 user-encrypted privatekey --> passphrase is needed
         pkey = None
         # if password is empty string: use None, else error can occur.
-        secret = self.channeldict['secret'] or None
-        if self.userscript and hasattr(self.userscript, 'privatekey'):
+        secret = self.channeldict["secret"] or None
+        if self.userscript and hasattr(self.userscript, "privatekey"):
             # via user scripting
             privatekeyfile, pkeytype, passphrase = botslib.runscript(
-                self.userscript, self.scriptname, 'privatekey', channeldict=self.channeldict)
-            if pkeytype == 'RSA':
+                self.userscript,
+                self.scriptname,
+                "privatekey",
+                channeldict=self.channeldict,
+            )
+            if pkeytype == "RSA":
                 pkey = paramiko.RSAKey.from_private_key_file(
-                    filename=privatekeyfile, password=passphrase)
+                    filename=privatekeyfile, password=passphrase
+                )
             else:
                 pkey = paramiko.DSSKey.from_private_key_file(
-                    filename=privatekeyfile, password=passphrase)
-        elif self.channeldict['keyfile']:
+                    filename=privatekeyfile, password=passphrase
+                )
+        elif self.channeldict["keyfile"]:
             # keyfile is indicated in channel.
             # for now: always RSAKey.
             pkey = paramiko.RSAKey.from_private_key_file(
-                filename=self.channeldict['keyfile'], password=secret)
+                filename=self.channeldict["keyfile"], password=secret
+            )
             # if keyfile, secret is used as passphrase.
             # So clear secret for login (assuming: if keyfile, no password is used)
             secret = None
@@ -2183,19 +2347,24 @@ class sftp(_comsession):
         # connect and use paramiko Transport to negotiate SSH2 across the connection
         self.transport = paramiko.Transport((hostname, port))
         self.transport.connect(
-            username=self.channeldict['username'], password=secret, hostkey=hostkey, pkey=pkey)
+            username=self.channeldict["username"],
+            password=secret,
+            hostkey=hostkey,
+            pkey=pkey,
+        )
         self.session = paramiko.SFTPClient.from_transport(self.transport)
         channel = self.session.get_channel()
-        channel.settimeout(botsglobal.ini.getint('settings', 'ftptimeout', 10))
+        channel.settimeout(botsglobal.ini.getint("settings", "ftptimeout", 10))
         self.set_cwd()
 
     def set_cwd(self):
-        self.session.chdir('.')
+        self.session.chdir(".")
         # getcwd does not work without this chdir first!
         self.dirpath = self.session.getcwd()
-        if self.channeldict['path']:
+        if self.channeldict["path"]:
             self.dirpath = posixpath.normpath(
-                posixpath.join(self.dirpath, self.channeldict['path']))
+                posixpath.join(self.dirpath, self.channeldict["path"])
+            )
             try:
                 self.session.chdir(self.dirpath)
             except:
@@ -2206,7 +2375,7 @@ class sftp(_comsession):
         self.session.close()
         self.transport.close()
         if self.debug:
-            logger = logging.getLogger('paramiko')
+            logger = logging.getLogger("paramiko")
             logger.setLevel(0)
             # Remove bots logger handlers of paramiko logger handlers
             for handler in botsglobal.logger.handlers:
@@ -2221,31 +2390,33 @@ class sftp(_comsession):
         each imported file is transaction.
         """
         startdatetime = datetime.datetime.now()
-        files = self.session.listdir('.')
-        lijst = fnmatch.filter(files, self.channeldict['filename'])
+        files = self.session.listdir(".")
+        lijst = fnmatch.filter(files, self.channeldict["filename"])
         remove_ta = False
         for fromfilename in lijst:
             # fetch messages from sftp-server.
             try:
                 ta_from = botslib.NewTransaction(
-                    filename='sftp:/' + posixpath.join(self.dirpath, fromfilename),
+                    filename="sftp:/" + posixpath.join(self.dirpath, fromfilename),
                     status=EXTERNIN,
-                    fromchannel=self.channeldict['idchannel'],
+                    fromchannel=self.channeldict["idchannel"],
                     idroute=self.idroute,
                 )
                 ta_to = ta_from.copyta(status=FILEIN)
                 remove_ta = True
                 tofilename = unicode(ta_to.idta)
                 # SSH treats all files as binary. paramiko doc says: b-flag is ignored
-                with self.session.open(fromfilename, 'r') as fromfile:
+                with self.session.open(fromfilename, "r") as fromfile:
                     content = fromfile.read()
                     filesize = len(content)
-                    with botslib.opendata_bin(tofilename, 'wb') as tofile:
+                    with botslib.opendata_bin(tofilename, "wb") as tofile:
                         tofile.write(content)
             except:
                 txt = botslib.txtexc()
                 botslib.ErrorProcess(
-                    functionname='sftp-incommunicate', errortext=txt, channeldict=self.channeldict
+                    functionname="sftp-incommunicate",
+                    errortext=txt,
+                    channeldict=self.channeldict,
                 )
                 if remove_ta:
                     try:
@@ -2256,11 +2427,13 @@ class sftp(_comsession):
             else:
                 ta_to.update(filename=tofilename, statust=OK, filesize=filesize)
                 ta_from.update(statust=DONE)
-                if self.channeldict['remove']:
+                if self.channeldict["remove"]:
                     self.session.remove(fromfilename)
             finally:
                 remove_ta = False
-                if (datetime.datetime.now() - startdatetime).seconds >= self.maxsecondsperchannel:
+                if (
+                    datetime.datetime.now() - startdatetime
+                ).seconds >= self.maxsecondsperchannel:
                     break
 
     @botslib.log_session
@@ -2271,14 +2444,16 @@ class sftp(_comsession):
         each send file is transaction.
         """
         # get right filename_mask & determine if fixed name (append) or files with unique names
-        filename_mask = self.channeldict['filename'] if self.channeldict['filename'] else '*'
-        if '{overwrite}' in filename_mask:
-            filename_mask = filename_mask.replace('{overwrite}', '')
-            mode = 'w'
+        filename_mask = (
+            self.channeldict["filename"] if self.channeldict["filename"] else "*"
+        )
+        if "{overwrite}" in filename_mask:
+            filename_mask = filename_mask.replace("{overwrite}", "")
+            mode = "w"
         else:
-            mode = 'a'
+            mode = "a"
         for row in botslib.query(
-                """SELECT idta,filename,numberofresends
+            """SELECT idta,filename,numberofresends
                    FROM ta
                    WHERE idta>%(rootidta)s
                    AND status=%(status)s
@@ -2286,40 +2461,43 @@ class sftp(_comsession):
                    AND tochannel=%(tochannel)s
                    ORDER BY idta
                 """,
-                {
-                    'tochannel': self.channeldict['idchannel'],
-                    'rootidta': self.rootidta,
-                    'status': FILEOUT,
-                    'statust': OK,
-                }):
+            {
+                "tochannel": self.channeldict["idchannel"],
+                "rootidta": self.rootidta,
+                "status": FILEOUT,
+                "statust": OK,
+            },
+        ):
             try:
-                ta_from = botslib.OldTransaction(row[str('idta')])
+                ta_from = botslib.OldTransaction(row[str("idta")])
                 ta_to = ta_from.copyta(status=EXTERNOUT)
                 tofilename = self.filename_formatter(filename_mask, ta_from)
-                with botslib.opendata_bin(row[str('filename')], 'rb') as fromfile:
+                with botslib.opendata_bin(row[str("filename")], "rb") as fromfile:
                     # SSH treats all files as binary. paramiko doc says: b-flag is ignored
                     with self.session.open(tofilename, mode) as tofile:
                         tofile.write(fromfile.read())
                 # Rename filename after writing file.
                 # Function: safe file writing: do not want another process
                 # to read the file while it is being written.
-                if self.channeldict['mdnchannel']:
+                if self.channeldict["mdnchannel"]:
                     tofilename_old = tofilename
-                    tofilename = botslib.rreplace(tofilename_old, self.channeldict['mdnchannel'])
+                    tofilename = botslib.rreplace(
+                        tofilename_old, self.channeldict["mdnchannel"]
+                    )
                     self.session.rename(tofilename_old, tofilename)
             except:
                 txt = botslib.txtexc()
                 ta_to.update(
                     statust=ERROR,
                     errortext=txt,
-                    filename='sftp:/' + posixpath.join(self.dirpath, tofilename),
-                    numberofresends=row[str('numberofresends')] + 1,
+                    filename="sftp:/" + posixpath.join(self.dirpath, tofilename),
+                    numberofresends=row[str("numberofresends")] + 1,
                 )
             else:
                 ta_to.update(
                     statust=DONE,
-                    filename='sftp:/' + posixpath.join(self.dirpath, tofilename),
-                    numberofresends=row[str('numberofresends')] + 1,
+                    filename="sftp:/" + posixpath.join(self.dirpath, tofilename),
+                    numberofresends=row[str("numberofresends")] + 1,
                 )
             finally:
                 ta_from.update(statust=DONE)
@@ -2338,12 +2516,12 @@ class xmlrpc(_comsession):
             import xmlrpclib
         except ImportError:
             import xmlrpc.client as xmlrpclib
-        uri = 'http://%(username)s%(secret)s@%(host)s:%(port)s' % self.channeldict
+        uri = "http://%(username)s%(secret)s@%(host)s:%(port)s" % self.channeldict
         # used as 'filename' in reports etc
-        self.filename = 'http://%(username)s@%(host)s:%(port)s' % self.channeldict
+        self.filename = "http://%(username)s@%(host)s:%(port)s" % self.channeldict
         session = xmlrpclib.ServerProxy(uri)
         # self.xmlrpc_call is called in communication
-        self.xmlrpc_call = getattr(session, self.channeldict['path'])
+        self.xmlrpc_call = getattr(session, self.channeldict["path"])
 
     @botslib.log_session
     def incommunicate(self):
@@ -2358,21 +2536,27 @@ class xmlrpc(_comsession):
                 ta_from = botslib.NewTransaction(
                     filename=self.filename,
                     status=EXTERNIN,
-                    fromchannel=self.channeldict['idchannel'],
+                    fromchannel=self.channeldict["idchannel"],
                     idroute=self.idroute,
                 )
                 ta_to = ta_from.copyta(status=FILEIN)
                 remove_ta = True
                 tofilename = unicode(ta_to.idta)
-                with botslib.opendata_bin(tofilename, 'wb') as tofile:
+                with botslib.opendata_bin(tofilename, "wb") as tofile:
                     simplejson.dump(
-                        content, tofile, skipkeys=False, ensure_ascii=False, check_circular=False
+                        content,
+                        tofile,
+                        skipkeys=False,
+                        ensure_ascii=False,
+                        check_circular=False,
                     )
                 filesize = os.path.getsize(botslib.abspathdata(tofilename))
             except:
                 txt = botslib.txtexc()
                 botslib.ErrorProcess(
-                    functionname='xmlprc-incommunicate', errortext=txt, channeldict=self.channeldict
+                    functionname="xmlprc-incommunicate",
+                    errortext=txt,
+                    channeldict=self.channeldict,
                 )
                 if remove_ta:
                     try:
@@ -2387,7 +2571,9 @@ class xmlrpc(_comsession):
                 ta_from.update(statust=DONE)
             finally:
                 remove_ta = False
-                if (datetime.datetime.now() - startdatetime).seconds >= self.maxsecondsperchannel:
+                if (
+                    datetime.datetime.now() - startdatetime
+                ).seconds >= self.maxsecondsperchannel:
                     break
 
     @botslib.log_session
@@ -2398,7 +2584,7 @@ class xmlrpc(_comsession):
         each send file is transaction.
         """
         for row in botslib.query(
-                """SELECT idta,filename,charset,numberofresends
+            """SELECT idta,filename,charset,numberofresends
                    FROM ta
                    WHERE idta>%(rootidta)s
                    AND status=%(status)s
@@ -2406,28 +2592,33 @@ class xmlrpc(_comsession):
                    AND tochannel=%(tochannel)s
                    ORDER BY idta
                    """,
-                {
-                    'tochannel': self.channeldict['idchannel'],
-                    'rootidta': self.rootidta,
-                    'status': FILEOUT,
-                    'statust': OK,
-                }):
+            {
+                "tochannel": self.channeldict["idchannel"],
+                "rootidta": self.rootidta,
+                "status": FILEOUT,
+                "statust": OK,
+            },
+        ):
             try:
-                ta_from = botslib.OldTransaction(row[str('idta')])
+                ta_from = botslib.OldTransaction(row[str("idta")])
                 ta_to = ta_from.copyta(status=EXTERNOUT)
-                with botslib.opendata(row[str('filename')], 'rb', row[str('charset')]) as fromfile:
+                with botslib.opendata(
+                    row[str("filename")], "rb", row[str("charset")]
+                ) as fromfile:
                     content = fromfile.read()
                 response = self.xmlrpc_call(content)
             except:
                 txt = botslib.txtexc()
                 ta_to.update(
-                    statust=ERROR, errortext=txt, numberofresends=row[str('numberofresends')] + 1
+                    statust=ERROR,
+                    errortext=txt,
+                    numberofresends=row[str("numberofresends")] + 1,
                 )
             else:
                 ta_to.update(
                     statust=DONE,
                     filename=self.filename,
-                    numberofresends=row[str('numberofresends')] + 1,
+                    numberofresends=row[str("numberofresends")] + 1,
                 )
             finally:
                 ta_from.update(statust=DONE)
@@ -2450,44 +2641,51 @@ class db(_comsession):
     def connect(self):
         if self.userscript is None:
             raise botslib.BotsImportError(
-                _('Channel "%(idchannel)s" is type "db", but no communicationscript exists.'),
-                {'idchannel': self.channeldict['idchannel']},
+                _(
+                    'Channel "%(idchannel)s" is type "db", but no communicationscript exists.'
+                ),
+                {"idchannel": self.channeldict["idchannel"]},
             )
         # check functions bots assumes to be present in userscript:
-        if not hasattr(self.userscript, 'connect'):
+        if not hasattr(self.userscript, "connect"):
             raise botslib.ScriptImportError(
                 _(
                     'No function "connect" in imported communicationscript'
                     ' "%(communicationscript)s".'
                 ),
-                {'communicationscript': self.scriptname},
+                {"communicationscript": self.scriptname},
             )
-        if self.channeldict['inorout'] == 'in' and not hasattr(self.userscript, 'incommunicate'):
+        if self.channeldict["inorout"] == "in" and not hasattr(
+            self.userscript, "incommunicate"
+        ):
             raise botslib.ScriptImportError(
                 _(
                     'No function "incommunicate" in imported communicationscript'
                     ' "%(communicationscript)s".'
                 ),
-                {'communicationscript': self.scriptname},
+                {"communicationscript": self.scriptname},
             )
-        if self.channeldict['inorout'] == 'out' and not hasattr(self.userscript, 'outcommunicate'):
+        if self.channeldict["inorout"] == "out" and not hasattr(
+            self.userscript, "outcommunicate"
+        ):
             raise botslib.ScriptImportError(
                 _(
                     'No function "outcommunicate" in imported communicationscript'
-                    ' "%(communicationscript)s".'),
-                {'communicationscript': self.scriptname},
+                    ' "%(communicationscript)s".'
+                ),
+                {"communicationscript": self.scriptname},
             )
-        if not hasattr(self.userscript, 'disconnect'):
+        if not hasattr(self.userscript, "disconnect"):
             raise botslib.ScriptImportError(
                 _(
                     'No function "disconnect" in imported communicationscript'
                     ' "%(communicationscript)s".'
                 ),
-                {'communicationscript': self.scriptname},
+                {"communicationscript": self.scriptname},
             )
 
         self.dbconnection = botslib.runscript(
-            self.userscript, self.scriptname, 'connect', channeldict=self.channeldict
+            self.userscript, self.scriptname, "connect", channeldict=self.channeldict
         )
 
     @botslib.log_session
@@ -2507,7 +2705,7 @@ class db(_comsession):
         db_objects = botslib.runscript(
             self.userscript,
             self.scriptname,
-            'incommunicate',
+            "incommunicate",
             channeldict=self.channeldict,
             dbconnection=self.dbconnection,
         )
@@ -2522,9 +2720,9 @@ class db(_comsession):
         for db_object in db_objects:
             try:
                 ta_from = botslib.NewTransaction(
-                    filename=self.channeldict['path'],
+                    filename=self.channeldict["path"],
                     status=EXTERNIN,
-                    fromchannel=self.channeldict['idchannel'],
+                    fromchannel=self.channeldict["idchannel"],
                     idroute=self.idroute,
                 )
                 ta_to = ta_from.copyta(status=FILEIN)
@@ -2535,7 +2733,9 @@ class db(_comsession):
             except:
                 txt = botslib.txtexc()
                 botslib.ErrorProcess(
-                    functionname='db-incommunicate', errortext=txt, channeldict=self.channeldict
+                    functionname="db-incommunicate",
+                    errortext=txt,
+                    channeldict=self.channeldict,
                 )
                 if remove_ta:
                     try:
@@ -2553,7 +2753,7 @@ class db(_comsession):
     def outcommunicate(self):
         """read file; pass unpickled object to user script."""
         for row in botslib.query(
-                """SELECT idta,filename,numberofresends
+            """SELECT idta,filename,numberofresends
                    FROM ta
                    WHERE idta>%(rootidta)s
                    AND status=%(status)s
@@ -2561,20 +2761,21 @@ class db(_comsession):
                    AND tochannel=%(tochannel)s
                    ORDER BY idta
                 """,
-                {
-                    'tochannel': self.channeldict['idchannel'],
-                    'rootidta': self.rootidta,
-                    'status': FILEOUT,
-                    'statust': OK,
-                }):
+            {
+                "tochannel": self.channeldict["idchannel"],
+                "rootidta": self.rootidta,
+                "status": FILEOUT,
+                "statust": OK,
+            },
+        ):
             try:
-                ta_from = botslib.OldTransaction(row[str('idta')])
+                ta_from = botslib.OldTransaction(row[str("idta")])
                 ta_to = ta_from.copyta(status=EXTERNOUT)
-                db_object = botslib.readdata_pickled(filename=self.ta_info['filename'])
+                db_object = botslib.readdata_pickled(filename=self.ta_info["filename"])
                 botslib.runscript(
                     self.userscript,
                     self.scriptname,
-                    'outcommunicate',
+                    "outcommunicate",
                     channeldict=self.channeldict,
                     dbconnection=self.dbconnection,
                     db_object=db_object,
@@ -2584,14 +2785,14 @@ class db(_comsession):
                 ta_to.update(
                     statust=ERROR,
                     errortext=txt,
-                    filename=self.channeldict['path'],
-                    numberofresends=row[str('numberofresends')] + 1,
+                    filename=self.channeldict["path"],
+                    numberofresends=row[str("numberofresends")] + 1,
                 )
             else:
                 ta_to.update(
                     statust=DONE,
-                    filename=self.channeldict['path'],
-                    numberofresends=row[str('numberofresends')] + 1,
+                    filename=self.channeldict["path"],
+                    numberofresends=row[str("numberofresends")] + 1,
                 )
             finally:
                 ta_from.update(statust=DONE)
@@ -2600,7 +2801,7 @@ class db(_comsession):
         botslib.runscript(
             self.userscript,
             self.scriptname,
-            'disconnect',
+            "disconnect",
             channeldict=self.channeldict,
             dbconnection=self.dbconnection,
         )
@@ -2642,44 +2843,46 @@ class communicationscript(_comsession):
 
     def connect(self):
         if self.userscript is None or not botslib.tryrunscript(
-                self.userscript, self.scriptname, 'connect', channeldict=self.channeldict):
+            self.userscript, self.scriptname, "connect", channeldict=self.channeldict
+        ):
             raise botslib.BotsImportError(
                 _(
                     'Channel "%(idchannel)s" is type "communicationscript",'
-                    ' but no communicationscript exists.'
+                    " but no communicationscript exists."
                 ),
-                {'idchannel': self.channeldict},
+                {"idchannel": self.channeldict},
             )
 
     @botslib.log_session
     def incommunicate(self):
         startdatetime = datetime.datetime.now()
         # process files one by one; communicationscript has to be a generator
-        if hasattr(self.userscript, 'main'):
+        if hasattr(self.userscript, "main"):
             remove_ta = False
             for fromfilename in botslib.runscriptyield(
-                    self.userscript, self.scriptname, 'main', channeldict=self.channeldict):
+                self.userscript, self.scriptname, "main", channeldict=self.channeldict
+            ):
                 try:
                     ta_from = botslib.NewTransaction(
                         filename=fromfilename,
                         status=EXTERNIN,
-                        fromchannel=self.channeldict['idchannel'],
+                        fromchannel=self.channeldict["idchannel"],
                         idroute=self.idroute,
                     )
                     ta_to = ta_from.copyta(status=FILEIN)
                     remove_ta = True
                     # open fromfile
-                    with open(fromfilename, 'rb') as fromfile:
+                    with open(fromfilename, "rb") as fromfile:
                         filesize = os.fstat(fromfile.fileno()).st_size
                         # open tofile
                         tofilename = unicode(ta_to.idta)
-                        with botslib.opendata_bin(tofilename, 'wb') as tofile:
+                        with botslib.opendata_bin(tofilename, "wb") as tofile:
                             # copy
                             shutil.copyfileobj(fromfile, tofile, 1048576)
                 except:
                     txt = botslib.txtexc()
                     botslib.ErrorProcess(
-                        functionname='communicationscript-incommunicate',
+                        functionname="communicationscript-incommunicate",
                         errortext=txt,
                         channeldict=self.channeldict,
                     )
@@ -2692,18 +2895,23 @@ class communicationscript(_comsession):
                 else:
                     ta_to.update(filename=tofilename, statust=OK, filesize=filesize)
                     ta_from.update(statust=DONE)
-                    if self.channeldict['remove']:
+                    if self.channeldict["remove"]:
                         os.remove(fromfilename)
                 finally:
                     remove_ta = False
-                    if (datetime.datetime.now() - startdatetime).seconds \
-                            >= self.maxsecondsperchannel:
+                    if (
+                        datetime.datetime.now() - startdatetime
+                    ).seconds >= self.maxsecondsperchannel:
                         break
         else:
             # all files have been set ready by external communicationscript using 'connect'.
-            frompath = botslib.join(self.channeldict['path'], self.channeldict['filename'])
+            frompath = botslib.join(
+                self.channeldict["path"], self.channeldict["filename"]
+            )
             filelist = sorted(
-                filename for filename in glob.iglob(frompath) if os.path.isfile(filename)
+                filename
+                for filename in glob.iglob(frompath)
+                if os.path.isfile(filename)
             )
             remove_ta = False
             for fromfilename in filelist:
@@ -2711,21 +2919,21 @@ class communicationscript(_comsession):
                     ta_from = botslib.NewTransaction(
                         filename=fromfilename,
                         status=EXTERNIN,
-                        fromchannel=self.channeldict['idchannel'],
+                        fromchannel=self.channeldict["idchannel"],
                         idroute=self.idroute,
                     )
                     ta_to = ta_from.copyta(status=FILEIN)
                     remove_ta = True
-                    with open(fromfilename, 'rb') as fromfile:
+                    with open(fromfilename, "rb") as fromfile:
                         content = fromfile.read()
                         filesize = len(content)
                         tofilename = unicode(ta_to.idta)
-                        with botslib.opendata_bin(tofilename, 'wb') as tofile:
+                        with botslib.opendata_bin(tofilename, "wb") as tofile:
                             tofile.write(content)
                 except:
                     txt = botslib.txtexc()
                     botslib.ErrorProcess(
-                        functionname='communicationscript-incommunicate',
+                        functionname="communicationscript-incommunicate",
                         errortext=txt,
                         channeldict=self.channeldict,
                     )
@@ -2738,29 +2946,32 @@ class communicationscript(_comsession):
                 else:
                     ta_to.update(filename=tofilename, statust=OK, filesize=filesize)
                     ta_from.update(statust=DONE)
-                    if self.channeldict['remove']:
+                    if self.channeldict["remove"]:
                         os.remove(fromfilename)
                 finally:
                     remove_ta = False
-                    if (datetime.datetime.now() - startdatetime).seconds \
-                            >= self.maxsecondsperchannel:
+                    if (
+                        datetime.datetime.now() - startdatetime
+                    ).seconds >= self.maxsecondsperchannel:
                         break
 
     @botslib.log_session
     def outcommunicate(self):
         # check if output dir exists, else create it.
-        outputdir = botslib.join(self.channeldict['path'])
+        outputdir = botslib.join(self.channeldict["path"])
         botslib.dirshouldbethere(outputdir)
         # get right filename_mask & determine if fixed name (append) or files with unique names
-        filename_mask = self.channeldict['filename'] if self.channeldict['filename'] else '*'
-        if '{overwrite}' in filename_mask:
-            filename_mask = filename_mask.replace('{overwrite}', '')
-            mode = 'wb'
+        filename_mask = (
+            self.channeldict["filename"] if self.channeldict["filename"] else "*"
+        )
+        if "{overwrite}" in filename_mask:
+            filename_mask = filename_mask.replace("{overwrite}", "")
+            mode = "wb"
         else:
-            mode = 'ab'
+            mode = "ab"
         # select the db-ta's for this channel
         for row in botslib.query(
-                """SELECT idta,filename,numberofresends
+            """SELECT idta,filename,numberofresends
                    FROM ta
                    WHERE idta>%(rootidta)s
                    AND status=%(status)s
@@ -2768,56 +2979,61 @@ class communicationscript(_comsession):
                    AND tochannel=%(tochannel)s
                    ORDER BY idta
                 """,
-                {
-                    'tochannel': self.channeldict['idchannel'],
-                    'rootidta': self.rootidta,
-                    'status': FILEOUT,
-                    'statust': OK,
-                }):
+            {
+                "tochannel": self.channeldict["idchannel"],
+                "rootidta": self.rootidta,
+                "status": FILEOUT,
+                "statust": OK,
+            },
+        ):
             try:
                 # for each db-ta:
-                ta_from = botslib.OldTransaction(row[str('idta')])
+                ta_from = botslib.OldTransaction(row[str("idta")])
                 ta_to = ta_from.copyta(status=EXTERNOUT)
                 tofilename = self.filename_formatter(filename_mask, ta_from)
                 # open tofile
                 tofilename = botslib.join(outputdir, tofilename)
                 with open(tofilename, mode) as tofile:
                     # open fromfile
-                    with botslib.opendata_bin(row[str('filename')], 'rb') as fromfile:
+                    with botslib.opendata_bin(row[str("filename")], "rb") as fromfile:
                         # copy
                         shutil.copyfileobj(fromfile, tofile, 1048576)
                 # one file is written; call external
                 if botslib.tryrunscript(
-                        self.userscript,
-                        self.scriptname,
-                        'main',
-                        channeldict=self.channeldict,
-                        filename=tofilename,
-                        ta=ta_from,
-                    ):
-                    if self.channeldict['remove']:
+                    self.userscript,
+                    self.scriptname,
+                    "main",
+                    channeldict=self.channeldict,
+                    filename=tofilename,
+                    ta=ta_from,
+                ):
+                    if self.channeldict["remove"]:
                         os.remove(tofilename)
             except:
                 txt = botslib.txtexc()
                 ta_to.update(
-                    statust=ERROR, errortext=txt, numberofresends=row[str('numberofresends')] + 1
+                    statust=ERROR,
+                    errortext=txt,
+                    numberofresends=row[str("numberofresends")] + 1,
                 )
             else:
                 ta_to.update(
                     statust=DONE,
                     filename=tofilename,
-                    numberofresends=row[str('numberofresends')] + 1,
+                    numberofresends=row[str("numberofresends")] + 1,
                 )
             finally:
                 ta_from.update(statust=DONE)
 
     def disconnect(self):
         botslib.tryrunscript(
-            self.userscript, self.scriptname, 'disconnect', channeldict=self.channeldict
+            self.userscript, self.scriptname, "disconnect", channeldict=self.channeldict
         )
-        if self.channeldict['remove'] and not hasattr(self.userscript, 'main'):
+        if self.channeldict["remove"] and not hasattr(self.userscript, "main"):
             # if bots should remove the files, and all files are passed at once, delete these files.
-            outputdir = botslib.join(self.channeldict['path'], self.channeldict['filename'])
+            outputdir = botslib.join(
+                self.channeldict["path"], self.channeldict["filename"]
+            )
             for filename in glob.iglob(outputdir):
                 if os.path.isfile(filename):
                     try:
@@ -2832,7 +3048,7 @@ class trash(_comsession):
         """outcommunicate files to 'nothing' (trash it)."""
         # select the db-ta's for this channel
         for row in botslib.query(
-                """SELECT idta,filename,numberofresends
+            """SELECT idta,filename,numberofresends
                    FROM ta
                    WHERE idta>%(rootidta)s
                    AND status=%(status)s
@@ -2840,19 +3056,22 @@ class trash(_comsession):
                    AND tochannel=%(tochannel)s
                    ORDER BY idta
                 """,
-                {
-                    'tochannel': self.channeldict['idchannel'],
-                    'rootidta': self.rootidta,
-                    'status': FILEOUT,
-                    'statust': OK,
-                }):
+            {
+                "tochannel": self.channeldict["idchannel"],
+                "rootidta": self.rootidta,
+                "status": FILEOUT,
+                "statust": OK,
+            },
+        ):
             try:
                 # for each db-ta:
-                ta_from = botslib.OldTransaction(row[str('idta')])
+                ta_from = botslib.OldTransaction(row[str("idta")])
             except:
                 txt = botslib.txtexc()
                 ta_from.update(
-                    statust=ERROR, errortext=txt, numberofresends=row[str('numberofresends')] + 1
+                    statust=ERROR,
+                    errortext=txt,
+                    numberofresends=row[str("numberofresends")] + 1,
                 )
             finally:
                 ta_from.update(statust=DONE)
@@ -2860,7 +3079,8 @@ class trash(_comsession):
 
 class http(_comsession):
     """scheme used for building url"""
-    scheme = 'http'
+
+    scheme = "http"
 
     # A dictionary with header params
     # used if specified; eg {'content-type': 'application/json'},
@@ -2878,7 +3098,7 @@ class http(_comsession):
 
     def connect(self):
         try:
-            self.requests = botslib.botsbaseimport('requests')
+            self.requests = botslib.botsbaseimport("requests")
         except ImportError:
             raise ImportError(
                 _(
@@ -2886,39 +3106,41 @@ class http(_comsession):
                     ' requires python library "requests".'
                 )
             )
-        if self.channeldict['username'] and self.channeldict['secret']:
-            self.auth = (self.channeldict['username'], self.channeldict['secret'])
+        if self.channeldict["username"] and self.channeldict["secret"]:
+            self.auth = (self.channeldict["username"], self.channeldict["secret"])
         self.url = botslib.Uri(
             scheme=self.scheme,
-            hostname=self.channeldict['host'],
-            port=self.channeldict['port'],
-            path=self.channeldict['path'],
+            hostname=self.channeldict["host"],
+            port=self.channeldict["port"],
+            path=self.channeldict["path"],
         )
         self.get_params()
         if self.debug is None:
-            self.debug = botsglobal.ini.getint('settings', 'httpdebug', 0)
-        logging.addLevelName(LOG_LEVELS['COM'], self.__class__.__name__.upper())
+            self.debug = botsglobal.ini.getint("settings", "httpdebug", 0)
+        logging.addLevelName(LOG_LEVELS["COM"], self.__class__.__name__.upper())
 
     def get_params(self, ta_from=None):
         """Set self.params from self.channeldict['parameters']"""
-        parameters = self.channeldict['parameters'].strip('?')
+        parameters = self.channeldict["parameters"].strip("?")
         if parameters:
             if ta_from:
-                parameters = self.filename_formatter(parameters, ta_from, runuserscript=False)
+                parameters = self.filename_formatter(
+                    parameters, ta_from, runuserscript=False
+                )
             sep = None
-            if '&' in parameters:
-                sep = '&'
-            elif ';' in parameters:
-                sep = ';'
-            elif ',' in parameters:
-                sep = ','
-            elif ' ' in parameters:
-                sep = ' '
+            if "&" in parameters:
+                sep = "&"
+            elif ";" in parameters:
+                sep = ";"
+            elif "," in parameters:
+                sep = ","
+            elif " " in parameters:
+                sep = " "
             if sep:
                 parameters = parameters.split(sep)
                 for param in parameters:
-                    if '=' in param:
-                        param = param.split('=')
+                    if "=" in param:
+                        param = param.split("=")
                         self.params[param[0]] = param[1]
         return self.params
 
@@ -2940,29 +3162,38 @@ class http(_comsession):
                 )
                 if self.debug:
                     botsglobal.logger.log(
-                        LOG_LEVELS['COM'],
-                        'GET URL: %s', response.request.url)
+                        LOG_LEVELS["COM"], "GET URL: %s", response.request.url
+                    )
                     botsglobal.logger.log(
-                        LOG_LEVELS['COM'],
-                        'GET Request: headers: %s', response.request.headers)
+                        LOG_LEVELS["COM"],
+                        "GET Request: headers: %s",
+                        response.request.headers,
+                    )
                     botsglobal.logger.log(
-                        LOG_LEVELS['COM'],
-                        'GET Response: status: %s', response.status_code)
+                        LOG_LEVELS["COM"],
+                        "GET Response: status: %s",
+                        response.status_code,
+                    )
                     botsglobal.logger.log(
-                        LOG_LEVELS['COM'],
-                        'GET Response: headers: %s', response.headers)
+                        LOG_LEVELS["COM"], "GET Response: headers: %s", response.headers
+                    )
                     if self.debug > 3:
                         botsglobal.logger.log(
-                            LOG_LEVELS['COM'], 'GET Response: %s', response.__dict__)
+                            LOG_LEVELS["COM"], "GET Response: %s", response.__dict__
+                        )
                     elif self.debug > 1:
                         botsglobal.logger.log(
-                            LOG_LEVELS['COM'],
-                            'GET Response: content: "%s"', response.content)
+                            LOG_LEVELS["COM"],
+                            'GET Response: content: "%s"',
+                            response.content,
+                        )
                 if response.status_code != self.requests.codes.ok:
                     # communication not OK: exception
                     raise botslib.CommunicationInError(
-                        _('%(scheme)s receive error, response code: "%(status_code)s".'),
-                        {'scheme': self.scheme, 'status_code': response.status_code},
+                        _(
+                            '%(scheme)s receive error, response code: "%(status_code)s".'
+                        ),
+                        {"scheme": self.scheme, "status_code": response.status_code},
                     )
                 if not response.content:
                     # communication OK, but nothing received: break
@@ -2970,19 +3201,21 @@ class http(_comsession):
                 ta_from = botslib.NewTransaction(
                     filename=self.url.uri(),
                     status=EXTERNIN,
-                    fromchannel=self.channeldict['idchannel'],
+                    fromchannel=self.channeldict["idchannel"],
                     idroute=self.idroute,
                 )
                 ta_to = ta_from.copyta(status=FILEIN)
                 remove_ta = True
                 tofilename = unicode(ta_to.idta)
-                with botslib.opendata_bin(tofilename, 'wb') as tofile:
+                with botslib.opendata_bin(tofilename, "wb") as tofile:
                     tofile.write(response.content)
                 filesize = len(response.content)
             except:
                 txt = botslib.txtexc()
                 botslib.ErrorProcess(
-                    functionname='http-incommunicate', errortext=txt, channeldict=self.channeldict
+                    functionname="http-incommunicate",
+                    errortext=txt,
+                    channeldict=self.channeldict,
                 )
                 if remove_ta:
                     try:
@@ -2997,7 +3230,9 @@ class http(_comsession):
                 break
             finally:
                 remove_ta = False
-                if (datetime.datetime.now() - startdatetime).seconds >= self.maxsecondsperchannel:
+                if (
+                    datetime.datetime.now() - startdatetime
+                ).seconds >= self.maxsecondsperchannel:
                     break
 
     @botslib.log_session
@@ -3013,7 +3248,7 @@ class http(_comsession):
             outResponse = requests.post(url, ..., files={'file': filedata})
         """
         for row in botslib.query(
-                """SELECT idta,filename,numberofresends
+            """SELECT idta,filename,numberofresends
                    FROM ta
                    WHERE idta>%(rootidta)s
                    AND status=%(status)s
@@ -3021,42 +3256,56 @@ class http(_comsession):
                    AND tochannel=%(tochannel)s
                    ORDER BY idta
                 """,
-                {
-                    'tochannel': self.channeldict['idchannel'],
-                    'rootidta': self.rootidta,
-                    'status': FILEOUT,
-                    'statust': OK,
-                }):
+            {
+                "tochannel": self.channeldict["idchannel"],
+                "rootidta": self.rootidta,
+                "status": FILEOUT,
+                "statust": OK,
+            },
+        ):
             try:
-                ta_from = botslib.OldTransaction(row[str('idta')])
+                ta_from = botslib.OldTransaction(row[str("idta")])
                 ta_to = ta_from.copyta(status=EXTERNOUT)
-                filename = row[str('filename')]
-                with botslib.opendata_bin(filename, 'rb') as fromfile:
+                filename = row[str("filename")]
+                with botslib.opendata_bin(filename, "rb") as fromfile:
                     content = fromfile.read()
 
-                filename = self.filename_formatter(self.channeldict['filename'], ta_from)
-                disposition = self.channeldict['sendmdn']
-                if disposition != 'attachment':
-                    disposition = 'inline'
-                self.headers['Content-Disposition'] = disposition
+                filename = self.filename_formatter(
+                    self.channeldict["filename"], ta_from
+                )
+                disposition = self.channeldict["sendmdn"]
+                if disposition != "attachment":
+                    disposition = "inline"
+                self.headers["Content-Disposition"] = disposition
                 if filename:
-                    self.headers['Content-Disposition'] += '; filename=%s' % filename
+                    self.headers["Content-Disposition"] += "; filename=%s" % filename
                 if ta_from.contenttype:
-                    self.headers['Content-Type'] = ta_from.contenttype.lower()
-                    charset = self.convertcodecformime(ta_from.charset) if ta_from.charset else None
+                    self.headers["Content-Type"] = ta_from.contenttype.lower()
+                    charset = (
+                        self.convertcodecformime(ta_from.charset)
+                        if ta_from.charset
+                        else None
+                    )
                     if charset:
-                        self.headers['Content-Type'] += '; charset=%s' % charset
+                        self.headers["Content-Type"] += "; charset=%s" % charset
 
-                encoding = self.channeldict['askmdn']
-                if encoding == 'always' or (encoding == 'ascii' and charset != 'us-ascii'):
-                    self.headers['Content-Transfer-Encoding'] = 'base64'
+                encoding = self.channeldict["askmdn"]
+                if encoding == "always" or (
+                    encoding == "ascii" and charset != "us-ascii"
+                ):
+                    self.headers["Content-Transfer-Encoding"] = "base64"
                     content = base64.b64encode(content)
 
                 self.get_params(ta_from)
                 botsglobal.logger.log(
-                    LOG_LEVELS['COM'],
-                    "http post to '%s' with params: %s", self.url.uri(), self.params)
-                botsglobal.logger.log(LOG_LEVELS['COM'], 'http post headers: %s', self.headers)
+                    LOG_LEVELS["COM"],
+                    "http post to '%s' with params: %s",
+                    self.url.uri(),
+                    self.params,
+                )
+                botsglobal.logger.log(
+                    LOG_LEVELS["COM"], "http post headers: %s", self.headers
+                )
                 # communicate via requests library
                 response = self.requests.post(
                     self.url.uri(),
@@ -3069,30 +3318,43 @@ class http(_comsession):
                 )
                 if self.debug:
                     botsglobal.logger.log(
-                        LOG_LEVELS['COM'],
-                        'POST URL: %s', response.request.url)
+                        LOG_LEVELS["COM"], "POST URL: %s", response.request.url
+                    )
                     botsglobal.logger.log(
-                        LOG_LEVELS['COM'],
-                        'POST Request: headers: %s', response.request.headers)
+                        LOG_LEVELS["COM"],
+                        "POST Request: headers: %s",
+                        response.request.headers,
+                    )
                     if self.debug > 1:
                         botsglobal.logger.log(
-                            LOG_LEVELS['COM'],
-                            'POST Request: content: "%s".', response.request.content)
+                            LOG_LEVELS["COM"],
+                            'POST Request: content: "%s".',
+                            response.request.content,
+                        )
                     botsglobal.logger.log(
-                        LOG_LEVELS['COM'], 'POST Response: status: %s', response.status_code)
+                        LOG_LEVELS["COM"],
+                        "POST Response: status: %s",
+                        response.status_code,
+                    )
                     botsglobal.logger.log(
-                        LOG_LEVELS['COM'], 'POST Response: headers: %s', response.headers)
+                        LOG_LEVELS["COM"],
+                        "POST Response: headers: %s",
+                        response.headers,
+                    )
                     if self.debug > 3:
                         botsglobal.logger.log(
-                            LOG_LEVELS['COM'], 'POST Response: %s', response.__dict__)
+                            LOG_LEVELS["COM"], "POST Response: %s", response.__dict__
+                        )
                     elif self.debug > 1:
                         botsglobal.logger.log(
-                            LOG_LEVELS['COM'],
-                            'POST Response: content: "%s"', response.content)
+                            LOG_LEVELS["COM"],
+                            'POST Response: content: "%s"',
+                            response.content,
+                        )
                 if response.status_code != self.requests.codes.ok:
                     raise botslib.CommunicationOutError(
                         _('%(scheme)s send error, response code: "%(status_code)s".'),
-                        {'scheme': self.scheme, 'status_code': response.status_code},
+                        {"scheme": self.scheme, "status_code": response.status_code},
                     )
             except:
                 txt = botslib.txtexc()
@@ -3100,13 +3362,13 @@ class http(_comsession):
                     statust=ERROR,
                     errortext=txt,
                     filename=self.url.uri(filename=filename),
-                    numberofresends=row[str('numberofresends')] + 1,
+                    numberofresends=row[str("numberofresends")] + 1,
                 )
             else:
                 ta_to.update(
                     statust=DONE,
                     filename=self.url.uri(filename=filename),
-                    numberofresends=row[str('numberofresends')] + 1,
+                    numberofresends=row[str("numberofresends")] + 1,
                 )
             finally:
                 ta_from.update(statust=DONE)
@@ -3125,7 +3387,7 @@ class https(http):
     """
 
     # scheme used for building url
-    scheme = 'https'
+    scheme = "https"
     # verify host certificate: True, False or path to CA bundle eg '/pathtocert/ca.pem'
     verify = True
     # None or path to CA bundle eg '/pathtocert/ca.pem',
@@ -3140,6 +3402,6 @@ class https(http):
         """
         super(https, self).connect()
         if self.caCert:
-            os.environ['REQUESTS_CA_BUNDLE'] = self.caCert
-        if self.channeldict['certfile'] and self.channeldict['keyfile']:
-            self.cert = (self.channeldict['certfile'], self.channeldict['keyfile'])
+            os.environ["REQUESTS_CA_BUNDLE"] = self.caCert
+        if self.channeldict["certfile"] and self.channeldict["keyfile"]:
+            self.cert = (self.channeldict["certfile"], self.channeldict["keyfile"])

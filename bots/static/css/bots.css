@@ -872,7 +872,7 @@ tr.filteredfield,
 }
 
 .errortext {
-    white-space: pre-wrap;
+    white-space: normal;
 }
 
 /* selectform */
@@ -901,6 +901,10 @@ div#changelist-filter:hover ul {
 }
 .object-tools {
     margin-top: -38px;
+}
+fieldset.collapse.aligned summary {
+    background: var(--button-bg);
+    color: lightgray;
 }
 fieldset.collapse.collapsed h2,
 fieldset.collapse h2 {
