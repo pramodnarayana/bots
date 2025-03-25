@@ -156,7 +156,7 @@ nav[aria-label] {
     top: 3.5em;
 }
 
-div#content h1 {
+div#content > h1 {
     margin: 0 0 10px !important;
     font-weight: 200;
     font-size: 22px;
@@ -318,7 +318,7 @@ div.dropright table,
 }
 
 /************* Sticky elements ******************/
-div#content h1,
+div#content > h1,
 .sticky-title,
 .sticky1 {
     position: sticky;
@@ -327,10 +327,10 @@ div#content h1,
     z-index: 11;
     padding-top: 0.2em;
 }
-.bots div#content h1 {
+.bots div#content > h1 {
     top: 1.1em;
 }
-.popup div#content h1,
+.popup div#content > h1,
 .popup .sticky-title,
 .popup .sticky1 {
     top: 0px;
@@ -383,16 +383,16 @@ div#content h1,
 */
 
 /************* Sticky: Admin change_form submit line ******************/
-div#content h1 + h2,
-.change-form div#content h1 + h2 {
+div#content > h1 + h2,
+.change-form div#content > h1 + h2 {
     position: sticky;
     top: 5em;
     background: var(--body-bg);
     z-index: 10;
     padding-top: 0.2em;
 }
-.popup div#content h1 + h2,
-.popup.change-form div#content h1 + h2 {
+.popup div#content > h1 + h2,
+.popup.change-form div#content > h1 + h2 {
     top: 1.8em;
 }
 .change-form .submit-row {
