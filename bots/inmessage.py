@@ -166,6 +166,9 @@ class Inmessage(message.Message):
                 self.ta_info.update(childnode.queries)
                 break
 
+    def set_syntax_used(self):
+        """Update self.syntax dict depending on message type."""
+
     def handleconfirm(self, ta_fromfile, routedict, error):
         """end of edi file handling: writing of confirmations, etc."""
 
