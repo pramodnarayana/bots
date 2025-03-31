@@ -156,6 +156,7 @@ nav[aria-label] {
     top: 3.5em;
 }
 
+.bots div#content > form > input + h1,
 div#content > h1 {
     margin: 0 0 10px !important;
     font-weight: 200;
@@ -318,6 +319,7 @@ div.dropright table,
 }
 
 /************* Sticky elements ******************/
+.bots div#content > form > input + h1,
 div#content > h1,
 .sticky-title,
 .sticky1 {
@@ -327,9 +329,11 @@ div#content > h1,
     z-index: 11;
     padding-top: 0.2em;
 }
+.bots div#content > form > input + h1,
 .bots div#content > h1 {
     top: 1.1em;
 }
+.popup.bots div#content > form > input + h1,
 .popup div#content > h1,
 .popup .sticky-title,
 .popup .sticky1 {
