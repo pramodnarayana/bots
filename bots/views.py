@@ -21,6 +21,7 @@ from . import (
     botsglobal,
     botslib,
     forms,
+    grammar,
     job2queue,
     models,
     pluglib,
@@ -1040,45 +1041,51 @@ def filer(request):
             cleaned_data['idta'] = ta_object.idta
             cleaned_data['action'] = 'this'
             if ta_object.filename and ta_object.filename.isdigit():
+                ta_object.has_file = True
                 if ta_object.contenttype == 'application/pdf':
                     ta_object.content = str(b64encode(
                         botslib.readdata_bin(ta_object.filename)
                     ))[2:-1]
-                elif ta_object.charset:
-                    ta_object.content = botslib.readdata(
-                        ta_object.filename, charset=ta_object.charset, errors='ignore'
-                    )
                 else:
-                    # guess safe choice for charset.
-                    # alt1: get charset by looking forward (until translation).
-                    # alt2: try with utf-8, if error iso-8859-1
+                    if not ta_object.charset:
+                        # guess safe choice for charset.
+                        # alt1: get charset by looking forward (until translation).
+                        ta_object.charset = "us-ascii"
+                        if ta_object.editype != "edifact" and hasattr(grammar, ta_object.editype):
+                            # alt2: Lookup the default charset in grammar
+                            # utf-8: csv, xml*, json*
+                            ta_object.charset = getattr(
+                                grammar,
+                                ta_object.editype,
+                            ).defaultsyntax.get("charset", "us-ascii")
                     ta_object.content = botslib.readdata(
-                        ta_object.filename, charset='us-ascii', errors='ignore'
+                        ta_object.filename, charset=ta_object.charset, errors="ignore",
                     )
-                ta_object.has_file = True
                 # Indent
                 if request.method == 'GET' or currentta.editype != ta_object.editype \
                         or currentta.contenttype != ta_object.contenttype:
                     if ta_object.editype in forms.DEFAULT_INDENT:
                         cleaned_data['indent'] = forms.DEFAULT_INDENT[ta_object.editype]
                     elif ta_object.contenttype in forms.INDENT_TYPE:
-                        cleaned_data['indent'] =  forms.DEFAULT_INDENT[
+                        cleaned_data["indent"] = forms.DEFAULT_INDENT[
                             forms.INDENT_TYPE[ta_object.contenttype]]
                     else:
                         cleaned_data['indent'] = ''
-                    # botsglobal.logger.debug(
-                    #     'indent %s set to: "%s"',
-                    #     ta_object.editype, cleaned_data['indent'])
                 ta_object.form = forms.FilerForm(cleaned_data, ta=ta_object, request=request)
                 if ta_object.form.indent_type not in [None, 'html']:
                     indent_func = getattr(viewlib, 'indent_%s' % ta_object.form.indent_type, None)
                     ta_object.indent = indent = cleaned_data.get('indent')
-                    # botsglobal.logger.debug('indent: "%s"', ta_object.indent)
                     if ta_object.indent not in ['', None]:
-                        if indent == '0' and indent_func == viewlib.indent_xml:
-                            indent = ''
-                        # botsglobal.logger.debug('%s: "%s"', indent_func.__name__, indent)
-                        ta_object.content = indent_func(ta_object.content, indent=indent)
+                        if indent_func == viewlib.indent_xml:
+                            if indent == "0":
+                                indent = ""
+                            ta_object.content, ta_object.charset = viewlib.indent_xml(
+                                ta_object.content,
+                                indent=indent,
+                                encoding=ta_object.charset,
+                            )
+                        else:
+                            ta_object.content = indent_func(ta_object.content, indent=indent)
             else:
                 ta_object.has_file = False
                 ta_object.content = _('No file available for display.')
@@ -1105,6 +1112,8 @@ def filer(request):
 
     except Exception as exc:
         err = str(exc) if botsglobal.settings.DEBUG else _('No such file.')
+        exc_info = traceback.format_exc(None)
+        botsglobal.logger.error("Filer error: %s", exc_info)
         return django.shortcuts.render(
             request, 'bots/filer.html', {'error_content': err})
 

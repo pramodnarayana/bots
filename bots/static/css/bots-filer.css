@@ -34,7 +34,7 @@ pre {
 }
 .navbar {
   position: sticky;
-  top: -1px;
+  top: 0;
   width: 100%;
   background-color: var(--body-bg);
   z-index: 10;

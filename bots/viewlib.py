@@ -551,6 +551,9 @@ def filterpartnerinquery(query, idpartner, partnerfield):
 
 
 def indent_x12(content, **kwargs):
+    """
+    Format x12 str content for display.
+    """
     if content.count('\n') > 6:
         return content
     count = 0
@@ -593,11 +596,21 @@ def indent_edifact(content, **kwargs):
 def indent_json(content, **kwargs):
     """Return json in nice indented format.
     Unfortunately, sequencing is not preserved though :-(
+
+    :param content: str: json string
+
+    :param indent: int: number of space char for json indentation (default=4)
+
+    :return: str: indented json
     """
     try:
         parsed = json.loads(content)
         return json.dumps(
-            parsed, indent=int(kwargs.get('indent', 4)), sort_keys=False, separators=(',', ': '))
+            parsed,
+            indent=int(kwargs.get("indent", 4)),
+            sort_keys=False,
+            separators=(",", ": "),
+        )
     except:
         return content
 
@@ -606,16 +619,30 @@ indent_jsonnocheck = indent_json
 
 
 def indent_xml(content, **kwargs):
-    """Display xml in nice indented format."""
-    doc = etree.parse(kwargs.get('filename') or BytesIO(content.encode()))
+    """Indent xml str content.
+
+    :param content: str: xml string
+
+    :param filename: str: Path of a xml file (overide content)
+    :param indent: str: intentation char(s) (default="    ")
+    :param encoding: str: encoding of xml content (default="utf-8")
+
+    :return: Tuple(str, str): indented xml, encoding
+    """
+    doc = etree.parse(
+        kwargs.get("filename")
+        or BytesIO(content.encode(encoding=kwargs.get("encoding", "utf-8")))
+    )
     etree.indent(doc, space=kwargs.get('indent', ' ' * 4))
+    encoding = doc.docinfo.encoding
+    # botsglobal.logger.debug("xml document encoding: %s", encoding)
     return etree.tostring(
         doc,
         pretty_print=True,
         method=kwargs.get('method', 'xml'),
-        # with_comments=True,
-        # encoding=doc.docinfo.encoding,
-    ).decode()
+        encoding=encoding,
+        # with_comments=kwargs.get("with_comments", True),
+    ).decode(), encoding.lower()
 
 
 indent_xmlnocheck = indent_xml
