@@ -2,7 +2,7 @@
 <html xmlns="http://www.w3.org/1999/xhtml">
 <head>{% with ta=idtas|first %}
 <title>{{ ta.idta }} - {{ title }}</title>
-<meta charset="{{ ta.charset }}" />{% endwith %}
+<meta charset="{{ charset }}" />{% endwith %}
 <meta Http-Equiv="Pragma" Content="no-cache" />
 <link rel="icon" type="image/png" href="{% static "img/bots.ico" %}">
 <link rel="stylesheet" href="{% static "admin/css/base.css" %}">
@@ -49,6 +49,11 @@
 </table>
 </div>
 <div class="content">
+{% if messages %}
+  <ul class="messagelist">{% for message in messages %}
+    <li{% if message.tags %} class="{{ message.tags }}"{% endif %}>{{ message|capfirst }}</li>
+  {% endfor %}</ul>
+{% endif %}
 {% if not ta.has_file %}
   <pre>{{ ta.content }}</pre>
 {% elif ta.contenttype == 'text/html' and ta.form.indent.value == 'html' %}

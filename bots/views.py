@@ -1038,6 +1038,7 @@ def filer(request):
             else:
                 talijst = [currentta]
         channels = []
+        charsets = set()
         for ta_object in talijst:
             # determine if file could be displayed
             cleaned_data = cleaned_data.copy()
@@ -1089,27 +1090,41 @@ def filer(request):
                             )
                         else:
                             ta_object.content = indent_func(ta_object.content, indent=indent)
+
+                charsets.add(ta_object.charset if ta_object.editype != "edifact" else "us-ascii")
+
             else:
                 ta_object.has_file = False
                 ta_object.content = _('No file available for display.')
                 ta_object.form = formin
+
             # determine has previous:
             if ta_object.parent or ta_object.status == MERGED:
                 ta_object.has_previous = True
             else:
                 ta_object.has_previous = False
+
             # determine: has next:
             if ta_object.status == EXTERNOUT or ta_object.statust in [OPEN, ERROR]:
                 ta_object.has_next = False
             else:
                 ta_object.has_next = True
             channels = [ta_object.fromchannel, ta_object.tochannel]
+
         channels_types = models.get_channels_types(idchannel__in=channels) if channels else {}
+        charsets = list(charsets)
+        if len(charsets) > 1:
+            warn = _(
+                "Several files with differents charset detected %s, "
+                "some chars may not be displayed or bad displayed !"
+            ) % charsets
+            messages.add_message(request, messages.WARNING, warn)
         context.update({
             'idtas': talijst,
             'partners': models.getactivepartners(),
             'inactive_partners': models.getinactivepartners(),
             'channels_types': channels_types,
+            "charset": charsets[-1] if charsets else "",
         })
         return django.shortcuts.render(request, 'bots/filer.html', context)
 
