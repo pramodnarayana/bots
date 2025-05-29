@@ -158,7 +158,7 @@ def reports(request):
             else:
                 # Save selection
                 viewlib.save_selection(formin)
-            if not 'fromselect' in request.POST:
+            if "fromselect" not in request.POST:
                 context['form'] = form = forms.SelectReports(formin.cleaned_data, request=request)
                 return django.shortcuts.render(request, form.template, context)
         else:
@@ -274,7 +274,7 @@ def incoming(request):
             else:
                 # Save selection
                 viewlib.save_selection(formin)
-            if not 'fromselect' in request.POST:
+            if "fromselect" not in request.POST:
                 context['form'] = form = forms.SelectIncoming(formin.cleaned_data, request=request)
                 return django.shortcuts.render(request, form.template, context)
 
@@ -442,7 +442,7 @@ def outgoing(request):
             else:
                 # Save selection
                 viewlib.save_selection(formin)
-            if not 'fromselect' in request.POST:
+            if "fromselect" not in request.POST:
                 context['form'] = form = forms.SelectOutgoing(formin.cleaned_data, request=request)
                 return django.shortcuts.render(request, form.template, context)
         else:
@@ -587,7 +587,7 @@ def document(request):
             else:
                 # Save selection
                 viewlib.save_selection(formin)
-            if not 'fromselect' in request.POST:
+            if "fromselect" not in request.POST:
                 context['form'] = form = forms.SelectDocument(formin.cleaned_data, request=request)
                 return django.shortcuts.render(request, form.template, context)
 
@@ -705,7 +705,7 @@ def process(request):
             else:
                 # Save selection
                 viewlib.save_selection(formin)
-            if not 'fromselect' in request.POST:
+            if "fromselect" not in request.POST:
                 context['form'] = form = forms.SelectProcess(formin.cleaned_data, request=request)
                 return django.shortcuts.render(request, form.template, context)
         else:
@@ -858,7 +858,7 @@ def confirm(request):
             else:
                 # Save selection
                 viewlib.save_selection(formin)
-            if not 'fromselect' in request.POST:
+            if "fromselect" not in request.POST:
                 context['form'] = form = forms.SelectConfirm(formin.cleaned_data, request=request)
                 return django.shortcuts.render(request, form.template, context)
         else:
@@ -910,7 +910,10 @@ def confirm(request):
                         request, messages.INFO, _('Manual confirmed: %s') % str(confirmed)[1:-1])
                 if impossible:
                     messages.add_message(
-                        request, messages.ERROR, _('Manual confirm not possible: %s') % str(impossible)[1:-1])
+                        request,
+                        messages.ERROR,
+                        _("Manual confirm not possible: %s") % str(impossible)[1:-1],
+                    )
 
         # coming from ViewConfirm, next page etc
         viewlib.handlepagination(request.POST, formin)
@@ -1265,7 +1268,6 @@ def plugin(request):
             botsglobal.logger.error(notification)
             messages.add_message(request, messages.ERROR, notification)
 
-        # request.FILES['file'].close() are not needed since django 1.7
         return django.shortcuts.render(request, template, {'form': formin})
 
     return django.shortcuts.redirect('bots:home')

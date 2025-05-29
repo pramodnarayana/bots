@@ -404,13 +404,13 @@ def datetimefrom():
         days=botsglobal.ini.getint('settings', 'maxdays', 30)
     )
     return datetime.datetime.strptime(
-        terug.strftime('%s 00:00:00'% DATE_FORMAT), DATETIME_FORMAT)
+        terug.strftime("%s 00:00:00" % DATE_FORMAT), DATETIME_FORMAT)
 
 
 def datetimeuntil():
     terug = datetime.datetime.today()
     return datetime.datetime.strptime(
-        terug.strftime('%s 23:59:59'% DATE_FORMAT), DATETIME_FORMAT)
+        terug.strftime("%s 23:59:59" % DATE_FORMAT), DATETIME_FORMAT)
 
 
 def handlepagination(requestpost, formin):
