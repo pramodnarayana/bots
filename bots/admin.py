@@ -249,8 +249,8 @@ class CcodeAdmin(BotsAdmin):
                 'attr7',
                 'attr8',
             ),
-            'description': _('For description of user code lists and usage in mapping: see') + \
-                ' <a target="_blank" href="%s/configuration/mapping-scripts/code-conversion/">wiki</a>.' % BOTS_DOCS_URL,
+            'description': _('For description of user code lists and usage in mapping: see ') + \
+                '<a target="_blank" href="%s/configuration/mapping-scripts/code-conversion.html">wiki</a>.' % BOTS_DOCS_URL,
         }),
     )
 
@@ -381,8 +381,8 @@ class ChannelAdmin(BotsAdmin):
         }),
         (_('Safe writing & file locking'), {
             'fields': ('mdnchannel', 'syslock', 'lockname'),
-            'description': _('For more info see') + \
-                ' <a target="_blank" href="%s/configuration/channel/file-locking/">wiki</a><br>' % BOTS_DOCS_URL,
+            'description': _('For more info see ') + \
+                '<a target="_blank" href="%s/configuration/channel/file-locking.html">wiki</a><br>' % BOTS_DOCS_URL,
             'classes': ('collapse',),
         }),
         (_('Other'), {

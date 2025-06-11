@@ -598,8 +598,8 @@ class channel(models.Model):
         max_length=256,
         blank=True,
         verbose_name=_('filename'),
-        help_text=_('Incoming: use wild-cards eg: "*.edi".') + '<br>' + _('Outgoing: many options, see') + \
-            ' <a target="_blank" href="%s/configuration/channel/filenames/">wiki</a>.<br>' % BOTS_DOCS_URL + \
+        help_text=_('Incoming: use wild-cards eg: "*.edi".') + '<br>' + _('Outgoing: many options, see ') + \
+            '<a target="_blank" href="%s/configuration/channel/filenames.html">wiki</a>.<br>' % BOTS_DOCS_URL + \
             _('Advised: use "*" in filename (is replaced by unique counter per channel).') + \
             '<br>eg "D_*.edi" gives D_1.edi, D_2.edi, etc.',
     )
@@ -659,8 +659,8 @@ class channel(models.Model):
         max_length=256,
         blank=True,
         verbose_name=_('Archive path'),
-        help_text=_('Write edi files to an archive.') + '<br>' + _('See') + \
-            '<a target="_blank" href="%s/deployment/archiving/">wiki</a>.' % BOTS_DOCS_URL + \
+        help_text=_('Write edi files to an archive.') + '<br>' + _('See ') + \
+            '<a target="_blank" href="%s/deployment/archiving.html">wiki</a>.' % BOTS_DOCS_URL + \
             ' Eg: "C:/edi/archive/mychannel".',
     )  # added 20091028
     desc = models.TextField(max_length=256, null=True, blank=True, verbose_name=_('Description'))
@@ -709,8 +709,8 @@ class channel(models.Model):
         max_length=256,
         blank=True,
         verbose_name=_('Acceptance test path'),
-        help_text=_('Path used during acceptance tests, see') + \
-            ' <a target="_blank" href="%s/deployment/change-management/#isolated-acceptance-testing">wiki</a>.' % BOTS_DOCS_URL,
+        help_text=_('Path used during acceptance tests, see ') + \
+            '<a target="_blank" href="%s/deployment/change-management.html#isolated-acceptance-testing">wiki</a>.' % BOTS_DOCS_URL,
     )  # added 20120111
     debug = models.IntegerField(
         null=True, blank=True,
