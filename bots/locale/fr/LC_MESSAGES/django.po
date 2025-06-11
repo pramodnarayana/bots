@@ -4185,7 +4185,7 @@ msgid "Bots documentation"
 msgstr "Documentation Bots"
 
 #: templates/bots/about.html:11
-msgid "Bots mailing list"
+msgid "Bots project website"
 msgstr ""
 
 #: templates/bots/about.html:12

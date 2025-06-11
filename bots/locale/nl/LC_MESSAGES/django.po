@@ -3080,8 +3080,8 @@ msgid "Bots documentation"
 msgstr "Bots documentatie"
 
 #: templates/bots/about.html:11
-msgid "Bots mailing list"
-msgstr "Bots email forum"
+msgid "Bots project website"
+msgstr "Website van het Bots-project"
 
 #: templates/bots/about.html:12
 msgid "Commercial support by EbbersConsult"
