@@ -397,13 +397,20 @@ function filteredtds() {
        filteredcols.push(th.cellIndex);
     });
     if (filteredcols.length) {
-        document.querySelectorAll('#botstable tbody tr').forEach(function(tr) {
+        document.querySelectorAll("#botstable tbody tr:not(.errortext)").forEach(function(tr) {
             var tds = tr.querySelectorAll('td');
             filteredcols.forEach(function(col) {
                 if (tds[col]) {
                     tds[col].classList.add('filteredfield');
                 }
             });
+        });
+    }
+    /* errortext */
+    var errortext = document.querySelector("#id_errortext");
+    if (errortext && errortext.value) {
+        document.querySelectorAll("#botstable tbody tr.errortext").forEach(function(tr) {
+            tr.querySelector("td .errortext").parentElement.classList.add("filteredfield");
         });
     }
 }
