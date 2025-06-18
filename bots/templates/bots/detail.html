@@ -72,7 +72,7 @@
     {% else %}{{ row.divtext }}{% endif %}</td>
     <td>{{ row.testindicator }}</td>
 </tr>
-{% if row.errortext %}<tr class="{% cycle 'row1' 'row2' %} botstrstatus{{ row.statust }}">
+{% if row.errortext %}<tr class="{% cycle 'row1' 'row2' %} botstrstatus{{ row.statust }} errortext">
     <td></td>
     <td></td>
     <td align="left" class="va-top" colspan="{% if perms.bots.change_mutex %}15{% else %}15{% endif %}">{% include "bots/ta_errortext.html" %}</td>
