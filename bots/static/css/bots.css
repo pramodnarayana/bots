@@ -43,7 +43,7 @@ html[data-theme="light"],
     --clock-bg: unset;
     --tr-hover-bg: #afafafaf;
     --errortext-bg: #5c5c5c;
-    --errortext1-bg: #250000;
+    --errortext1-bg: #3f1f1f;
   }
   .botsstatus4,
   .botstrstatus4 {
@@ -68,11 +68,7 @@ html[data-theme="dark"] {
     --clock-bg: var(--darkened-bg);
     --tr-hover-bg: #afafafaf;
     --errortext-bg: #5c5c5c;
-    --errortext1-bg: #250000;
-}
-html[data-theme="dark"] .botsstatus4,
-html[data-theme="dark"] .botstrstatus4 {
-    color: #000;
+    --errortext1-bg: #3f1f1f;
 }
 html[data-theme="dark"] div#logo {
     filter: invert(100%) sepia(0%) saturate(100%) hue-rotate(106deg) brightness(100%) contrast(100%);

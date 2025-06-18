@@ -35,6 +35,6 @@
 <tr><td>{% trans 'Merge' %}</td><td>{{ ta.merge }}</td></tr>
 <tr><td>{% trans 'Envelope' %}</td><td>{{ ta.envelope }}</td></tr>
 {% if ta.rsrv5 %}<tr><td>{% trans 'Envelope data' %}</td><td>{{ ta.rsrv5 }}</td></tr>{% endif %}
-{% if ta.errortext %}<tr class="botstrstatus{{ ta.statust }}"><td class="va-top">{{ ta.get_statust_display }}</td>
+{% if ta.errortext %}<tr class="botstrstatus{{ ta.statust }} errortext"><td class="va-top">{{ ta.get_statust_display }}</td>
 <td>{{ ta.errortext|linebreaks }}</td></tr>{% endif %}
 </table>
