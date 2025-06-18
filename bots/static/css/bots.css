@@ -23,6 +23,8 @@ html[data-theme="light"],
     --clock-bg: #ebebeb;
     --clock-shadow: var(--body-fg);
     --tr-hover-bg: #5e5e5e5e;
+    --errortext-bg: #d1d1d1;
+    --errortext1-bg: #cdbcbc;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -40,6 +42,8 @@ html[data-theme="light"],
     --shadow: rgba(255, 255, 255, 0.2);
     --clock-bg: unset;
     --tr-hover-bg: #afafafaf;
+    --errortext-bg: #5c5c5c;
+    --errortext1-bg: #250000;
   }
   .botsstatus4,
   .botstrstatus4 {
@@ -63,6 +67,8 @@ html[data-theme="dark"] {
     --shadow: rgba(255, 255, 255, 0.2);
     --clock-bg: var(--darkened-bg);
     --tr-hover-bg: #afafafaf;
+    --errortext-bg: #5c5c5c;
+    --errortext1-bg: #250000;
 }
 html[data-theme="dark"] .botsstatus4,
 html[data-theme="dark"] .botstrstatus4 {
@@ -848,16 +854,13 @@ input[id^="cbx_"]:checked + label,
 .botsstatus0,
 .botstrstatus0 {
     background: #b7b7b7 !important;
+    color: #333;
 }
 /* 1: Error */
 .botsstatus1,
 .botstrstatus1 {
     background: #8e2727 !important;
-}
-.botsstatus0,
-.botstrstatus0,
-.botstrstatus1 {
-    color: black;
+    color: #c6c6c6;
 }
 .botsstatus2,
 .botstrstatus2 {
@@ -879,6 +882,17 @@ table#botstable tbody td.filteredfield.botsstatus3 {
     background: #8e8e8e !important;
 }
 
+tr.errortext {
+    background: var(--errortext-bg) !important;
+    color: var(--body-fg);
+}
+tr.errortext.botstrstatus1 {
+    background: var(--errortext1-bg) !important;
+}
+.errortext {
+    white-space: normal;
+}
+
 tr.filteredfield,
 #botstable tbody tr.botstrstatus5,
 #botstable tbody tr.botstrstatus4,
@@ -886,10 +900,6 @@ tr.filteredfield,
 #botstable tbody tr.botstrstatus1,
 #botstable tbody tr.botstrstatus0 {
     --tr-hover-bg: #ffffff;
-}
-
-.errortext {
-    white-space: pre-wrap;
 }
 
 /* selectform */

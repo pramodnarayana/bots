@@ -92,7 +92,7 @@
     <td>{{ row.contenttype }}</td>
     <td>{{ row.testindicator }}</td>
 </tr>{% if row.errortext %}
-<tr class="{% cycle 'row1' 'row2' %} botstrstatus{{ row.statust }}" id="tr{{ row.idta }}">
+<tr class="{% cycle 'row1' 'row2' %} botstrstatus{{ row.statust }} errortext" id="tr{{ row.idta }}">
     <td></td>{% if not form.actions.is_hidden %}<td></td>{% endif %}
     <td align="left" class="va-top" colspan="{% if perms.bots.change_mutex %}16{% else %}13{% endif %}">{% include "bots/ta_errortext.html" with truncaterr=True %}</td>
 </tr>{% endif %}
