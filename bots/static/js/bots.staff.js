@@ -95,14 +95,15 @@ function view_translate(elem, args='') {
         return;
     }
     var tscript = tr.querySelector('[data-field="divtext"]');
-    // fromeditype (ineditype)
-    elem.href += '?fromeditype__exact=' + ineditype.innerText;
-    // frommessagetype (inmessagetype)
-    if (td != ineditype) {
-        elem.href += '&frommessagetype=' + inmessagetype.innerText;
-    }
-    if (td == tscript && tscript.innerText[0] != '(') {
-        elem.href += '&tscript=' + tscript.innerText;
+    if (ineditype) {
+        // fromeditype (ineditype)
+        elem.href += '?fromeditype__exact=' + ineditype.innerText;
+        // frommessagetype (inmessagetype)
+        if (td != ineditype) {
+            elem.href += '&frommessagetype=' + inmessagetype.innerText;
+        }
+    } else if (td == tscript && tscript.innerText[0] != '(') {
+        elem.href += '?tscript=' + tscript.innerText;
     }
     elem.href += args
 }
