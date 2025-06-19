@@ -77,14 +77,12 @@ function saveSelection(bt) {
     if (!input) {
         var div = document.createElement('div');
         div.innerHTML = '<input type="hidden" name="selection_name" value="' + selection_name + '">';
-        input = div.firstElementChild;
-        if (!document.querySelector('[name="fromselect"]')) {
-            // Save action in view, this avoid redirection to selectform
-            div.innerHTML += '<input type="hidden" name="fromselect">';
-        }
-        document.forms[0].appendChild(div);
+        // Avoid redirection to selectform when saving in viewform
+        div.innerHTML += '<input type="hidden" name="fromselect">';
+        document.querySelector("#viewform").appendChild(div);
+    } else {
+        input.value = selection_name;
     }
-    input.value = selection_name;
     return true;
 }
 
