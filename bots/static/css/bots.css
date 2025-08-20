@@ -96,7 +96,10 @@ div#environment {
     top: 0;
 }
 div#environment > div {
-    font-size: 1em;
+    font-size: 2em;
+    font-weight: bold;
+    color: var(--primary);
+    padding-top: .5em;
 }
 #header {
     height: 30px !important;
