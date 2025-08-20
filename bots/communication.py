@@ -1761,9 +1761,13 @@ class smtpstarttls(smtp):
         # if used, gives information about session (on screen), for debugging smtp
         self.session.set_debuglevel(self.debug)
         self.session.ehlo()
-        self.session.starttls(
-            keyfile=self.channeldict['keyfile'], certfile=self.channeldict['certfile']
-        )
+        context = ssl.create_default_context(ssl.Purpose.SERVER_AUTH)
+        if self.channeldict.get("keyfile") and self.channeldict.get("certfile"):
+            context.load_cert_chain(
+                keyfile=self.channeldict["keyfile"],
+                certfile=self.channeldict["certfile"],
+            )
+        self.session.starttls(context=context)
         self.session.ehlo()
         self.login()
 
