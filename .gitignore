@@ -25,6 +25,7 @@ __pycache__
 *.so
 
 # Distribution / packaging
+.pdm-*
 .eggs/
 *.egg
 *.egg-info/
@@ -92,6 +93,7 @@ docs/_build/
 htmlcov/
 nosetests.xml
 coverage.xml
+.mypy_cache/
 
 # virtualenv
 .venv/

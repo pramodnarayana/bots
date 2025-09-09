@@ -1,6 +1,5 @@
 # -*- coding: utf-8 -*-
-from __future__ import unicode_literals
-
+from importlib import metadata
 
 __all__ = [
     '__version__', '__version_info__',
@@ -10,8 +9,8 @@ __all__ = [
 
 __title__ = 'bots-ediint'
 
-__version_info__ = (3, 8, 5)
-__version__ = '.'.join(map(str, __version_info__))
+__version__ = metadata.version(__title__)
+__version_info__ = __version__.split(".")
 
 __summary__ = """Bots EDI Translator"""
 
