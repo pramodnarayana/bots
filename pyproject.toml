@@ -54,7 +54,7 @@ tools = [
 testing = [
     "pytest",
     "pytest-cov",
-    # "pytest-django",
+    "pytest-django",
 ]
 
 [project.scripts]
@@ -98,7 +98,6 @@ target-version = ['py38']
 
 [tool.pytest.ini_options]
 minversion = "6.0"
-DJANGO_SETTINGS_MODULE = "bots.config.settings"
 addopts = "--verbose --capture=no"
 testpaths = [
     "tests",
