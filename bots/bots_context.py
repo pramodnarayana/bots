@@ -10,7 +10,6 @@ TEMPLATES = [{
             'bots.bots_context.set_context'
             ...
 """
-from __future__ import unicode_literals
 
 import django
 from django.utils import formats
@@ -27,6 +26,7 @@ CONTEXT = {}
 
 def set_context(request):
     """set variables in the context of templates."""
+    # pylint: disable=too-many-branches
     if not CONTEXT:
         CONTEXT['django_version'] = django.get_version()
         # most context vars are from bots.ini or database. initialise these at startup
@@ -40,20 +40,15 @@ def set_context(request):
             botsglobal.ini.get("webserver", "environment_text_style", None) or ""
         )
         if not CONTEXT["bots_environment_text_style"] and CONTEXT["bots_environment_text_color"]:
-            CONTEXT["bots_environment_text_style"] = (
-                "color:%s" % CONTEXT["bots_environment_text_color"]
-            )
+            CONTEXT["bots_environment_text_style"] = f"color:{CONTEXT['bots_environment_text_color']}"
         CONTEXT['botslogo'] = botsglobal.ini.get('webserver', 'botslogo', 'bots/botslogo.html')
         CONTEXT['botsmenu'] = botsglobal.ini.get('webserver', 'botsmenu', 'bots/menu.html')
-        CONTEXT['bots_touchscreen'] = botsglobal.ini.getboolean(
-            'webserver', 'bots_touchscreen', False
-        )
+        CONTEXT["bots_touchscreen"] = botsglobal.ini.getboolean("webserver", "bots_touchscreen", False)
         CONTEXT['menu_automaticretrycommunication'] = botsglobal.ini.getboolean(
             'webserver', 'menu_automaticretrycommunication', False
         )
-        CONTEXT['menu_cleanup'] = botsglobal.ini.getboolean('webserver', 'menu_cleanup', False)
-        CONTEXT['menu_changepassword'] = botsglobal.ini.getboolean(
-            'webserver', 'menu_changepassword', True)
+        CONTEXT["menu_cleanup"] = botsglobal.ini.getboolean("webserver", "menu_cleanup", False)
+        CONTEXT["menu_changepassword"] = botsglobal.ini.getboolean("webserver", "menu_changepassword", True)
         # in bots.ini it is possible to add custom menus
         if botsglobal.ini.has_section('custommenus'):
             CONTEXT['custom_menuname'] = botsglobal.ini.get('custommenus', 'menuname', 'Custom')
@@ -70,7 +65,7 @@ def set_context(request):
         for key in ['DATETIME_INPUT_FORMAT', 'DATE_INPUT_FORMAT', 'TIME_INPUT_FORMAT']:
             # (DATE/TIME)_INPUT_FORMATS
             idx = -1 if key.startswith('TIME') else 0
-            CONTEXT[key] = formats.get_format_lazy("%sS" % key)[idx].replace(
+            CONTEXT[key] = formats.get_format_lazy(f"{key}S")[idx].replace(
                 '%', '').replace('M', 'i').replace('S', 's')
 
     # in bots.ini can be indicated that all routes (in config->routes, if route is activated)

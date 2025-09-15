@@ -1,6 +1,7 @@
-#!/usr/bin/env python
 # -*- coding: utf-8 -*-
-from __future__ import unicode_literals, print_function
+"""
+Bots webserver
+"""
 
 import os
 import sys
@@ -25,25 +26,26 @@ except ImportError:
     )
 
 
-def error_page(status, message, traceback, version):
-    return """\
+def error_page(status, message, _traceback, _version) -> str:
+    """Return html error page"""
+    return f"""\
 <!DOCTYPE html>
 <html>
 <head>
-<title>%(status)s</title>
+<title{status}</title>
 </head>
 <body>
-<h2>%(status)s</h2>
-<p>%(message)s</p>
+<h2>{status}</h2>
+<p>{message}</p>
 </body>
-</html>""" % locals()
+</html>"""
 
 
 def start():
-    # NOTE: bots directory should always be on PYTHONPATH - otherwise it will not start.
+    """Start Bots webserver"""
     usage = """
     This is "%(name)s" version %(version)s,
-    part of Bots open source edi translator (http://bots.sourceforge.net).
+    part of Bots open source edi translator (https://bots-edi.org).
     The %(name)s is the web server for bots; the interface (bots-monitor) can be accessed in a
     browser, eg 'http://localhost:8080'.
 

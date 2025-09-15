@@ -1,21 +1,21 @@
-from __future__ import print_function
-from __future__ import unicode_literals
+"""
+Bots node lib
+"""
+# flake8: noqa:E501
 
 import decimal
-import sys
 
 # bots-modules
 from . import botsglobal
 from . import botslib
 from .botsconfig import BOTSIDNR, ID, QUERIES, MPATH, SUBFIELDS, FIELDS, ISFIELD, LEVEL
 from .botslib import gettext as _
-
-if sys.version_info[0] > 2:
-    basestring = unicode = str
+from .exceptions import MappingFormatError, MappingRootError
 
 
-class Node(object):
+class Node:
     """Node class for building trees in inmessage and outmessage"""
+    # pylint: disable=protected-access, too-many-public-methods
 
     # slots: python optimalisation to preserve memory. Disadv.: no dynamic attr in this class
     # in tests: for normal translations less memory and faster;
@@ -32,7 +32,8 @@ class Node(object):
         self._queries = None
         self.structure = None
 
-    def linpos(self):
+    def linpos(self) -> str:
+        """Return formated self.linpos_info"""
         if self.linpos_info:
             return ' line %(lin)s pos %(pos)s' % {
                 'lin': self.linpos_info[0],
@@ -111,12 +112,12 @@ class Node(object):
         if isinstance(mpaths, list):
             # go recursive
             lijst = [self.enhancedget(mpath) for mpath in mpaths]
-            return ''.join(str(part).strip() for part in lijst if part is not None)
+            return "".join(str(part).strip() for part in lijst if part is not None)
         if callable(mpaths):
             return mpaths(thisnode=self)
-        if isinstance(mpaths, basestring):
+        if isinstance(mpaths, str):
             return mpaths
-        raise botslib.MappingFormatError(
+        raise MappingFormatError(
             _(
                 'Errors in mpath for QUERIES, SUBTRANSLATION or nextmessageblock;'
                 ' you used %(mpath)s.'
@@ -151,7 +152,7 @@ class Node(object):
         terug = self._getrecordcore(mpaths)
         botsglobal.logmap.debug(
             '"%(terug)s" for getrecord%(mpaths)s',
-            {'terug': unicode(terug), 'mpaths': unicode(mpaths)},
+            {"terug": str(terug), "mpaths": str(mpaths)},
         )
         return terug
 
@@ -185,7 +186,7 @@ class Node(object):
             part.setdefault('BOTSIDnr', '1')
         # sanity check 'change' parameter
         if not isinstance(change, dict):
-            raise botslib.MappingFormatError(
+            raise MappingFormatError(
                 _('Parameter "change" must be dict: change(where=%(where)s,change=%(change)s)'),
                 {'where': where, 'change': change},
             )
@@ -194,8 +195,8 @@ class Node(object):
         # remove 'BOTSIDnr' from change. BOTSIDnr can not be changed
         change.pop('BOTSIDnr', 'nep')
         for key, value in change.items():
-            if not isinstance(key, basestring):
-                raise botslib.MappingFormatError(
+            if not isinstance(key, str):
+                raise MappingFormatError(
                     _(
                         'Keys in "change" must be strings:'
                         ' change(where=%(where)s,change=%(change)s)'
@@ -210,11 +211,11 @@ class Node(object):
                 pass
             else:
                 # leading and trailing spaces are stripped from the values
-                change[key] = unicode(value).strip()
+                change[key] = str(value).strip()
         terug = self._changecore(where, change)
         botsglobal.logmap.debug(
             '"%(terug)s" for change(where=%(where)s,change=%(change)s)',
-            {'terug': terug, 'where': unicode(where), 'change': unicode(change)},
+            {"terug": terug, "where": str(where), "change": str(change)},
         )
         return terug
 
@@ -245,7 +246,7 @@ class Node(object):
         """delete the last record of mpath if found (first: find/identify record, than delete)."""
         self._mpath_sanity_check(mpaths)
         if len(mpaths) == 1:
-            raise botslib.MappingFormatError(
+            raise MappingFormatError(
                 _('Only one dict: not allowed. Use different solution: delete(%(mpath)s)'),
                 {'mpath': mpaths},
             )
@@ -253,7 +254,7 @@ class Node(object):
             part.setdefault('BOTSIDnr', '1')
         terug = bool(self._deletecore(mpaths))
         botsglobal.logmap.debug(
-            '"%(terug)s" for delete%(mpaths)s', {'terug': terug, 'mpaths': unicode(mpaths)}
+            '"%(terug)s" for delete%(mpaths)s', {"terug": terug, "mpaths": str(mpaths)}
         )
         # return False if not removed, return True if removed
         return terug
@@ -295,28 +296,28 @@ class Node(object):
             # sanity check of last part of mpaths:
             # None only allowed in last section of Mpath; check last part
             if not isinstance(mpaths[-1], dict):
-                raise botslib.MappingFormatError(
+                raise MappingFormatError(
                     _('Must be dicts in tuple: get(%(mpath)s)'), {'mpath': mpaths}
                 )
             if 'BOTSID' not in mpaths[-1]:
-                raise botslib.MappingFormatError(
+                raise MappingFormatError(
                     _('Last section without "BOTSID": get(%(mpath)s)'), {'mpath': mpaths}
                 )
             count = 0
             for key, value in mpaths[-1].items():
-                if not isinstance(key, basestring):
-                    raise botslib.MappingFormatError(
+                if not isinstance(key, str):
+                    raise MappingFormatError(
                         _('Keys must be strings in last section: get(%(mpath)s)'), {'mpath': mpaths}
                     )
                 if value is None:
                     count += 1
-                elif not isinstance(value, basestring):
-                    raise botslib.MappingFormatError(
+                elif not isinstance(value, str):
+                    raise MappingFormatError(
                         _('Values must be strings (or none) in last section: get(%(mpath)s)'),
                         {'mpath': mpaths},
                     )
             if count > 1:
-                raise botslib.MappingFormatError(
+                raise MappingFormatError(
                     _('Max one "None" in last section: get(%(mpath)s)'), {'mpath': mpaths}
                 )
         for part in mpaths:
@@ -325,7 +326,7 @@ class Node(object):
             self._mpath_grammar_check(mpaths)
         terug = self._getcore(mpaths)
         botsglobal.logmap.debug(
-            '"%(terug)s" for get%(mpaths)s', {'terug': terug, 'mpaths': unicode(mpaths)}
+            '"%(terug)s" for get%(mpaths)s', {"terug": terug, "mpaths": str(mpaths)}
         )
         return terug
 
@@ -386,7 +387,7 @@ class Node(object):
         count = decimal.Decimal(0)
         for i in self.getloop(*mpaths):
             count += i.getdecimal(mpath_for_found_node)
-        return unicode(count)
+        return str(count)
 
     def getloop(self, *mpaths):
         """generator. Returns one by one the nodes as indicated in mpath"""
@@ -414,9 +415,8 @@ class Node(object):
             yield self
         else:
             for childnode in self.children:
-                for terug in childnode._getloopcore(mpaths[1:]):
-                    # search recursive for rest of mpaths
-                    yield terug
+                # search recursive for rest of mpaths
+                yield from childnode._getloopcore(mpaths[1:])
 
     def getloop_including_mpath(self, *mpaths):
         """
@@ -452,7 +452,6 @@ class Node(object):
                 for terug in childnode._getloopcore_including_mpath(mpaths[1:]):
                     yield [self.record] + terug if terug is not None else None
 
-
     def getnozero(self, *mpaths):
         """
         like get, but either return a numerical value (as string) or None.
@@ -486,54 +485,58 @@ class Node(object):
         except (TypeError, ValueError):
             return decimal.Decimal('0')
 
-    def put(self, *mpaths, **kwargs):
+    def put(self, *mpaths, **kwargs) -> bool:
+        """
+        Check mpaths then put value
+        """
+        # pylint: disable=too-many-branches
         # sanity check of mpaths
         if not mpaths or not isinstance(mpaths, tuple):
-            raise botslib.MappingFormatError(
+            raise MappingFormatError(
                 _('Must be dicts in tuple: put(%(mpath)s)'), {'mpath': mpaths}
             )
         for part in mpaths:
             if not isinstance(part, dict):
-                raise botslib.MappingFormatError(
+                raise MappingFormatError(
                     _('Must be dicts in tuple: put(%(mpath)s)'), {'mpath': mpaths}
                 )
             if 'BOTSID' not in part:
-                raise botslib.MappingFormatError(
+                raise MappingFormatError(
                     _('Section without "BOTSID": put(%(mpath)s)'), {'mpath': mpaths}
                 )
             for key, value in part.items():
                 if value is None:
                     botsglobal.logmap.debug(
-                        '"None" in put %(mpaths)s.', {'mpaths': unicode(mpaths)}
+                        '"None" in put %(mpaths)s.', {"mpaths": str(mpaths)}
                     )
                     return False
-                if not isinstance(key, basestring):
-                    raise botslib.MappingFormatError(
+                if not isinstance(key, str):
+                    raise MappingFormatError(
                         _('Keys must be strings: put(%(mpath)s)'), {'mpath': mpaths}
                     )
                 if isinstance(value, list):
                     # empty is not useful, drop it (like None)
                     if not value:
                         botsglobal.logmap.debug(
-                            'Empty list in put %(mpaths)s.', {'mpaths': unicode(mpaths)}
+                            "Empty list in put %(mpaths)s.", {"mpaths": str(mpaths)}
                         )
                         return False
                 else:
                     if kwargs.get('strip', True):
                         # leading and trailing spaces are stripped from the values
-                        part[key] = unicode(value).strip()
+                        part[key] = str(value).strip()
                     else:
                         # used for fixed ISA header of x12
-                        part[key] = unicode(value)
+                        part[key] = str(value)
             part.setdefault('BOTSIDnr', '1')
 
         if self._sameoccurence(mpaths[0]):
             self._putcore(mpaths[1:])
         else:
-            raise botslib.MappingRootError(
+            raise MappingRootError(
                 _('Error in root put "%(mpath)s".'), {'mpath': mpaths[0]}
             )
-        botsglobal.logmap.debug('"True" for put %(mpaths)s', {'mpaths': unicode(mpaths)})
+        botsglobal.logmap.debug('"True" for put %(mpaths)s', {"mpaths": str(mpaths)})
         return True
 
     def _putcore(self, mpaths):
@@ -550,35 +553,38 @@ class Node(object):
         self.append(Node(mpaths[0]))
         self.children[-1]._putcore(mpaths[1:])
 
-    def putloop(self, *mpaths):
+    def putloop(self, *mpaths) -> "Node":
+        """putloop
+        :param *mpaths:
+        """
         # sanity check of mpaths
         if not mpaths or not isinstance(mpaths, tuple):
-            raise botslib.MappingFormatError(
+            raise MappingFormatError(
                 _('Must be dicts in tuple: putloop(%(mpath)s)'), {'mpath': mpaths}
             )
         for part in mpaths:
             if not isinstance(part, dict):
-                raise botslib.MappingFormatError(
+                raise MappingFormatError(
                     _('Must be dicts in tuple: putloop(%(mpath)s)'), {'mpath': mpaths}
                 )
             if 'BOTSID' not in part:
-                raise botslib.MappingFormatError(
+                raise MappingFormatError(
                     _('Section without "BOTSID": putloop(%(mpath)s)'), {'mpath': mpaths}
                 )
             for key, value in part.items():
-                if not isinstance(key, basestring):
-                    raise botslib.MappingFormatError(
+                if not isinstance(key, str):
+                    raise MappingFormatError(
                         _('Keys must be strings: putloop(%(mpath)s)'), {'mpath': mpaths}
                     )
                 if value is None:
                     return False
-                part[key] = unicode(value).strip()
+                part[key] = str(value).strip()
             part.setdefault('BOTSIDnr', '1')
         if self._sameoccurence(mpaths[0]):
             if len(mpaths) == 1:
                 return self
             return self._putloopcore(mpaths[1:])
-        raise botslib.MappingRootError(
+        raise MappingRootError(
             _('Error in root putloop "%(mpath)s".'), {'mpath': mpaths[0]}
         )
 
@@ -610,6 +616,7 @@ class Node(object):
         # add items to self.record that are new
         return True
 
+    # pylint: disable=line-too-long
     def sort(self, *mpaths, **kwargs):
         """
         Sort nodes. use in mappingscript. examples in usage:
@@ -626,6 +633,7 @@ class Node(object):
           - sort_if_none: value to use in sorting if if comparekey is not there (eg 'AAAAAAA' is sorted first...).
           - sort_decimal: numerical sort
         """
+        # pylint: disable=too-many-branches
         # use explicit sortfrom, else mpaths[:-1]
         sortfrom = kwargs.get('sortfrom', mpaths[:-1])
         # use explicit compare, else mpaths[-1:]
@@ -638,28 +646,28 @@ class Node(object):
             self._mpath_sanity_check(sortfrom)
             # sanity check of last part of mpaths: None only allowed in last section of Mpath; check last part
             if not isinstance(comparekey[-1], dict):
-                raise botslib.MappingFormatError(
+                raise MappingFormatError(
                     _('Must be dicts in tuple: get(%(mpath)s)'), {'mpath': mpaths}
                 )
             if 'BOTSID' not in comparekey[-1]:
-                raise botslib.MappingFormatError(
+                raise MappingFormatError(
                     _('Last section without "BOTSID": get(%(mpath)s)'), {'mpath': mpaths}
                 )
             count = 0
             for key, value in comparekey[-1].items():
-                if not isinstance(key, basestring):
-                    raise botslib.MappingFormatError(
+                if not isinstance(key, str):
+                    raise MappingFormatError(
                         _('Keys must be strings in last section: get(%(mpath)s)'), {'mpath': mpaths}
                     )
                 if value is None:
                     count += 1
-                elif not isinstance(value, basestring):
-                    raise botslib.MappingFormatError(
+                elif not isinstance(value, str):
+                    raise MappingFormatError(
                         _('Values must be strings (or none) in last section: get(%(mpath)s)'),
                         {'mpath': mpaths},
                     )
             if count != 1:
-                raise botslib.MappingFormatError(
+                raise MappingFormatError(
                     _('Must be one and only one "None" in last section: get(%(mpath)s)'), {'mpath': mpaths}
                 )
         for part in sortfrom:
@@ -683,7 +691,6 @@ class Node(object):
         finally:
             Node.checklevel = remember_checklevel
 
-
     # ********************************************************
     # *** utility functions **********************************
     # ********************************************************
@@ -691,25 +698,25 @@ class Node(object):
     def _mpath_sanity_check(mpaths):
         """sanity check of mpaths."""
         if not isinstance(mpaths, tuple):
-            raise botslib.MappingFormatError(
+            raise MappingFormatError(
                 _('Parameter mpath must be tuple: %(mpaths)s'), {'mpaths': mpaths}
             )
         for part in mpaths:
             if not isinstance(part, dict):
-                raise botslib.MappingFormatError(
+                raise MappingFormatError(
                     _('Parameter mpath must be dicts in a tuple: %(mpaths)s'), {'mpaths': mpaths}
                 )
             if 'BOTSID' not in part:
-                raise botslib.MappingFormatError(
+                raise MappingFormatError(
                     _('"BOTSID" is required in mpath: %(mpaths)s'), {'mpaths': mpaths}
                 )
             for key, value in part.items():
-                if not isinstance(key, basestring):
-                    raise botslib.MappingFormatError(
+                if not isinstance(key, str):
+                    raise MappingFormatError(
                         _('Keys must be strings in mpath: %(mpaths)s'), {'mpaths': mpaths}
                     )
-                if not isinstance(value, basestring):
-                    raise botslib.MappingFormatError(
+                if not isinstance(value, str):
+                    raise MappingFormatError(
                         _('Values must be strings in mpath: getrecord(%(mpaths)s)'),
                         {'mpaths': mpaths},
                     )
@@ -722,6 +729,7 @@ class Node(object):
             inner function, recursive.
             every part of mpaths should be in structure, at right level, have right fields.
             """
+            # pylint: disable=too-many-nested-blocks, too-many-branches
             mpath = mpaths[0]
             for record_definition in structure:
                 if (
@@ -767,7 +775,7 @@ class Node(object):
         if not self.structure:
             return
         if not _mpath_ok_with_grammar([self.structure], mpaths):
-            raise botslib.MappingFormatError(
+            raise MappingFormatError(
                 _('Parameter mpath is not valid according to grammar: %(mpaths)s'),
                 {'mpaths': mpaths},
             )
@@ -779,7 +787,7 @@ class Node(object):
         """
         if level == 0:
             botsglobal.logger.info('Displaying all nodes in node tree:')
-        botsglobal.logger.info('    ' * level + str(self.record))
+        botsglobal.logger.info("%s%s", "    " * level, self.record)
         for childnode in self.children:
             childnode.display(level + 1)
 

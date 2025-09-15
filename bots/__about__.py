@@ -1,4 +1,7 @@
 # -*- coding: utf-8 -*-
+"""
+Bots EDI Translator __about__.py
+"""
 from importlib import metadata
 
 __all__ = [

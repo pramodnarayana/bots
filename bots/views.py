@@ -1,4 +1,8 @@
-from __future__ import unicode_literals, print_function
+"""
+Bots Django views
+"""
+# pylint: disable=missing-class-docstring, missing-function-docstring, broad-exception-caught, consider-using-f-string
+# pylint: disable=too-many-lines, too-many-branches, too-many-return-statements, too-many-statements
 
 from base64 import b64encode
 from datetime import datetime
@@ -6,7 +10,6 @@ import glob
 import os
 import socket
 import subprocess
-import sys
 import time
 import traceback
 
@@ -15,6 +18,7 @@ from django.contrib import messages
 from django.contrib.auth.decorators import login_required, permission_required, user_passes_test
 from django.core.mail import mail_managers
 from django.shortcuts import get_object_or_404, Http404
+from django.utils.safestring import mark_safe
 from django.views.decorators.csrf import requires_csrf_token
 
 from . import (
@@ -43,9 +47,7 @@ from .botsconfig import (
 )
 from .bots_context import set_context
 from .botslib import gettext as _
-
-if sys.version_info[0] > 2:
-    basestring = unicode = str
+from .exceptions import BotsError, PluginError, txtexc
 
 
 ERROR_500_TEMPLATE_NAME = '500.html'
@@ -211,6 +213,9 @@ def reports(request):
 @login_required
 @permission_required('bots.view_filereport', login_url='/')
 def incoming(request):
+    """
+    Incoming view
+    """
     context = {
         'title': _('Incoming'),
         'verbose_name': _('Incoming'),
@@ -380,6 +385,10 @@ def incoming(request):
 @login_required
 @permission_required('bots.view_filereport', login_url='/')
 def outgoing(request):
+    """
+    Outgoing view
+    """
+    # pylint: disable=too-many-nested-blocks
     context = {
         'title': _('Outgoing'),
         'verbose_name': _('Outgoing'),
@@ -631,6 +640,7 @@ def document(request):
     viewlib.trace_document(pquery)
     context['form'] = form = forms.ViewDocument(initial=cleaned_data, request=request)
     if cleaned_data.get('status'):
+        # pylint: disable=protected-access
         for choice in form.fields['status']._choices:
             if choice[0] == cleaned_data.get('status'):
                 context['title'] = choice[1]
@@ -780,7 +790,7 @@ def detail(request):
         context = {
             'detaillist': detaillist,
             'rootta': rootta,
-            'title': _('Details') + ' %s' % rootta.idta,
+            'title': _("Details") + f" {rootta.idta}",
             'partners': models.getactivepartners(),
             'inactive_partners': models.getinactivepartners(),
             'channels_types': channels_types,
@@ -790,11 +800,16 @@ def detail(request):
         if 'admlink' in request.GET:
             context['admlink'] = True
         return django.shortcuts.render(request, 'bots/detail.html', context)
+    return django.shortcuts.redirect("bots:home")
 
 
 @login_required
 @permission_required('bots.view_ta', login_url='/')
 def confirm(request):
+    """
+    Confirmations view
+    """
+    # pylint: disable=too-many-nested-blocks
     context = {
         'title': _('Confirmations'),
         'verbose_name': _('Confirmation'),
@@ -907,7 +922,7 @@ def confirm(request):
                         impossible.append(idta)
                 if confirmed:
                     messages.add_message(
-                        request, messages.INFO, _('Manual confirmed: %s') % str(confirmed)[1:-1])
+                        request, messages.INFO, _("Manual confirmed: %s") % str(confirmed)[1:-1])
                 if impossible:
                     messages.add_message(
                         request,
@@ -939,7 +954,11 @@ def confirm(request):
 @login_required
 @permission_required('bots.view_ta', login_url='/')
 def filer(request):
-    """handles bots file viewer. Only files in data dir of Bots are displayed."""
+    """
+    handles bots file viewer.
+    Only files in data dir of Bots are displayed.
+    """
+    # pylint: disable=too-many-nested-blocks, too-many-locals
     context = {
         'title': _('Bots Filer'),
     }
@@ -1080,7 +1099,7 @@ def filer(request):
                     indent_func = getattr(viewlib, 'indent_%s' % ta_object.form.indent_type, None)
                     ta_object.indent = indent = cleaned_data.get('indent')
                     if ta_object.indent not in ['', None]:
-                        if indent_func == viewlib.indent_xml:
+                        if indent_func is viewlib.indent_xml:
                             if indent == "0":
                                 indent = ""
                             ta_object.content, ta_object.charset = viewlib.indent_xml(
@@ -1129,7 +1148,7 @@ def filer(request):
         return django.shortcuts.render(request, 'bots/filer.html', context)
 
     except Exception as exc:
-        err = str(exc) if botsglobal.settings.DEBUG else _('No such file.')
+        err = str(exc) if botsglobal.settings.DEBUG else _("No such file.")
         exc_info = traceback.format_exc(None)
         botsglobal.logger.error("Filer error: %s", exc_info)
         return django.shortcuts.render(
@@ -1160,7 +1179,8 @@ def srcfiler(request):
                     return django.shortcuts.render(
                         request, 'bots/srcfiler.html', {'error_content': err}
                     )
-                source = open(srcfile).read()
+                with open(srcfile, "r", encoding="utf8") as srcfil:
+                    source = srcfil.read()
                 classified_text = py2html.analyze_python(source)
                 html_source = py2html.html_highlight(classified_text)
                 return django.shortcuts.render(
@@ -1171,10 +1191,11 @@ def srcfiler(request):
                 'bots/srcfiler.html',
                 {'error_content': _('File not found: %s') % src},
             )
-        except:
+        except Exception:
             return django.shortcuts.render(
                 request, 'bots/srcfiler.html', {'error_content': _('No such file.')}
             )
+    return django.shortcuts.redirect("bots:home")
 
 
 @login_required
@@ -1206,11 +1227,11 @@ def logfiler(request):
             if logname == 'engine' and botsglobal.ini.get(
                     'settings', 'log_when', None) == 'report':
                 logfiles = logfiles[:25]
-            context['logfiles'] = [os.path.basename(l) for l in logfiles]
+            context["logfiles"] = [os.path.basename(log) for log in logfiles]
             log = request.GET.get(logname, '').split(os.sep)[-1]
             if not log:
                 if logname == 'engine':
-                    log = str(viewlib.get_reportidta(request.GET) or '')
+                    log = str(viewlib.get_reportidta(request.GET) or "")
                 if not log and context['logfiles']:
                     log = context['logfiles'][0]
             if log:
@@ -1218,10 +1239,11 @@ def logfiler(request):
                 logfile = botslib.join(logdir, log)
                 if os.path.isfile(logfile):
                     try:
-                        logdata = open(logfile).read()
+                        with open(logfile, "r", encoding="utf8") as logfil:
+                            logdata = logfil.read()
                         context['logdata'] = logdata or _('Empty log file.')
                     except Exception as exc:
-                        err = _('Error occured when reading log %(log)s: %(exc)s') % locals()
+                        err = _("Error occured when reading log %(log)s: %(exc)s") % {"log": log, "exc": exc}
                         botsglobal.logger.error(err)
                         context['logdata'] = err
                 else:
@@ -1248,6 +1270,8 @@ def logfiler(request):
 
         return django.shortcuts.render(request, 'bots/logfiler.html', context)
 
+    return django.shortcuts.redirect("bots:home")
+
 
 @login_required
 @user_passes_test(lambda u: u.is_superuser, login_url='/')
@@ -1271,9 +1295,31 @@ def plugin(request):
 
         # read the plugin
         try:
-            if pluglib.read_plugin(request.FILES['file'].temporary_file_path()):
-                messages.add_message(request, messages.INFO, _('Overwritten existing files.'))
-            notification = _('Plugin "%s" is read successful.') % request.FILES['file'].name
+            report = pluglib.read_plugin(request.FILES["file"].temporary_file_path())
+            messages.add_message(
+                request,
+                messages.INFO if report["version"] >= "3.8" else messages.WARNING,
+                f"Plugin target Bots version: {report['version']}",
+            )
+            if report.get("warning"):
+                messages.add_message(
+                    request,
+                    messages.WARNING,
+                    mark_safe("<br>".join(report["warning"])),
+                )
+            if report.get("skipped"):
+                messages.add_message(
+                    request,
+                    messages.WARNING,
+                    mark_safe(_("Skipped plugin files:<br>%s") % "<br>".join(report["skipped"])),
+                )
+            if report.get("overided"):
+                messages.add_message(
+                    request,
+                    messages.WARNING,
+                    mark_safe(_("Overided files:<br>%s") % "<br>".join(report["overided"])),
+                )
+            notification = _('Plugin "%s" successfully installed.') % request.FILES["file"].name
             botsglobal.logger.info(notification)
             messages.add_message(request, messages.INFO, notification)
 
@@ -1307,7 +1353,7 @@ def plugin_index(request):
             messages.add_message(request, messages.INFO, notification)
 
         except Exception as exc:
-            notification = _('Error occured while reading configuration index file: "%s".') % unicode(exc)
+            notification = _('Error occured while reading configuration index file: "%s".') % str(exc)
             botsglobal.logger.error(notification)
             messages.add_message(request, messages.ERROR, notification)
 
@@ -1333,11 +1379,13 @@ def plugout_index(request):
             notification = _('Configuration index file "%s" is written successful.') % filename
             botsglobal.logger.info(notification)
             messages.add_message(request, messages.INFO, notification)
+
         except Exception as exc:
-            notification = _('Error writing configuration index file: "%s".') % unicode(exc)
+            notification = _('Error writing configuration index file: "%s".') % str(exc)
             botsglobal.logger.error(notification)
             messages.add_message(request, messages.ERROR, notification)
-        return django.shortcuts.redirect('bots:home')
+
+    return django.shortcuts.redirect("bots:home")
 
 
 @login_required
@@ -1368,16 +1416,15 @@ def plugout(request):
                 botsglobal.logger.info(
                     _('Plugin "%(file)s" created successful.'), {'file': filename}
                 )
-                response = django.http.HttpResponse(
-                    open(filename, 'rb').read(), content_type='application/zip'
-                )
+                with open(filename, "rb") as zipfile:
+                    response = django.http.HttpResponse(zipfile.read(), content_type="application/zip")
                 # response['Content-Length'] = os.path.getsize(filename)
                 response['Content-Disposition'] = 'attachment; filename=%s'
                 response['Content-Disposition'] %= os.path.basename(filename)
                 os.remove(filename)
                 return response
 
-            except botslib.PluginError as exc:
+            except PluginError as exc:
                 botsglobal.logger.error(exc)
                 messages.add_message(request, messages.ERROR, exc)
 
@@ -1438,7 +1485,7 @@ def runengine(request):
             # **not reported: problems with running.
             botsglobal.logger.info(
                 _('Run bots-engine with parameters: "%(parameters)s"'),
-                {'parameters': unicode(lijst)},
+                {"parameters": str(lijst)},
             )
 
             # first check if another instance of bots-engine is running/if port is free
@@ -1453,13 +1500,14 @@ def runengine(request):
                 messages.add_message(request, messages.ERROR, notification)
                 botsglobal.logger.error(notification)
                 return django.shortcuts.redirect('bots:home')
-            else:
-                # Close the socket
-                engine_socket.close()
+
+            # Close the socket
+            engine_socket.close()
 
             # run engine
             try:
-                terug = subprocess.Popen(lijst).pid
+                with subprocess.Popen(lijst) as proc:
+                    terug = proc.pid
             except Exception as exc:
                 notification = _('Errors while trying to run bots-engine: "%s".') % exc
                 messages.add_message(request, messages.ERROR, notification)
@@ -1478,7 +1526,7 @@ def runengine(request):
 def sendtestmailmanagers(request):
     try:
         sendornot = botsglobal.ini.getboolean('settings', 'sendreportiferror', False)
-    except botslib.BotsError:
+    except BotsError:
         sendornot = False
     if not sendornot:
         notification = _(
@@ -1491,8 +1539,8 @@ def sendtestmailmanagers(request):
 
     try:
         mail_managers(_('testsubject'), _('test content of report'))
-    except:
-        txt = botslib.txtexc()
+    except Exception:
+        txt = txtexc()
         messages.add_message(request, messages.ERROR, _('Sending test mail failed.'))
         botsglobal.logger.info(_('Sending test mail failed, error:\n%(txt)s'), {'txt': txt})
         return django.shortcuts.redirect('bots:home')

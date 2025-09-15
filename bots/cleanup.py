@@ -1,20 +1,19 @@
-from __future__ import unicode_literals
+"""
+Bots cleanup lib
+"""
+# pylint: disable=broad-exception-caught
 
 import datetime
 import glob
 import os
 import shutil
 import stat
-import sys
 import time
 
 # bots-modules
 from . import botsglobal
 from . import botslib
 from .botslib import gettext as _
-
-if sys.version_info[0] > 2:
-    basestring = unicode = str
 
 
 def cleanup(do_cleanup_parameter, userscript, scriptname):
@@ -51,7 +50,7 @@ def cleanup(do_cleanup_parameter, userscript, scriptname):
             botsglobal.logger.info('Done full cleanup.')
         # do this every run, but not logged
         _cleanrunsnothingreceived()
-    except:
+    except Exception:
         botsglobal.logger.exception('Cleanup error.')
 
 
@@ -74,22 +73,22 @@ def _cleanarchive():
     """delete all archive directories older than maxdaysarchive days. Errors are ignored."""
     vanaf_default = (
         datetime.date.today()
-        - datetime.timedelta(days=botsglobal.ini.getint('settings', 'maxdaysarchive', 180))
-    ).strftime('%Y%m%d')
+        - datetime.timedelta(days=botsglobal.ini.getint("settings", "maxdaysarchive", 180))
+    ).strftime("%Y%m%d")
     for row in botslib.query("""SELECT archivepath,rsrv3 FROM channel WHERE archivepath != '' """):
-        if row[str('rsrv3')]:
-            vanaf = (datetime.date.today() - datetime.timedelta(days=row[str('rsrv3')])).strftime(
-                '%Y%m%d'
-            )
+        if row["rsrv3"]:
+            vanaf = (
+                datetime.date.today()
+                - datetime.timedelta(days=row["rsrv3"])).strftime("%Y%m%d")
         else:
             vanaf = vanaf_default
-        vanafdir = botslib.join(row[str('archivepath')], vanaf)
-        for entry in glob.iglob(botslib.join(row[str('archivepath')], '*')):
+        vanafdir = botslib.join(row["archivepath"], vanaf)
+        for entry in glob.iglob(botslib.join(row["archivepath"], "*")):
             if entry < vanafdir:
                 if entry.endswith('.zip'):
                     try:
                         os.remove(entry)
-                    except:
+                    except Exception:
                         pass
                 else:
                     shutil.rmtree(entry, ignore_errors=True)
@@ -105,7 +104,7 @@ def _cleandatafile():
             try:
                 # remove files - should be no files in root of data dir
                 os.remove(filename)
-            except:
+            except Exception:
                 botsglobal.logger.exception(_('Cleanup could not remove file'))
         elif statinfo.st_mtime > vanaf:
             # directory is newer than maxdays, which is also true for the data files in it. Skip it.
@@ -123,12 +122,12 @@ def _cleandatafile():
                 else:
                     try:
                         os.remove(filename2)
-                    except:
+                    except Exception:
                         botsglobal.logger.exception(_('Cleanup could not remove file'))
             if emptydir:
                 try:
                     os.rmdir(filename)
-                except:
+                except Exception:
                     botsglobal.logger.exception(_('Cleanup could not remove directory'))
 
 
@@ -150,7 +149,7 @@ def _cleantransactions():
     )
     for row in botslib.query(
             """SELECT MAX(idta) as max_idta FROM report WHERE ts < %(vanaf)s""", {'vanaf': vanaf}):
-        maxidta = row[str('max_idta')]
+        maxidta = row["max_idta"]
     if maxidta is None:
         # if there is no maxidta to delete, do nothing
         return
@@ -192,17 +191,13 @@ def _deletereport(sql, data):
       _deletereport("WHERE lastreceived=0")
 
     """
-    rows = botslib.query("""SELECT idta FROM report %s""" % sql, data)
-    reports = [str(row[str('idta')]) for row in rows]
+    rows = botslib.query(f"SELECT idta FROM report {sql}", data)
+    reports = [str(row["idta"]) for row in rows]
     if not reports:
         return
-    reportids = '(%s)' % ', '.join(reports)
+    reportids = f"({', '.join(reports)})"
     botsglobal.logger.debug('reports to clean: %s', reportids)
-    botslib.changeq(
-        """DELETE FROM report
-           WHERE idta IN %s
-        """ % reportids
-    )
+    botslib.changeq(f"DELETE FROM report WHERE idta IN {reportids}")
     # Clean relative logging/engine/reportidta
     # if botsglobal.ini.get('settings', 'log_when', None) == 'report':
     logdir = botslib.join(botsglobal.ini.get('directories', 'logging'), 'engine')
@@ -211,6 +206,6 @@ def _deletereport(sql, data):
         if os.path.isfile(logfile):
             try:
                 os.remove(logfile)
-            except Exception as exc:
-                botsglobal.logger.erreur(_('Could not remove file: %s', logfile))
+            except (FileNotFoundError, PermissionError) as exc:
+                botsglobal.logger.error(_("Could not remove file: %s"), logfile)
                 botsglobal.logger.exception(exc)

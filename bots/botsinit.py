@@ -1,6 +1,9 @@
-from __future__ import unicode_literals, print_function
+"""
+Bots init lib
+"""
 
 import codecs
+import configparser
 import encodings
 import logging
 import logging.handlers
@@ -15,42 +18,37 @@ import django.conf
 from . import botsglobal
 from . import botslib
 from . import node
-
-if sys.version_info[0] > 2:
-    basestring = unicode = str
-    import configparser
-else:
-    import ConfigParser as configparser
-
+from .exceptions import (
+    BotsError,
+    BotsImportError,
+    PanicError,
+)
 
 LOG_FORMAT = '%(asctime)s %(levelname)-9s [%(name)s] %(message)s'
 LOG_DT_FORMAT = '%Y.%m.%d %H:%M:%S'
 LOG_CONSOLE_FORMAT = LOG_FORMAT
 
 
-class BotsConfig(configparser.RawConfigParser, object):
+class BotsConfig(configparser.RawConfigParser):
     """As ConfigParser, but with defaults."""
+    # pylint: disable=arguments-differ
 
     def get(self, section, option, default='', **kwargs):
         if self.has_option(section, option):
-            result = super(BotsConfig, self).get(section, option)
+            result = super().get(section, option, **kwargs)
             return result or default
         if default == '':
-            raise botslib.BotsError(
-                'No entry "%(option)s" in section "%(section)s" in "bots.ini".', {
-                    'option': option, 'section': section,
-                }
-            )
+            raise BotsError(f'No entry "{option}" in section "{section}" in "bots.ini"')
         return default
 
     def getint(self, section, option, default, **kwargs):
         if self.has_option(section, option):
-            return configparser.RawConfigParser.getint(self, section, option)
+            return configparser.RawConfigParser.getint(self, section, option, **kwargs)
         return default
 
     def getboolean(self, section, option, default, **kwargs):
         if self.has_option(section, option):
-            return configparser.RawConfigParser.getboolean(self, section, option)
+            return configparser.RawConfigParser.getboolean(self, section, option, **kwargs)
         return default
 
 
@@ -91,10 +89,10 @@ def initbotsenv(**kwargs):
         # Setup new bots env
         print('Installation of bots env:', botsenv_path, file=sys.stderr)
         if kwargs.get('interactive'):
-            confirm = input('Confirm creation of bots env: %s (y/n) ? ' % botsenv_path)
+            confirm = input(f"Confirm creation of bots env: '{botsenv_path}' (y/n) ? ")
             if confirm.lower() not in ['y', 'yes']:
                 print('Bots env creation canceled.', file=sys.stderr)
-                return
+                return False
         try:
             # config
             print('Installing bots config:', configdir, file=sys.stderr)
@@ -102,7 +100,8 @@ def initbotsenv(**kwargs):
             # Copy bots.ini and settings.py from bots/install/ in configdir/
             for configfile in ['bots.ini', 'settings.py']:
                 shutil.copy(os.path.join(bots_path, 'install', configfile), configdir)
-                open(os.path.join(configdir, '__init__.py'), 'w').write('')
+                with open(os.path.join(configdir, "__init__.py"), "w", encoding="utf8") as initfile:
+                    initfile.write("")
             # botssys
             botssys = os.path.join(botsenv_path, 'botssys')
             if not os.path.exists(botssys):
@@ -117,26 +116,32 @@ def initbotsenv(**kwargs):
                 shutil.copytree(os.path.join(bots_path, 'usersys'), usersys)
 
             # bots.ini: Set botssys and usersys path
-            botsini = open(os.path.join(configdir, 'bots.ini'), 'r').read()
-            open(os.path.join(configdir, 'bots.ini'), 'w').write(botsini.replace(
-                'botssys = botssys', 'botssys = %s' % botssys).replace(
-                'usersys = usersys', 'usersys = %s' % usersys))
+            bots_ini = os.path.join(configdir, "bots.ini")
+            with open(bots_ini, "r", encoding="utf8") as botsinifile:
+                botsini = botsinifile.read()
+            with open(bots_ini, "w", encoding="utf8") as botsinifile:
+                botsinifile.write(botsini.replace(
+                    "botssys = botssys", f"botssys = {botssys}").replace(
+                    "usersys = usersys", f"usersys = {usersys}"))
 
         except Exception as exc:
-            raise botslib.PanicError(
-                'Error while installing bots config "%s" : %s' % (configdir, exc))
+            raise PanicError(f'Error while installing bots config "{configdir}": {exc}') from exc
 
     return configdir
 
 
 def generalinit(configdir=None):
-    """Load bots config from config dir."""
+    """Load bots config from config dir.
+
+    :param configdir: Path to bots config directory
+
+    """
+    # pylint: disable=too-many-branches, too-many-statements
+    botsenv_path = ""
     if not configdir:
         if os.environ.get('BOTS_CONFIG_DIR'):
             # config dir set from env var $BOTS_CONFIG_DIR
             configdir = os.path.normpath(os.environ.get('BOTS_CONFIG_DIR'))
-            # if not os.path.isdir(configdir):
-            #     raise botslib.PanicError(_("Bots config dir doesn't exist: %s") % configdir)
         else:
             # config dir set in user space ~/.bots/env/$BOTSENV/config
             botsenv = os.environ.get('BOTSENV') or os.environ.get('USER') or 'default'
@@ -163,15 +168,13 @@ def generalinit(configdir=None):
                 os.path.join('bots', configdir, 'settings')
             ).replace(os.sep, '.')
             settings = botslib.botsbaseimport(importnameforsettings)
-        except ImportError:
+        except ImportError as exc:
             # set pythonpath to config directory first
             # check if configdir exists.
             if not os.path.exists(configdir):
-                raise botslib.PanicError(
-                    'In initilisation: path to configuration does not exists: "%(configdir)s".', {
-                        'configdir': configdir,
-                    }
-                )
+                raise PanicError(
+                    f'In initilisation: path to configuration does not exists: "{configdir}"'
+                ) from exc
             addtopythonpath = os.path.abspath(os.path.dirname(configdir))
             moduletoimport = os.path.basename(configdir)
             if addtopythonpath not in sys.path:
@@ -182,15 +185,11 @@ def generalinit(configdir=None):
             # print('importnameforsettings:', importnameforsettings)
             settings = botslib.botsbaseimport(importnameforsettings)
             if configdir not in settings.__file__:
-                raise botslib.PanicError(
-                    'In initilisation: settings file imported "%(settings_file)s" '
-                    'not in BOTS_CONFIG_DIR "%(configdir)s".'
-                    'Fixe PYTHON_PATH or rename BOTS_CONFIG_DIR folder %(moduletoimport)s.', {
-                        'settings_file': settings.__file__,
-                        'configdir': configdir,
-                        'moduletoimport': moduletoimport,
-                    }
-                )
+                raise PanicError(
+                    f'Initilisation: settings file imported "{settings.__file__}" '
+                    f'not in BOTS_CONFIG_DIR: "{configdir}"'
+                    f'Fixe PYTHON_PATH or rename BOTS_CONFIG_DIR folder "{moduletoimport}"'
+                ) from exc
 
     # settings is imported, so now we know where to find settings.py: importnameforsettings
     # note: the imported settings.py itself is NOT used, this is doen via django.conf.settings
@@ -204,7 +203,8 @@ def generalinit(configdir=None):
     botsglobal.ini.set('directories', 'config', configdirectory)
     # set config as originally received; used in starting engine via bots-monitor
     botsglobal.ini.set('directories', 'config_org', configdir)
-
+    # "directories", "botsenv": absolute path to bots user env directory
+    botsglobal.ini.set("directories", "botsenv", botsenv_path or os.path.dirname(configdirectory.rstrip(os.sep)))
     ###########################################################################
     # Usersys #################################################################
     # usersys MUST be importable. So usersys is relative to PYTHONPATH.
@@ -219,14 +219,10 @@ def generalinit(configdir=None):
             # usersys is in bots directory: import bots.usersys
             importnameforusersys = os.path.join('bots', usersys).replace(os.sep, '.')
             importedusersys = botslib.botsbaseimport(importnameforusersys)
-        except ImportError:
+        except ImportError as exc:
             # set pythonpath to usersys directory first
             if not os.path.exists(usersys):  # check if configdir exists.
-                raise botslib.PanicError(
-                    'In initilisation: path to configuration does not exists: "%(usersys)s".', {
-                        'usersys': usersys,
-                    }
-                )
+                raise PanicError(f'In initilisation: path to configuration does not exists: "{usersys}"') from exc
             # Usersys directory is absolute path
             addtopythonpath = os.path.abspath(os.path.dirname(usersys))
             importnameforusersys = os.path.basename(usersys)
@@ -285,7 +281,9 @@ def generalinit(configdir=None):
 
     # Djediint add-on
     if 'djediint' in botsglobal.settings.INSTALLED_APPS:
+        # pylint: disable=import-error, import-outside-toplevel
         import djediint.bots
+        print(f"{djediint.bots.__name__} imported.")
 
 
 # **********************************************************************************
@@ -298,7 +296,7 @@ def initbotscharsets():
     # eg: 'checkcharsetin':'botsreplace',  #strict, ignore or botsreplace
     # in case of errors: the 'wrong' character is replaced with char as set in bots.ini.
     # Default value in bots.ini is ' ' (space)
-    botsglobal.botsreplacechar = unicode(botsglobal.ini.get('settings', 'botsreplacechar', ' '))
+    botsglobal.botsreplacechar = str(botsglobal.ini.get("settings", "botsreplacechar", " "))
     # need to register the handler for botsreplacechar
     codecs.register_error('botsreplace', botsreplacechar_handler)
     # set aliases for the charsets in bots.ini
@@ -307,9 +305,10 @@ def initbotscharsets():
 
 
 def codec_search_function(encoding):
+    """Try import charset"""
     try:
-        module, filename = botslib.botsimport('charsets', encoding)
-    except botslib.BotsImportError:
+        module, _filename = botslib.botsimport('charsets', encoding)
+    except BotsImportError:
         # charsetscript not there; other errors like syntax errors are not catched
         return None
     if hasattr(module, 'getregentry'):
@@ -331,12 +330,13 @@ def botsreplacechar_handler(info):
 
 def connect():
     """connect to database for non-django modules eg engine"""
+    # pylint: disable=import-error, import-outside-toplevel
     db_engine = botsglobal.settings.DATABASES['default']['ENGINE']
     if db_engine == 'django.db.backends.sqlite3':
         # sqlite has some more fiddling; in separate file.
         # Mainly because of some other method of parameter passing.
         if not os.path.isfile(botsglobal.settings.DATABASES['default']['NAME']):
-            raise botslib.PanicError('Could not find database file for SQLite')
+            raise PanicError('Could not find database file for SQLite')
         from . import botssqlite
 
         botsglobal.db = botssqlite.connect(
@@ -371,7 +371,7 @@ def connect():
         )
         botsglobal.db.set_client_encoding('UNICODE')
     else:
-        raise botslib.PanicError('Unknown database engine "%s".' % db_engine)
+        raise PanicError(f'Unknown database engine "{db_engine}"')
 
 
 # *******************************************************************
@@ -401,7 +401,7 @@ logging.addLevelName(LOG_LEVELS['DONE'], 'DONE')
 def initenginelogging(logname):
     """initialise engine logging: create engine logger."""
     logger = logging.getLogger(logname)
-    proc_name = logname.replace('%s.' % __package__, '')
+    proc_name = logname.replace(f"{__package__}.", "")
     logdir = os.path.join(botsglobal.ini.get('directories', 'logging'), proc_name)
     botslib.dirshouldbethere(logdir)
     log_when = botsglobal.ini.get('settings', 'log_when', None)
@@ -455,7 +455,7 @@ def initenginelogging(logname):
 def initserverlogging(logname):
     """initialise file logging"""
     logger = logging.getLogger(logname)
-    proc_name = logname.replace('%s.' % __package__, '').replace('jobqueueserver', 'jobqueue')
+    proc_name = logname.replace(f"{__package__}.", "").replace("jobqueueserver", "jobqueue")
     logdir = os.path.join(botsglobal.ini.get('directories', 'logging'), proc_name)
     botslib.dirshouldbethere(logdir)
     handler = logging.handlers.TimedRotatingFileHandler(

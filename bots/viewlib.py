@@ -1,4 +1,7 @@
-from __future__ import unicode_literals
+"""
+Bots viewlib
+"""
+# pylint: disable=broad-exception-caught
 
 import copy
 import datetime
@@ -23,10 +26,11 @@ from .models import urllib_quote
 
 DATE_FORMAT = '%Y-%m-%d'
 TIME_FORMAT = '%H:%M:%S'
-DATETIME_FORMAT = '%s %s' % (DATE_FORMAT, TIME_FORMAT)
+DATETIME_FORMAT = f"{DATE_FORMAT} {TIME_FORMAT}"
 
 
 def get_selection_dir(form):
+    """Get user selections dir"""
     return os.path.join(
         botsglobal.ini.get('directories', 'users'),
         str(form.request.user.id),
@@ -46,7 +50,7 @@ def get_user_selections(form):
     if form.request:
         selection_dir = get_selection_dir(form)
         selections = os.listdir(selection_dir) if os.path.isdir(selection_dir) else []
-    return [('', '------- %s -------' % _('Selection'))] + [(v, v) for v in sorted(selections)]
+    return [("", f"------- {_('Selection')} -------")] + [(v, v) for v in sorted(selections)]
 
 
 def save_selection(form):
@@ -64,11 +68,10 @@ def save_selection(form):
     cleaned_data = cleaned_data.copy()
     cleaned_data['datefrom'] = str(cleaned_data.get('datefrom', '') or '')
     cleaned_data['dateuntil'] = str(cleaned_data.get('dateuntil', '') or '')
-    with open(selection_file, 'w') as selectionf:
+    with open(selection_file, "w", encoding="utf8") as selectionf:
         json.dump(cleaned_data, selectionf)
     botsglobal.logger.info('User selection saved: %s', selection_file)
-    messages.add_message(
-        form.request, messages.INFO, _("Selection '%s' saved.") % selection)
+    messages.add_message(form.request, messages.INFO, _("Selection '%s' saved.") % selection)
 
 
 def load_selection(request, form, selection='default'):
@@ -89,7 +92,7 @@ def load_selection(request, form, selection='default'):
             selection,
         )
         if os.path.isfile(selection_file):
-            with open(selection_file, 'r') as selectionf:
+            with open(selection_file, "r", encoding="utf8") as selectionf:
                 return json.load(selectionf)
     return None
 
@@ -106,7 +109,7 @@ def delete_selection(form):
                 form.request, messages.INFO, _("Selection '%s' deleted.") % selection)
             form.cleaned_data['selection'] = ''
             return True
-        except:
+        except Exception:
             pass
     return False
 
@@ -120,18 +123,26 @@ def get_selection_url(form):
         if key != 'selection':
             sep = '&' if '?' in url else '?'
             val = urllib_quote(str(val).encode('utf-8')) if val or val == 0 else ''
-            url += '%s%s=%s' % (sep, key, val)
+            url += f"{sep}{key}={val}"
     return url
 
 
-def safe_int(value):
+def safe_int(value) -> int:
+    """
+    Try to convert value to int else return 0
+
+    :param value: (str/int)
+
+    :return int value or 0
+    """
     try:
         return int(value)
-    except:
+    except Exception:
         return 0
 
 
 def preparereport2view(post, runidta):
+    """Add params to display report view"""
     terugpost = post.copy()
     for key in ['selection', 'idta']:
         terugpost.pop(key, None)
@@ -141,7 +152,7 @@ def preparereport2view(post, runidta):
         try:
             nextrun = thisrun.get_next_by_ts()
             terugpost['dateuntil'] = nextrun.ts
-        except:
+        except Exception:
             terugpost['dateuntil'] = datetimeuntil()
     terugpost['sortedby'] = 'ts'
     return terugpost
@@ -171,11 +182,13 @@ def report2dates(data):
             try:
                 nextrun = report.get_next_by_ts()
                 data['dateuntil'] = nextrun.ts
-            except:
+            except Exception:
                 data['dateuntil'] = datetimeuntil()
 
 
 def changepostparameters(post, soort):
+    """Filter cleaned data between views"""
+    # pylint: disable=too-many-branches
     terugpost = post.copy()
     for key in ['selection', 'idta']:
         terugpost.pop(key, None)
@@ -216,6 +229,7 @@ def changepostparameters(post, soort):
             if key not in ['datefrom', 'dateuntil', 'limit', 'popup', 'admlink']:
                 terugpost.pop(key)
         if idta:
+            # pylint: disable=consider-using-f-string
             terugpost['%sidta' % ('in' if soort.startswith('in') else 'out')] = idta[0]
     elif soort == '2process':
         # when going to process, most parameters are deleted.
@@ -365,7 +379,14 @@ def gettrace(ta_object):
         gettrace(child)
 
 
-def trace2detail(ta_object):
+def trace2detail(ta_object) -> list:
+    """
+    Parse ta_oject and his childs to format indicators
+    to display in detail view.
+
+    :param ta_object:
+
+    """
     def newbranche(ta_object, level=0):
         def dota(ta_object, isfirststep=False):
             levelindicator = (level) * '| '
@@ -399,18 +420,26 @@ def trace2detail(ta_object):
     return detaillist
 
 
-def datetimefrom():
+def datetimefrom() -> str:
+    """
+    Calculate timedelta with maxdays in config.
+
+    :return str fromated datetime:
+    """
     terug = datetime.datetime.today() - datetime.timedelta(
         days=botsglobal.ini.getint('settings', 'maxdays', 30)
     )
-    return datetime.datetime.strptime(
-        terug.strftime("%s 00:00:00" % DATE_FORMAT), DATETIME_FORMAT)
+    return datetime.datetime.strptime(terug.strftime(f"{DATE_FORMAT} 00:00:00"), DATETIME_FORMAT)
 
 
-def datetimeuntil():
+def datetimeuntil() -> str:
+    """
+    It will return the last second of curent day: {TODAY} 23:59:59
+
+    :return str fromated datetime:
+    """
     terug = datetime.datetime.today()
-    return datetime.datetime.strptime(
-        terug.strftime("%s 23:59:59" % DATE_FORMAT), DATETIME_FORMAT)
+    return datetime.datetime.strptime(terug.strftime(f"{DATE_FORMAT} 23:59:59"), DATETIME_FORMAT)
 
 
 def handlepagination(requestpost, formin):
@@ -439,7 +468,8 @@ def handlepagination(requestpost, formin):
                 cleaned_data['sortedasc'] = False
 
 
-def getidtalastrun():
+def getidtalastrun() -> int:
+    """Return the index (report idta) of the last run"""
     return models.filereport.objects.all().aggregate(
         django.db.models.Max('reportidta'))['reportidta__max']
 
@@ -459,7 +489,7 @@ def filterquery_contains(query, cleaned_data, field):
         if val[0] == '-' and val[1:]:
             val = val[1:]
             query_filter = query.exclude
-        query = query_filter(**{'%s__contains' % field: val})
+        query = query_filter(**{f"{field}__contains": val})
     return query
 
 
@@ -468,6 +498,7 @@ def filterquery(query, org_cleaned_data, **kwargs):
     filter query using the data of the form (mostly in hidden fields).
     parameter 'paginate' controls if pagination is used or not.
     """
+    # pylint: disable=too-many-branches
     org_cleaned_data.pop('actions', None)
     # copy because it it destroyed in setting up query
     cleaned_data = copy.copy(org_cleaned_data)
@@ -476,6 +507,7 @@ def filterquery(query, org_cleaned_data, **kwargs):
     limit = cleaned_data.pop('limit', None) or botsglobal.ini.getint('settings', 'limit', 30)
     kwargs.get('context', {})['admlink'] = cleaned_data.pop('admlink', False)
     if cleaned_data.get('sortedby'):
+        # pylint: disable=consider-using-f-string
         query = query.order_by('%s%s' % (
             '' if cleaned_data.pop('sortedasc', False) else '-', cleaned_data.pop('sortedby')))
     if cleaned_data.pop('lastrun', None):
@@ -545,7 +577,7 @@ def filterpartnerinquery(query, idpartner, partnerfield):
         qfilter = query.exclude
     isgroup = models.partner.objects.values_list('isgroup', flat=True).filter(idpartner=idpartner)
     if isgroup[0]:
-        return qfilter(**{'%s__in' % partnerfield: models.partner.objects.values_list(
+        return qfilter(**{f"{partnerfield}__in": models.partner.objects.values_list(
             'idpartner', flat=True).filter(group=idpartner)})
     return qfilter(**{partnerfield: idpartner})
 
@@ -554,6 +586,7 @@ def indent_x12(content, **kwargs):
     """
     Format x12 str content for display.
     """
+    # pylint: disable=unused-argument
     if content.count('\n') > 6:
         return content
     count = 0
@@ -572,11 +605,9 @@ def indent_x12(content, **kwargs):
 
 
 EDIFACT_INDENT = re.compile(
-    r"""
-    (?<!\?)     # if no preceding escape (?)
-    '           # apostrophe
-    (?![\n\r])  # if no following CR of LF
-    """,
+    r"(?<!\?)"     # if no preceding escape (?)
+    "'"            # apostrophe
+    "(?![\n\r])",  # if no following CR of LF
     re.VERBOSE,
 )
 
@@ -588,6 +619,7 @@ def indent_edifact(content, **kwargs):
     2 block mode: lines of fixed lengths eg 80 chars
     3 one string, one line
     """
+    # pylint: disable=unused-argument
     if content.count('\n') > 4:
         return content
     return EDIFACT_INDENT.sub("'\n", content)
@@ -611,7 +643,7 @@ def indent_json(content, **kwargs):
             sort_keys=False,
             separators=(",", ": "),
         )
-    except:
+    except Exception:
         return content
 
 
@@ -629,9 +661,9 @@ def indent_xml(content, **kwargs):
 
     :return: Tuple(str, str): indented xml, encoding
     """
+    # pylint: disable=c-extension-no-member
     doc = etree.parse(
-        kwargs.get("filename")
-        or BytesIO(content.encode(encoding=kwargs.get("encoding", "utf-8")))
+        kwargs.get("filename") or BytesIO(content.encode(encoding=kwargs.get("encoding", "utf-8")))
     )
     etree.indent(doc, space=kwargs.get('indent', ' ' * 4))
     encoding = doc.docinfo.encoding

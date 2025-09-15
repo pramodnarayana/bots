@@ -1,9 +1,11 @@
-from __future__ import unicode_literals
+"""
+Bots preprocess lib
+"""
+# pylint: disable=broad-exception-caught
 
 import os
 import re
 import string
-import sys
 import zipfile
 
 # bots-modules
@@ -11,9 +13,7 @@ from . import botsglobal
 from . import botslib
 from .botsconfig import OK, ERROR, DONE, FILEIN, FILEOUT
 from .botslib import gettext as _
-
-if sys.version_info[0] > 2:
-    basestring = unicode = str
+from .exceptions import InMessageError, txtexc
 
 
 @botslib.log_session
@@ -51,19 +51,19 @@ def preprocess(routedict, function, status=FILEIN, rootidta=None, **kwargs):
         try:
             botsglobal.logger.debug(
                 'Start preprocessing "%(name)s" for file "%(filename)s".',
-                {'name': function.__name__, 'filename': row[str('filename')]},
+                {"name": function.__name__, "filename": row["filename"]},
             )
-            ta_from = botslib.OldTransaction(row[str('idta')])
-            ta_from.filename = row[str('filename')]
+            ta_from = botslib.OldTransaction(row["idta"])
+            ta_from.filename = row["filename"]
             function(ta_from=ta_from, endstatus=status, routedict=routedict, **kwargs)
-        except:
-            txt = botslib.txtexc()
+        except Exception:
+            txt = txtexc()
             ta_from.update(statust=ERROR, errortext=txt)
             ta_from.deletechildren()
         else:
             botsglobal.logger.debug(
                 'OK preprocessing "%(name)s" for file "%(filename)s".',
-                {'name': function.__name__, 'filename': row[str('filename')]},
+                {"name": function.__name__, "filename": row["filename"]},
             )
             ta_from.update(statust=DONE)
             nr_files += 1
@@ -102,19 +102,19 @@ def postprocess(routedict, function, status=FILEOUT, rootidta=None, **kwargs):
         try:
             botsglobal.logger.debug(
                 'Start postprocessing "%(name)s" for file "%(filename)s".',
-                {'name': function.__name__, 'filename': row[str('filename')]},
+                {'name': function.__name__, 'filename': row["filename"]},
             )
-            ta_from = botslib.OldTransaction(row[str('idta')])
-            ta_from.filename = row[str('filename')]
+            ta_from = botslib.OldTransaction(row["idta"])
+            ta_from.filename = row["filename"]
             function(ta_from=ta_from, endstatus=status, routedict=routedict, **kwargs)
-        except:
-            txt = botslib.txtexc()
+        except Exception:
+            txt = txtexc()
             ta_from.update(statust=ERROR, errortext=txt)
             ta_from.deletechildren()
         else:
             botsglobal.logger.debug(
                 'OK postprocessing "%(name)s" for file "%(filename)s".',
-                {'name': function.__name__, 'filename': row[str('filename')]},
+                {'name': function.__name__, 'filename': row["filename"]},
             )
             ta_from.update(statust=DONE)
             nr_files += 1
@@ -123,8 +123,8 @@ def postprocess(routedict, function, status=FILEOUT, rootidta=None, **kwargs):
 
 # regular expression for mailbag.
 HEADER = re.compile(
+    r"\s*"
     """
-    \s*
     (
         (?P<edifact>
             (?P<UNA>
@@ -167,6 +167,7 @@ def mailbag(ta_from, endstatus, frommessagetype, **kwargs):
      - handle multiple ISA's with different separators in one file
     in bots > 3.0.0 all mailbag, edifact, x12 and tradacoms go via mailbag.
     """
+    # pylint: disable=unused-argument, too-many-locals, too-many-statements, too-many-branches, consider-using-f-string
     edifile = botslib.readdata(filename=ta_from.filename, charset='iso-8859-1')
     startpos = 0
     nr_interchanges = 0
@@ -177,7 +178,7 @@ def mailbag(ta_from, endstatus, frommessagetype, **kwargs):
                 # there is content...but not valid
                 if nr_interchanges:
                     # found interchanges, but remainder is not valid
-                    raise botslib.InMessageError(
+                    raise InMessageError(
                         _('[M50]: Found data not in a valid interchange at position %(pos)s.'),
                         {'pos': startpos},
                     )
@@ -200,7 +201,7 @@ def mailbag(ta_from, endstatus, frommessagetype, **kwargs):
                             filesize=filesize,
                         )
                         return
-                raise botslib.InMessageError(
+                raise InMessageError(
                     _('[M51]: Edi file does not start with a valid interchange.')
                 )
             # no parseble content
@@ -208,8 +209,8 @@ def mailbag(ta_from, endstatus, frommessagetype, **kwargs):
                 # OK: there are interchanges, but no new interchange is found.
                 return
             # no edifact/x12/tradacoms envelope at all
-            raise botslib.InMessageError(_('[M52]: Edi file contains only whitespace.'))
-        elif found.group('x12'):
+            raise InMessageError(_('[M52]: Edi file contains only whitespace.'))
+        if found.group("x12"):
             editype = 'x12'
             headpos = startpos + found.start('x12')
             # determine field_sep and record_sep
@@ -224,7 +225,7 @@ def mailbag(ta_from, endstatus, frommessagetype, **kwargs):
                 elif count in [7, 18, 21, 32, 35, 51, 54, 70]:
                     # extra checks for fixed ISA.
                     if char != field_sep:
-                        raise botslib.InMessageError(
+                        raise InMessageError(
                             _(
                                 '[M53]: Non-valid ISA header at position %(pos)s;'
                                 ' position %(pos_element)s of ISA is "%(foundchar)s",'
@@ -232,7 +233,7 @@ def mailbag(ta_from, endstatus, frommessagetype, **kwargs):
                             ),
                             {
                                 'pos': headpos,
-                                'pos_element': unicode(count),
+                                'pos_element': str(count),
                                 'foundchar': char,
                                 'field_sep': field_sep,
                             },
@@ -241,42 +242,37 @@ def mailbag(ta_from, endstatus, frommessagetype, **kwargs):
                     record_sep = char
                     break
             foundtrailer = re.search(
-                """%(record_sep)s
-                   \s*
-                   I[\n\r]*E[\n\r]*A
-                   .+?
-                   %(record_sep)s
-                """
-                % {'record_sep': re.escape(record_sep)},
+                f"{record_sep}"
+                r"\s*"
+                "I[\n\r]*E[\n\r]*A"
+                ".+?"
+                f"{re.escape(record_sep)}",
                 edifile[headpos:],
                 re.DOTALL | re.VERBOSE,
             )
             if not foundtrailer:
                 foundtrailer2 = re.search(
-                    """%(record_sep)s
-                       \s*
-                       I[\n\r]*E[\n\r]*A
-                    """
-                    % {'record_sep': re.escape(record_sep)},
+                    f"{re.escape(record_sep)}"
+                    r"\s*"
+                    "I[\n\r]*E[\n\r]*A",
                     edifile[headpos:],
                     re.DOTALL | re.VERBOSE,
                 )
                 if foundtrailer2:
-                    raise botslib.InMessageError(
+                    raise InMessageError(
                         _(
                             '[M60]: Found no segment terminator for IEA trailer'
                             ' at position %(pos)s.'
                         ),
                         {'pos': foundtrailer2.start()},
                     )
-                else:
-                    raise botslib.InMessageError(
-                        _(
-                            '[M54]: Found no valid IEA trailer for the ISA header'
-                            ' at position %(pos)s.'
-                        ),
-                        {'pos': headpos},
-                    )
+                raise InMessageError(
+                    _(
+                        '[M54]: Found no valid IEA trailer for the ISA header'
+                        ' at position %(pos)s.'
+                    ),
+                    {'pos': headpos},
+                )
         elif found.group('edifact'):
             editype = 'edifact'
             headpos = startpos + found.start('edifact')
@@ -294,7 +290,7 @@ def mailbag(ta_from, endstatus, frommessagetype, **kwargs):
                     elif count == 6:
                         record_sep = char
                 if count != 6 and len(found.group('UNAstring').rstrip()) != 6:
-                    raise botslib.InMessageError(
+                    raise InMessageError(
                         _(
                             '[M55]: Non-valid UNA-segment at position %(pos)s.'
                             ' UNA-segment should be 6 positions.'
@@ -302,7 +298,7 @@ def mailbag(ta_from, endstatus, frommessagetype, **kwargs):
                         {'pos': headpos},
                     )
                 if found.group('field_sep') != field_sep:
-                    raise botslib.InMessageError(
+                    raise InMessageError(
                         _(
                             '[M56]: Data element separator used in edifact file'
                             ' differs from value indicated in UNA-segment.'
@@ -311,14 +307,14 @@ def mailbag(ta_from, endstatus, frommessagetype, **kwargs):
             else:  # no UNA, interpret UNB
                 if found.group('field_sep') == '+':
                     record_sep = "'"
-                    escape = '?'
+                    escape = "?"
                 elif found.group('field_sep') == '\x1D':
                     # according to std this was preffered way...
                     # probably quite theoretic...but does no harm
-                    record_sep = '\x1C'
-                    escape = ''
+                    record_sep = "\x1C"
+                    escape = ""
                 else:
-                    raise botslib.InMessageError(
+                    raise InMessageError(
                         _(
                             '[M57]: Edifact file with non-standard separators.'
                             ' UNA segment should be used.'
@@ -326,22 +322,20 @@ def mailbag(ta_from, endstatus, frommessagetype, **kwargs):
                     )
             # search trailer
             foundtrailer = re.search(
-                """[^%(escape)s\n\r]     # char that is not escape or cr/lf
-                   [\n\r]*?              # maybe some cr/lf's
-                   %(record_sep)s        # segment separator
-                   \s*                   # whitespace between segments
-                   U[\n\r]*N[\n\r]*Z     # UNZ
-                   .+?                   # any chars
-                   [^%(escape)s\n\r]     # char that is not escape or cr/lf
-                   [\n\r]*?              # maybe some cr/lf's
-                   %(record_sep)s        # segment separator
-                """
-                % {'escape': escape, 'record_sep': re.escape(record_sep)},
+                f"[^{escape}\n\r]"           # char that is not escape or cr/lf
+                " [\n\r]*?"                  # maybe some cr/lf's
+                f"{record_sep}"              # segment separator
+                r"\s*"                       # whitespace between segments
+                "U[\n\r]*N[\n\r]*Z"          # UNZ
+                ".+?"                        # any chars
+                f"[^{escape}\n\r]"           # char that is not escape or cr/lf
+                "[\n\r]*?"                   # maybe some cr/lf's
+                f"{re.escape(record_sep)}",  # segment separator
                 edifile[headpos:],
                 re.DOTALL | re.VERBOSE,
             )
             if not foundtrailer:
-                raise botslib.InMessageError(
+                raise InMessageError(
                     _('[M58]: Found no valid UNZ trailer for the UNB header at position %(pos)s.'),
                     {'pos': headpos},
                 )
@@ -352,22 +346,20 @@ def mailbag(ta_from, endstatus, frommessagetype, **kwargs):
             escape = '?'
             headpos = startpos + found.start('STX')
             foundtrailer = re.search(
-                """[^%(escape)s\n\r]     # char that is not escape or cr/lf
-                   [\n\r]*?              # maybe some cr/lf's
-                   %(record_sep)s        # segment separator
-                   \s*                   # whitespace between segments
-                   E[\n\r]*N[\n\r]*D
-                   .+?
-                   [^%(escape)s\n\r]     # char that is not escape or cr/lf
-                   [\n\r]*?              # maybe some cr/lf's
-                   %(record_sep)s        # segment separator
-                """
-                % {'escape': escape, 'record_sep': re.escape(record_sep)},
+                f"[^{escape}\n\r]"           # char that is not escape or cr/lf
+                "[\n\r]*?"                   # maybe some cr/lf's
+                f"{record_sep}"              # segment separator
+                r"\s*"                       # whitespace between segments
+                "E[\n\r]*N[\n\r]*D"
+                ".+?"
+                "[^{escape}\n\r]"            # char that is not escape or cr/lf
+                "[\n\r]*?"                   # maybe some cr/lf's
+                f"{re.escape(record_sep)}",  # segment separator
                 edifile[headpos:],
                 re.DOTALL | re.VERBOSE,
             )
             if not foundtrailer:
-                raise botslib.InMessageError(
+                raise InMessageError(
                     _('[M59]: Found no valid END trailer for the STX header at position %(pos)s.'),
                     {'pos': headpos},
                 )
@@ -375,7 +367,7 @@ def mailbag(ta_from, endstatus, frommessagetype, **kwargs):
         endpos = headpos + foundtrailer.end()
         # make transaction for translated message; gets ta_info of ta_frommes
         ta_to = ta_from.copyta(status=endstatus)
-        tofilename = unicode(ta_to.idta)
+        tofilename = str(ta_to.idta)
         filesize = len(edifile[headpos:endpos])
         tofile = botslib.opendata(tofilename, 'wb', charset='iso-8859-1')
         tofile.write(edifile[headpos:endpos])
@@ -409,37 +401,37 @@ def botsunzip(ta_from, endstatus, password=None, pass_non_zip=False, **kwargs):
     unzip file;
     editype & messagetype are unchanged.
     """
+    # pylint: disable=unused-argument
     try:
-        myzipfile = zipfile.ZipFile(botslib.abspathdata(filename=ta_from.filename), mode='r')
-    except zipfile.BadZipfile:
+        with zipfile.ZipFile(botslib.abspathdata(filename=ta_from.filename), mode="r") as myzipfile:
+            if password:
+                myzipfile.setpassword(password)
+            for info_file_in_zip in myzipfile.infolist():
+                if info_file_in_zip.filename[-1] == "/":
+                    # check if this is a dir; if so continue
+                    continue
+                ta_to = ta_from.copyta(status=endstatus)
+                tofilename = str(ta_to.idta)
+                # read file in zipfile
+                content = myzipfile.read(info_file_in_zip.filename)
+                filesize = len(content)
+                tofile = botslib.opendata_bin(tofilename, "wb")
+                tofile.write(content)
+                tofile.close()
+                # update outmessage transaction with ta_info;
+                ta_to.update(statust=OK, filename=tofilename, filesize=filesize)
+                botsglobal.logger.debug(
+                    _('        File written: "%(tofilename)s".'), {"tofilename": tofilename}
+                )
+
+    except zipfile.BadZipfile as exc:
         botsglobal.logger.debug(_('File is not a zip-file.'))
         if pass_non_zip:
             # just pass the file
             botsglobal.logger.debug(_('"pass_non_zip" is True, just pass the file.'))
             ta_to = ta_from.copyta(status=endstatus, statust=OK)
             return
-        raise botslib.InMessageError(_('File is not a zip-file.'))
-
-    if password:
-        myzipfile.setpassword(password)
-    for info_file_in_zip in myzipfile.infolist():
-        if info_file_in_zip.filename[-1] == '/':
-            # check if this is a dir; if so continue
-            continue
-        ta_to = ta_from.copyta(status=endstatus)
-        tofilename = unicode(ta_to.idta)
-        # read file in zipfile
-        content = myzipfile.read(info_file_in_zip.filename)
-        filesize = len(content)
-        tofile = botslib.opendata_bin(tofilename, 'wb')
-        tofile.write(content)
-        tofile.close()
-        # update outmessage transaction with ta_info;
-        ta_to.update(statust=OK, filename=tofilename, filesize=filesize)
-        botsglobal.logger.debug(
-            _('        File written: "%(tofilename)s".'), {'tofilename': tofilename}
-        )
-    myzipfile.close()
+        raise InMessageError(_("File is not a zip-file.")) from exc
 
 
 def botszip(ta_from, endstatus, **kwargs):
@@ -447,18 +439,16 @@ def botszip(ta_from, endstatus, **kwargs):
     zip file
     editype & messagetype are unchanged.
     """
+    # pylint: disable=unused-argument
     ta_to = ta_from.copyta(status=endstatus)
-    tofilename = unicode(ta_to.idta)
-    pluginzipfilehandler = zipfile.ZipFile(
-        botslib.abspathdata(filename=tofilename), 'w', zipfile.ZIP_DEFLATED
-    )
-    pluginzipfilehandler.write(botslib.abspathdata(filename=ta_from.filename), ta_from.filename)
-    pluginzipfilehandler.close()
+    tofilename = str(ta_to.idta)
+    with zipfile.ZipFile(botslib.abspathdata(filename=tofilename), "w", zipfile.ZIP_DEFLATED) as pluginzipfilehandler:
+        pluginzipfilehandler.write(botslib.abspathdata(filename=ta_from.filename), ta_from.filename)
     # update outmessage transaction with ta_info;
     ta_to.update(statust=OK, filename=tofilename)
 
 
-def extractpdf(ta_from, endstatus, **kwargs):
+def extractpdf(ta_from, endstatus, **kwargs):  # pylint: disable=unused-argument
     """
     Try to extract text content of a PDF file to a csv.
     You know this is not a great idea, right? But we'll do the best we can anyway!
@@ -472,34 +462,37 @@ def extractpdf(ta_from, endstatus, **kwargs):
     If the PDF is just an image, all bets are off. Maybe try OCR, good luck with that!
     Mike Griffin 14/12/2011
     """
+    # pylint: disable=import-outside-toplevel, import-error, too-many-locals, too-many-statements
+    from collections import defaultdict
     import csv
+
     from pdfminer.converter import TextConverter
     from pdfminer.layout import LTContainer, LTText
     from pdfminer.pdfinterp import PDFResourceManager, process_pdf
 
     class CsvConverter(TextConverter):
+        """TextConverter subclass"""
+        # pylint: disable=too-few-public-methods
+
         def __init__(self, *args, **kwargs):
             TextConverter.__init__(self, *args, **kwargs)
 
         def receive_layout(self, ltpage):
-
-            # recursively get every text element and it's coordinates
+            """recursively get every text element and it's coordinates"""
             def render(item):
                 if isinstance(item, LTContainer):
                     for child in item:
                         render(child)
                 elif isinstance(item, LTText):
-                    (unused1, unused2, x, y) = item.bbox
+                    (_unused1, _unused2, x, y) = item.bbox
                     # group the y values (rows) within group tolerance
                     for v in yv:
-                        if y > v - y_group and y < v + y_group:
+                        if v - y_group < y < v + y_group:
                             y = v
                     yv.append(y)
 
                     line = lines[int(-y)]
                     line[x] = item.get_text().encode('utf-8')
-
-            from collections import defaultdict
 
             lines = defaultdict(lambda: {})
 
@@ -526,7 +519,7 @@ def extractpdf(ta_from, endstatus, **kwargs):
                 csvdata.append(field_txt)
                 csvout.writerow(csvdata)
             if lineid == 0:
-                raise botslib.InMessageError(
+                raise InMessageError(
                     _('PDF text extraction failed, it may contain just image(s)?')
                 )
 
@@ -546,7 +539,7 @@ def extractpdf(ta_from, endstatus, **kwargs):
     try:
         pdf_stream = botslib.opendata_bin(ta_from.filename, 'rb')
         ta_to = ta_from.copyta(status=endstatus)
-        tofilename = unicode(ta_to.idta)
+        tofilename = str(ta_to.idta)
         csv_stream = botslib.opendata_bin(tofilename, 'wb')
         csvout = csv.writer(
             csv_stream,
@@ -578,11 +571,11 @@ def extractpdf(ta_from, endstatus, **kwargs):
         botsglobal.logger.debug(
             _('        File written: "%(tofilename)s".'), {'tofilename': tofilename}
         )
-    except:
-        txt = botslib.txtexc()
+    except Exception as exc:
+        txt = txtexc()
         botsglobal.logger.error(
             _('PDF extraction failed, may not be a PDF file? Error:\n%(txt)s'), {'txt': txt}
         )
-        raise botslib.InMessageError(
+        raise InMessageError(
             _('PDF extraction failed, may not be a PDF file? Error:\n%(txt)s'), {'txt': txt}
-        )
+        ) from exc

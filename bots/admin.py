@@ -1,5 +1,8 @@
-"""Bots configuration for django's admin site."""
-from __future__ import unicode_literals
+"""
+Bots configuration for django's admin site.
+"""
+# pylint: disable=missing-class-docstring, missing-function-docstring, protected-access, unused-argument, too-few-public-methods, consider-using-f-string, duplicate-code, too-many-lines
+# flake8: noqa:E501
 
 import copy
 import json
@@ -8,8 +11,8 @@ import time
 
 from django import forms
 from django.contrib import admin
+import django.contrib.auth
 from django.contrib.auth.admin import UserAdmin
-from django.contrib.auth.models import User
 from django.contrib import messages
 from django.core.exceptions import ValidationError
 import django.forms.utils
@@ -21,19 +24,20 @@ from . import botslib
 from . import models
 from . import pluglib
 from .botslib import gettext as _
+from .exceptions import PluginError
 from .models import reverse_lazy, get_grammars, get_mappings, BOTS_DOCS_URL
+
+User = django.contrib.auth.get_user_model()
 
 
 def get_admin_url(obj, action='change'):
-    return reverse_lazy(
-        'admin:%s_%s_%s' % (obj._meta.app_label, obj._meta.model_name, action),
-        args=[obj.pk])
+    return reverse_lazy(f"admin:{obj._meta.app_label}_{obj._meta.model_name}_{action}", args=[obj.pk])
 
 
 def admin_link(obj, **kwargs):
     cssclass = kwargs.get('cssclass', 'button nowrap')
     if kwargs.get('cssicon'):
-        cssclass += ' %s' % kwargs.get('cssicon')
+        cssclass += f" {kwargs.get('cssicon')}"
     popup_args = ''
     if isinstance(obj, models.channel):
         popup_args = ", '55%', '90%'"
@@ -65,7 +69,7 @@ def make_plugin(cls, request, queryset, cleaned_data=None):
     obj = queryset.first()
     name = obj._meta.model_name
     if len(queryset) == 1:
-        name += '_%s' % obj.__str__().replace(' ', '_')
+        name += "_" + str(obj).replace(" ", "_")
     filename = '%s_plugin_%s_%s.zip' % (
         obj._meta.app_label, name, time.strftime('%Y%m%d%H%M%S'))
     filename = botslib.join(botsglobal.ini.get('directories', 'botssys'), filename)
@@ -75,22 +79,20 @@ def make_plugin(cls, request, queryset, cleaned_data=None):
     cleaned_data['queryset'] = queryset
     try:
         pluglib.make_plugin(cleaned_data, filename)
-    except botslib.PluginError as exc:
+    except PluginError as exc:
         if os.path.exists(filename):
             os.remove(filename)
         botsglobal.logger.error(exc)
         messages.add_message(request, messages.ERROR, exc)
-    else:
-        botsglobal.logger.info(
-            _('Plugin "%(file)s" created successful.'), {'file': filename}
-        )
-        response = django.http.HttpResponse(
-            open(filename, 'rb').read(), content_type='application/zip'
-        )
-        # response['Content-Length'] = os.path.getsize(filename)
-        response['Content-Disposition'] = 'attachment; filename=%s' % os.path.basename(filename)
-        os.remove(filename)
-        return response
+        return False
+    botsglobal.logger.info(_('Plugin "%(file)s" created successful.'), {"file": filename})
+    with open(filename, "rb") as zipfile:
+        response = django.http.HttpResponse(zipfile.read(), content_type="application/zip")
+    # response["Content-Length"] = os.path.getsize(filename)
+    response["Content-Disposition"] = f"attachment; filename={os.path.basename(filename)}"
+    os.remove(filename)
+    return response
+
 
 make_plugin.short_description = _('Make bots plugin with selected entries')
 make_plugin.allowed_permissions = ('make_plugin',)
@@ -100,8 +102,8 @@ def make_plugin_notranslate(cls, request, queryset):
     """Make a Bots plugin with selected entries without translate entries, mappings and grammars"""
     return make_plugin(cls, request, queryset, {'notranslate': True})
 
-make_plugin_notranslate.short_description = _(
-    'Make bots plugin, skip translate (grammars, mappings)')
+
+make_plugin_notranslate.short_description = _("Make bots plugin, skip translate (grammars, mappings)")
 make_plugin_notranslate.allowed_permissions = ('make_plugin',)
 
 
@@ -109,8 +111,8 @@ def make_grammar_plugin(cls, request, queryset):
     """Make a Bots grammars plugin with selected translate(s), skip entries and mappings"""
     return make_plugin(cls, request, queryset, {'grammaronly': True})
 
-make_grammar_plugin.short_description = _(
-    'Make grammar plugin (grammars only)')
+
+make_grammar_plugin.short_description = _("Make grammar plugin (grammars only)")
 make_grammar_plugin.allowed_permissions = ('make_plugin',)
 
 
@@ -118,8 +120,8 @@ def make_plugin_nogrammar(cls, request, queryset):
     """Make a Bots translate plugin with mapping(s), without grammars files."""
     return make_plugin(cls, request, queryset, {'nogrammar': True})
 
-make_plugin_nogrammar.short_description = _(
-    'Make translate plugin (mapping(s) without grammars)')
+
+make_plugin_nogrammar.short_description = _("Make translate plugin (mapping(s) without grammars)")
 make_plugin_nogrammar.allowed_permissions = ('make_plugin',)
 
 
@@ -149,11 +151,11 @@ class BotsAdmin(admin.ModelAdmin):
         return request.user.is_superuser
 
     def get_actions(self, request):
-        actions = super(BotsAdmin, self).get_actions(request)
+        actions = super().get_actions(request)
         if 'active' in self.list_display and self.has_change_permission(request):
             actions['activate'] = (self.activate, 'activate', self.activate.short_description)
         if request.user.is_superuser:
-            if not 'domein' in self.list_display:
+            if "domein" not in self.list_display:
                 actions['make_plugin'] = (make_plugin, 'make_plugin', make_plugin.short_description)
         return actions
 
@@ -161,11 +163,11 @@ class BotsAdmin(admin.ModelAdmin):
         """Set title with bots model._meta.verbose_name_plural"""
         extra_context = extra_context or {}
         extra_context.setdefault('title', 'Bots %s' % self.model._meta.verbose_name_plural.title())
-        return super(BotsAdmin, self).changelist_view(request, extra_context=extra_context)
+        return super().changelist_view(request, extra_context=extra_context)
 
-    def get_form(self, request, obj=None, **kwargs):
+    def get_form(self, request, obj=None, change=False, **kwargs):
         """over-ride form text field widths to better fit their actual size"""
-        form = super(BotsAdmin, self).get_form(request, obj, **kwargs)
+        form = super().get_form(request, obj, change, **kwargs)
         for field in form.base_fields:
             if form.base_fields[field].widget.attrs.get('class') == 'vTextField':
                 form.base_fields[field].widget.attrs['style'] = 'width: %dch;' % min(
@@ -249,25 +251,27 @@ class CcodeAdmin(BotsAdmin):
                 'attr7',
                 'attr8',
             ),
-            'description': _('For description of user code lists and usage in mapping: see ') + \
-                '<a target="_blank" href="%s/configuration/mapping-scripts/code-conversion.html">wiki</a>.' % BOTS_DOCS_URL,
+            'description': (
+                _("For description of user code lists and usage in mapping: see ") +
+                f'<a target="_blank" href="{BOTS_DOCS_URL}/configuration/mapping-scripts/code-conversion.html">wiki</a>'
+            ),
         }),
     )
 
     def lookup_allowed(self, lookup, *args, **kwargs):
         if lookup.startswith('ccodeid'):
             return True
-        return super(CcodeAdmin, self).lookup_allowed(lookup, *args, **kwargs)
+        return super().lookup_allowed(lookup, *args, **kwargs)
 
 
 class ChannelAdminForm(forms.ModelForm):
 
     class Meta:
         model = models.channel
-        exclude = []
+        fields = "__all__"
 
     def __init__(self, *args, **kwargs):
-        super(ChannelAdminForm, self).__init__(*args, **kwargs)
+        super().__init__(*args, **kwargs)
         if 'inorout' in self.fields:
             self.fields['inorout'].widget.attrs['onchange'] = "onchange_inorout()"
 
@@ -381,8 +385,10 @@ class ChannelAdmin(BotsAdmin):
         }),
         (_('Safe writing & file locking'), {
             'fields': ('mdnchannel', 'syslock', 'lockname'),
-            'description': _('For more info see ') + \
-                '<a target="_blank" href="%s/configuration/channel/file-locking.html">wiki</a><br>' % BOTS_DOCS_URL,
+            "description": (
+                _("For more info see ") +
+                f'<a target="_blank" href="{BOTS_DOCS_URL}/configuration/channel/file-locking.html">wiki</a><br>',
+            ),
             'classes': ('collapse',),
         }),
         (_('Other'), {
@@ -391,7 +397,7 @@ class ChannelAdmin(BotsAdmin):
         }),
     )
 
-    def get_fieldsets(self, request, obj):
+    def get_fieldsets(self, request, obj=None):
         if request.user.has_perm('bots.change_translate'):
             fieldsets = copy.deepcopy(self.fieldsets)
             fieldsets[0][1]['fields'][fieldsets[0][1]['fields'].index('comscript_')] = 'comscript_link'
@@ -414,7 +420,7 @@ class ChannelAdmin(BotsAdmin):
         channel_type = request.GET.get('type__exact')
         if channel_type:
             extra_context['title'] += ': %s' % channel_type
-        return super(ChannelAdmin, self).changelist_view(request, extra_context=extra_context)
+        return super().changelist_view(request, extra_context=extra_context)
 
 
 class ConfirmruleAdminForm(forms.ModelForm):
@@ -429,12 +435,12 @@ class ConfirmruleAdminForm(forms.ModelForm):
         js = ('admin/js/bots.js',)
 
     def __init__(self, *args, **kwargs):
-        super(ConfirmruleAdminForm, self).__init__(*args, **kwargs)
+        super().__init__(*args, **kwargs)
         if self.fields:
             self.fields['ruletype'].widget.attrs['onchange'] = "onchange_confirmruletype(event)"
 
     def clean(self):
-        super(ConfirmruleAdminForm, self).clean()
+        super().clean()
         ruletype = self.cleaned_data.get('ruletype')
         if ruletype == 'confirmasked':
             if self.cleaned_data.get('confirmtype') not in ['send-x12-997']:
@@ -513,23 +519,21 @@ class ConfirmruleAdmin(BotsAdmin):
         }),
     )
 
-    def formfield_for_dbfield(self, db_field, **kwargs):
+    def formfield_for_dbfield(self, db_field, request, **kwargs):
         """make dynamic choice list for field idroute. not a foreign key, gave to much trouble."""
         if db_field.name == 'idroute':
             kwargs['widget'].choices = models.getroutelist()
-        return super(ConfirmruleAdmin, self).formfield_for_dbfield(db_field, **kwargs)
+        return super().formfield_for_dbfield(db_field, request, **kwargs)
 
     def add_view(self, request, form_url='', extra_context=None):
         extra_context = extra_context or {}
         extra_context['RULETYPES'] = json.dumps([rt[0] for rt in models.RULETYPE])
-        return super(ConfirmruleAdmin, self).add_view(
-            request, form_url, extra_context=extra_context)
+        return super().add_view(request, form_url, extra_context=extra_context)
 
     def change_view(self, request, object_id, form_url='', extra_context=None):
         extra_context = extra_context or {}
         extra_context['RULETYPES'] = json.dumps([rt[0] for rt in models.RULETYPE])
-        return super(ConfirmruleAdmin, self).change_view(
-            request, object_id, form_url, extra_context=extra_context)
+        return super().change_view(request, object_id, form_url, extra_context=extra_context)
 
 
 class MailInline(admin.TabularInline):
@@ -654,13 +658,13 @@ class RouteAdminForm(forms.ModelForm):
 
     class Meta:
         model = models.routes
-        exclude = ['']
+        fields = "__all__"
 
     class Media:
         js = ('admin/js/bots.js',)
 
     def __init__(self, *args, **kwargs):
-        super(RouteAdminForm, self).__init__(*args, **kwargs)
+        super().__init__(*args, **kwargs)
         if self.fields:
             self.fields['fromeditype'].widget.attrs['onchange'] = "onchange_editype(this);"
             self.fields['toeditype'].widget.attrs['onchange'] = "onchange_editype(this);"
@@ -688,10 +692,10 @@ class RouteAdminForm(forms.ModelForm):
         return self.cleaned_data.get('dirmonitor')
 
     def clean(self):
-        super(RouteAdminForm, self).clean()
-        if self.cleaned_data.get('fromchannel') and self.cleaned_data.get('translateind') != 2 \
-                and (not self.cleaned_data.get('fromeditype') \
-                or not self.cleaned_data.get('frommessagetype')):
+        super().clean()
+        if self.cleaned_data.get("fromchannel") and self.cleaned_data.get("translateind") != 2 and (
+            not self.cleaned_data.get("fromeditype") or not self.cleaned_data.get("frommessagetype")
+        ):
             raise ValidationError(_(
                 'When using an inchannel and not pass-through, '
                 'both "fromeditype" and "frommessagetype" are required.'))
@@ -713,6 +717,7 @@ class RoutesAdmin(BotsAdmin):
                 active=True, dirmonitor=True, fromchannel=obj.fromchannel):
             if route.pk != obj.pk:
                 return route
+        return None
 
     def activate(self, cls, request, queryset, *args, **kwargs):
         """handles the routes admin 'activate' action."""
@@ -736,7 +741,7 @@ class RoutesAdmin(BotsAdmin):
     activate.allowed_permissions = ('change',)
 
     def get_actions(self, request):
-        actions = super(RoutesAdmin, self).get_actions(request)
+        actions = super().get_actions(request)
         if request.user.is_superuser:
             actions['make_plugin_notranslate'] = (
                 make_plugin_notranslate,
@@ -838,7 +843,7 @@ class RoutesAdmin(BotsAdmin):
         }),
     )
 
-    def get_fieldsets(self, request, obj):
+    def get_fieldsets(self, request, obj=None):
         if request.user.has_perm('bots.change_translate'):
             fieldsets = copy.deepcopy(self.fieldsets)
             fieldsets[0][1]['fields'][fieldsets[0][1]['fields'].index('routescript_icon')] = 'routescript_link'
@@ -913,14 +918,13 @@ class RoutesAdmin(BotsAdmin):
         extra_context = extra_context or {}
         if request.user.has_perm('bots.change_translate'):
             extra_context['message_types'] = json.dumps(get_grammars())
-        return super(RoutesAdmin, self).add_view(request, form_url, extra_context=extra_context)
+        return super().add_view(request, form_url, extra_context=extra_context)
 
     def change_view(self, request, object_id, form_url='', extra_context=None):
         extra_context = extra_context or {}
         if request.user.has_perm('bots.change_translate'):
             extra_context['message_types'] = json.dumps(get_grammars())
-        return super(RoutesAdmin, self).change_view(
-            request, object_id, form_url, extra_context=extra_context)
+        return super().change_view(request, object_id, form_url, extra_context=extra_context)
 
     def changelist_view(self, request, extra_context=None):
         """Set title with bots model._meta.verbose_name_plural"""
@@ -929,7 +933,7 @@ class RoutesAdmin(BotsAdmin):
         idroute = request.GET.get('idroute')
         if idroute:
             extra_context['title'] += ': %s' % idroute
-        return super(RoutesAdmin, self).changelist_view(request, extra_context=extra_context)
+        return super().changelist_view(request, extra_context=extra_context)
 
 
 class TranslateAdminForm(forms.ModelForm):
@@ -940,19 +944,19 @@ class TranslateAdminForm(forms.ModelForm):
 
     class Meta:
         model = models.translate
-        exclude = ['']
+        fields = "__all__"
 
     class Media:
         js = ('admin/js/bots.js',)
 
     def __init__(self, *args, **kwargs):
-        super(TranslateAdminForm, self).__init__(*args, **kwargs)
+        super().__init__(*args, **kwargs)
         if self.fields:
             for field in ['fromeditype', 'toeditype']:
                 self.fields[field].widget.attrs['onchange'] = "onchange_editype(this);"
 
     def clean(self):
-        super(TranslateAdminForm, self).clean()
+        super().clean()
         blub = models.translate.objects.filter(
             fromeditype=self.cleaned_data.get('fromeditype'),
             frommessagetype=self.cleaned_data.get('frommessagetype'),
@@ -974,7 +978,7 @@ class TranslateAdmin(BotsAdmin):
     form = TranslateAdminForm
 
     def get_actions(self, request):
-        actions = super(TranslateAdmin, self).get_actions(request)
+        actions = super().get_actions(request)
         if request.user.is_superuser:
             actions['make_plugin_nogrammar'] = (
                 make_plugin_nogrammar,
@@ -1035,10 +1039,12 @@ class TranslateAdmin(BotsAdmin):
                 'desc',
             ],
         }),
-        (_('Multiple translations per editype/messagetype'), {
-            'fields': ('alt', 'frompartner', 'topartner'),
-            }
-        )
+        (
+            _("Multiple translations per editype/messagetype"),
+            {
+                "fields": ("alt", "frompartner", "topartner"),
+            },
+        ),
     )
 
     def add_view(self, request, form_url='', extra_context=None):
@@ -1046,16 +1052,14 @@ class TranslateAdmin(BotsAdmin):
         if request.user.has_perm('bots.change_translate'):
             extra_context['message_types'] = json.dumps(get_grammars())
             extra_context['tscripts'] = json.dumps(get_mappings())
-        return super(TranslateAdmin, self).add_view(
-            request, form_url, extra_context=extra_context)
+        return super().add_view(request, form_url, extra_context=extra_context)
 
     def change_view(self, request, object_id, form_url='', extra_context=None):
         extra_context = extra_context or {}
         if request.user.has_perm('bots.change_translate'):
             extra_context['message_types'] = json.dumps(get_grammars())
             extra_context['tscripts'] = json.dumps(get_mappings())
-        return super(TranslateAdmin, self).change_view(
-            request, object_id, form_url, extra_context=extra_context)
+        return super().change_view(request, object_id, form_url, extra_context=extra_context)
 
     def changelist_view(self, request, extra_context=None):
         """Set title with bots model._meta.verbose_name_plural"""
@@ -1070,7 +1074,7 @@ class TranslateAdmin(BotsAdmin):
         alt = request.GET.get('alt')
         if alt:
             extra_context['title'] += ': %s' % alt
-        return super(TranslateAdmin, self).changelist_view(request, extra_context=extra_context)
+        return super().changelist_view(request, extra_context=extra_context)
 
 
 @admin.register(models.uniek)
@@ -1098,6 +1102,7 @@ class UniekAdmin(BotsAdmin):
             'fields': ('domein', 'nummer'),
         }),
     )
+
 
 # User - change the default display of user screen
 UserAdmin.save_on_top = True

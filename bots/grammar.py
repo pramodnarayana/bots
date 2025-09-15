@@ -1,7 +1,8 @@
-from __future__ import print_function
-from __future__ import unicode_literals
-
-import sys
+"""
+Bots grammar lib
+"""
+# pylint: disable=invalid-name, missing-class-docstring, too-many-lines, line-too-long
+# flake8: noqa:E501
 
 # bots-modules
 from . import botslib
@@ -25,16 +26,15 @@ from .botsconfig import (
     FORMAT,
 )
 from .botslib import gettext as _
+from .exceptions import BotsImportError, GrammarError, GrammarPartMissing
 
-if sys.version_info[0] > 2:
-    basestring = unicode = str
 
 # used in this module to indicate part of grammar is already read and/or has errors
 # no record should be called like this ;-))
 ERROR_IN_GRAMMAR = 'BOTS_error_1$%3@7#!%+_)_+[{]}'
 
 
-def grammarread(editype, grammarname, typeofgrammarfile):
+def grammarread(editype, grammarname, typeofgrammarfile) -> "Grammar":
     """
     reads/imports a grammar (dispatch function for class Grammar and subclasses).
     typeofgrammarfile indicates some differences in reading/syntax handling:
@@ -43,16 +43,17 @@ def grammarread(editype, grammarname, typeofgrammarfile):
      - partners: only syntax is read
     grammars are imported from usersys/<'typeofgrammarfile'>/<editype>/<grammarname>.
     """
+    # pylint: disable=protected-access
     try:
         classtocall = globals()[editype]
-    except KeyError:
-        raise botslib.GrammarError(
+    except KeyError as exc:
+        raise GrammarError(
             _(
                 'Read grammar for editype "%(editype)s" messagetype "%(messagetype)s",'
                 ' but editype is unknown.'
             ),
             {'editype': editype, 'messagetype': grammarname},
-        )
+        ) from exc
 
     if typeofgrammarfile == 'grammars':
         # read grammar for a certain editype/messagetype
@@ -75,7 +76,7 @@ def grammarread(editype, grammarname, typeofgrammarfile):
                 )
                 # Get right syntax: 2. update with syntax from envelope
                 messagegrammar.syntax.update(envelopegrammar.original_syntaxfromgrammar)
-            except botslib.BotsImportError:
+            except BotsImportError:
                 # not all envelopes have grammar files; eg csvheader, user defined envelope.
                 pass
         # Get right syntax: 3. update with syntax of messagetype
@@ -98,7 +99,7 @@ def grammarread(editype, grammarname, typeofgrammarfile):
             )
             # Get right syntax: 2. update with envelope syntax
             syntax.update(envelopegrammar.original_syntaxfromgrammar)
-        except botslib.BotsImportError:
+        except BotsImportError:
             envelopegrammar = messagegrammar
         # Get right syntax: 3. update with message syntax
         syntax.update(messagegrammar.original_syntaxfromgrammar)
@@ -114,7 +115,7 @@ def grammarread(editype, grammarname, typeofgrammarfile):
     return messagegrammar
 
 
-class Grammar(object):
+class Grammar:
     """
     Class for translation grammar.
     A grammar contains the description of an edi-file;
@@ -146,6 +147,7 @@ class Grammar(object):
     The information in a grammar is checked and manipulated by bots.
     if a structure or recorddef has already been read, Bots skips most of the checks.
     """
+    # pylint: disable=attribute-defined-outside-init, too-many-instance-attributes
 
     def __init__(self, typeofgrammarfile, editype, grammarname):
         """import grammar; read syntax"""
@@ -153,7 +155,7 @@ class Grammar(object):
         # get syntax from grammar file
         self.original_syntaxfromgrammar = getattr(self.module, 'syntax', {})
         if not isinstance(self.original_syntaxfromgrammar, dict):
-            raise botslib.GrammarError(
+            raise GrammarError(
                 _('Grammar "%(grammar)s": syntax is not a dict{}.'), {'grammar': self.grammarname}
             )
         self.syntax = self.original_syntaxfromgrammar
@@ -165,13 +167,13 @@ class Grammar(object):
         # checks on nextmessage, nextmessage2, nextmessageblock
         if self.nextmessage is None:
             if self.nextmessage2 is not None:
-                raise botslib.GrammarError(
+                raise GrammarError(
                     _('Grammar "%(grammar)s": if nextmessage2: nextmessage has to be used.'),
                     {'grammar': self.grammarname},
                 )
         else:
             if self.nextmessageblock is not None:
-                raise botslib.GrammarError(
+                raise GrammarError(
                     _('Grammar "%(grammar)s": nextmessageblock and nextmessage not both allowed.'),
                     {'grammar': self.grammarname},
                 )
@@ -185,16 +187,15 @@ class Grammar(object):
             # if this entry is True: read, errors; False: read OK.
             try:
                 self._dorecorddefs()
-            except botslib.GrammarPartMissing:
+            except GrammarPartMissing:
                 # basic checks on recordsdef - it is not there, or not a dict, etc.
                 raise
-            except:
+            except Exception:
                 # mark recorddefs as 'already read - with errors'
                 self.recorddefs[ERROR_IN_GRAMMAR] = True
                 raise
-            else:
-                # mark recorddefs as 'read and checked OK'
-                self.recorddefs[ERROR_IN_GRAMMAR] = False
+            # mark recorddefs as 'read and checked OK'
+            self.recorddefs[ERROR_IN_GRAMMAR] = False
             # read structure
             # structure is checked and changed, so need to indicate if structure
             # has already been checked and changed.
@@ -202,16 +203,15 @@ class Grammar(object):
             # if this entry is True: read, errors; False: read OK.
             try:
                 self._dostructure()
-            except botslib.GrammarPartMissing:
+            except GrammarPartMissing:
                 # basic checks on strucure - it is not there, or not a list, etc.
                 raise
-            except:
+            except Exception:
                 # mark structure as 'already read - with errors'
                 self.structure[0][ERROR_IN_GRAMMAR] = True
                 raise
-            else:
-                # mark structure as 'read and checked OK'
-                self.structure[0][ERROR_IN_GRAMMAR] = False
+            # mark structure as 'read and checked OK'
+            self.structure[0][ERROR_IN_GRAMMAR] = False
             # link recordsdefs to structure
             # as structure can be re-used/imported from other grammars,
             # do this always when reading grammar.
@@ -223,17 +223,18 @@ class Grammar(object):
         1. check the recorddefinitions for validity.
         2. adapt in field-records: normalise length lists, set bool ISFIELD, etc
         """
+        # pylint: disable=too-many-branches
         try:
             self.recorddefs = getattr(self.module, 'recorddefs')
-        except AttributeError:
-            _exception = botslib.GrammarPartMissing(
+        except AttributeError as exc:
+            _exception = GrammarPartMissing(
                 _('Grammar "%(grammar)s": no recorddefs, is required.'),
                 {'grammar': self.grammarname},
             )
             _exception.__cause__ = None
-            raise _exception
+            raise _exception from exc
         if not isinstance(self.recorddefs, dict):
-            raise botslib.GrammarPartMissing(
+            raise GrammarPartMissing(
                 _('Grammar "%(grammar)s": recorddefs is not a dict.'), {'grammar': self.grammarname}
             )
 
@@ -241,7 +242,7 @@ class Grammar(object):
             # recorddefs is checked already (in this run).
             if self.recorddefs[ERROR_IN_GRAMMAR]:
                 # already did checks - and an error was found.
-                raise botslib.GrammarError(
+                raise GrammarError(
                     _(
                         'Grammar "%(grammar)s": recorddefs has error'
                         ' that is already reported in this run.'
@@ -252,8 +253,8 @@ class Grammar(object):
             return
         # not checked (in this run): so check the recorddefs
         for recordid, fields in self.recorddefs.items():
-            if not isinstance(recordid, basestring):
-                raise botslib.GrammarError(
+            if not isinstance(recordid, str):
+                raise GrammarError(
                     _(
                         'Grammar "%(grammar)s", in recorddefs, record "%(record)s":'
                         ' is not a string.'
@@ -261,7 +262,7 @@ class Grammar(object):
                     {'grammar': self.grammarname, 'record': recordid},
                 )
             if not recordid:
-                raise botslib.GrammarError(
+                raise GrammarError(
                     _(
                         'Grammar "%(grammar)s", in recorddefs, record "%(record)s":'
                         ' recordid with empty string.'
@@ -269,7 +270,7 @@ class Grammar(object):
                     {'grammar': self.grammarname, 'record': recordid},
                 )
             if not isinstance(fields, list):
-                raise botslib.GrammarError(
+                raise GrammarError(
                     _(
                         'Grammar "%(grammar)s", in recorddefs, record "%(record)s":'
                         ' no correct fields found.'
@@ -278,7 +279,7 @@ class Grammar(object):
                 )
             if isinstance(self, (xml, json)):
                 if len(fields) < 1:
-                    raise botslib.GrammarError(
+                    raise GrammarError(
                         _(
                             'Grammar "%(grammar)s", in recorddefs, record "%(record)s":'
                             ' too few fields.'
@@ -287,7 +288,7 @@ class Grammar(object):
                     )
             else:
                 if len(fields) < 2:
-                    raise botslib.GrammarError(
+                    raise GrammarError(
                         _(
                             'Grammar "%(grammar)s", in recorddefs, record "%(record)s":'
                             ' too few fields.'
@@ -306,7 +307,7 @@ class Grammar(object):
                     for sfield in field[SUBFIELDS]:
                         self._checkfield(sfield, recordid)
                         if sfield[ID] in fieldnamelist:
-                            raise botslib.GrammarError(
+                            raise GrammarError(
                                 _(
                                     'Grammar "%(grammar)s", in recorddefs, record "%(record)s":'
                                     ' field "%(field)s" appears twice.'
@@ -323,7 +324,7 @@ class Grammar(object):
                     if field[ID] == 'BOTSID':
                         has_botsid = True
                     if field[ID] in fieldnamelist:
-                        raise botslib.GrammarError(
+                        raise GrammarError(
                             _(
                                 'Grammar "%(grammar)s", in recorddefs, record "%(record)s":'
                                 ' field "%(field)s" appears twice.'
@@ -335,7 +336,7 @@ class Grammar(object):
 
             if not has_botsid:
                 # there is no field 'BOTSID' in record
-                raise botslib.GrammarError(
+                raise GrammarError(
                     _(
                         'Grammar "%(grammar)s", in recorddefs, record "%(record)s":'
                         ' no field BOTSID.'
@@ -344,7 +345,8 @@ class Grammar(object):
                 )
 
     def _checkfield(self, field, recordid):
-        # 'normalise' field: make list equal length
+        """ 'normalise' field: make list equal length"""
+        # pylint: disable=too-many-branches, too-many-statements
         len_field = len(field)
         if len_field == 3:
             # that is: composite
@@ -356,27 +358,27 @@ class Grammar(object):
         # ~ elif len_field == 9:
         #       # this happens when there are errors in a table and table is read again
         #       # --> should not be possible
-        # ~ raise botslib.GrammarError(_('Grammar "%(grammar)s": error in grammar; error is already reported in this run.'),
+        # ~ raise GrammarError(_('Grammar "%(grammar)s": error in grammar; error is already reported in this run.'),
         # ~ {'grammar':self.grammarname})
         else:
-            raise botslib.GrammarError(
+            raise GrammarError(
                 _(
                     'Grammar "%(grammar)s", in recorddefs, record "%(record)s",'
                     ' field "%(field)s": list has invalid number of arguments.'
                 ),
                 {'grammar': self.grammarname, 'record': recordid, 'field': field[ID]},
             )
-        if not isinstance(field[ID], basestring) or not field[ID]:
-            raise botslib.GrammarError(
+        if not isinstance(field[ID], str) or not field[ID]:
+            raise GrammarError(
                 _(
                     'Grammar "%(grammar)s", in recorddefs, record "%(record)s",'
                     ' field "%(field)s": fieldID has to be a string.'
                 ),
                 {'grammar': self.grammarname, 'record': recordid, 'field': field[ID]},
             )
-        if isinstance(field[MANDATORY], basestring):
+        if isinstance(field[MANDATORY], str):
             if field[MANDATORY] not in 'MC':
-                raise botslib.GrammarError(
+                raise GrammarError(
                     _(
                         'Grammar "%(grammar)s", in recorddefs, record "%(record)s",'
                         ' field "%(field)s": mandatory/conditional must be "M" or "C".'
@@ -385,8 +387,8 @@ class Grammar(object):
                 )
             field[MANDATORY] = 0 if field[MANDATORY] == 'C' else 1
         elif isinstance(field[MANDATORY], tuple):
-            if not isinstance(field[MANDATORY][0], basestring):
-                raise botslib.GrammarError(
+            if not isinstance(field[MANDATORY][0], str):
+                raise GrammarError(
                     _(
                         'Grammar "%(grammar)s", in recorddefs, record "%(record)s",'
                         ' field "%(field)s": mandatory/conditional must be "M" or "C".'
@@ -394,7 +396,7 @@ class Grammar(object):
                     {'grammar': self.grammarname, 'record': recordid, 'field': field[ID]},
                 )
             if field[MANDATORY][0] not in 'MC':
-                raise botslib.GrammarError(
+                raise GrammarError(
                     _(
                         'Grammar "%(grammar)s", in recorddefs, record "%(record)s",'
                         ' field "%(field)s": mandatory/conditional must be "M" or "C".'
@@ -402,7 +404,7 @@ class Grammar(object):
                     {'grammar': self.grammarname, 'record': recordid, 'field': field[ID]},
                 )
             if not isinstance(field[MANDATORY][1], int):
-                raise botslib.GrammarError(
+                raise GrammarError(
                     _(
                         'Grammar "%(grammar)s", in recorddefs, record "%(record)s",'
                         ' field "%(field)s": number of repeats must be integer.'
@@ -412,7 +414,7 @@ class Grammar(object):
             field[MAXREPEAT] = field[MANDATORY][1]
             field[MANDATORY] = 0 if field[MANDATORY][0] == 'C' else 1
         else:
-            raise botslib.GrammarError(
+            raise GrammarError(
                 _(
                     'Grammar "%(grammar)s", in recorddefs, record "%(record)s",'
                     ' field "%(field)s": mandatory/conditional has to be a string'
@@ -428,7 +430,7 @@ class Grammar(object):
                     field[MINLENGTH] = field[LENGTH]
             elif isinstance(field[LENGTH], tuple):
                 if not isinstance(field[LENGTH][0], (int, float)):
-                    raise botslib.GrammarError(
+                    raise GrammarError(
                         _(
                             'Grammar "%(grammar)s", in recorddefs, record "%(record)s",'
                             ' field "%(field)s": min length "%(min)s" has to be a number.'
@@ -441,7 +443,7 @@ class Grammar(object):
                         },
                     )
                 if not isinstance(field[LENGTH][1], (int, float)):
-                    raise botslib.GrammarError(
+                    raise GrammarError(
                         _(
                             'Grammar "%(grammar)s", in recorddefs, record "%(record)s",'
                             ' field "%(field)s": max length "%(max)s" has to be a number.'
@@ -454,7 +456,7 @@ class Grammar(object):
                         },
                     )
                 if field[LENGTH][0] > field[LENGTH][1]:
-                    raise botslib.GrammarError(
+                    raise GrammarError(
                         _(
                             'Grammar "%(grammar)s", in recorddefs, record "%(record)s",'
                             ' field "%(field)s": min length "%(min)s" must be > max length "%(max)s".'
@@ -470,7 +472,7 @@ class Grammar(object):
                 field[MINLENGTH] = field[LENGTH][0]
                 field[LENGTH] = field[LENGTH][1]
             else:
-                raise botslib.GrammarError(
+                raise GrammarError(
                     _(
                         'Grammar "%(grammar)s", in recorddefs, record "%(record)s",'
                         ' field "%(field)s": length "%(len)s" has to be number or (min,max).'
@@ -483,7 +485,7 @@ class Grammar(object):
                     },
                 )
             if field[LENGTH] < 1:
-                raise botslib.GrammarError(
+                raise GrammarError(
                     _(
                         'Grammar "%(grammar)s", in recorddefs, record "%(record)s",'
                         ' field "%(field)s": length "%(len)s" has to be at least 1.'
@@ -496,7 +498,7 @@ class Grammar(object):
                     },
                 )
             if field[MINLENGTH] < 0:
-                raise botslib.GrammarError(
+                raise GrammarError(
                     _(
                         'Grammar "%(grammar)s", in recorddefs, record "%(record)s",'
                         ' field "%(field)s": minlength "%(len)s" has to be at least 0.'
@@ -509,8 +511,8 @@ class Grammar(object):
                     },
                 )
             # format
-            if not isinstance(field[FORMAT], basestring):
-                raise botslib.GrammarError(
+            if not isinstance(field[FORMAT], str):
+                raise GrammarError(
                     _(
                         'Grammar "%(grammar)s", in recorddefs, record "%(record)s",'
                         ' field "%(field)s": format "%(format)s" has to be a string.'
@@ -531,7 +533,7 @@ class Grammar(object):
                     )
                     field[LENGTH] = int(field[LENGTH])
                     if field[DECIMALS] >= field[LENGTH]:
-                        raise botslib.GrammarError(
+                        raise GrammarError(
                             _(
                                 'Grammar "%(grammar)s", in recorddefs, record "%(record)s",'
                                 ' field "%(field)s": field length "%(len)s" has to be greater that nr of decimals "%(decimals)s".'
@@ -547,7 +549,7 @@ class Grammar(object):
                     field[MINLENGTH] = int(field[MINLENGTH])
             else:  # if format 'R', A, D, T
                 if isinstance(field[LENGTH], float):
-                    raise botslib.GrammarError(
+                    raise GrammarError(
                         _(
                             'Grammar "%(grammar)s", in recorddefs, record "%(record)s",'
                             ' field "%(field)s": if format "%(format)s", no length "%(len)s".'
@@ -561,7 +563,7 @@ class Grammar(object):
                         },
                     )
                 if isinstance(field[MINLENGTH], float):
-                    raise botslib.GrammarError(
+                    raise GrammarError(
                         _(
                             'Grammar "%(grammar)s", in recorddefs, record "%(record)s",'
                             ' field "%(field)s": if format "%(format)s", no minlength "%(len)s".'
@@ -577,7 +579,7 @@ class Grammar(object):
         else:
             # check composite
             if not isinstance(field[SUBFIELDS], list):
-                raise botslib.GrammarError(
+                raise GrammarError(
                     _(
                         'Grammar "%(grammar)s", in recorddefs, record "%(record)s",'
                         ' field "%(field)s": is a composite field, has to have subfields.'
@@ -585,7 +587,7 @@ class Grammar(object):
                     {'grammar': self.grammarname, 'record': recordid, 'field': field[ID]},
                 )
             if len(field[SUBFIELDS]) < 2:
-                raise botslib.GrammarError(
+                raise GrammarError(
                     _(
                         'Grammar "%(grammar)s", in recorddefs, record "%(record)s",'
                         ' field "%(field)s" has < 2 sfields.'
@@ -604,16 +606,16 @@ class Grammar(object):
                 # lookup the recordID in recorddefs (a dict);
                 # set pointer in structure to recorddefs/fields
                 i[FIELDS] = self.recorddefs[i[ID]]
-            except KeyError:
-                _exception = botslib.GrammarError(
+            except KeyError as exc:
+                _exception = GrammarError(
                     _(
-                        'Grammar "%(grammar)s": record "%(record)s"',
+                        'Grammar "%(grammar)s": record "%(record)s"'
                         ' is in structure but not in recorddefs.'
                     ),
                     {'grammar': self.grammarname, 'record': i[ID]},
                 )
                 # _exception.__cause__ = None
-                raise _exception
+                raise _exception from exc
             if LEVEL in i:
                 self._linkrecorddefs2structure(i[LEVEL])
 
@@ -626,19 +628,19 @@ class Grammar(object):
         """
         try:
             self.structure = getattr(self.module, 'structure')
-        except AttributeError:
-            _exception = botslib.GrammarPartMissing(
+        except AttributeError as exc:
+            _exception = GrammarPartMissing(
                 _('Grammar "%(grammar)s": no structure, is required.'),
                 {'grammar': self.grammarname},
             )
             _exception.__cause__ = None
-            raise _exception
+            raise _exception from exc
         if not isinstance(self.structure, list):
-            raise botslib.GrammarPartMissing(
+            raise GrammarPartMissing(
                 _('Grammar "%(grammar)s": structure is not a list.'), {'grammar': self.grammarname}
             )
         if len(self.structure) != 1:
-            raise botslib.GrammarPartMissing(
+            raise GrammarPartMissing(
                 _(
                     'Grammar "%(grammar)s", in structure:'
                     ' structure must have exactlty one root record.'
@@ -646,7 +648,7 @@ class Grammar(object):
                 {'grammar': self.grammarname},
             )
         if not isinstance(self.structure[0], dict):
-            raise botslib.GrammarPartMissing(
+            raise GrammarPartMissing(
                 _(
                     'Grammar "%(grammar)s": in structure:'
                     ' expect a dict for root record, but did not find that.'
@@ -658,7 +660,7 @@ class Grammar(object):
             # structure is checked already (in this run).
             if self.structure[0][ERROR_IN_GRAMMAR]:
                 # already did checks - and an error was found.
-                raise botslib.GrammarError(
+                raise GrammarError(
                     _(
                         'Grammar "%(grammar)s": structure has error'
                         ' that is already reported in this run.'
@@ -680,14 +682,15 @@ class Grammar(object):
         1.   Check structure.
         2.   Add keys: mpath, count
         """
+        # pylint: disable=too-many-branches
         if not isinstance(structure, list):
-            raise botslib.GrammarError(
+            raise GrammarError(
                 _('Grammar "%(grammar)s", in structure, at "%(mpath)s": not a list.'),
                 {'grammar': self.grammarname, 'mpath': mpath},
             )
         for i in structure:
             if not isinstance(i, dict):
-                raise botslib.GrammarError(
+                raise GrammarError(
                     _(
                         'Grammar "%(grammar)s", in structure, at "%(mpath)s":'
                         ' record should be a dict: "%(record)s".'
@@ -695,15 +698,15 @@ class Grammar(object):
                     {'grammar': self.grammarname, 'mpath': mpath, 'record': i},
                 )
             if ID not in i:
-                raise botslib.GrammarError(
+                raise GrammarError(
                     _(
                         'Grammar "%(grammar)s", in structure, at "%(mpath)s":'
                         ' record without ID: "%(record)s".'
                     ),
                     {'grammar': self.grammarname, 'mpath': mpath, 'record': i},
                 )
-            if not isinstance(i[ID], basestring):
-                raise botslib.GrammarError(
+            if not isinstance(i[ID], str):
+                raise GrammarError(
                     _(
                         'Grammar "%(grammar)s", in structure, at "%(mpath)s":'
                         ' recordid of record is not a string: "%(record)s".'
@@ -711,7 +714,7 @@ class Grammar(object):
                     {'grammar': self.grammarname, 'mpath': mpath, 'record': i},
                 )
             if not i[ID]:
-                raise botslib.GrammarError(
+                raise GrammarError(
                     _(
                         'Grammar "%(grammar)s", in structure, at "%(mpath)s":'
                         ' recordid of record is empty: "%(record)s".'
@@ -719,7 +722,7 @@ class Grammar(object):
                     {'grammar': self.grammarname, 'mpath': mpath, 'record': i},
                 )
             if MIN not in i:
-                raise botslib.GrammarError(
+                raise GrammarError(
                     _(
                         'Grammar "%(grammar)s", in structure, at "%(mpath)s":'
                         ' record without MIN: "%(record)s".'
@@ -727,7 +730,7 @@ class Grammar(object):
                     {'grammar': self.grammarname, 'mpath': mpath, 'record': i},
                 )
             if MAX not in i:
-                raise botslib.GrammarError(
+                raise GrammarError(
                     _(
                         'Grammar "%(grammar)s", in structure, at "%(mpath)s":'
                         ' record without MAX: "%(record)s".'
@@ -735,7 +738,7 @@ class Grammar(object):
                     {'grammar': self.grammarname, 'mpath': mpath, 'record': i},
                 )
             if not isinstance(i[MIN], int):
-                raise botslib.GrammarError(
+                raise GrammarError(
                     _(
                         'Grammar "%(grammar)s", in structure, at "%(mpath)s":'
                         ' record where MIN is not whole number: "%(record)s".'
@@ -743,7 +746,7 @@ class Grammar(object):
                     {'grammar': self.grammarname, 'mpath': mpath, 'record': i},
                 )
             if not isinstance(i[MAX], int):
-                raise botslib.GrammarError(
+                raise GrammarError(
                     _(
                         'Grammar "%(grammar)s", in structure, at "%(mpath)s":'
                         ' record where MAX is not whole number: "%(record)s".'
@@ -751,7 +754,7 @@ class Grammar(object):
                     {'grammar': self.grammarname, 'mpath': mpath, 'record': i},
                 )
             if not i[MAX]:
-                raise botslib.GrammarError(
+                raise GrammarError(
                     _(
                         'Grammar "%(grammar)s", in structure, at "%(mpath)s":'
                         ' MAX is zero: "%(record)s".'
@@ -759,12 +762,12 @@ class Grammar(object):
                     {'grammar': self.grammarname, 'mpath': mpath, 'record': i},
                 )
             if i[MIN] > i[MAX]:
-                raise botslib.GrammarError(
+                raise GrammarError(
                     _(
                         'Grammar "%(grammar)s", in structure, at "%(mpath)s":'
                         ' record where MIN > MAX: "%(record)s".'
                     ),
-                    {'grammar': self.grammarname, 'mpath': mpath, 'record': unicode(i)[:100]},
+                    {'grammar': self.grammarname, 'mpath': mpath, 'record': str(i)[:100]},
                 )
             i[MPATH] = mpath + [i[ID]]
             if LEVEL in i:
@@ -784,7 +787,7 @@ class Grammar(object):
         headerissave = False
         for i in structure:
             if i[ID] in collision:
-                raise botslib.GrammarError(
+                raise GrammarError(
                     _(
                         'Grammar "%(grammar)s", in structure:'
                         ' back-collision detected at record "%(mpath)s".'
@@ -828,7 +831,7 @@ class Grammar(object):
         collision = {}
         for i in structure:
             if i[ID] in collision:
-                i[BOTSIDNR] = unicode(collision[i[ID]] + 1)
+                i[BOTSIDNR] = str(collision[i[ID]] + 1)
                 collision[i[ID]] = collision[i[ID]] + 1
             else:
                 i[BOTSIDNR] = '1'
@@ -864,7 +867,7 @@ class Grammar(object):
                 # this can be handled umambigiously: no check needed
                 pass
             elif i[ID] in levelcollision:
-                raise botslib.GrammarError(
+                raise GrammarError(
                     _(
                         'Grammar "%(grammar)s", in structure:'
                         ' nesting collision detected at record "%(mpath)s".'
@@ -896,27 +899,27 @@ class Grammar(object):
     # subclasses can have their own list.
     # this makes it possible to use x12-formats for x12, edifact-formats for edifact etc
     formatconvert = {
-        'A': 'A',  #     # alfanumerical
-        'AN': 'A',  #    # alfanumerical
-        # ~ 'AR':'A',  # # right aligned alfanumerical field, used in fixed records.
-        'D': 'D',  #     # date
-        'DT': 'D',  #    # date-time
-        'T': 'T',  #     # time
-        'TM': 'T',  #    # time
-        'N': 'N',  #     # numerical, fixed decimal. Fixed nr of decimals; if no decimal used: whole number, integer
-        # ~ 'NL':'N',  #     # numerical, fixed decimal. In fixed format: no preceding zeros, left aligned,
-        # ~ 'NR':'N',  #     # numerical, fixed decimal. In fixed format: preceding blancs, right aligned,
-        'R': 'R',  #     # numerical, any number of decimals; the decimal point is 'floating'
-        # ~ 'RL':'R',  #     # numerical, any number of decimals. fixed: no preceding zeros, left aligned
-        # ~ 'RR':'R',  #     # numerical, any number of decimals. fixed: preceding blancs, right aligned
-        'I': 'I',  #     # numercial, implicit decimal
+        "A": "A",        # alfanumerical
+        "AN": "A",       # alfanumerical
+        # "AR": "A",     # right aligned alfanumerical field, used in fixed records.
+        "D": "D",        # date
+        "DT": "D",       # date-time
+        "T": "T",        # time
+        "TM": "T",       # time
+        "N": "N",        # numerical, fixed decimal. Fixed nr of decimals; if no decimal used: whole number, integer
+        # "NL": "N",     # numerical, fixed decimal. In fixed format: no preceding zeros, left aligned,
+        # "NR": "N",     # numerical, fixed decimal. In fixed format: preceding blancs, right aligned,
+        "R": "R",        # numerical, any number of decimals; the decimal point is 'floating'
+        # "RL": "R",     # numerical, any number of decimals. fixed: no preceding zeros, left aligned
+        # "RR": "R",     # numerical, any number of decimals. fixed: preceding blancs, right aligned
+        "I": "I",        # numercial, implicit decimal
     }
 
     def _manipulatefieldformat(self, field, recordid):
         try:
             field[BFORMAT] = self.formatconvert[field[FORMAT]]
-        except KeyError:
-            raise botslib.GrammarError(
+        except KeyError as exc:
+            raise GrammarError(
                 _(
                     'Grammar "%(grammar)s", record "%(record)s", field "%(field)s":'
                     ' format "%(format)s" has to be one of "%(keys)s".'
@@ -928,7 +931,7 @@ class Grammar(object):
                     'format': field[FORMAT],
                     'keys': self.formatconvert.keys(),
                 },
-            )
+            ) from exc
 
 
 # grammar subclasses. contain the defaultsyntax
@@ -945,7 +948,7 @@ class test(Grammar):
 class csv(Grammar):
     def class_specific_tests(self):
         if self.syntax['noBOTSID'] and len(self.recorddefs) != 2:
-            raise botslib.GrammarError(
+            raise GrammarError(
                 _(
                     'Grammar "%(grammar)s": if syntax["noBOTSID"]:'
                     ' there can be only one record in recorddefs.'
@@ -953,7 +956,7 @@ class csv(Grammar):
                 {'grammar': self.grammarname},
             )
         if self.nextmessageblock is not None and len(self.recorddefs) != 2:
-            raise botslib.GrammarError(
+            raise GrammarError(
                 _(
                     'Grammar "%(grammar)s": if nextmessageblock: there can be only one record in recorddefs.'
                 ),
@@ -1001,7 +1004,7 @@ class excel(csv):
 class fixed(Grammar):
     def class_specific_tests(self):
         if self.syntax['noBOTSID'] and len(self.recorddefs) != 2:
-            raise botslib.GrammarError(
+            raise GrammarError(
                 _(
                     'Grammar "%(grammar)s": if syntax["noBOTSID"]:'
                     ' there can be only one record in recorddefs.'
@@ -1009,7 +1012,7 @@ class fixed(Grammar):
                 {'grammar': self.grammarname},
             )
         if self.nextmessageblock is not None and len(self.recorddefs) != 2:
-            raise botslib.GrammarError(
+            raise GrammarError(
                 _(
                     'Grammar "%(grammar)s": if nextmessageblock:'
                     ' there can be only one record in recorddefs.'
@@ -1018,20 +1021,20 @@ class fixed(Grammar):
             )
 
     formatconvert = {
-        'A': 'A',  #  alfanumerical
-        'AN': 'A',  # alfanumerical
-        'AR': 'A',  # right aligned alfanumerical field, used in fixed records.
-        'D': 'D',  #  date
-        'DT': 'D',  # date-time
-        'T': 'T',  #  time
-        'TM': 'T',  # time
-        'N': 'N',  #  numerical, fixed decimal. Fixed nr of decimals; if no decimal used: whole number, integer
-        'NL': 'N',  # numerical, fixed decimal. In fixed format: no preceding zeros, left aligned,
-        'NR': 'N',  # numerical, fixed decimal. In fixed format: preceding blancs, right aligned,
-        'R': 'R',  #  numerical, any number of decimals; the decimal point is 'floating'
-        'RL': 'R',  # numerical, any number of decimals. fixed: no preceding zeros, left aligned
-        'RR': 'R',  # numerical, any number of decimals. fixed: preceding blancs, right aligned
-        'I': 'I',  #  numercial, implicit decimal
+        "A": "A",   # alfanumerical
+        "AN": "A",  # alfanumerical
+        "AR": "A",  # right aligned alfanumerical field, used in fixed records.
+        "D": "D",   # date
+        "DT": "D",  # date-time
+        "T": "T",   # time
+        "TM": "T",  # time
+        "N": "N",   # numerical, fixed decimal. Fixed nr of decimals; if no decimal used: whole number, integer
+        "NL": "N",  # numerical, fixed decimal. In fixed format: no preceding zeros, left aligned,
+        "NR": "N",  # numerical, fixed decimal. In fixed format: preceding blancs, right aligned,
+        "R": "R",   # numerical, any number of decimals; the decimal point is 'floating'
+        "RL": "R",  # numerical, any number of decimals. fixed: no preceding zeros, left aligned
+        "RR": "R",  # numerical, any number of decimals. fixed: preceding blancs, right aligned
+        "I": "I",   # numercial, implicit decimal
     }
     defaultsyntax = {
         'charset': 'us-ascii',
@@ -1075,8 +1078,8 @@ class fixed(Grammar):
             try:
                 # lookup the recordID in recorddefs (a dict); set pointer in structure to recorddefs/fields
                 i[FIELDS] = self.recorddefs[i[ID]]
-            except KeyError:
-                _exception = botslib.GrammarError(
+            except KeyError as exc:
+                _exception = GrammarError(
                     _(
                         'Grammar "%(grammar)s": record "%(record)s"'
                         ' is in structure but not in recorddefs.'
@@ -1084,7 +1087,7 @@ class fixed(Grammar):
                     {'grammar': self.grammarname, 'record': i[ID]},
                 )
                 # _exception.__cause__ = None
-                raise _exception
+                raise _exception from exc
             # For fixed records do extra things in _linkrecorddefs2structure:
             position_in_record = 0
             for field in i[FIELDS]:
@@ -1102,7 +1105,7 @@ class fixed(Grammar):
                                 self.syntax['startrecordID'] != position_in_record
                                 or self.syntax['endrecordID'] != position_in_record + field[LENGTH]
                         ):
-                            raise botslib.GrammarError(
+                            raise GrammarError(
                                 _(
                                     'Grammar "%(grammar)s", record %(key)s:'
                                     ' position and length of BOTSID should be equal'
@@ -1163,7 +1166,7 @@ class idoc(fixed):
 class xml(Grammar):
     def class_specific_tests(self):
         if not self.syntax['envelope'] and self.syntax['merge']:
-            raise botslib.GrammarError(
+            raise GrammarError(
                 _(
                     'Grammar "%(grammar)s": in this xml grammar merge is "True"'
                     ' but no (user) enveloping is specified.'
@@ -1400,7 +1403,7 @@ class x12(Grammar):
     }
 
     def _manipulatefieldformat(self, field, recordid):
-        super(x12, self)._manipulatefieldformat(field, recordid)
+        super()._manipulatefieldformat(field, recordid)
         if field[BFORMAT] == 'I':
             if field[FORMAT][1:]:
                 field[DECIMALS] = int(field[FORMAT][1])

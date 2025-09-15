@@ -1,7 +1,4 @@
-#!/usr/bin/env python
 """Start bots-engine."""
-from __future__ import print_function
-from __future__ import unicode_literals
 
 import atexit
 import logging
@@ -18,9 +15,7 @@ from . import botslib
 from . import cleanup
 from . import router
 from .botslib import gettext as _
-
-if sys.version_info[0] > 2:
-    basestring = unicode = str
+from .exceptions import BotsImportError
 
 
 def logging_exit():
@@ -34,7 +29,7 @@ def logging_exit():
             botsglobal.logger.handlers[0].baseFilename,
             os.path.join(
                 botsglobal.ini.get('directories', 'logging'),
-                botsglobal.logger.name.replace('%s.' % __package__, ''),
+                botsglobal.logger.name.replace(f"{__package__}.", ""),
                 str(botsglobal.currentrun.minta4query)
             )
         )
@@ -42,17 +37,19 @@ def logging_exit():
 
 def start():
     """
+    Start Bots engine
+
     sysexit codes:
     0: OK, no errors
     1: (system) errors incl parsing of command line arguments
     2: bots ran OK, but there are errors/process errors  in the run
     3: Database is locked, but "maxruntime" has not been exceeded.
     """
-    # NOTE: bots directory should always be on PYTHONPATH - otherwise it will not start.
+    # pylint: disable=too-many-locals, too-many-branches, too-many-statements, broad-exception-caught
     # ********command line arguments**************************
     usage = """
     This is "%(name)s" version %(version)s,
-    part of Bots open source edi translator (http://bots.sourceforge.net).
+    part of Bots open source edi translator (https://bots-edi.org).
     Does the actual translations and communications; it's the workhorse.
     It does not have a fancy interface.
 
@@ -105,7 +102,7 @@ def start():
     botsinit.generalinit(configdir)
     # set working directory to bots installation. advantage:
     #   when using relative paths it is clear that this point paths within bots installation.
-    os.chdir(botsglobal.ini.get('directories', 'botspath'))
+    os.chdir(botsglobal.ini.get("directories", "botsenv"))
 
     # **************check if another instance of bots-engine is running/if port is free************
     try:
@@ -139,7 +136,7 @@ def start():
     # ************initialise user exits for the whole bots-engine*************************
     try:
         userscript, scriptname = botslib.botsimport('routescripts', 'botsengine')
-    except botslib.BotsImportError:
+    except BotsImportError:
         # userscript is not there; other errors like syntax errors are not catched
         userscript = scriptname = None
     # ***acceptance tests: initialiase acceptance user script******************************
@@ -155,7 +152,7 @@ def start():
             acceptance_userscript, acceptance_scriptname = botslib.botsimport(
                 'routescripts', 'bots_acceptancetest'
             )
-        except botslib.BotsImportError:
+        except BotsImportError:
             botsglobal.logger.info(
                 _(
                     'In acceptance test there is no script file "bots_acceptancetest.py"'
@@ -225,7 +222,7 @@ def start():
                 use_routestorun = routestorun[:]
                 botsglobal.logger.info(
                     _('Run routes from command line: "%(routes)s".'),
-                    {'routes': unicode(use_routestorun)},
+                    {"routes": str(use_routestorun)},
                 )
             elif command == 'new':
                 # fetch all active routes from database unless 'not in default run' or not active.
@@ -237,10 +234,10 @@ def start():
                            AND (notindefaultrun=%(notindefaultrun)s OR notindefaultrun IS NULL)
                            ORDER BY idroute """,
                         {'active': True, 'notindefaultrun': False}):
-                    use_routestorun.append(row[str('idroute')])
+                    use_routestorun.append(row["idroute"])
                 botsglobal.logger.info(
                     _('Run active routes from database that are in default run: "%(routes)s".'),
-                    {'routes': unicode(use_routestorun)},
+                    {"routes": str(use_routestorun)},
                 )
             else:
                 # for command other than 'new': use all active routes.
@@ -251,10 +248,10 @@ def start():
                            WHERE active=%(active)s
                            ORDER BY idroute """,
                         {'active': True}):
-                    use_routestorun.append(row[str('idroute')])
+                    use_routestorun.append(row["idroute"])
                 botsglobal.logger.info(
                     _('Run all active routes from database: "%(routes)s".'),
-                    {'routes': unicode(use_routestorun)},
+                    {"routes": str(use_routestorun)},
                 )
             # ************run routes for this command******************************
             botslib.tryrunscript(
@@ -281,13 +278,13 @@ def start():
                 routestorun=routestorun,
             )
         except Exception as exc:
-            print(unicode(exc))
+            print(str(exc))
 
         cleanup.cleanup(do_cleanup, userscript, scriptname)
     except Exception as exc:
         # of course this 'should' not happen.
         botsglobal.logger.exception(
-            _('Severe error in bots system:\n%(exc)s'), {'exc': unicode(exc)}
+            _("Severe error in bots system:\n%(exc)s"), {"exc": str(exc)}
         )
         sys.exit(1)
     else:

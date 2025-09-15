@@ -1,6 +1,6 @@
-from __future__ import print_function
-from __future__ import unicode_literals
-
+"""
+Bots automatic maintenance lib
+"""
 import sys
 
 # bots-modules
@@ -20,9 +20,7 @@ from .botsconfig import (
     TRANSLATED,
 )
 from .botslib import gettext as _
-
-if sys.version_info[0] > 2:
-    basestring = unicode = str
+from .exceptions import PanicError, TraceError
 
 # ta-fields used in evaluation
 TAVARS = """\
@@ -43,9 +41,9 @@ def evaluate(command, rootidtaofrun):
     # evaluate every incoming file of this run;
     for row in botslib.query(
             """SELECT """ + TAVARS + """
-               FROM ta
-               WHERE idta > %(rootidtaofrun)s
-               AND status=%(status)s """,
+            FROM ta
+            WHERE idta > %(rootidtaofrun)s
+            AND status=%(status)s""",
             {'status': EXTERNIN, 'rootidtaofrun': rootidtaofrun}):
         traceofinfile = Trace(row, rootidtaofrun)
         resultsofrun[traceofinfile.statust] += 1
@@ -57,26 +55,28 @@ def evaluate(command, rootidtaofrun):
 
 
 def make_run_report(rootidtaofrun, resultsofrun, command, totalfilesize):
+    """Create report entry"""
     # count nr files send
     for row in botslib.query(
             """SELECT COUNT(*) as count
-               FROM ta
-               WHERE idta > %(rootidtaofrun)s
-               AND status=%(status)s
-               AND statust=%(statust)s """,
+            FROM ta
+            WHERE idta > %(rootidtaofrun)s
+            AND status=%(status)s
+            AND statust=%(statust)s """,
             {'status': EXTERNOUT, 'rootidtaofrun': rootidtaofrun, 'statust': DONE}):
-        send = row[str('count')]
+        send = row["count"]
     # count process errors
     for row in botslib.query(
             """SELECT COUNT(*) as count
-               FROM ta
-               WHERE idta >= %(rootidtaofrun)s
-               AND status=%(status)s
-               AND statust=%(statust)s""",
+            FROM ta
+            WHERE idta >= %(rootidtaofrun)s
+            AND status=%(status)s
+            AND statust=%(statust)s""",
             {'status': PROCESS, 'rootidtaofrun': rootidtaofrun, 'statust': ERROR}):
-        processerrors = row[str('count')]
+        processerrors = row["count"]
     # generate report (in database)
     rootta = botslib.OldTransaction(rootidtaofrun)
+    # pylint: disable=no-member
     # get the timestamp of this run
     rootta.syn('ts')
     lastreceived = resultsofrun[DONE] + resultsofrun[OK] + resultsofrun[OPEN] + resultsofrun[ERROR]
@@ -120,85 +120,92 @@ def make_run_report(rootidtaofrun, resultsofrun, command, totalfilesize):
         )
 
 
-def email_error_report(rootidtaofrun):
+def email_error_report(rootidtaofrun) -> int:
+    """
+    Generate and send email report if error(s) occured in run.
+
+    :param rootidtaofrun: int
+
+    :return report status: 0 (no error) or 1 (error)
+    """
+    # pylint: disable=too-many-branches
     results = None
     for row in botslib.query(
             """SELECT idta,lastopen,lasterror,lastok,lastdone,
                       send,processerrors,ts,lastreceived,type,status
-               FROM report
-               WHERE idta=%(rootidtaofrun)s""",
+            FROM report
+            WHERE idta=%(rootidtaofrun)s""",
             {'rootidtaofrun': rootidtaofrun}):
         results = row
         break
     else:
-        raise botslib.PanicError(_('In generate report: could not find report?'))
-    subject = _('[Bots Error Report] %(time)s') % {'time': unicode(results[str('ts')])[:16]}
+        raise PanicError(_("In generate report: could not find report?"))
+    subject = _("[Bots Error Report] %(time)s") % {"time": str(results["ts"])[:16]}
     reporttext = _('Bots Report; type: %(type)s, time: %(time)s\n') % {
-        'type': results[str('type')],
-        'time': unicode(results[str('ts')])[:19],
+        "type": results["type"],
+        "time": str(results["ts"])[:19],
     }
-    reporttext += _('    %d files received/processed in run.\n') % (results[str('lastreceived')])
-    if results[str('lastdone')]:
-        reporttext += _('    %d files without errors,\n') % (results[str('lastdone')])
-    if results[str('lasterror')]:
-        subject += _('; %d file errors') % (results[str('lasterror')])
-        reporttext += _('    %d files with errors,\n') % (results[str('lasterror')])
-    if results[str('lastok')]:
-        subject += _('; %d files stuck') % (results[str('lastok')])
-        reporttext += _('    %d files got stuck,\n') % (results[str('lastok')])
-    if results[str('lastopen')]:
-        subject += _('; %d system errors') % (results[str('lastopen')])
-        reporttext += _('    %d system errors,\n') % (results[str('lastopen')])
-    if results[str('processerrors')]:
-        subject += _('; %d process errors') % (results[str('processerrors')])
-        reporttext += _('    %d errors in processes.\n') % (results[str('processerrors')])
-    reporttext += _('    %d files send in run.\n') % (results[str('send')])
+    reporttext += _("    %d files received/processed in run.\n") % (results["lastreceived"])
+    if results["lastdone"]:
+        reporttext += _("    %d files without errors,\n") % (results["lastdone"])
+    if results["lasterror"]:
+        subject += _("; %d file errors") % (results["lasterror"])
+        reporttext += _("    %d files with errors,\n") % (results["lasterror"])
+    if results["lastok"]:
+        subject += _("; %d files stuck") % (results["lastok"])
+        reporttext += _("    %d files got stuck,\n") % (results["lastok"])
+    if results["lastopen"]:
+        subject += _("; %d system errors") % (results["lastopen"])
+        reporttext += _("    %d system errors,\n") % (results["lastopen"])
+    if results["processerrors"]:
+        subject += _("; %d process errors") % (results["processerrors"])
+        reporttext += _("    %d errors in processes.\n") % (results["processerrors"])
+    reporttext += _("    %d files send in run.\n") % (results["send"])
 
     # log the report texts
     botsglobal.logger.info(reporttext)
     # only send email report if there are errors.
     # sendreportifprocesserror (in bots.ini): no email reports if only process errors
     if (
-            results[str('lasterror')]
-            or results[str('lastopen')]
-            or results[str('lastok')]
+            results["lasterror"]
+            or results["lastopen"]
+            or results["lastok"]
             or (
-                results[str('processerrors')]
+                results["processerrors"]
                 and botsglobal.ini.getboolean('settings', 'sendreportifprocesserror', True)
             )
     ):
 
         # Include details about process errors in the email report; if debug is True: includes trace
-        if results[str('processerrors')]:
+        if results["processerrors"]:
             for row in botslib.query(
                     """SELECT idroute,fromchannel,tochannel,errortext
-                       FROM ta
-                       WHERE idta>=%(rootidtaofrun)s
-                       AND status=%(status)s
-                       AND statust=%(statust)s """,
+                    FROM ta
+                    WHERE idta>=%(rootidtaofrun)s
+                    AND status=%(status)s
+                    AND statust=%(statust)s""",
                     {'rootidtaofrun': rootidtaofrun, 'status': PROCESS, 'statust': ERROR}):
                 reporttext += '\nProcess error:\n'
                 for key in row.keys():
-                    reporttext += '%s: %s\n' % (key, row[key])
+                    reporttext += f"{key}: {row[key]}\n"
         # Include details about file errors in the email report; if debug is True: includes trace
-        if results[str('lasterror')] or results[str('lastopen')] or results[str('lastok')]:
+        if results["lasterror"] or results["lastopen"] or results["lastok"]:
             for row in botslib.query(
                     """SELECT idroute,frompartner,fromchannel,topartner,tochannel,errortext,infilename
-                       FROM filereport
-                       WHERE idta>%(rootidtaofrun)s
-                       AND statust!=%(statust)s """,
+                    FROM filereport
+                    WHERE idta>%(rootidtaofrun)s
+                    AND statust!=%(statust)s""",
                     {'rootidtaofrun': rootidtaofrun, 'statust': DONE}):
                 reporttext += '\nFile error:\n'
                 for key in row.keys():
-                    reporttext += '%s: %s\n' % (key, row[key])
+                    reporttext += f"{key}: {row[key]}\n"
 
         botslib.sendbotserrorreport(subject, reporttext)
 
-    # return report status: 0 (no error) or 1 (error)
-    return int(results[str('status')])
+    return int(results["status"])
 
 
-class Trace(object):
+class Trace:
     """
     trace for one incoming file.
     each step in the processing is represented by a ta-object.
@@ -206,7 +213,9 @@ class Trace(object):
     (this also works for merging, strange but inherent).
     this tree is evaluated to get one statust,
     by walking the tree and evaluating the statust of nodes.
+    # pylint: disable=W0718  # Catching too general exception
     """
+    # pylint: disable=too-many-instance-attributes, attribute-defined-outside-init, broad-exception-caught
 
     def __init__(self, row, rootidtaofrun):
         self.rootofinfile = dict(row)
@@ -284,19 +293,19 @@ class Trace(object):
         if tacurrent['statust'] == OK:
             # file is stucked. There should be no children
             if tacurrent['talijst']:
-                raise botslib.TraceError(
+                raise TraceError(
                     _('Statust OK (stuck) but has child(ren) (idta: %(idta)s).'), tacurrent
                 )
             return OK
         if tacurrent['statust'] == ERROR:
             # should be no children.
             if tacurrent['talijst']:
-                raise botslib.TraceError(
+                raise TraceError(
                     _('Statust ERROR but has child(ren) (idta: %(idta)s).'), tacurrent
                 )
             return ERROR
         # tacurrent.statust==OPEN: something is very wrong. Raise exception.
-        raise botslib.TraceError(
+        raise TraceError(
             _('Severe error: found statust OPEN for idta: %(idta)s.'), tacurrent
         )
 
@@ -307,9 +316,10 @@ class Trace(object):
         If information is different in different ta's: place '(several values)'
         (but there is a setting in bots.ini to show only the first one)
         """
+        # pylint: disable=too-many-branches, too-many-statements
 
         def core(ta_object):
-            # get data for incoming email, not attachments
+            """get data for incoming email, not attachments"""
             if ta_object['status'] == FILEIN:
                 if not self.filesize2:
                     self.filesize2 = ta_object['filesize']
@@ -439,6 +449,7 @@ class Trace(object):
             self.filesize = self.filesize2
 
     def make_file_report(self):
+        """Create a filereport entry with self values"""
         # 20140116: patch for MySQLdb version 1.2.5.
         # This version seems to check all parameters - not just the ones actually used.
         tmp_dict = self.__dict__.copy()

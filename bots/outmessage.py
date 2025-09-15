@@ -1,10 +1,13 @@
 # -*- coding: utf-8 -*-
-from __future__ import unicode_literals
+"""
+Bots outmessage lib
+"""
+# pylint: disable=invalid-name, missing-class-docstring, missing-function-docstring, duplicate-code, too-many-lines
+# pylint: disable=too-many-branches, too-many-statements, attribute-defined-outside-init, consider-using-f-string
 
 from collections import OrderedDict
 import decimal
 import json as simplejson
-import sys
 import time
 from xml.etree import ElementInclude as ETI
 
@@ -35,14 +38,13 @@ from .botsconfig import (
     LEVEL,
 )
 from .botslib import gettext as _
+from .exceptions import BotsImportError, OutMessageError, txtexc
 
 try:
     from xml.etree import cElementTree as ET
 except ImportError:
     from xml.etree import ElementTree as ET
 
-if sys.version_info[0] > 2:
-    basestring = unicode = str
 
 NODECIMAL = decimal.Decimal(1)
 
@@ -54,10 +56,10 @@ def outmessage_init(**ta_info):
     """
     try:
         classtocall = globals()[ta_info['editype']]
-    except KeyError:
-        raise botslib.OutMessageError(
+    except KeyError as exc:
+        raise OutMessageError(
             _('Unknown editype for outgoing message: %(editype)s'), ta_info
-        )
+        ) from exc
     return classtocall(ta_info)
 
 
@@ -78,9 +80,10 @@ class Outmessage(message.Message):
     After the mappingscript is finished, the resulting tree is converted to self.lex_records.
     These lex_records are written to file.
     """
+    # pylint: disable=attribute-defined-outside-init
 
     def __init__(self, ta_info):
-        super(Outmessage, self).__init__(ta_info)
+        super().__init__(ta_info)
         # message tree; build via put()-interface in mappingscript. Initialise with empty dict
         self.root = node.Node(record={})
         self.envelope_content = [{}, {}, {}, {}]
@@ -107,7 +110,7 @@ class Outmessage(message.Message):
                 botsglobal.logger.debug(
                     'Partner syntax imported "%(filename)s".', partnersyntax.module.__file__)
 
-            except botslib.BotsImportError:
+            except BotsImportError:
                 # No partner specific syntax found (is not an error).
                 pass
 
@@ -123,7 +126,7 @@ class Outmessage(message.Message):
                 botsglobal.logger.debug(
                     'Partner syntax imported "%(filename)s".', partnersyntax.module.__file__)
 
-            except botslib.BotsImportError:
+            except BotsImportError:
                 # No partner specific syntax found (is not an error).
                 pass
 
@@ -151,7 +154,7 @@ class Outmessage(message.Message):
             self._closewrite()
         elif not self.root.children:
             # then there is nothing to write...
-            raise botslib.OutMessageError(_('No outgoing message'))
+            raise OutMessageError(_("No outgoing message"))
         else:
             self.multiplewrite = True
             self._initwrite()
@@ -199,19 +202,19 @@ class Outmessage(message.Message):
                     self._outstream.write(value[i:i + wrap_length] + '\r\n')
             except UnicodeError as exc:
                 content = botslib.get_relevant_text_for_UnicodeError(exc)
-                raise botslib.OutMessageError(
+                raise OutMessageError(
                     _('[F50]: Characters not in character-set "%(char)s": %(content)s'),
                     {'char': self.ta_info['charset'], 'content': content},
-                )
+                ) from exc
         else:
             try:
                 self._outstream.write(value)
             except UnicodeError as exc:
                 content = botslib.get_relevant_text_for_UnicodeError(exc)
-                raise botslib.OutMessageError(
+                raise OutMessageError(
                     _('[F50]: Characters not in character-set "%(char)s": %(content)s'),
                     {'char': self.ta_info['charset'], 'content': content},
-                )
+                ) from exc
 
     def tree2records(self, node_instance):
         self.lex_records = []  # tree of nodes is flattened to these lex_records
@@ -245,6 +248,7 @@ class Outmessage(message.Message):
         complex because is is used for: editypes that have compression rules (edifact),
         var editypes without compression, fixed protocols
         """
+        # pylint: disable=too-many-nested-blocks
         # the record build; list (=record) of dicts (=fields).
         lex_record = []
         recordbuffer = []
@@ -418,8 +422,14 @@ class Outmessage(message.Message):
         Input: value (as a string) and field definition.
         Some parameters of self.syntax are used, eg decimaal
         Format is checked and converted (if needed).
-        return the formatted value
+
+        :param value:
+        :param field_definition:
+        :param structure_record:
+
+        :return formatted value:
         """
+        # pylint: disable=unused-argument
         if field_definition[BFORMAT] == 'A':
             # check length fields in variable records
             if isinstance(self, fixed):
@@ -552,21 +562,21 @@ class Outmessage(message.Message):
         else:
             # numerics
 
-            # if value[0] == '-':
-                # minussign = '-'
-                # absvalue = value[1:]
+            # if value[0] == "-":
+            #     minussign = "-"
+            #     absvalue = value[1:]
             # else:
-                # minussign = ''
-                # absvalue = value
-            # digits,decimalsign,decimals = absvalue.partition('.')
+            #     minussign = ""
+            #     absvalue = value
+            # digits, decimalsign, decimals = absvalue.partition(".")
             # if not digits:
-                # digits = '0'
-                # if not decimals:# and decimalsign:
-                    # self.add2errorlist(_(
-                    #      '[F24]: Record "%(record)s" field "%(field)s" '
-                    #      ' numerical format not valid: "%(content)s".\n') % {
-                    #      'field': field_definition[ID], 'content': value,
-                    #      'record': self.mpathformat(structure_record[MPATH])})
+            #     digits = "0"
+            #     if not decimals:# and decimalsign:
+            #         self.add2errorlist(_(
+            #              '[F24]: Record "%(record)s" field "%(field)s" '
+            #              ' numerical format not valid: "%(content)s".\n') % {
+            #              "field": field_definition[ID], "content": value,
+            #              "record": self.mpathformat(structure_record[MPATH])})
 
             # for some formats (if self.ta_info['lengthnumericbare']=True; eg edifact)
             # length is calculated without decimal sing and/or minus sign.
@@ -579,8 +589,8 @@ class Outmessage(message.Message):
                     if '.' in value:
                         lengthcorrection += 1
                 try:
-                    value = unicode(decimal.Decimal(value))
-                except:
+                    value = str(decimal.Decimal(value))
+                except decimal.InvalidOperation:
                     self.add2errorlist(
                         _(
                             '[F25]: Record "%(record)s" field "%(field)s"'
@@ -611,10 +621,10 @@ class Outmessage(message.Message):
                         lengthcorrection += 1
                 try:
                     dec_value = decimal.Decimal(value)
-                    value = unicode(
+                    value = str(
                         dec_value.quantize(decimal.Decimal('10e-%d' % field_definition[DECIMALS]))
                     )
-                except:
+                except decimal.InvalidOperation:
                     self.add2errorlist(
                         _(
                             '[F26]: Record "%(record)s" field "%(field)s"'
@@ -643,8 +653,8 @@ class Outmessage(message.Message):
                         lengthcorrection += 1
                 try:
                     dec_value = decimal.Decimal(value).shift(field_definition[DECIMALS])
-                    value = unicode(dec_value.quantize(NODECIMAL))
-                except:
+                    value = str(dec_value.quantize(NODECIMAL))
+                except decimal.InvalidOperation:
                     self.add2errorlist(
                         _(
                             '[F27]: Record "%(record)s" field "%(field)s"'
@@ -684,7 +694,7 @@ class Outmessage(message.Message):
                 value = value.zfill(field_definition[MINLENGTH])
             elif field_definition[BFORMAT] == 'N':
                 # fixed decimals; round
-                value = unicode(
+                value = str(
                     decimal.Decimal(value).quantize(
                         decimal.Decimal('10e-%d' % field_definition[DECIMALS])
                     )
@@ -703,6 +713,7 @@ class Outmessage(message.Message):
         using the right editype (edifact, x12, etc) and charset.
         write (all fields of) each record using the right separators, escape etc
         """
+        # pylint: disable=too-many-locals, too-many-nested-blocks
         sfield_sep = self.ta_info['sfield_sep']
         if self.ta_info['record_tag_sep']:
             record_tag_sep = self.ta_info['record_tag_sep']
@@ -768,7 +779,7 @@ class Outmessage(message.Message):
                     if char in escapechars:
                         if isinstance(self, x12):
                             if not self.ta_info['replacechar']:
-                                raise botslib.OutMessageError(
+                                raise OutMessageError(
                                     _(
                                         '[F51]: Character "%(char)s" is used as separator'
                                         ' in this x12 file, so it can not be used in content.'
@@ -822,7 +833,7 @@ class fixed(Outmessage):
                     value = '0'.zfill(field_definition[MINLENGTH])
             elif field_definition[BFORMAT] == 'N':
                 # fixed decimals; round
-                value = unicode(
+                value = str(
                     decimal.Decimal('0').quantize(
                         decimal.Decimal(10) ** -field_definition[DECIMALS]
                     )
@@ -840,20 +851,20 @@ class fixed(Outmessage):
             elif field_definition[BFORMAT] == 'I':
                 # implicit decimals
                 dec_value = decimal.Decimal('0') * 10 ** field_definition[DECIMALS]
-                value = unicode(dec_value.quantize(NODECIMAL))
+                value = str(dec_value.quantize(NODECIMAL))
                 value = value.zfill(field_definition[MINLENGTH])
         return value
 
 
 class idoc(fixed):
     def __init__(self, ta_info):
-        super(idoc, self).__init__(ta_info)
+        super().__init__(ta_info)
         # segment counter. For sequential recordnumbering in records.
         self.recordnumber = 0
 
     def _canonicaltree(self, node_instance, structure):
         self.headerrecordnumber = self.recordnumber
-        super(idoc, self)._canonicaltree(node_instance, structure)
+        super()._canonicaltree(node_instance, structure)
 
     def _canonicalfields(self, node_instance, record_definition):
         if self.ta_info['automaticcount']:
@@ -861,16 +872,16 @@ class idoc(fixed):
                 {
                     'MANDT': self.ta_info['MANDT'],
                     'DOCNUM': self.ta_info['DOCNUM'],
-                    'SEGNUM': unicode(self.recordnumber),
-                    'PSGNUM': unicode(self.headerrecordnumber),
-                    'HLEVEL': unicode(len(record_definition[MPATH])),
+                    "SEGNUM": str(self.recordnumber),
+                    "PSGNUM": str(self.headerrecordnumber),
+                    "HLEVEL": str(len(record_definition[MPATH])),
                 }
             )
         else:
             node_instance.record.update(
                 {'MANDT': self.ta_info['MANDT'], 'DOCNUM': self.ta_info['DOCNUM']}
             )
-        super(idoc, self)._canonicalfields(node_instance, record_definition)
+        super()._canonicalfields(node_instance, record_definition)
         # tricky. EDI_DC is not counted, so I count after writing.
         self.recordnumber += 1
 
@@ -912,7 +923,7 @@ class tradacoms(Outmessage):
         self.nrmessagewritten = 0
         if not self.root.children:
             # then there is nothing to write...
-            raise botslib.OutMessageError(_('No outgoing message'))
+            raise OutMessageError(_("No outgoing message"))
         messagetype = self.ta_info['messagetype']
         for tradacomsmessage in self.root.getloop({'BOTSID': 'STX'}, {'BOTSID': 'MHD'}):
             self.ta_info['messagetype'] = tradacomsmessage.get(
@@ -1032,7 +1043,7 @@ class xml(Outmessage):
         for key, value in noderecord.items():
             if attributemarker in key:
                 field, attribute = key.split(attributemarker, 1)
-                if not field in attributedict:
+                if field not in attributedict:
                     attributedict[field] = {}
                 attributedict[field][attribute] = value
                 # ~ del noderecord[key]
@@ -1091,7 +1102,7 @@ class xmlnocheck(xml):
 
 class json(Outmessage):
     def _initwrite(self):
-        super(json, self)._initwrite()
+        super()._initwrite()
         # either write list of messages or one message
         if self.defmessage.structure[0][MAX] > 1 or self.ta_info['force_list']:
             self.write_json_list = True
@@ -1124,7 +1135,7 @@ class json(Outmessage):
     def _closewrite(self):
         if self.write_json_list:
             self._outstream.write(']')
-        super(json, self)._closewrite()
+        super()._closewrite()
 
     def _node2json(self, node_instance):
         """recursive method."""
@@ -1150,7 +1161,7 @@ class json(Outmessage):
         """some specific handling: if max one occurence of record: not as a list, but as a record.
         """
         # verify as usual
-        super(json, self)._canonicaltree(node_instance, structure)
+        super()._canonicaltree(node_instance, structure)
         if not self.ta_info['force_list']:
             self.correct_max_one_occurence(node_instance, structure)
 
@@ -1183,6 +1194,7 @@ class json(Outmessage):
         Fields are sorted according to grammar.
         Fields are never added.
         """
+        # pylint: disable=broad-exception-caught
         noderecord = node_instance.record
         new_noderecord = OrderedDict()
         # loop over fields in grammar
@@ -1214,16 +1226,15 @@ class json(Outmessage):
                 if field_definition[BFORMAT] in 'RN':
                     try:
                         new_noderecord[field_definition[ID]] = int(new_noderecord[field_definition[ID]])
-                    except:
+                    except Exception:
                         new_noderecord[field_definition[ID]] = float(new_noderecord[field_definition[ID]])
         node_instance.record = new_noderecord
 
 
 class jsonnocheck(json):
-    """ """
 
     def _initwrite(self):
-        super(jsonnocheck, self)._initwrite()
+        super()._initwrite()
         self.write_json_list = True
         if self.write_json_list:
             self._outstream.write('[')
@@ -1262,7 +1273,7 @@ class templatehtml(Outmessage):
        the procided template can handle msot things, change only css of envelope.
     """
 
-    class TemplateData:
+    class TemplateData:  # pylint: disable=too-few-public-methods
         pass
 
     def __init__(self, ta_info):
@@ -1272,13 +1283,15 @@ class templatehtml(Outmessage):
         elif self.template_engine == 'genshi':
             try:
                 self.template = botslib.botsbaseimport('genshi.template')
-            except ImportError:
+            except ImportError as exc:
                 raise ImportError(
                     _('Dependency failure: editype "templatehtml" requires python library "genshi".')
-                )
+                ) from exc
+        elif self.template_engine:
+            raise OutMessageError(f"template_engine ({self.template_engine}) not supported !")
         else:
-            raise Exception('template_engine unknown or unset: %s' % self.template_engine)
-        super(templatehtml, self).__init__(ta_info)
+            raise OutMessageError("template_engine not set !")
+        super().__init__(ta_info)
         # self.data can be used by mappingscript as container for content
         self.data = templatehtml.TemplateData()
 
@@ -1291,16 +1304,16 @@ class templatehtml(Outmessage):
             elif self.template_engine == 'genshi':
                 loader = self.template.TemplateLoader(auto_reload=False)
                 tmpl = loader.load(templatefile)
-        except:
-            txt = botslib.txtexc()
-            raise botslib.OutMessageError(
+        except Exception as exc:
+            txt = txtexc()
+            raise OutMessageError(
                 _('While templating "%(editype)s.%(messagetype)s", error:\n%(txt)s'),
                 {
                     'editype': self.ta_info['editype'],
                     'messagetype': self.ta_info['messagetype'],
                     'txt': txt,
                 },
-            )
+            ) from exc
         try:
             context = {'ta_info': self.ta_info}
             if self.ta_info['has_structure']:  # new way of working
@@ -1318,16 +1331,16 @@ class templatehtml(Outmessage):
                 stream = tmpl.generate(**context)
                 with botslib.opendata_bin(self.ta_info['filename'], 'wb') as filehandler:
                     stream.render(method='xhtml', encoding=self.ta_info['charset'], out=filehandler)
-        except:
-            txt = botslib.txtexc()
-            raise botslib.OutMessageError(
+        except Exception as exc:
+            txt = txtexc()
+            raise OutMessageError(
                 _('While templating "%(editype)s.%(messagetype)s", error:\n%(txt)s'),
                 {
                     'editype': self.ta_info['editype'],
                     'messagetype': self.ta_info['messagetype'],
                     'txt': txt,
                 },
-            )
+            ) from exc
         finally:
             botsglobal.logger.debug(_('End writing to file "%(filename)s".'), self.ta_info)
 
@@ -1335,7 +1348,7 @@ class templatehtml(Outmessage):
         if not self.root.record:
             # dummy, is not used but needed for writeall of base class
             self.root.record = {'BOTSID': 'dummy'}
-        super(templatehtml, self).writeall()
+        super().writeall()
 
 
 class db(Outmessage):
@@ -1347,7 +1360,7 @@ class db(Outmessage):
     """
 
     def __init__(self, ta_info):
-        super(db, self).__init__(ta_info)
+        super().__init__(ta_info)
         # make root None; root is not a Node-object anyway;
         # None can easy be tested when writing.
         self.root = None
@@ -1355,7 +1368,7 @@ class db(Outmessage):
     def writeall(self):
         if self.root is None:
             # then there is nothing to write...
-            raise botslib.OutMessageError(_('No outgoing message'))
+            raise OutMessageError(_("No outgoing message"))
         botsglobal.logger.debug('Start writing to file "%(filename)s".', self.ta_info)
         botslib.writedata_pickled(self.ta_info['filename'], self.root)
         botsglobal.logger.debug('End writing to file "%(filename)s".', self.ta_info)
@@ -1370,14 +1383,14 @@ class raw(Outmessage):
     """
 
     def __init__(self, ta_info):
-        super(raw, self).__init__(ta_info)
+        super().__init__(ta_info)
         # make root None; root is not a Node-object anyway; None can easy be tested when writing.
         self.root = None
 
     def writeall(self):
         if self.root is None:
             # then there is nothing to write...
-            raise botslib.OutMessageError(_('No outgoing message'))
+            raise OutMessageError(_("No outgoing message"))
         botsglobal.logger.debug('Start writing to file "%(filename)s".', self.ta_info)
         self._outstream = botslib.opendata_bin(self.ta_info['filename'], 'wb')
         self._outstream.write(self.root)

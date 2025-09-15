@@ -1,11 +1,11 @@
 """module contains functions to be called from user scripts."""
-from __future__ import unicode_literals
+# pylint: disable=unused-import  # Imported in user mapping
+# flake8: noqa:F401
 
 import collections
 import copy
 import json as simplejson
 import os
-import sys
 import unicodedata
 
 # bots-modules
@@ -38,14 +38,23 @@ from .botslib import (
 )
 from .communication import run
 from .envelope import mergemessages
+from .exceptions import (
+    BotsError,
+    BotsImportError,
+    EanError,
+    FileTooLargeError,
+    TranslationNotFoundError,
+    PersistError,
+    CodeConversionError,
+    KillWholeFileException,
+    ParsePassthroughException,
+    txtexc,
+)
 
 try:
     import pickle
 except ImportError:
     import cPickle as pickle
-
-if sys.version_info[0] > 2:
-    basestring = unicode = str
 
 
 @botslib.log_session
@@ -57,12 +66,24 @@ def translate(startstatus, endstatus, routedict, rootidta):
     # see if there is a userscript that can determine the translation
     try:
         userscript, scriptname = botslib.botsimport('mappings', 'translation')
-    except botslib.BotsImportError:
+    except BotsImportError:
         # userscript is not there; other errors like syntax errors are not catched
         userscript = scriptname = None
     # select edifiles to translate
     for rawrow in botslib.query(
-            """SELECT idta,frompartner,topartner,filename,messagetype,testindicator,editype,charset,alt,fromchannel,filesize,frommail,tomail
+            """SELECT idta,
+                      frompartner,
+                      topartner,
+                      filename,
+                      messagetype,
+                      testindicator,
+                      editype,
+                      charset,
+                      alt,
+                      fromchannel,
+                      filesize,
+                      frommail,
+                      tomail
             FROM ta
             WHERE idta>%(rootidta)s
             AND status=%(status)s
@@ -87,12 +108,13 @@ def _translate_one_file(row, routedict, endstatus, userscript, scriptname):
      - get mappingscript, start mappingscript.
      - write the results of translation (no enveloping yet)
     """
+    # pylint: disable=too-many-locals, too-many-nested-blocks, too-many-branches, too-many-statements, broad-exception-caught  # flake8: E501
     try:
         ta_fromfile = botslib.OldTransaction(row['idta'])
         ta_parsed = ta_fromfile.copyta(status=PARSED)
         if row['filesize'] > botsglobal.ini.getint('settings', 'maxfilesizeincoming', 5000000):
             ta_parsed.update(filesize=row['filesize'])
-            raise botslib.FileTooLargeError(
+            raise FileTooLargeError(
                 _(
                     'File size of %(filesize)s is too big; option "maxfilesizeincoming"'
                     ' in bots.ini is %(maxfilesizeincoming)s.'
@@ -134,7 +156,8 @@ def _translate_one_file(row, routedict, endstatus, userscript, scriptname):
         if int(routedict['translateind']) == 3:
             # parse & passthrough; file is parsed, partners are known, no mapping, does confirm.
             # partners should be queried from ISA level!
-            raise botslib.ParsePassthroughException('')
+            raise ParsePassthroughException('')
+
         # edifile.ta_info contains info: QUERIES, charset etc
         for inn_splitup in edifile.nextmessage():
             # for each message in parsed edifile
@@ -175,7 +198,7 @@ def _translate_one_file(row, routedict, endstatus, userscript, scriptname):
                                 message=inn_splitup,
                             )
                         if not tscript:
-                            raise botslib.TranslationNotFoundError(
+                            raise TranslationNotFoundError(
                                 _(
                                     'Translation not found for editype "%(editype)s",'
                                     ' messagetype "%(messagetype)s", frompartner "%(frompartner)s",'
@@ -191,7 +214,7 @@ def _translate_one_file(row, routedict, endstatus, userscript, scriptname):
                     ta_translated = ta_splitup.copyta(
                         status=endstatus, frommail='', tomail='', cc=''
                     )
-                    filename_translated = unicode(ta_translated.idta)
+                    filename_translated = str(ta_translated.idta)
                     # make outmessage object
                     out_translated = outmessage.outmessage_init(
                         editype=toeditype,
@@ -283,7 +306,7 @@ def _translate_one_file(row, routedict, endstatus, userscript, scriptname):
                             inn_splitup.ta_info['alt'] = doalttranslation['alt']
                         else:
                             # there is nothing else
-                            raise botslib.BotsError(
+                            raise BotsError(
                                 _(
                                     'Mappingscript returned dict with an unknown "type":'
                                     ' "%(doalttranslation)s".'
@@ -301,7 +324,7 @@ def _translate_one_file(row, routedict, endstatus, userscript, scriptname):
                         # get the alt-value for the next chained translation
                         inn_splitup.ta_info['alt'] = doalttranslation
                     if number_of_loops_with_same_alt > 10:
-                        raise botslib.BotsError(
+                        raise BotsError(
                             _(
                                 'Mappingscript returns same alt value over and over again'
                                 ' (infinite loop?). Alt: "%(doalttranslation)s".'
@@ -311,7 +334,7 @@ def _translate_one_file(row, routedict, endstatus, userscript, scriptname):
                 # end of while-loop ***************************************************************
 
             # exceptions file_out-level: exception in mappingscript or writing of out-file
-            except (botslib.ParsePassthroughException, botslib.KillWholeFileException):
+            except (ParsePassthroughException, KillWholeFileException):
                 # handle on file level (not here, on message level)
                 raise
 
@@ -323,8 +346,8 @@ def _translate_one_file(row, routedict, endstatus, userscript, scriptname):
                 # 1. in mappin: raise KillWholeFileException
                 # 2. in grammar-syntax of incoming file: 'KillWholeFile' = True
                 if inn_splitup.ta_info.get('KillWholeFile', False):
-                    raise botslib.KillWholeFileException(exc)
-                txt = botslib.txtexc()
+                    raise KillWholeFileException(exc) from exc
+                txt = txtexc()
                 # update db. inn_splitup.ta_info could be changed by mappingscript. Is this useful?
                 ta_splitup.update(statust=ERROR, errortext=txt, **inn_splitup.ta_info)
                 ta_splitup.deletechildren()
@@ -333,7 +356,7 @@ def _translate_one_file(row, routedict, endstatus, userscript, scriptname):
                 ta_splitup.update(statust=DONE, **inn_splitup.ta_info)
 
     # exceptions file_in-level
-    except botslib.ParsePassthroughException:
+    except ParsePassthroughException:
         # edi-file is OK, file is passed-through after parsing.
         ta_parsed.deletechildren()
         # update with info from eg queries
@@ -343,16 +366,16 @@ def _translate_one_file(row, routedict, endstatus, userscript, scriptname):
         edifile.handleconfirm(ta_fromfile, routedict, error=False)
         botsglobal.logger.error(_('Parse & passthrough for input file "%(filename)s".'), row)
 
-    except botslib.FileTooLargeError as exc:
-        ta_parsed.update(statust=ERROR, errortext=unicode(exc))
+    except FileTooLargeError as exc:
+        ta_parsed.update(statust=ERROR, errortext=str(exc))
         ta_parsed.deletechildren()
         botsglobal.logger.error(
             'Error in translating input file "%(filename)s":\n%(exc)s',
             {'filename': row['filename'], 'exc': exc},
         )
 
-    except:
-        txt = botslib.txtexc()
+    except Exception:
+        txt = txtexc()
         ta_parsed.update(statust=ERROR, errortext=txt, **edifile.ta_info)
         ta_parsed.deletechildren()
         edifile.handleconfirm(ta_fromfile, routedict, error=True)
@@ -371,6 +394,7 @@ def _translate_one_file(row, routedict, endstatus, userscript, scriptname):
 
 
 def handle_out_message(out_translated, ta_translated):
+    """Handle out_message"""
     if out_translated.ta_info['statust'] == DONE:
         # if indicated in mappingscript the message should be discarded
         botsglobal.logger.debug(
@@ -421,11 +445,11 @@ def persist_add(domein, botskey, value):
             VALUES (%(domein)s,%(botskey)s,%(content)s)""",
             {'domein': domein, 'botskey': botskey, 'content': content},
         )
-    except:
-        raise botslib.PersistError(
+    except Exception as exc:
+        raise PersistError(
             _('Failed to add for domein "%(domein)s", botskey "%(botskey)s", value "%(value)s".'),
             {'domein': domein, 'botskey': botskey, 'value': value},
-        )
+        ) from exc
 
 
 def persist_update(domein, botskey, value):
@@ -446,10 +470,10 @@ def persist_update(domein, botskey, value):
 
 
 def persist_add_update(domein, botskey, value):
-    # add the record, or update it if already there.
+    """Add the record, or update it if already there."""
     try:
         persist_add(domein, botskey, value)
-    except:
+    except PersistError:
         persist_update(domein, botskey, value)
 
 
@@ -487,17 +511,16 @@ def ccode(ccodeid, leftcode, field='rightcode', safe=False):
     converted value is returned, exception if not there.
     """
     for row in botslib.query(
-            "SELECT " + field + """
+            f""""SELECT {field}
             FROM ccode
-            WHERE ccodeid_id=%(ccodeid)s
-            AND leftcode=%(leftcode)s""",
-            {'ccodeid': ccodeid, 'leftcode': leftcode}):
+            WHERE ccodeid_id={ccodeid}
+            AND leftcode={leftcode}"""):
         return row[str(field)]
     if safe is None:
         return None
     if safe:
         return leftcode
-    raise botslib.CodeConversionError(
+    raise CodeConversionError(
         _('Value "%(value)s" not in code-conversion, user table "%(table)s".'),
         {'value': leftcode, 'table': ccodeid},
     )
@@ -505,23 +528,22 @@ def ccode(ccodeid, leftcode, field='rightcode', safe=False):
 
 # DEPRECIATED, use ccode with safe=True
 def safe_ccode(ccodeid, leftcode, field='rightcode'):
+    """DEPRECIATED, use ccode with safe=True"""
     return ccode(ccodeid, leftcode, field, safe=True)
 
 
 def reverse_ccode(ccodeid, rightcode, field='leftcode', safe=False):
     """as ccode but reversed lookup."""
     for row in botslib.query(
-            "SELECT " + field + """
-            FROM ccode
-            WHERE ccodeid_id=%(ccodeid)s
-            AND rightcode=%(rightcode)s""",
-            {'ccodeid': ccodeid, 'rightcode': rightcode}):
-        return row[str(field)]
+            f"""SELECT {field} FROM ccode
+            WHERE ccodeid_id={ccodeid}
+            AND rightcode={rightcode}"""):
+        return row[field]
     if safe is None:
         return None
     if safe:
         return rightcode
-    raise botslib.CodeConversionError(
+    raise CodeConversionError(
         _('Value "%(value)s" not in code-conversion, user table "%(table)s".'),
         {'value': rightcode, 'table': ccodeid},
     )
@@ -529,7 +551,9 @@ def reverse_ccode(ccodeid, rightcode, field='leftcode', safe=False):
 
 # DEPRECIATED, use reverse_ccode with safe=True
 def safe_reverse_ccode(ccodeid, rightcode, field='leftcode'):
-    """as safe_ccode but reversed lookup."""
+    """as safe_ccode but reversed lookup.
+    DEPRECIATED, use reverse_ccode with safe=True
+    """
     return reverse_ccode(ccodeid, rightcode, field, safe=True)
 
 
@@ -560,16 +584,16 @@ def calceancheckdigit(ean):
     """input: EAN without checkdigit; returns the checkdigit"""
     try:
         if not ean.isdigit():
-            raise botslib.EanError(
+            raise EanError(
                 _('GTIN "%(ean)s" should be string with only numericals.'), {'ean': ean}
             )
-    except AttributeError:
-        raise botslib.EanError(
+    except AttributeError as exc:
+        raise EanError(
             _('GTIN "%(ean)s" should be string, but is a "%(type)s".'),
             {'ean': ean, 'type': type(ean)},
-        )
+        ) from exc
     sum1 = sum(int(x) * 3 for x in ean[-1::-2]) + sum(int(x) for x in ean[-2::-2])
-    return unicode((1000 - sum1) % 10)
+    return str((1000 - sum1) % 10)
 
 
 def calceancheckdigit2(ean):
@@ -583,7 +607,7 @@ def calceancheckdigit2(ean):
         sum1 += int(i) * factor
         # factor flip-flops between 3 and 1...
         factor = 4 - factor
-    return unicode(((1000 - sum1) % 10))
+    return str(((1000 - sum1) % 10))
 
 
 def checkean(ean):
@@ -603,12 +627,12 @@ def unique(domein, updatewith=None):
     """generate unique number per domain.
        uses db to keep track of last generated number.
     """
-    return unicode(botslib.unique(domein, updatewith))
+    return str(botslib.unique(domein, updatewith))
 
 
 def unique_runcounter(domein, updatewith=None):
     """as unique, but per run of bots-engine."""
-    return unicode(botslib.unique_runcounter(domein, updatewith))
+    return str(botslib.unique_runcounter(domein, updatewith))
 
 
 def inn2out(inn, out):
@@ -629,6 +653,7 @@ def inn2out(inn, out):
 
 
 def useoneof(*args):
+    """Return first not empty arg found"""
     for arg in args:
         if arg:
             return arg
@@ -645,7 +670,7 @@ def dateformat(date):
         return '203'
     if len(date) == 16:
         return '718'
-    raise botslib.BotsError(_('No valid edifact date format for "%(date)s".'), {'date': date})
+    raise BotsError(_('No valid edifact date format for "%(date)s".'), {'date': date})
 
 
 def datemask(value, frommask, tomask):
@@ -670,29 +695,44 @@ def datemask(value, frommask, tomask):
             # member of list, and drop it.
             # If char not in convdict as key, use char itself.
             terug += convdict.get(char, [char]).pop(0)
-    except:
-        raise botslib.BotsError(
+    except Exception as exc:
+        raise BotsError(
             _('Error in function datamask("%(value)s", "%(frommask)s", "%(tomask)s").'),
             {'value': value, 'frommask': frommask, 'tomask': tomask},
-        )
+        ) from exc
     return terug
 
 
-def truncate(maxpos, value):
+def truncate(maxpos: int, value: str) -> str:
+    """
+    Truncate value to maxpos.
+
+    :param maxpos: int
+    :param value: str
+
+    :return: str
+    """
     if value:
         return value[:maxpos]
     return value
 
 
 def concat(*args, **kwargs):
-    # default is '': no separator.
+    """
+    Join all str args with a separator
+
+    :*args: str
+
+    :param sep: (default="" no separator)
+    :return str or None
+    """
     sep = kwargs.get('sep', '')
     terug = sep.join(arg for arg in args if arg)
     return terug if terug else None
 
 
 # ***lookup via database partner
-def partnerlookup(value, field, search_field=str('idpartner'), safe=False):
+def partnerlookup(value, field, search_field="idpartner", safe=False):
     """
     lookup via table partner.
     lookup value is returned, exception if not there.
@@ -705,20 +745,17 @@ def partnerlookup(value, field, search_field=str('idpartner'), safe=False):
      - False: if not found throw exception
      - None: if not found, return None
     """
-    for row in botslib.query(
-            "SELECT %s"
-            " FROM partner"
-            " WHERE %s=" % (field, search_field) + "%(value)s", {'value': value}):
+    for row in botslib.query(f"SELECT {field} FROM partner WHERE {search_field}={value}"):
         # partner found
-        if row[str(field)]:
-            return row[str(field)]
+        if row[field]:
+            return row[field]
     # nothing found in partner table
     if safe is None:
         return None
     # if safe is True
     if safe:
         return value
-    raise botslib.CodeConversionError(
+    raise CodeConversionError(
         _(
             'No result found for partner lookup;'
             ' either partner "%(idpartner)s" does not exist or field "%(field)s" has no value.'
@@ -746,6 +783,7 @@ def dropdiacritics(content, charset='ascii'):
                      (2) effects like: trademark sign->T.
                          Last one does not happen if 'NFKD' -> 'NFD'
     """
+    # pylint: disable=W0702  # No exception type(s) specified
     lijst = []
     for char in content:
         try:
