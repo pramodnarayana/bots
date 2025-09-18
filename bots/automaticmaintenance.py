@@ -40,7 +40,7 @@ def evaluate(command, rootidtaofrun):
     totalfilesize = 0
     # evaluate every incoming file of this run;
     for row in botslib.query(
-            """SELECT """ + TAVARS + """
+            f"""SELECT {TAVARS}
             FROM ta
             WHERE idta > %(rootidtaofrun)s
             AND status=%(status)s""",
@@ -241,10 +241,10 @@ class Trace:
         if tacurrent['child']:
             # find successor by using child relation ship (when merging)
             for row in botslib.query(
-                    """SELECT """ + TAVARS + """
-                       FROM ta
-                       WHERE idta=%(child)s
-                       ORDER BY idta """,
+                    f"""SELECT {TAVARS}
+                    FROM ta
+                    WHERE idta=%(child)s
+                    ORDER BY idta""",
                     {'child': tacurrent['child']}):
                 tacurrent[str('talijst')] = [dict(row)]
                 # add next one (a child has only one parent)
@@ -252,11 +252,11 @@ class Trace:
             # find successor by using parent-relationship; for one-one-one relation an splitting
             talijst = []
             for row in botslib.query(
-                    """SELECT """ + TAVARS + """
-                       FROM ta
-                       WHERE idta > %(currentidta)s
-                       AND parent=%(currentidta)s
-                       ORDER BY idta """,  # adding the idta > %(currentidta)s to selection speeds up a lot.
+                    f"""SELECT {TAVARS}
+                    FROM ta
+                    WHERE idta > %(currentidta)s
+                    AND parent=%(currentidta)s
+                    ORDER BY idta""",  # adding the idta > %(currentidta)s to selection speeds up a lot.
                     {'currentidta': tacurrent['idta']}):
                 talijst.append(dict(row))
             # there ws logic here to assure that earlier try's where not used.

@@ -388,14 +388,12 @@ class _comsession:
         # pylint: disable=consider-using-with
         archivezipfilehandler = None
         for row in botslib.query(
-                """SELECT filename,idta
-                   FROM  ta
-                   WHERE idta>%(rootidta)s
-                   AND   status=%(status)s
-                   AND   statust=%(statust)s
-                   AND   """
-                + channel
-                + """=%(idchannel)s""",
+                f"""SELECT filename,idta
+                FROM ta
+                WHERE idta>%(rootidta)s
+                AND status=%(status)s
+                AND statust=%(statust)s
+                AND {channel}=%(idchannel)s""",
                 {
                     'idchannel': self.channeldict['idchannel'],
                     'status': status,

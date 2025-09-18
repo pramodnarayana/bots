@@ -500,7 +500,7 @@ def persist_lookup(domein, botskey):
 
 
 # *********************************************************************
-# *** utily functions for codeconversion
+# *** utility functions for codeconversion
 # ***   2 types: codeconversion via database tabel ccode, and via file.
 # *** 20111116: codeconversion via file is depreciated, will disappear.
 # *********************************************************************
@@ -511,10 +511,14 @@ def ccode(ccodeid, leftcode, field='rightcode', safe=False):
     converted value is returned, exception if not there.
     """
     for row in botslib.query(
-            f""""SELECT {field}
+            f"""SELECT {field}
             FROM ccode
-            WHERE ccodeid_id={ccodeid}
-            AND leftcode={leftcode}"""):
+            WHERE ccodeid_id=%(ccodeid)s
+            AND leftcode=%(leftcode)s""",
+            {
+                "ccodeid": ccodeid,
+                "leftcode": leftcode,
+            }):
         return row[str(field)]
     if safe is None:
         return None
@@ -536,8 +540,12 @@ def reverse_ccode(ccodeid, rightcode, field='leftcode', safe=False):
     """as ccode but reversed lookup."""
     for row in botslib.query(
             f"""SELECT {field} FROM ccode
-            WHERE ccodeid_id={ccodeid}
-            AND rightcode={rightcode}"""):
+            WHERE ccodeid_id=%(ccodeid)s
+            AND rightcode=%(rightcode)s""",
+            {
+                "ccodeid": ccodeid,
+                "rightcode": rightcode,
+            }):
         return row[field]
     if safe is None:
         return None
@@ -568,11 +576,12 @@ def getcodeset(ccodeid, leftcode, field='rightcode'):
     """Returns a list of all 'field' values in ccode with right ccodeid and leftcode."""
     terug = []
     for row in botslib.query(
-            "SELECT " + field + """
+            f"""SELECT {field}
             FROM ccode
             WHERE ccodeid_id=%(ccodeid)s
             AND leftcode=%(leftcode)s
-            ORDER BY id""", {'ccodeid': ccodeid, 'leftcode': leftcode}):
+            ORDER BY id""",
+            {"ccodeid": ccodeid, "leftcode": leftcode}):
         terug.append(row[str(field)])
     return terug
 
@@ -745,7 +754,13 @@ def partnerlookup(value, field, search_field="idpartner", safe=False):
      - False: if not found throw exception
      - None: if not found, return None
     """
-    for row in botslib.query(f"SELECT {field} FROM partner WHERE {search_field}={value}"):
+
+
+    for row in botslib.query(
+            f"""SELECT {field}
+            FROM partner
+            WHERE {search_field}=%(value)s""",
+            {"value": value}):
         # partner found
         if row[field]:
             return row[field]
