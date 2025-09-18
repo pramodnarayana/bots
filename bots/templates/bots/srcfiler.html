@@ -6,11 +6,11 @@
 <META Http-Equiv="Pragma" Content="no-cache" />
 <link rel="icon" type="image/png" href="{% static "img/bots.ico" %}">
 <link rel="stylesheet" href="{% static "admin/css/base.css" %}">
-{% if django_version|default:'2' >= '4.1' %}<link rel="stylesheet" href="{% static "admin/css/dark_mode.css" %}">{% endif %}
+{% if django_version|default:'4' >= '4.1' %}<link rel="stylesheet" href="{% static "admin/css/dark_mode.css" %}">{% endif %}
 <link rel="stylesheet" href="{% static "css/bots.css" %}">
 <link rel="stylesheet" href="{% static "css/bots-icons.css" %}">
 <link rel="stylesheet" href="{% static "css/bots-srcfiler.css" %}">
-{% if django_version|default:'2' >= '4.2' %}<script src="{% static "admin/js/theme.js" %}" defer></script>{% endif %}
+{% if django_version|default:'4' >= '4.2' %}<script src="{% static "admin/js/theme.js" %}" defer></script>{% endif %}
 </head>
 <body class="bots srcfiler popup">
 {% if error_content %}{{ error_content }}{% else %}

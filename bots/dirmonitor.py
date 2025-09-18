@@ -203,7 +203,11 @@ elif os.name == 'posix':
         """
         # pylint: disable=invalid-name
 
-        def my_init(self, dir_watch_data, cond, tasks):
+        dir_watch_data: list = []
+        cond = None
+        tasks: set = set()
+
+        def my_init(self, dir_watch_data: list, cond, tasks: set):
             """Custom handler init"""
             # pylint: disable=arguments-differ
             self.dir_watch_data = dir_watch_data
@@ -233,9 +237,9 @@ elif os.name == 'posix':
             for each incoming event: place route to run in a set.
             Main thread sends actual job.
             """
-            # ~ if event.mask == pyinotify.IN_CLOSE_WRITE \
-            # ~         and event.dir and self.watch_data[event.wd][2]:
-            # ~ logger.info('new directory!!"%s %s".',event.)
+            # if event.mask == pyinotify.IN_CLOSE_WRITE \
+            #         and event.dir and self.watch_data[event.wd][2]:
+            # logger.info('new directory!!"%s %s".', *event)
             logger.debug('Process event: %s', event)
             for dir_watch in self.dir_watch_data:
                 if event.pathname.startswith(dir_watch['path'].split('*')[0]):
@@ -264,6 +268,7 @@ elif os.name == 'posix':
         """
         Init a pyinotify.WatchManager() and add watch to each path in data_watch_data arg.
         """
+        # pylint: disable=too-few-public-methods
 
         def __init__(self, dir_watch_data, *args, **kwargs):
             super().__init__(*args, **kwargs)
@@ -285,7 +290,6 @@ elif os.name == 'posix':
             cond=cond,
             tasks=tasks
         )
-        # notifier = pyinotify.Notifier(watch_manager, handler, pid_file='/tmp/pyinotify.pid')
         notifier = pyinotify.Notifier(watch_manager, handler)
         notifier.loop()
 
