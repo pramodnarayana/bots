@@ -99,8 +99,8 @@ def mergemessages(startstatus, endstatus, idroute, rootidta=None, **kwargs):
                AND statust=%(statust)s
                AND merge=%(merge)s
                AND idroute=%(idroute)s
-               GROUP BY editype,messagetype,envelope,rsrv3,frompartner,topartner,testindicator,charset
-               ORDER BY editype,messagetype,envelope,rsrv3,frompartner,topartner,testindicator,charset
+               GROUP BY editype,messagetype,envelope,rsrv3,frompartner,topartner,testindicator,charset,rsrv5
+               ORDER BY editype,messagetype,envelope,rsrv3,frompartner,topartner,testindicator,charset,rsrv5
             """,
             {
                 'rootidta': rootidta,
