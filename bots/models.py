@@ -3,15 +3,16 @@ Bots tables databases models for django
 Django is not always perfect in generating db - but improving ;-)).
 The generated database can be manipulated SQL. see bots/sql/*.
 """
-from __future__ import unicode_literals
+# pylint: disable=invalid-name, too-few-public-methods, missing-class-docstring, missing-function-docstring, consider-using-f-string, line-too-long, too-many-lines
+# flake8: noqa:E501
 
 import datetime
 import glob
 import os
 import re
-import sys
+from urllib.parse import quote as urllib_quote
 
-import django
+# import django
 from django.core.exceptions import ValidationError
 from django.core.validators import validate_integer
 from django.db import models
@@ -28,12 +29,6 @@ from .botsconfig import (
 )
 from .botslib import gettext as _
 from .grammar import grammarread
-
-if sys.version_info[0] > 2:
-    from urllib.parse import quote as urllib_quote
-    basestring = unicode = str
-else:
-    from urllib import quote as urllib_quote
 
 
 BOTS_DOCS_URL = 'https://bots.readthedocs.io/en/latest'
@@ -165,7 +160,8 @@ EDITYPESLIST = [DEFAULT_ENTRY] + EDITYPES
 # dirmonitor
 def dirmonitor_trigger(cmd):
     """Write request to bots-dirmonitor daemon trigger."""
-    open(botsglobal.ini.get('dirmonitor', 'trigger'), 'w').write(cmd)
+    with open(botsglobal.ini.get("dirmonitor", "trigger"), "w", encoding="utf8") as trigger:
+        trigger.write(cmd)
 
 
 def reload_dirmonitor():
@@ -173,35 +169,36 @@ def reload_dirmonitor():
     return dirmonitor_trigger('reload')
 
 
-# ***Functions that produced codelists.**********************************************
-def getroutelist():  # needed because the routeid is needed (and this is not theprimary key
+def getroutelist():
+    """Functions that produced codelists."""
+    # needed because the routeid is needed (and this is not theprimary key
     return [DEFAULT_ENTRY] + [
-        (l, l) for l in routes.objects.values_list(
+        (val, val) for val in routes.objects.values_list(
             'idroute', flat=True).order_by('idroute').distinct()]
 
 
 def getinmessagetypes():
     return [DEFAULT_ENTRY] + [
-        (l, l) for l in translate.objects.values_list(
+        (val, val) for val in translate.objects.values_list(
             'frommessagetype', flat=True).order_by('frommessagetype').distinct()]
 
 
 def getoutmessagetypes():
     return [DEFAULT_ENTRY] + [
-        (l, l) for l in translate.objects.values_list(
+        (val, val) for val in translate.objects.values_list(
             'tomessagetype', flat=True).order_by('tomessagetype').distinct()]
 
 
 def getallmessagetypes():
     return [DEFAULT_ENTRY] + [
-        (l, l) for l in sorted(set(list(
+        (val, val) for val in sorted(set(list(
             translate.objects.values_list('tomessagetype', flat=True).all()) + list(
                 translate.objects.values_list('frommessagetype', flat=True).all())))]
 
 
 def getpartners():
     return [DEFAULT_ENTRY] + [
-        (l, '%s (%s)' % (l, n))
+        (l, f"{l} ({n})")
         for (l, n) in partner.objects.filter(active=True).values_list('idpartner', 'name')]
 
 
@@ -217,7 +214,7 @@ def get_channels_types(**kwargs):
     query = channel.objects
     if kwargs:
         query = query.filter(**kwargs)
-    return {c: t for (c, t) in query.values_list('idchannel', 'type')}
+    return dict(query.values_list("idchannel", "type"))
 
 
 def get_fromchannels_types():
@@ -225,8 +222,7 @@ def get_fromchannels_types():
 
 
 def getfromchannels():
-    return [DEFAULT_ENTRY] + [
-        (l, '%s (%s)' % (l, t)) for (l, t) in get_fromchannels_types().items()]
+    return [DEFAULT_ENTRY] + [(l, f"{l} ({t})") for (l, t) in get_fromchannels_types().items()]
 
 
 def get_tochannels_types():
@@ -234,8 +230,7 @@ def get_tochannels_types():
 
 
 def gettochannels():
-    return [DEFAULT_ENTRY] + [
-        (l, '%s (%s)' % (l, t)) for (l, t) in get_tochannels_types().items()]
+    return [DEFAULT_ENTRY] + [(l, f"{l} ({t})") for (l, t) in get_tochannels_types().items()]
 
 
 def get_grammarpath(editype, messagetype):
@@ -251,8 +246,7 @@ def get_grammarpath(editype, messagetype):
         'grammars', editype, *messagetype.split('.'))
 
 
-
-def list_usersys(*args, **kwargs):
+def list_usersys(*args, **kwargs) -> list:
     """return a list of python script found in usersys *args,
     formated for relative python import str by default ['my_script', 'x12.99700510', ...]
 
@@ -260,8 +254,7 @@ def list_usersys(*args, **kwargs):
     :param: fullpath:  default: False
     :param: recursive:  default: True
     """
-    scriptdir = os.path.abspath(
-        os.path.join(botsglobal.ini.get('directories', 'usersysabs'), *args))
+    scriptdir = os.path.abspath(os.path.join(botsglobal.ini.get("directories", "usersysabs"), *args))
 
     # Get only python files in usersys !
     if not scriptdir.startswith(botsglobal.ini.get('directories', 'usersysabs')):
@@ -269,7 +262,7 @@ def list_usersys(*args, **kwargs):
 
     if not os.path.isdir(scriptdir):
         # botsglobal.logger.warning(_('Directory not found: %s'), scriptdir)
-        return
+        return []
 
     def formatscript(script):
         if kwargs.get('fullpath'):
@@ -277,13 +270,6 @@ def list_usersys(*args, **kwargs):
         # Python import format, skip scriptdir, add dot for subdir: 'my_script', 'x12.99700510', ...
         return os.path.splitext(script.split(scriptdir)[1].lstrip(os.sep))[0].replace(os.sep, '.')
 
-    if sys.version_info[0] < 3:
-        # Py2 doens't support recursive arg for glob
-        return [
-            formatscript(script) for script in glob.iglob(
-                os.path.join(scriptdir, '*.py')
-            ) if not script.endswith('__init__.py')
-        ]
     return [
         formatscript(script) for script in glob.iglob(
             os.path.join(scriptdir, '**', '*.py'),
@@ -396,7 +382,8 @@ class StripCharField(models.CharField):
 
     def get_prep_value(self, value, *args, **kwargs):
         """Convert Python objects (value) to query values (returned)"""
-        if isinstance(value, basestring):
+        # pylint: disable=unused-argument
+        if isinstance(value, str):
             return value.strip()
         return value
 
@@ -406,8 +393,15 @@ def multiple_email_validator(value):
     django's email validating is to strict. (eg if quoted user part, space is not allowed).
     use case: x400 via IPmail (x400 addresses are used in email-addresses).
     Use re-expressions to get this better/conform email standards.
+
+    In bots.ini
+    ...
+    [webserver]
+    validate_email_address = False
+
     """
-    if botsglobal.ini.getboolean('webserver', 'validate_email_address', True):  # tric to disable email validation via bots.ini
+    # tric to disable email validation via bots.ini
+    if botsglobal.ini.getboolean("webserver", "validate_email_address", True):
         emails = re.split(',(?=(?:[^\"]*\"[^\"]*\")*[^\"]*$)', value)  # split emails
         for email in emails:
             if not validate_email.validate_email_address(email):
@@ -437,10 +431,10 @@ def script_link(script, text='', **kwargs):
                 'url': reverse_lazy('bots:srcfiler'),
                 'src': urllib_quote(script.encode("utf-8")),
                 'text': text,
-                'title': '%s: %s' % (_('View source'), script),
-                'attrs': ''.join((' %s="%s"' % (k, v) for k, v in attrs.items())),
+                'title': f"{_('View source')}: {script}",
+                "attrs": "".join((f' {k}="{v}"' for k, v in attrs.items())),
             })
-    return '%s %s' % (ICON_NO, kwargs.get('noscript_text', text))
+    return f"{ICON_NO} {kwargs.get('noscript_text', text)}"
 
 
 @mark_safe
@@ -473,7 +467,8 @@ class confirmrule(models.Model):
     negativerule = models.BooleanField(
         default=False,
         help_text=_(
-            'Use to exclude. Bots first checks positive rules, than negative rules. Eg include certain channel, exclude partner XXX.'
+            "Use to exclude. Bots first checks positive rules, than negative rules. "
+            "Eg include certain channel, exclude partner XXX."
         ),
     )
     frompartner = models.ForeignKey(
@@ -506,7 +501,7 @@ class confirmrule(models.Model):
     rsrv2 = models.IntegerField(null=True)  # added 20100501
 
     def __str__(self):
-        return unicode(self.confirmtype) + ' ' + unicode(self.ruletype)
+        return f"{self.confirmtype} {self.ruletype}"
 
     class Meta:
         db_table = 'confirmrule'
@@ -529,7 +524,7 @@ class ccodetrigger(models.Model):
     ccodeid_desc = models.TextField(blank=True, null=True, verbose_name=_('Description'))
 
     def __str__(self):
-        return unicode(self.ccodeid)
+        return str(self.ccodeid)
 
     class Meta:
         db_table = 'ccodetrigger'
@@ -553,7 +548,7 @@ class ccode(models.Model):
     attr8 = StripCharField(max_length=35, blank=True)
 
     def __str__(self):
-        return unicode(self.ccodeid) + ' ' + unicode(self.leftcode) + ' ' + unicode(self.rightcode)
+        return f"{self.ccodeid} {self.leftcode} {self.rightcode}"
 
     class Meta:
         db_table = 'ccode'
@@ -598,10 +593,13 @@ class channel(models.Model):
         max_length=256,
         blank=True,
         verbose_name=_('filename'),
-        help_text=_('Incoming: use wild-cards eg: "*.edi".') + '<br>' + _('Outgoing: many options, see ') + \
-            '<a target="_blank" href="%s/configuration/channel/filenames.html">wiki</a>.<br>' % BOTS_DOCS_URL + \
-            _('Advised: use "*" in filename (is replaced by unique counter per channel).') + \
+        help_text=(
+            _('Incoming: use wild-cards eg: "*.edi".') + "<br>" +
+            _("Outgoing: many options, see ") +
+            f'<a target="_blank" href="{BOTS_DOCS_URL}/configuration/channel/filenames.html">wiki</a>.<br>' +
+            _('Advised: use "*" in filename (is replaced by unique counter per channel).') +
             '<br>eg "D_*.edi" gives D_1.edi, D_2.edi, etc.',
+        )
     )
     lockname = StripCharField(
         max_length=35,
@@ -659,9 +657,11 @@ class channel(models.Model):
         max_length=256,
         blank=True,
         verbose_name=_('Archive path'),
-        help_text=_('Write edi files to an archive.') + '<br>' + _('See ') + \
-            '<a target="_blank" href="%s/deployment/archiving.html">wiki</a>.' % BOTS_DOCS_URL + \
-            ' Eg: "C:/edi/archive/mychannel".',
+        help_text=(
+            _("Write edi files to an archive.") + "<br>" + _("See ") +
+            f'<a target="_blank" href="{BOTS_DOCS_URL}/deployment/archiving.html">wiki</a>.'
+            ' Eg: "C:/edi/archive/mychannel".'
+        ),
     )  # added 20091028
     desc = models.TextField(max_length=256, null=True, blank=True, verbose_name=_('Description'))
     rsrv1 = TextAsInteger(
@@ -709,14 +709,20 @@ class channel(models.Model):
         max_length=256,
         blank=True,
         verbose_name=_('Acceptance test path'),
-        help_text=_('Path used during acceptance tests, see ') + \
-            '<a target="_blank" href="%s/deployment/change-management.html#isolated-acceptance-testing">wiki</a>.' % BOTS_DOCS_URL,
+        help_text=(
+            _('Path used during acceptance tests, see ') +
+            f'<a target="_blank" href="{BOTS_DOCS_URL}/deployment/change-management.html'
+            '#isolated-acceptance-testing">wiki</a>.'
+        ),
     )  # added 20120111
     debug = models.IntegerField(
         null=True, blank=True,
         choices=[(0, 0), (1, 1), (2, 2), (3, 3), (4, 4), (5, 5)],
         verbose_name=_('Debug level'),
-        help_text=_('Channel communication debug level: ftp (0 > 2), pop3 (0 > 2), imap4 (0 > 5), http (0 > 5), sftp (0=nolog, 1=critical, 2=error, 3=warn, 4=info, 5=debug)')
+        help_text=_(
+            "Channel communication debug level: ftp (0 > 2), pop3 (0 > 2), imap4 (0 > 5), http (0 > 5), "
+            "sftp (0=nolog, 1=critical, 2=error, 3=warn, 4=info, 5=debug)"
+        ),
     )  # added 20220119
 
     class Meta:
@@ -726,20 +732,20 @@ class channel(models.Model):
         verbose_name_plural = _('channels')
 
     def __str__(self):
-        return self.idchannel + ' (' + self.type + ')'
+        return f"{self.idchannel} ({self.type})"
 
     def save(self, *args, **kwargs):
         dirmonitored = False
+        ori = None
         if self.pk:
             # Get dirmonitor route
             dirmonitored = routes.objects.filter(
                 active=True, dirmonitor=True, fromchannel=self).first()
             ori = channel.objects.get(pk=self.pk) if dirmonitored else None
-        super(channel, self).save(*args, **kwargs)
-        if dirmonitored:
-            if ori.path != self.path or ori.filename != self.filename:
-                # reload bots-dirmonitor
-                reload_dirmonitor()
+        super().save(*args, **kwargs)
+        if dirmonitored and ori and (ori.path != self.path or ori.filename != self.filename):
+            # reload bots-dirmonitor
+            reload_dirmonitor()
 
     @property
     def communicationscript(self):
@@ -759,15 +765,15 @@ class channel(models.Model):
         if self.inorout == 'in':
             title = _('incoming channel')
             query = self.rfromchannel.all()
-            hargs = '?fromchannel__idchannel__exact=%s&' % self.idchannel
-        elif self.inorout == 'out':
+            hargs = f"?fromchannel__idchannel__exact={self.idchannel}&"
+        else:  # elif self.inorout == "out":
             title = _('outgoing channel')
             query = self.rtochannel.all()
-            hargs = '?tochannel__idchannel__exact=%s&' % self.idchannel
+            hargs = f"?tochannel__idchannel__exact={self.idchannel}&"
 
         kwargs.setdefault('icon', 'ico-routes pad2')
         if len(query) > 1:
-            kwargs['title'] = '%s: %s' % (_('Routes'), ', '.join([r.__str__() for r in query]))
+            kwargs['title'] = "%s: %s" % (_("Routes"), ", ".join([str(r) for r in query]))
             href = "%s%s" % (reverse_lazy('admin:bots_routes_changelist'), hargs)
             kwargs['icon'] += ' button'
         else:
@@ -851,7 +857,7 @@ class partner(models.Model):
         verbose_name_plural = _('partners')
 
     def __str__(self):
-        return unicode(self.idpartner) + ' (' + unicode(self.name) + ')'
+        return f"{self.idpartner} ({self.name})"
 
 
 class PartnerGroepManager(models.Manager):
@@ -873,7 +879,7 @@ class partnergroep(partner):
 
     def save(self, *args, **kwargs):
         self.isgroup = True
-        super(partnergroep, self).save(*args, **kwargs)
+        super().save(*args, **kwargs)
 
 
 class chanpar(models.Model):
@@ -892,7 +898,7 @@ class chanpar(models.Model):
         verbose_name_plural = _('email address per channel')
 
     def __str__(self):
-        return unicode(self.idpartner) + ' ' + unicode(self.idchannel) + ' ' + unicode(self.mail)
+        return f"{self.idpartner} {self.idchannel} {self.mail}"
 
 
 class translate(models.Model):
@@ -938,7 +944,7 @@ class translate(models.Model):
     rsrv2 = models.IntegerField(null=True)  # added 20100501
 
     @property
-    def mappingscript(self):
+    def mappingscript(self) -> str:
         """return full path of mapping script.
            subdirs allowed if '.' in self.tscript
         """
@@ -946,6 +952,7 @@ class translate(models.Model):
             return '%s.py' % os.path.join(
                 botsglobal.ini.get('directories', 'usersysabs'), 'mappings',
                 self.fromeditype, *self.tscript.split('.'))
+        return ""
 
     def tscript_link(self):
         return script_link(self.mappingscript, self.tscript, as_link=True)
@@ -957,6 +964,7 @@ class translate(models.Model):
     def fromgrammar(self):
         if self.fromgrammar_file:
             return grammarread(self.fromeditype, self.frommessagetype, 'grammars')
+        return None
 
     @property
     def fromgrammar_file(self):
@@ -974,6 +982,7 @@ class translate(models.Model):
     def togrammar(self):
         if self.togrammar_file:
             return grammarread(self.toeditype, self.tomessagetype, 'grammars')
+        return None
 
     @property
     def togrammar_file(self):
@@ -994,13 +1003,7 @@ class translate(models.Model):
         ordering = ['fromeditype', 'frommessagetype', 'frompartner', 'topartner', 'alt']
 
     def __str__(self):
-        return (
-            unicode(self.fromeditype) + ' '
-            + unicode(self.frommessagetype) + ' '
-            + unicode(self.alt) + ' '
-            + unicode(self.frompartner) + ' '
-            + unicode(self.topartner)
-        )
+        return f"{self.fromeditype} {self.frommessagetype} {self.alt} {self.frompartner} {self.topartner}"
 
 
 class routes(models.Model):
@@ -1166,14 +1169,14 @@ class routes(models.Model):
         ordering = ['idroute', 'seq']
 
     def __str__(self):
-        return unicode(self.idroute) + ' ' + unicode(self.seq)
+        return f"{self.idroute} {self.seq}"
 
     def save(self, *args, **kwargs):
         dirmonitored = False
         if self.pk:
             # Get dirmonitor route
             dirmonitored = routes.objects.filter(pk=self.pk, active=True, dirmonitor=True).first()
-        super(routes, self).save(*args, **kwargs)
+        super().save(*args, **kwargs)
         # Set same value to notindefaultrun field of others route sequences.
         routes.objects.filter(
             idroute=self.idroute,
@@ -1321,9 +1324,9 @@ class filereport(models.Model):
     outidta = models.IntegerField()
     divtext = StripCharField(max_length=128)
     errortext = models.TextField()
-    rsrv1 = StripCharField(max_length=128, blank=True, null=True) # added 20100501; 20120618: email subject; 20220131: len to 128
-    rsrv2 = models.IntegerField(null=True)                        # added 20100501
-    filesize = models.IntegerField(null=True)                     # added 20121030
+    rsrv1 = StripCharField(max_length=128, blank=True, null=True)  # added 20100501; 20120618: email subject; 20220131: len to 128
+    rsrv2 = models.IntegerField(null=True)                         # added 20100501
+    filesize = models.IntegerField(null=True)                      # added 20121030
 
     class Meta:
         db_table = 'filereport'
@@ -1340,7 +1343,7 @@ class filereport(models.Model):
         if ta_object:
             # delete as much as possible in ta table
             delete_from_ta(ta_object)
-        super(filereport, self).delete(*args, **kwargs)
+        super().delete(*args, **kwargs)
 
 
 class mutex(models.Model):
@@ -1394,6 +1397,7 @@ class report(models.Model):
 
     def delete(self, *args, **kwargs):
         """Delete filereport/ta/process entries and linked files (engine logs)"""
+        # pylint: disable=broad-exception-caught
         botsglobal.logger.debug('Deleting report: %s', self.idta)
         filereports = filereport.objects.filter(reportidta=self.idta)
         if filereports:
@@ -1409,8 +1413,9 @@ class report(models.Model):
         # PROCESS ERRORS: Delete related process errors ta.status=PROCESS, statust=ERROR
         if self.processerrors:
             try:
+                # pylint: disable=no-member
                 dateuntil = self.get_next_by_ts().ts
-            except:
+            except Exception:
                 dateuntil = datetime.datetime.now()
             procerrs = ta.objects.filter(
                 status=PROCESS, statust=ERROR,
@@ -1432,7 +1437,7 @@ class report(models.Model):
                 botsglobal.logger.debug('Report %s: log file deleted.', self.idta)
             else:
                 botsglobal.logger.error(_('Could not remove file: %s'), logfile)
-        super(report, self).delete(*args, **kwargs)
+        super().delete(*args, **kwargs)
 
 
 # trigger for sqlite to use local time (instead of utc).
@@ -1460,7 +1465,7 @@ class ta(models.Model):
     editype = StripCharField(max_length=35, default='')
     messagetype = StripCharField(max_length=35, default='')
     alt = StripCharField(max_length=35, default='')
-    divtext = StripCharField(max_length=128, default='')    # name of translation script. #20200929: filename of attachment in email
+    divtext = StripCharField(max_length=128, default="")       # name of translation script. #20200929: filename of attachment in email
     merge = models.BooleanField(default=False)
     nrmessages = models.IntegerField(default=1)
     testindicator = StripCharField(max_length=10, default='')  # 0:production; 1:test.
@@ -1468,24 +1473,24 @@ class ta(models.Model):
     frommail = StripCharField(max_length=256, default='')
     tomail = StripCharField(max_length=256, default='')
     charset = StripCharField(max_length=35, default='')
-    retransmit = models.BooleanField(default=False)         # 20070831: only retransmit, not rereceive
+    retransmit = models.BooleanField(default=False)            # 20070831: only retransmit, not rereceive
     contenttype = StripCharField(max_length=35, default='text/plain')
-    errortext = models.TextField()                          # 20120921: unlimited length
+    errortext = models.TextField()                             # 20120921: unlimited length
     ts = models.DateTimeField(default=now)
-    confirmasked = models.BooleanField(default=False)       # added 20091019; confirmation asked or send
-    confirmed = models.BooleanField(default=False)          # added 20091019; is confirmation received (when asked)
-    confirmtype = StripCharField(max_length=35, default='') # added 20091019
-    confirmidta = models.IntegerField(default=0)            # added 20091019
-    envelope = StripCharField(max_length=35, default='')    # added 20091024
-    botskey = StripCharField(max_length=64, default='')     # added 20091024; 20161122: increase size up to 64
-    cc = StripCharField(max_length=512, default='')         # added 20091111
-    rsrv1 = StripCharField(max_length=128, default='')      # added 20100501; 20120618: email subject; 20220131: change to 128
-    rsrv2 = models.IntegerField(default=0)                  # added 20100501; 20190116: indicate file is mime (1=mime)
-    rsrv3 = StripCharField(max_length=35, default='')       # added 20100501; 20131231: envelopeID to explicitly control enveloping (enveloping criterium)
-    rsrv4 = models.IntegerField(default=0)                  # added 20100501
-    rsrv5 = StripCharField(max_length=256, default='')      # added 20121030; 20190408: envelope data (as filled from mapping) changed to 256
-    filesize = models.IntegerField(default=0)               # added 20121030
-    numberofresends = models.IntegerField(default=0)        # added 20121030; if all OK (no resend) this is 0
+    confirmasked = models.BooleanField(default=False)          # added 20091019; confirmation asked or send
+    confirmed = models.BooleanField(default=False)             # added 20091019; is confirmation received (when asked)
+    confirmtype = StripCharField(max_length=35, default="")    # added 20091019
+    confirmidta = models.IntegerField(default=0)               # added 20091019
+    envelope = StripCharField(max_length=35, default="")       # added 20091024
+    botskey = StripCharField(max_length=64, default="")        # added 20091024; 20161122: increase size up to 64
+    cc = StripCharField(max_length=512, default="")            # added 20091111
+    rsrv1 = StripCharField(max_length=128, default="")         # added 20100501; 20120618: email subject; 20220131: change to 128
+    rsrv2 = models.IntegerField(default=0)                     # added 20100501; 20190116: indicate file is mime (1=mime)
+    rsrv3 = StripCharField(max_length=35, default="")          # added 20100501; 20131231: envelopeID to explicitly control enveloping (enveloping criterium)
+    rsrv4 = models.IntegerField(default=0)                     # added 20100501
+    rsrv5 = StripCharField(max_length=256, default="")         # added 20121030; 20190408: envelope data (as filled from mapping) changed to 256
+    filesize = models.IntegerField(default=0)                  # added 20121030
+    numberofresends = models.IntegerField(default=0)           # added 20121030; if all OK (no resend) this is 0
 
     class Meta:
         db_table = 'ta'

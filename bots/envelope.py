@@ -1,9 +1,12 @@
-from __future__ import unicode_literals
+"""
+Bots enveloppe lib
+"""
+# pylint: disable=invalid-name, missing-class-docstring, missing-function-docstring, import-outside-toplevel, duplicate-code
+# flake8: noqa:E501
 
 import json as simplejson
 import os
 import shutil
-import sys
 
 # bots-modules
 from . import botsglobal
@@ -11,9 +14,7 @@ from . import botslib
 from . import outmessage
 from .botsconfig import ID, FIELDS, OK, DONE, ERROR
 from .botslib import gettext as _
-
-if sys.version_info[0] > 2:
-    basestring = unicode = str
+from .exceptions import BotsImportError, OutMessageError, txtexc
 
 
 def mergemessages(startstatus, endstatus, idroute, rootidta=None, **kwargs):
@@ -25,6 +26,7 @@ def mergemessages(startstatus, endstatus, idroute, rootidta=None, **kwargs):
     Merge/not merge is implemented as separate loops:
         one for merge&envelope, another for enveloping only
     """
+    # pylint: disable=broad-exception-caught
     if rootidta is None:
         rootidta = botsglobal.currentrun.get_minta4query()
     # **********for messages only to envelope (no merging)
@@ -34,14 +36,25 @@ def mergemessages(startstatus, endstatus, idroute, rootidta=None, **kwargs):
     # idta: ID of the db-ta
     # filename: file to envelope
     for row in botslib.query(
-            """SELECT editype,messagetype,envelope,frompartner,topartner,testindicator,charset,nrmessages,idta,filename,rsrv3,rsrv5
-                FROM ta
-                WHERE idta>%(rootidta)s
-                AND status=%(status)s
-                AND statust=%(statust)s
-                AND merge=%(merge)s
-                AND idroute=%(idroute)s
-                ORDER BY idta
+            """SELECT editype,
+                      messagetype,
+                      envelope,
+                      frompartner,
+                      topartner,
+                      testindicator,
+                      charset,
+                      nrmessages,
+                      idta,
+                      filename,
+                      rsrv3,
+                      rsrv5
+            FROM ta
+            WHERE idta>%(rootidta)s
+            AND status=%(status)s
+            AND statust=%(statust)s
+            AND merge=%(merge)s
+            AND idroute=%(idroute)s
+            ORDER BY idta
             """,
             {
                 'rootidta': rootidta,
@@ -56,15 +69,15 @@ def mergemessages(startstatus, endstatus, idroute, rootidta=None, **kwargs):
             # copy db_ta
             ta_tofile = ta_fromfile.copyta(status=endstatus)
             # create filename for enveloped message
-            ta_info['filename'] = unicode(ta_tofile.idta)
+            ta_info["filename"] = str(ta_tofile.idta)
             ta_info['idroute'] = idroute
             botsglobal.logger.debug(
                 'Envelope 1 message editype: %(editype)s, messagetype: %(messagetype)s.', ta_info
             )
-            envelope(ta_info, [row[str('filename')]], **kwargs)
+            envelope(ta_info, [row["filename"]], **kwargs)
             ta_info['filesize'] = os.path.getsize(botslib.abspathdata(ta_info['filename']))
-        except:
-            txt = botslib.txtexc()
+        except Exception:
+            txt = txtexc()
             ta_tofile.update(statust=ERROR, errortext=txt)
         else:
             # selection is used to update enveloped message;
@@ -78,7 +91,8 @@ def mergemessages(startstatus, endstatus, idroute, rootidta=None, **kwargs):
     # rsrv3 : user defined enveloping criterium
     # frompartner,topartner,testindicator,charset,nrmessages: needed for envelope (edifact, x12)
     for row in botslib.query(
-            """SELECT editype,messagetype,envelope,rsrv3,frompartner,topartner,testindicator,charset,rsrv5,sum(nrmessages) as nrmessages
+            """SELECT editype,messagetype,envelope,rsrv3,frompartner,topartner,
+                      testindicator,charset,rsrv5,sum(nrmessages) as nrmessages
                FROM ta
                WHERE idta>%(rootidta)s
                AND status=%(status)s
@@ -131,16 +145,16 @@ def mergemessages(startstatus, endstatus, idroute, rootidta=None, **kwargs):
                         'rsrv3': ta_info['rsrv3'],
                         'envelope': ta_info['envelope'],
                     }):
-                ta_fromfile = botslib.OldTransaction(row2[str('idta')])
+                ta_fromfile = botslib.OldTransaction(row2["idta"])
                 # edi message to be merged/envelope
                 if not filename_list:  # if first time in loop
                     # copy db_ta; parent=0 as enveloping works via child, not parent
                     ta2_tofile = ta_fromfile.copyta(status=endstatus, parent=0)
-                    ta_info['filename'] = unicode(ta2_tofile.idta)
+                    ta_info["filename"] = str(ta2_tofile.idta)
                 ta_fromfile.update(
                     child=ta2_tofile.idta, statust=DONE
                 )  # add child because of n->1 relation
-                filename_list.append(row2[str('filename')])
+                filename_list.append(row2["filename"])
             botsglobal.logger.debug(
                 'Merge and envelope: editype: %(editype)s, messagetype:'
                 ' %(messagetype)s, %(nrmessages)s messages',
@@ -148,8 +162,8 @@ def mergemessages(startstatus, endstatus, idroute, rootidta=None, **kwargs):
             )
             envelope(ta_info, filename_list, **kwargs)
             ta_info['filesize'] = os.path.getsize(botslib.abspathdata(ta_info['filename']))
-        except:
-            txt = botslib.txtexc()
+        except Exception:
+            txt = txtexc()
             ta2_tofile.update(statust=ERROR, errortext=txt)
         else:
             ta2_tofile.update(statust=OK, **ta_info)
@@ -190,16 +204,16 @@ def envelope(ta_info, ta_list, **kwargs):
             # no error is given - file can have other functions in it.
             classtocall = getattr(userscript, ta_info['envelope'], None)
 
-        except botslib.BotsImportError:
+        except BotsImportError:
             # 3. default envelope
             classtocall = None
 
         if classtocall is None:
             try:
                 classtocall = globals()[ta_info['editype']]
-            except KeyError:
-                raise botslib.OutMessageError(
-                    _('Not found envelope "%(envelope)s" for editype "%(editype)s".'), ta_info)
+            except KeyError as exc:
+                raise OutMessageError(
+                    _('Not found envelope "%(envelope)s" for editype "%(editype)s".'), ta_info) from exc
 
     info_from_mapping = simplejson.loads(ta_info['rsrv5']) if ta_info['rsrv5'] else {}
     env = classtocall(
@@ -211,8 +225,9 @@ def envelope(ta_info, ta_list, **kwargs):
     env.run()
 
 
-class Envelope(object):
+class Envelope:
     """Base Class for enveloping; use subclasses."""
+    # pylint: disable=too-many-arguments, too-many-positional-arguments, too-many-instance-attributes
 
     def __init__(
             self,
@@ -230,6 +245,7 @@ class Envelope(object):
 
     def _openoutenvelope(self):
         """make an outmessage object; read the grammar."""
+        # pylint: disable=attribute-defined-outside-init
         # self.ta_info contains information from ta:
         # editype, messagetype,testindicator,charset,envelope
         # make outmessage object.
@@ -249,10 +265,9 @@ class Envelope(object):
     def check_envelope_partners(self):
         """check if partners are known."""
         if not self.ta_info['frompartner']:
-            raise botslib.OutMessageError(_('In enveloping "frompartner" unknown.'))
+            raise OutMessageError(_('In enveloping "frompartner" unknown.'))
         if not self.ta_info['topartner']:
-            raise botslib.OutMessageError(_('In enveloping "topartner" unknown.'))
-
+            raise OutMessageError(_('In enveloping "topartner" unknown.'))
 
 
 class noenvelope(Envelope):
@@ -263,8 +278,7 @@ class noenvelope(Envelope):
             self.userscript, self.scriptname, 'ta_infocontent', ta_info=self.ta_info
         )
         if len(self.ta_list) > 1:
-            with botslib.opendata(
-                    self.ta_info['filename'], 'wb', self.ta_info['charset']) as tofile:
+            with botslib.opendata(self.ta_info["filename"], "wb", self.ta_info["charset"]) as tofile:
                 self.writefilelist(tofile)
         else:
             self.ta_info['filename'] = self.ta_list[0]
@@ -287,12 +301,11 @@ class csv(noenvelope):
                 (field[ID], field[ID]) for field in self.out.defmessage.structure[0][FIELDS]
             ))
             self.out.tree2records(self.out.root)
-            with botslib.opendata(
-                    self.ta_info['filename'], 'wb', self.ta_info['charset']) as tofile:
+            with botslib.opendata(self.ta_info["filename"], "wb", self.ta_info["charset"]) as tofile:
                 tofile.write(self.out.record2string(self.out.lex_records[0:1]))
                 self.writefilelist(tofile)
         else:
-            super(csv, self).run()
+            super().run()
 
 
 class edifact(Envelope):
@@ -314,11 +327,15 @@ class edifact(Envelope):
         )
 
         # frompartner
-        UNBsender = self.envelope_content[0].get('S002.0004') or self.ta_info.get('S002.0004') or self.ta_info['frompartner']
+        UNBsender = self.envelope_content[0].get('S002.0004') \
+            or self.ta_info.get('S002.0004') \
+            or self.ta_info['frompartner']
         UNBsender_qualifier = self.envelope_content[0].get('S002.0007') or self.ta_info['UNB.S002.0007']
 
         # topartner
-        UNBreceiver = self.envelope_content[0].get('S003.0010') or self.ta_info.get('S003.0010') or self.ta_info['topartner']
+        UNBreceiver = self.envelope_content[0].get('S003.0010') \
+            or self.ta_info.get('S003.0010') \
+            or self.ta_info['topartner']
         UNBreceiver_qualifier = self.envelope_content[0].get('S003.0007') or self.ta_info['UNB.S003.0007']
 
         # version dependent enveloping
@@ -331,6 +348,7 @@ class edifact(Envelope):
             reserve = self.ta_info['reserve']
 
         # UNB reference: set from mapping or (counter per sender or receiver)
+        # pylint: disable=consider-using-f-string
         self.ta_info['reference'] = self.envelope_content[0].get('0020') or botslib.unique(
             'unbcounter_%s%s' % (UNBsender, '_%s' % UNBreceiver if botsglobal.ini.getboolean(
                 'settings', 'interchangecontrolperpartner', False) else ''))
@@ -417,8 +435,10 @@ class tradacoms(Envelope):
     """Generate STX and END segment; fill with appropriate data, write to interchange file."""
 
     def run(self):
-        # determine partnrIDs. either from mapping (via self.envelope_content)
-        # or database (via self.ta_info). Check: partnerIDs are required
+        """
+        determine partnrIDs. either from mapping (via self.envelope_content)
+        or database (via self.ta_info). Check: partnerIDs are required
+        """
         self.check_envelope_partners()
         self._openoutenvelope()
         self.ta_info.update(self.out.ta_info)
@@ -433,6 +453,7 @@ class tradacoms(Envelope):
         receiver = self.envelope_content[0].get('UNTO.01') or self.ta_info.get('UNTO.01') or self.ta_info['topartner']
 
         # reference
+        # pylint: disable=consider-using-f-string
         self.ta_info['reference'] = self.envelope_content[0].get('SNRF') or botslib.unique(
             'stxcounter_%s%s' % (sender, '_%s' % receiver if botsglobal.ini.getboolean(
                 'settings', 'interchangecontrolperpartner', False) else ''))
@@ -489,19 +510,19 @@ class templatehtml(Envelope):
         elif template_engine == 'genshi':
             try:
                 from genshi.template import TemplateLoader
-            except:
+            except ModuleNotFoundError as exc:
                 raise ImportError(
                     'Dependency failure: editype "templatehtml" requires python library "genshi".'
-                )
+                ) from exc
         else:
-            raise Exception('template_engine unknown or unset: %s' % self.template_engine)
+            raise OutMessageError(f"template_engine unknown or unset: {template_engine}")
         self._openoutenvelope()
         self.ta_info.update(self.out.ta_info)
         botslib.tryrunscript(
             self.userscript, self.scriptname, 'ta_infocontent', ta_info=self.ta_info
         )
         if not self.ta_info['envelope-template']:
-            raise botslib.OutMessageError(
+            raise OutMessageError(
                 _(
                     'While enveloping in "%(editype)s.%(messagetype)s":'
                     ' syntax option "envelope-template" not filled; is required.'
@@ -517,16 +538,16 @@ class templatehtml(Envelope):
             elif template_engine == 'genshi':
                 loader = TemplateLoader(auto_reload=False)
                 tmpl = loader.load(templatefile)
-        except:
-            txt = botslib.txtexc()
-            raise botslib.OutMessageError(
+        except Exception as exc:
+            txt = txtexc()
+            raise OutMessageError(
                 _('While enveloping in "%(editype)s.%(messagetype)s", error:\n%(txt)s'),
                 {
                     'editype': self.ta_info['editype'],
                     'messagetype': self.ta_info['messagetype'],
                     'txt': txt,
                 },
-            )
+            ) from exc
         try:
             context = {'data': ta_list, 'ta_info': self.ta_info}
             if template_engine == 'django':
@@ -536,16 +557,16 @@ class templatehtml(Envelope):
                 stream = tmpl.generate(**context)
                 with botslib.opendata_bin(self.ta_info['filename'], 'wb') as filehandler:
                     stream.render(method='xhtml', encoding=self.ta_info['charset'], out=filehandler)
-        except:
-            txt = botslib.txtexc()
-            raise botslib.OutMessageError(
+        except Exception as exc:
+            txt = txtexc()
+            raise OutMessageError(
                 _('While enveloping in "%(editype)s.%(messagetype)s", error:\n%(txt)s'),
                 {
                     'editype': self.ta_info['editype'],
                     'messagetype': self.ta_info['messagetype'],
                     'txt': txt,
                 },
-            )
+            ) from exc
         finally:
             botsglobal.logger.debug(_('End html enveloping file "%(filename)s".'), self.ta_info)
 
@@ -561,6 +582,7 @@ class x12(Envelope):
     """
 
     def run(self):
+        # pylint: disable=too-many-locals
         self.check_envelope_partners()
         # read grammars, including partner syntax.
         # Partners from database (in ta_info) are used to find partner syntax
@@ -591,6 +613,7 @@ class x12(Envelope):
         GS03receiver = self.envelope_content[1].get('GS03') or self.ta_info.get('GS03') or self.ta_info['topartner']
 
         # ISA/GS reference: set from mapping or (counter per sender or receiver)
+        # pylint: disable=consider-using-f-string
         self.ta_info['reference'] = self.envelope_content[0].get('ISA13') or botslib.unique(
             'isacounter_%s%s' % (ISAsender, '_%s' % ISAreceiver if botsglobal.ini.getboolean(
                 'settings', 'interchangecontrolperpartner', False) else ''))
@@ -649,7 +672,10 @@ class x12(Envelope):
                 'GS01': self.envelope_content[1].get('GS01') or self.ta_info['functionalgroup'],
                 'GS02': GS02sender,
                 'GS03': GS03receiver,
-                'GS04': self.envelope_content[1].get('GS04') or senddate if gs08messagetype[:6] >= '004010' else senddate[2:],
+                "GS04": (
+                    self.envelope_content[1].get("GS04") or
+                    senddate if gs08messagetype[:6] >= "004010" else senddate[2:]
+                ),
                 'GS05': self.envelope_content[1].get('GS05') or sendtime,
                 'GS06': gs06reference,
                 'GS07': self.envelope_content[1].get('GS07') or self.ta_info['GS07'],

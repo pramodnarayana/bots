@@ -1,12 +1,11 @@
-from __future__ import print_function
-from __future__ import unicode_literals
-
-import sys
+"""
+Bots message lib
+"""
+# pylint: disable=missing-function-docstring
 
 # bots-modules
-from . import botslib
 from . import botsglobal
-from . import grammar
+# from . import grammar
 from . import node
 from .botsconfig import (
     BOTSIDNR,
@@ -24,16 +23,15 @@ from .botsconfig import (
     LEVEL,
 )
 from .botslib import gettext as _
-
-if sys.version_info[0] > 2:
-    basestring = unicode = str
+from .exceptions import MappingFormatError, MappingRootError, MessageError, MessageRootError
 
 
-class Message(object):
+class Message:
     """
     abstract class; represents a edi message.
     is subclassed as outmessage or inmessage object.
     """
+    # pylint: disable=too-many-instance-attributes
 
     def __init__(self, ta_info):
         self.ta_info = ta_info  # here ta_info is only filled with parameters from db-ta
@@ -48,7 +46,7 @@ class Message(object):
     def add2errorlist(self, errortxt):
         """Handle non-fatal parse errors"""
         # UNITTEST_CORRECTION
-        # raise botslib.MessageError('For unit format test')
+        # raise MessageError("For unit format test")
         # if more than max_number_errors: stop adding new errors to list.
         if len(self.errorlist) < botsglobal.ini.getint('settings', 'max_number_errors', 10):
             self.errorlist.append(self.messagetypetxt + errortxt)
@@ -65,7 +63,7 @@ class Message(object):
         if self.errorfatal:  # for fatal errors: (try to) get information like partners for edi file
             self.try_to_retrieve_info()
         if self.errorlist:
-            raise botslib.MessageError(''.join(self.errorlist))
+            raise MessageError("".join(self.errorlist))
 
     def try_to_retrieve_info(self):
         """
@@ -76,6 +74,7 @@ class Message(object):
     @staticmethod
     def display(lex_records):
         """for debugging: display lexed records."""
+        # pylint: disable=consider-using-f-string
         for lex_record in lex_records:
             counter = 0
             for veld in lex_record:
@@ -145,7 +144,7 @@ class Message(object):
     def _checkonemessage(self, node_instance, defmessage, subtranslation):
         structure = defmessage.structure
         if node_instance.record['BOTSID'] != structure[0][ID]:
-            raise botslib.MessageRootError(
+            raise MessageRootError(
                 _(
                     '[G50]: Grammar "%(grammar)s" starts with record "%(grammarroot)s";'
                     ' but in edi-file found start-record "%(root)s".'
@@ -215,6 +214,7 @@ class Message(object):
         checks for every field in record if field exists in record_definition (from grammar).
         for inmessage of type (var,fixed,??) this is not needed
         """
+        # pylint: disable=too-many-branches, too-many-nested-blocks
         # check every field in the record
         for field in list(node_instance.record.keys()):
             if field == 'BOTSIDnr':
@@ -241,12 +241,11 @@ class Message(object):
                             continue
                         # break out of field_definition-for-loop
                         break
-                    else:
-                        # repeating composite
-                        if field == field_definition[ID]:
-                            # OK. Contents is a list of dicts;
-                            # TODO: check for each dict if sub-fields exist in grammar.
-                            break
+                    # repeating composite
+                    if field == field_definition[ID]:
+                        # OK. Contents is a list of dicts;
+                        # TODO: check for each dict if sub-fields exist in grammar.
+                        break
             else:
                 # field not found in grammar
                 if self.ta_info['checkunknownentities']:
@@ -259,6 +258,17 @@ class Message(object):
                         }
                     )
                 del node_instance.record[field]
+
+    def _formatfield(self, value, field_definition, structure_record, node_instance):
+        """
+        Format of a field is checked and converted if needed.
+        Input: value (string), field definition.
+        Output: the formatted value (string)
+        Parameters of self.ta_info are used: triad, decimaal
+        for fixed field: same handling; length is not checked.
+        """
+        # pylint: disable=unused-argument
+        return value
 
     def _canonicaltree(self, node_instance, structure):
         """
@@ -319,6 +329,7 @@ class Message(object):
         Fields are not sorted (a dict can not be sorted).
         Fields are never added.
         """
+        # pylint: disable=too-many-branches, too-many-nested-blocks, too-many-statements
         noderecord = node_instance.record
         # loop over fields in grammar
         for field_definition in record_definition[FIELDS]:
@@ -365,7 +376,7 @@ class Message(object):
                             )
                         continue
                     if not isinstance(valuelist, list):
-                        raise botslib.MappingFormatError(
+                        raise MappingFormatError(
                             _('Repeating field: must be a list: put(%(mpath)s)'),
                             {'mpath': valuelist},
                         )
@@ -389,7 +400,7 @@ class Message(object):
                         if value is None:
                             value = ''
                         else:
-                            value = unicode(value).strip()
+                            value = str(value).strip()
                             if value:
                                 repeating_field_has_data = True
                         newlist.append(
@@ -477,7 +488,7 @@ class Message(object):
                             )
                         continue
                     if not isinstance(valuelist, list):
-                        raise botslib.MappingFormatError(
+                        raise MappingFormatError(
                             _('Repeating composite: must be a list: put(%(mpath)s)'),
                             {'mpath': valuelist},
                         )
@@ -499,14 +510,14 @@ class Message(object):
                     # loop over composites/dicts, create a new list
                     # - dict can be empty: {}. check if: composite contains data or is empty
                     # - if composite is not-empty, check M/C of elements in composite
-                    # - keys should be basestring.
+                    # - keys should be str.
                     # - convert values to unicode
                     # - check if there is data for whole repeating composite
                     newlist = []
                     repeating_composite_has_data = False
                     for comp in valuelist:
                         if not isinstance(comp, dict):
-                            raise botslib.MappingFormatError(
+                            raise MappingFormatError(
                                 _(
                                     'Repeating composite: each composite must be a dict:'
                                     ' put(%(mpath)s)'
@@ -517,8 +528,8 @@ class Message(object):
                         # also: check if dict has data at all
                         composite_has_data = False
                         for key, value in comp.items():
-                            if not isinstance(key, basestring):
-                                raise botslib.MappingFormatError(
+                            if not isinstance(key, str):
+                                raise MappingFormatError(
                                     _('Repeating composite: keys must be strings: put(%(mpath)s)'),
                                     {'mpath': valuelist},
                                 )
@@ -526,7 +537,7 @@ class Message(object):
                                 comp[key] = ''
                             else:
                                 # leading and trailing spaces are stripped from the values
-                                comp[key] = unicode(value).strip()
+                                comp[key] = str(value).strip()
                                 if comp[key]:
                                     composite_has_data = True
                         if composite_has_data:
@@ -591,7 +602,7 @@ class Message(object):
     # ***************************************************************************
     def getrecord(self, *mpaths):
         if self.root.record is None:
-            raise botslib.MappingRootError(
+            raise MappingRootError(
                 _(
                     'getrecord(%(mpath)s): "root" of incoming message is empty;'
                     ' either split messages or use inn.getloop'
@@ -608,7 +619,7 @@ class Message(object):
         :return: True if change, False if not changed.
         """
         if self.root.record is None:
-            raise botslib.MappingRootError(
+            raise MappingRootError(
                 _(
                     'change(%(where)s,%(change)s): "root" of incoming message is empty;'
                     ' either split messages or use inn.getloop'
@@ -624,7 +635,7 @@ class Message(object):
         :return: True if deleted, False if not deleted.
         """
         if self.root.record is None:
-            raise botslib.MappingRootError(
+            raise MappingRootError(
                 _(
                     'delete(%(mpath)s): "root" of incoming message is empty;'
                     ' either split messages or use inn.getloop'
@@ -636,7 +647,7 @@ class Message(object):
     def get(self, *mpaths):
         """query tree (self.root) with mpath; get value (string); get None if not found."""
         if self.root.record is None:
-            raise botslib.MappingRootError(
+            raise MappingRootError(
                 _(
                     'get(%(mpath)s): "root" of incoming message is empty; either split messages'
                     ' or use inn.getloop'
@@ -649,7 +660,7 @@ class Message(object):
         """like get, returns None is value is zero (0) or not numeric.
             Is sometimes usefull in mapping."""
         if self.root.record is None:
-            raise botslib.MappingRootError(
+            raise MappingRootError(
                 _(
                     'getnozero(%(mpath)s): "root" of incoming message is empty;'
                     ' either split messages or use inn.getloop'
@@ -662,7 +673,7 @@ class Message(object):
         """like get, returns None is value is zero (0) or not numeric.
             Is sometimes usefull in mapping."""
         if self.root.record is None:
-            raise botslib.MappingRootError(
+            raise MappingRootError(
                 _(
                     'getdecimal(%(mpath)s): "root" of incoming message is empty;'
                     ' either split messages or use inn.getloop'
@@ -683,7 +694,7 @@ class Message(object):
         """return the sum for all values found in mpath.
         Eg total number of ordered quantities."""
         if self.root.record is None:
-            raise botslib.MappingRootError(
+            raise MappingRootError(
                 _(
                     'get(%(mpath)s): "root" of incoming message is empty;'
                     ' either split messages or use inn.getloop'
@@ -700,14 +711,12 @@ class Message(object):
         if self.root.record:
             # self.root is a real root
             # search recursive for rest of mpaths
-            for terug in self.root.getloop(*mpaths):
-                yield terug
+            yield from self.root.getloop(*mpaths)
         else:
             # self.root is dummy root
             for childnode in self.root.children:
                 # search recursive for rest of mpaths
-                for terug in childnode.getloop(*mpaths):
-                    yield terug
+                yield from childnode.getloop(*mpaths)
 
     def getloop_including_mpath(self, *mpaths):
         """
@@ -717,18 +726,16 @@ class Message(object):
         if self.root.record:
             # self.root is a real root
             # search recursive for rest of mpaths
-            for terug in self.root.getloop_including_mpath(*mpaths):
-                yield terug
+            yield from self.root.getloop_including_mpath(*mpaths)
         else:
             # self.root is dummy root
             for childnode in self.root.children:
-                for terug in childnode.getloop_including_mpath(*mpaths):
-                    # search recursive for rest of mpaths
-                    yield terug
+                # search recursive for rest of mpaths
+                yield from childnode.getloop_including_mpath(*mpaths)
 
     def put(self, *mpaths, **kwargs):
         if self.root.record is None and self.root.children:
-            raise botslib.MappingRootError(
+            raise MappingRootError(
                 _('put(%(mpath)s): "root" of outgoing message is empty; use out.putloop'),
                 {'mpath': mpaths},
             )
@@ -740,14 +747,14 @@ class Message(object):
             if len(mpaths) == 1:
                 self.root.append(node.Node(record=mpaths[0]))
                 return self.root.children[-1]
-            raise botslib.MappingRootError(
+            raise MappingRootError(
                 _('putloop(%(mpath)s): mpath too long???'), {'mpath': mpaths}
             )
         return self.root.putloop(*mpaths)
 
     def sort(self, *mpaths):
         if self.root.record is None:
-            raise botslib.MappingRootError(
+            raise MappingRootError(
                 _(
                     'get(%(mpath)s): "root" of message is empty; either split messages'
                     ' or use inn.getloop'

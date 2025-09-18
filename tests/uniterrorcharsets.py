@@ -1,42 +1,40 @@
 #!/usr/bin/env python
 # -*- coding: utf-8 -*-
-from __future__ import print_function
-from __future__ import unicode_literals
-
-import sys
-
-from bots import botsinit, botsglobal, botslib
-
-if sys.version_info[0] > 2:
-    basestring = unicode = str
-    xrange = range
-    unichr = chr
-'''
+"""
 no plugin needed.
 run in commandline.
 should give no errors.
 utf-16 etc are reported.
-'''
+"""
+
+import sys
+
+from bots import botsinit, botsglobal, botslib
+from bots.exceptions import BotsError
+
+xrange = range
+unichr = chr
+
 
 def assertraise(expect, msg2, *args, **kwargs):
     """ ... """
     try:
-        raise botslib.BotsError(msg2, *args, **kwargs)
+        raise BotsError(msg2, *args, **kwargs)
     except Exception as msg:
-        if not isinstance(msg, unicode):
-            msg = unicode(msg)
+        if not isinstance(msg, str):
+            msg = str(msg)
             #~ print('not unicode', type(msg), expect)
             #~ print('Error xxx\n', msg)
         if expect:
-            if unicode(expect) != msg.strip():
+            if str(expect) != msg.strip():
                 print(expect, '(expected)')
                 print(msg, '(received)')
         txt = botslib.txtexc()
-        if not isinstance(txt, unicode):
+        if not isinstance(txt, str):
             print('Error txt\n', txt)
 
-# .decode(): bytes->unicode
-# .encode(): unicode -> bytes
+# .decode(): bytes -> str
+# .encode(): str -> bytes
 
 
 def testrun():
@@ -86,7 +84,7 @@ def testrun():
                 '20test %(test1)s',
                 {'test1':'test1'.encode('euc_jp')})
 
-    # make utf-8 unicode string,many chars
+    # make utf-8 str string,many chars
     l = []
     for i in xrange(0, pow(256, 2)):
         l.append(unichr(i))

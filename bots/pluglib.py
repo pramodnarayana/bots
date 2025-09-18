@@ -1,7 +1,7 @@
 """
 Functions for reading and writing bots plugins.
 """
-from __future__ import unicode_literals
+# pylint: disable=too-many-lines, consider-using-f-string
 
 import codecs
 import os
@@ -22,41 +22,40 @@ from . import botslib
 from . import models
 from .botsinit import LOG_LEVELS
 from .botslib import gettext as _
+from .exceptions import PluginError, txtexc
 
-if sys.version_info[0] > 2:
-    basestring = unicode = str
 
 # ******************************************
 # * read a plugin **************************
 # ******************************************
-### See: https://docs.djangoproject.com/en/dev/topics/db/transactions/#managing-transactions
+# See: https://docs.djangoproject.com/en/dev/topics/db/transactions/#managing-transactions
 # if no exception raised: commit, else rollback.
 @django.db.transaction.non_atomic_requests
 def read_index(filename='index'):
     """process index file in default location."""
     try:
-        importedbotsindex, scriptname = botslib.botsimport(filename)
+        importedbotsindex, _scriptname = botslib.botsimport(filename)
         pluglist = importedbotsindex.plugins[:]
         if importedbotsindex.__name__ in sys.modules:
             del sys.modules[importedbotsindex.__name__]
-    except:
-        txt = botslib.txtexc()
-        raise botslib.PluginError(
+    except Exception as exc:
+        txt = txtexc()
+        raise PluginError(
             _('Error in configuration index file. Nothing is written. Error:\n%(txt)s'),
             {'txt': txt},
-        )
+        ) from exc
     botsglobal.logger.info(_('Configuration index file is OK.'))
     botsglobal.logger.info(_('Start writing to database.'))
 
     # write content of index file to the bots database
     try:
         read_index2database(pluglist)
-    except:
-        txt = botslib.txtexc()
-        raise botslib.PluginError(
+    except Exception as exc:
+        txt = txtexc()
+        raise PluginError(
             _('Error writing configuration index to database. Nothing is written. Error:\n%(txt)s'),
             {'txt': txt},
-        )
+        ) from exc
     botsglobal.logger.info(_('Writing to database is OK.'))
 
 
@@ -64,15 +63,31 @@ def read_index(filename='index'):
 @django.db.transaction.non_atomic_requests
 def read_plugin(pathzipfile):
     """process uploaded plugin."""
+    # pylint: disable=too-many-branches, too-many-statements
 
     # test if valid zipfile
     if not zipfile.is_zipfile(pathzipfile):
-        raise botslib.PluginError(_('Plugin is not a valid zip file.'))
+        raise PluginError(_("Plugin is not a valid zip file."))
 
+    # to report in GUI files have been overwritten.
+    report = {}
     # read index file
     try:
         myzipimport = zipimport.zipimporter(pathzipfile)
+        # TODO: migrate botsindex to json format
+        # pylint: disable=deprecated-method  # zipimport.load_module() will be removed in python 3.15
+        # importedbotsindex = myzipimport.exec_module("botsindex")
         importedbotsindex = myzipimport.load_module('botsindex')
+        # Check plugin version compatibility
+        report["version"] = plugin_version = getattr(importedbotsindex, "version", 0)
+        if plugin_version < "3.4":
+            warn = _(
+                "Bots plugin target an older version of Bots: '%s' "
+                "Please check if the code is Python 3 compatible."
+            ) % plugin_version
+            botsglobal.logger.warning(warn)
+            report.setdefault("warning", [])
+            report["warning"].append(warn)
         pluglist = importedbotsindex.plugins[:]
         if 'botsindex' in sys.modules:
             del sys.modules['botsindex']
@@ -81,99 +96,99 @@ def read_plugin(pathzipfile):
         if isinstance(exc, zipimport.ZipImportError):
             txt = str(exc)
         else:
-            txt = botslib.txtexc()
-        raise botslib.PluginError(
+            txt = txtexc()
+        raise PluginError(
             _('Error in plugin. Nothing is written. Error:\n%(txt)s'), {'txt': txt}
-        )
+        ) from exc
 
-    botsglobal.logger.info(_('Plugin is OK.'))
+    if not report.get("warning") is None:
+        botsglobal.logger.info(_('Plugin is OK.'))
     botsglobal.logger.info(_('Start writing to database.'))
 
     # write content of index file to the bots database
     try:
         read_index2database(pluglist)
-    except:
-        txt = botslib.txtexc()
-        raise botslib.PluginError(
+    except Exception as exc:
+        txt = txtexc()
+        raise PluginError(
             _('Error writing plugin to database. Nothing is written. Error:\n%(txt)s'), {'txt': txt}
-        )
+        ) from exc
 
     botsglobal.logger.info(_('Writing to database is OK.'))
 
     # write files to the file system.
     botsglobal.logger.info(_('Start writing to files'))
     try:
-        # to report in GUI files have been overwritten.
-        warnrenamed = False
-        myzip = zipfile.ZipFile(pathzipfile, mode='r')
-        orgtargetpath = botsglobal.ini.get('directories', 'botspath')
-        if orgtargetpath[-1:] in (os.path.sep, os.path.altsep) \
-            and len(os.path.splitdrive(orgtargetpath)[1]) > 1:
+        orgtargetpath = botsglobal.ini.get("directories", "botsenv")
+        if orgtargetpath[-1:] in (os.path.sep, os.path.altsep) and len(os.path.splitdrive(orgtargetpath)[1]) > 1:
             orgtargetpath = orgtargetpath[:-1]
-        for zipfileobject in myzip.infolist():
-            if zipfileobject.filename not in [
-                    'botsindex.py',
-                    'README',
-                    'botssys/sqlitedb/botsdb',
-                    'config/bots.ini',
-                ] and os.path.splitext(zipfileobject.filename)[1] not in ['.pyo', '.pyc']:
-                # ~ botsglobal.logger.info('Filename in zip "%s".',zipfileobject.filename)
-                if zipfileobject.filename[0] == '/':
-                    targetpath = zipfileobject.filename[1:]
-                else:
-                    targetpath = zipfileobject.filename
-                # convert for correct environment: repacle botssys, config, usersys in filenames
-                if targetpath.startswith('usersys'):
-                    targetpath = targetpath.replace(
-                        'usersys', botsglobal.ini.get('directories', 'usersysabs'), 1
-                    )
-                elif targetpath.startswith('botssys'):
-                    targetpath = targetpath.replace(
-                        'botssys', botsglobal.ini.get('directories', 'botssys'), 1
-                    )
-                elif targetpath.startswith('config'):
-                    targetpath = targetpath.replace(
-                        'config', botsglobal.ini.get('directories', 'config'), 1
-                    )
-                targetpath = botslib.join(orgtargetpath, targetpath)
-                # targetpath is OK now.
-                botsglobal.logger.info(
-                    _('    Start writing file: "%(targetpath)s".'), {'targetpath': targetpath}
-                )
-
-                if botslib.dirshouldbethere(os.path.dirname(targetpath)):
+        with zipfile.ZipFile(pathzipfile, mode="r") as myzip:
+            for zipfileobject in myzip.infolist():
+                if zipfileobject.filename not in [
+                        "botsindex.py",
+                        "README",
+                        "botssys/sqlitedb/botsdb",
+                        "config/bots.ini",
+                ] and os.path.splitext(zipfileobject.filename)[1] not in [".pyo", ".pyc"]:
+                    # ~ botsglobal.logger.info('Filename in zip "%s".', zipfileobject.filename)
+                    if zipfileobject.filename[0] == "/":
+                        targetpath = zipfileobject.filename[1:]
+                    else:
+                        targetpath = zipfileobject.filename
+                    # convert for correct environment: repacle botssys, config, usersys in filenames
+                    if targetpath.startswith("usersys"):
+                        targetpath = targetpath.replace(
+                            "usersys", botsglobal.ini.get("directories", "usersysabs"), 1
+                        )
+                    elif targetpath.startswith("botssys"):
+                        targetpath = targetpath.replace(
+                            "botssys", botsglobal.ini.get("directories", "botssys"), 1
+                        )
+                    # elif targetpath.startswith("config"):
+                    #     targetpath = targetpath.replace(
+                    #         "config", botsglobal.ini.get("directories", "config"), 1
+                    #     )
+                    else:
+                        botsglobal.logger.warning(_("Skipping invalid plugin file: %s"), zipfileobject.filename)
+                        report.setdefault("skipped", [])
+                        report["skipped"].append(zipfileobject.filename)
+                        continue
+                    targetpath = botslib.join(orgtargetpath, targetpath)
+                    # targetpath is OK now.
                     botsglobal.logger.info(
-                        _('        Create directory "%(directory)s".'),
-                        {'directory': os.path.dirname(targetpath)},
+                        _('    Start writing file: "%(targetpath)s".'), {"targetpath": targetpath}
                     )
-                # check if this is a dir; if so continue
-                if zipfileobject.filename[-1] == '/':
-                    continue
-                # check if file already exists
-                if os.path.isfile(targetpath):
-                    try:
-                        # this ***sometimes*** fails. (python25, for static/help/home.html...only there...)
-                        warnrenamed = True
-                    except:
-                        pass
-                source = myzip.read(zipfileobject.filename)
-                with open(targetpath, 'wb') as target:
-                    target.write(source)
-                botsglobal.logger.log(
-                    LOG_LEVELS['DONE'],
-                    _('        File written: "%(targetpath)s".'), {'targetpath': targetpath}
-                )
-    except:
-        txt = botslib.txtexc()
-        myzip.close()
-        raise botslib.PluginError(
+                    if botslib.dirshouldbethere(os.path.dirname(targetpath)):
+                        botsglobal.logger.info(
+                            _('        Created directory "%(directory)s".'),
+                            {"directory": os.path.dirname(targetpath)},
+                        )
+                    # check if this is a dir; if so continue
+                    if zipfileobject.filename.endswith("/"):
+                        continue
+                    # check if file already exists
+                    if os.path.isfile(targetpath):
+                        botsglobal.logger.warning(_("Overiden file: %s"), targetpath)
+                        report.setdefault("overided", [])
+                        report["overided"].append(targetpath)
+                    report.setdefault("installed", [])
+                    report["installed"].append(targetpath)
+                    source = myzip.read(zipfileobject.filename)
+                    with open(targetpath, "wb") as target:
+                        target.write(source)
+                    botsglobal.logger.log(
+                        LOG_LEVELS["DONE"],
+                        _('        File written: "%(targetpath)s".'), {"targetpath": targetpath}
+                    )
+    except Exception as exc:
+        txt = txtexc()
+        raise PluginError(
             _('Error writing files to system. Nothing is written to database. Error:\n%(txt)s'),
             {'txt': txt},
-        )
+        ) from exc
 
-    myzip.close()
     botsglobal.logger.info(_('Writing files to filesystem is OK.'))
-    return warnrenamed
+    return report
 
 
 # PLUGINCOMPARELIST: for filtering and sorting the plugins.
@@ -195,25 +210,26 @@ PLUGINCOMPARELIST = [
 ]
 
 
-def read_index2database(orgpluglist):
+def read_index2database(orgpluglist: list):
     """sanity checks on pluglist"""
+    # pylint: disable=too-many-locals, too-many-branches, too-many-statements
     if not orgpluglist:
         # list of plugins is empty: is OK. DO nothing
         return
     if not isinstance(orgpluglist, list):
         # has to be a list!!
-        raise botslib.PluginError(_('Plugins should be list of dicts. Nothing is written.'))
+        raise PluginError(_("Plugins should be list of dicts. Nothing is written."))
     for plug in orgpluglist:
         if not isinstance(plug, dict):
-            raise botslib.PluginError(_('Plugins should be list of dicts. Nothing is written.'))
+            raise PluginError(_("Plugins should be list of dicts. Nothing is written."))
         for key in plug.keys():
-            if not isinstance(key, basestring):
-                raise botslib.PluginError(
+            if not isinstance(key, str):
+                raise PluginError(
                     _('Key of dict is not a string: "%(plug)s". Nothing is written.'),
                     {'plug': plug},
                 )
         if 'plugintype' not in plug:
-            raise botslib.PluginError(
+            raise PluginError(
                 _('"Plugintype" missing in: "%(plug)s". Nothing is written.'), {'plug': plug}
             )
 
@@ -223,8 +239,7 @@ def read_index2database(orgpluglist):
     for plug in orgpluglist[:]:
         if plug['plugintype'] == 'partnergroup':
             for plugpartner in orgpluglist:
-                if plugpartner['plugintype'] == 'partner' \
-                    and plugpartner['idpartner'] == plug['idpartner']:
+                if plugpartner["plugintype"] == "partner" and plugpartner["idpartner"] == plug["idpartner"]:
                     if 'group' in plugpartner:
                         plugpartner['group'].append(plug['idpartnergroup'])
                     else:
@@ -237,8 +252,10 @@ def read_index2database(orgpluglist):
         if plug['plugintype'] == 'ccode':
             # add ccodetrigger. #20101223: this is NOT needed; codetrigger shoudl be in plugin.
             for seachccodetriggerplug in pluglist:
-                if seachccodetriggerplug['plugintype'] == 'ccodetrigger' \
-                    and seachccodetriggerplug['ccodeid'] == plug['ccodeid']:
+                if (
+                    seachccodetriggerplug["plugintype"] == "ccodetrigger" and
+                    seachccodetriggerplug["ccodeid"] == plug["ccodeid"]
+                ):
                     break
             else:
                 pluglist.append({'plugintype': 'ccodetrigger', 'ccodeid': plug['ccodeid']})
@@ -290,6 +307,7 @@ def read_index2database(orgpluglist):
         table = django.apps.apps.get_model('bots', plugintype)
 
         # delete fields not in model for compatibility; note that 'plugintype' is also removed.
+        # pylint: disable=protected-access
         for key in list(plug.keys()):
             try:
                 table._meta.get_field(key)
@@ -324,10 +342,10 @@ def read_index2database(orgpluglist):
                     # if name in plug is not the real field name (in database)
                     plug[fieldobject.column] = plug[fieldname]  # add new key in plug
                     del plug[fieldname]  # delete old key in plug
-            except:
-                raise botslib.PluginError(
+            except Exception as exc:
+                raise PluginError(
                     _('No field column for: "%(fieldname)s".'), {'fieldname': fieldname}
-                )
+                ) from exc
         # get real column names for fields in sleutel; basically the same loop but now for sleutel
         for fieldname in list(sleutel.keys()):
             fieldobject = table._meta.get_field(fieldname)
@@ -335,13 +353,15 @@ def read_index2database(orgpluglist):
                 if fieldobject.column != fieldname:
                     sleutel[fieldobject.column] = sleutel[fieldname]
                     del sleutel[fieldname]
-            except:
-                raise botslib.PluginError(
+            except Exception as exc:
+                raise PluginError(
                     _('No field column for: "%(fieldname)s".'), {'fieldname': fieldname}
-                )
+                ) from exc
 
         # find existing entry (if exists)
-        if sleutelorg:  # note that translate and confirmrule have an empty 'sleutel'
+        listexistingentries = None
+        if sleutelorg:
+            # note that translate and confirmrule have an empty 'sleutel'
             listexistingentries = table.objects.filter(**sleutelorg)
         elif plugintype == 'translate':
             listexistingentries = table.objects.filter(
@@ -388,7 +408,7 @@ def read_index2database(orgpluglist):
 # *********************************************
 # * plugout / make a plugin (generate) ********
 # *********************************************
-def make_index(cleaned_data, filename):
+def make_index(cleaned_data: dict, filename: str):
     """
     generate only the index file of the plugin.
     used eg for configuration change management.
@@ -399,47 +419,54 @@ def make_index(cleaned_data, filename):
         filehandler.write(plugsasstring)
 
 
-def make_plugin(cleaned_data, filename):
+def make_plugin(cleaned_data: dict, zipfilename: str):
     """Write bots plugin zip file."""
-    pluginzipfilehandler = zipfile.ZipFile(filename, 'w', zipfile.ZIP_DEFLATED)
     plugs = all_database2plug(cleaned_data)
-
-    # write index file to pluginfile
-    plugsasstring = make_plugs2string(plugs)
-    pluginzipfilehandler.writestr('botsindex.py', plugsasstring.encode('utf-8'))
-    botsglobal.logger.debug('    Write in index:\n %(index)s', {'index': plugsasstring})
-
-    files4plugin = plugout_files(cleaned_data)
-    for filename, plugfilename in files4plugin:
-        pluginzipfilehandler.write(filename, plugfilename)
-        botsglobal.logger.debug('    Write file "%(file)s".', {'file': plugfilename})
-        botsglobal.logger.debug('    Filename: "%s"', filename)
-
-    pluginzipfilehandler.close()
+    with zipfile.ZipFile(zipfilename, "w", zipfile.ZIP_DEFLATED) as pluginzipfilehandler:
+        # write index file to pluginfile
+        plugsasstring = make_plugs2string(plugs)
+        pluginzipfilehandler.writestr("botsindex.py", plugsasstring.encode("utf-8"))
+        botsglobal.logger.debug("    Write in index:\n %(index)s", {"index": plugsasstring})
+        files4plugin = plugout_files(cleaned_data)
+        for filename, plugfilename in files4plugin:
+            pluginzipfilehandler.write(filename, plugfilename)
+            botsglobal.logger.debug('    Write file "%(file)s".', {"file": plugfilename})
+            botsglobal.logger.debug('    Filename: "%s"', filename)
 
 
-def file4plugout(filename, plugdir, files2return=None):
+def file4plugout(filename: str, plugdir: str, files2return: list = None) -> list:
+    """
+    Append filename to files2return if not already in it.
+
+    :param filename:
+    :param plugdir:
+    :param files2return:
+
+    :return List[str, str] or None
+    """
+    file2add = []
     if files2return is None:
         files2return = []
     if os.path.isfile(filename):
         file2add = [filename, os.path.join(plugdir, os.path.basename(filename))]
         if file2add not in files2return:
             files2return.append(file2add)
-            return file2add
+    return file2add
 
 
 def get_imported_files(pyfile):
     """return list of local python files imported in a python file."""
+    # pylint: disable=consider-using-with, too-many-branches
     imported_files = []
     modules = []
     multi_lines = False
     parent_import = False
-    for line in open(pyfile, 'r'):
+    for line in open(pyfile, "r", encoding="utf8"):
         if line.lstrip(' ').startswith('#'):
             continue
         if 'from .. import ' in line:
             imports = line.split('from .. import ')[1].strip('\n').strip('\r')
-            if '(' in imports and not ')' in imports:
+            if "(" in imports and ")" not in imports:
                 multi_lines = parent_import = True
             for module in imports.strip('(').strip(')').strip(' ').split(','):
                 if module:
@@ -448,7 +475,7 @@ def get_imported_files(pyfile):
             modules.append('..%s' % line.split('from ..')[1].split(' ')[0].split('.')[0])
         elif 'from . import ' in line:
             imports = line.split('from . import ')[1].strip('\n').strip('\r')
-            if '(' in imports and not ')' in imports:
+            if "(" in imports and ")" not in imports:
                 multi_lines = True
             for module in imports.strip('(').strip(')').strip(' ').split(','):
                 if module:
@@ -511,6 +538,7 @@ def add_translate_grammarsfiles(translate, files2return=None):
 
 def all_database2plug(cleaned_data):
     """get all database objects, serialize these (to dict), adapt."""
+    # pylint: disable=too-many-locals, too-many-branches, too-many-statements
     plugs = []
     channels = []
     partners = []
@@ -526,8 +554,9 @@ def all_database2plug(cleaned_data):
         if not os.path.isfile(tscript):
             return
         # Find alternative translation with 'out_as_inn' and 'alt' return in mapping script
+        # pylint: disable=consider-using-with
         in_main = False
-        for line in open(tscript, 'r'):
+        for line in open(tscript, "r", encoding="utf8"):
             if line.lstrip(' ').startswith('#'):
                 continue
             if line.startswith('def main('):
@@ -599,6 +628,7 @@ def all_database2plug(cleaned_data):
         for channel in queryset:
             add_channel(channel)
 
+    # pylint: disable=protected-access
     if cleaned_data.get('queryset'):
         queryset = cleaned_data['queryset']
 
@@ -630,7 +660,7 @@ def all_database2plug(cleaned_data):
             plugs += queryset2plug(queryset)
             for route in queryset:
                 # Route script
-                routescript = os.path.join(usersys, 'routescripts', '%s.py' % route.idroute)
+                routescript = os.path.join(usersys, "routescripts", f"{route.idroute}.py")
                 file4plugout(routescript, 'usersys/routescripts', files2return)
 
                 # Channels
@@ -669,7 +699,7 @@ def all_database2plug(cleaned_data):
             partners_dir = os.path.join(usersys, 'partners')
             for pscript in plugout_files_bydir(partners_dir, 'usersys/partners'):
                 for idpartner in partners:
-                    if pscript[0].endswith('%s.py' % idpartner):
+                    if pscript[0].endswith(f"{idpartner}.py"):
                         files2return.append(pscript)
 
     if cleaned_data.get('databaseconfiguration'):
@@ -702,6 +732,7 @@ def database2plug(db_table):
 
 def queryset2plug(queryset):
     """serialize django queryset"""
+    # pylint: disable=protected-access
     plugs = serializers.serialize('python', queryset)
     if plugs:
         app, tablename = plugs[0]['model'].split('.', 1)
@@ -731,9 +762,8 @@ def make_plugs2string(plugs):
     """return plugs (serialized objects) as unicode strings."""
     lijst = [
         '# -*- coding: utf-8 -*-',
-        'from __future__ import unicode_literals',
         '',
-        "version = '%s'" % (botsglobal.version),
+        f"version = '{botsglobal.version}'",
         'plugins = [',
     ]
     lijst.extend(plug2string(plug['fields']) for plug in plugs)
@@ -761,8 +791,8 @@ def plug2string(plugdict):
 def plugout_files(cleaned_data):
     """gather list of files for the plugin that is generated."""
     files2return = cleaned_data.setdefault('files2return', [])
-    usersys = unicode(botsglobal.ini.get('directories', 'usersysabs'))
-    botssys = unicode(botsglobal.ini.get('directories', 'botssys'))
+    usersys = str(botsglobal.ini.get("directories", "usersysabs"))
+    botssys = str(botsglobal.ini.get("directories", "botssys"))
     if cleaned_data.get('fileconfiguration'):
         # gather from usersys
         files2return.extend(plugout_files_bydir(usersys, 'usersys'))
@@ -805,8 +835,7 @@ def plugout_files(cleaned_data):
 def plugout_files_bydir(dirname, defaultdirname):
     """gather all files from directory dirname"""
     files2return = []
-    for root, dirs, files in os.walk(dirname):
-        head, tail = os.path.split(root)
+    for root, _dirs, files in os.walk(dirname):
         # convert for correct environment: replace dirname with the default directory name
         rootinplugin = root.replace(dirname, defaultdirname, 1)
         for bestand in files:
@@ -817,11 +846,12 @@ def plugout_files_bydir(dirname, defaultdirname):
     return files2return
 
 
-def plugout_backup_core(request=None, **kwargs):
+def plugout_backup_core(request=None):
     """Make a backup plugin (database config, usersys/*, charset/*"""
+    # pylint: disable=broad-exception-caught
     filename = botslib.join(
         botsglobal.ini.get('directories', 'botssys'),
-        'backup_plugin_%s.zip' % time.strftime('%Y%m%d%H%M%S'),
+        f"backup_plugin_{time.strftime('%Y%m%d%H%M%S')}.zip",
     )
     botsglobal.logger.info(_('Start writing backup plugin "%(file)s".'), {'file': filename})
     try:
@@ -844,7 +874,7 @@ def plugout_backup_core(request=None, **kwargs):
             messages.add_message(request, messages.INFO, notification)
 
     except Exception as exc:
-        notification = _('Error writing backup plugin: "%s".') % unicode(exc)
+        notification = _('Error writing backup plugin: "%s".') % str(exc)
         botsglobal.logger.error(notification)
         if request:
             messages.add_message(request, messages.ERROR, notification)
@@ -871,6 +901,7 @@ def delete(**kwargs):
     :param request: HttpRequest object
 
     """
+    # pylint: disable=too-many-locals, too-many-branches, too-many-statements
     if not kwargs:
         botsglobal.logger.info(_('Nothing specified to delete.'))
         botsglobal.logger.info(delete.__doc__)
@@ -1032,7 +1063,7 @@ def delete(**kwargs):
     if kwargs.get('deluserscripts'):
         deletefrompath = botsglobal.ini.get('directories', 'usersysabs')
         for root, dirs, files in os.walk(deletefrompath):
-            head, tail = os.path.split(root)
+            _head, tail = os.path.split(root)
             if tail == 'charsets':
                 del dirs[:]
                 continue

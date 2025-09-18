@@ -28,11 +28,6 @@
 {% block nav-bots %}{% include botsmenu|default:"bots/menu.html" %}{% endblock %}
 {% endblock %}
 
-{% block nav-global %}{{ block.super }}{% if django_version|default:'2' < '4' %}
-{% include botsmenu|default:"bots/menu.html" %}
-<script>document.querySelector('#header').after(document.querySelector('#bots-nav'))</script>
-{% endif %}{% endblock %}
-
 {% block usertools %}
 {% if not user.is_authenticated %}<a href="{% url 'login' %}"><strong>{% trans 'Log in' %}</strong></a>
 {% else %}<div id="user-tools">

@@ -35,7 +35,7 @@ changed hje 20140624:
 - only do matching with regular expressions
 - do not use assert statement
 """
-from __future__ import unicode_literals, print_function
+# flake8: noqa:comment
 
 import re
 
@@ -54,7 +54,7 @@ ATEXT = r'[\w!#$%&\'\*\+\-/=\?\^`\{\|\}~]'                  # see 3.2.4. Atom
 ATOM = CFWS + r'?' + ATEXT + r'+' + CFWS + r'?'             # see 3.2.4
 DOT_ATOM_TEXT = ATEXT + r'+(?:\.' + ATEXT + r'+)*'          # see 3.2.4
 DOT_ATOM = CFWS + r'?' + DOT_ATOM_TEXT + CFWS + r'?'        # see 3.2.4
-QTEXT = r'[' + NO_WS_CTL +  r'\x21\x23-\x5b\x5d-\x7e]'      # see 3.2.5. Quoted strings
+QTEXT = r'[' + NO_WS_CTL + r'\x21\x23-\x5b\x5d-\x7e]'       # see 3.2.5. Quoted strings
 QCONTENT = r'(?:' + QTEXT + r'|' + QUOTED_PAIR + r')'       # see 3.2.5
 QUOTED_STRING = CFWS + r'?' + r'"(?:' + FWS + r'?' + QCONTENT + r')*' + FWS + \
     r'?' + r'"' + CFWS + r'?'
@@ -87,7 +87,16 @@ def validate_email_address(email_address):
 
 
 if __name__ == '__main__':
-# usage:
-    print(validate_email_address('"/C=NL/A=400NET/P=XXXXXX/O=XXXXXXXXXXXXXXXXXXXX XXXXXXXX/S=XXXXXXXXXXX XXXXXXXX/"@xgateprod.400net.nl'))
-    print(validate_email_address('/C=NL/A=400NET/P=XXXXX/O=XXXXXXXXXX XXXXXXXXXXXXXXXXXX/S=XXXXXXXXXXX XXXXXXXX/@xgateprod.400net.nl'))
+    # pylint: disable=line-too-long
+    # usage:
+    print(
+        validate_email_address(
+            '"/C=NL/A=400NET/P=XXXXXX/O=XXXXXXXXXXXXXXXXXXXX XXXXXXXX/S=XXXXXXXXXXX XXXXXXXX/"@xgateprod.400net.nl'
+        )
+    )
+    print(
+        validate_email_address(
+            '/C=NL/A=400NET/P=XXXXX/O=XXXXXXXXXX XXXXXXXXXXXXXXXXXX/S=XXXXXXXXXXX XXXXXXXX/@xgateprod.400net.nl'
+        )
+    )
     print(validate_email_address('test@test'))

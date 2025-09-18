@@ -1,6 +1,7 @@
 variables:
   PYTHON_VERSION: "3.9"
   PACKAGE_NAME: ${CI_PROJECT_NAME}
+  MAX_LINE_LENGTH: 120
 
   # Pip cache directory for faster builds
   PIP_CACHE_DIR: "$CI_PROJECT_DIR/.pip-cache"
@@ -15,9 +16,24 @@ variables:
       - ${PIP_CACHE_DIR}
 
 stages:
+  - lint
   - build
   - test
   - publish
+
+lint:
+  extends: .python-job
+  stage: lint
+  script:
+    - pip install -r requirements/base.txt
+    - pip install -r requirements/lint.txt
+    - pip freeze
+    # pylint
+    - pylint --version
+    - pylint --load-plugins pylint_django --ignore="migrations,usersys,install,config" --max-line-length ${MAX_LINE_LENGTH} --fail-under 9.99 -s yes bots
+    # flake8
+    - flake8 --version
+    - flake8 --statistics --max-line-length ${MAX_LINE_LENGTH} --exclude "bots/migrations/*,bots/usersys/*" --extend-ignore=E203,E133 --benchmark bots
 
 build:
   extends: .python-job

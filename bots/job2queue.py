@@ -2,24 +2,17 @@
 """
 Bots job2queue: Send job to bots jobqueue
 """
-from __future__ import print_function
-from __future__ import unicode_literals
 
 import os
 import socket
 import sys
+import xmlrpc.client
 
 # Bots-modules
 from . import botsglobal
 from . import botsinit
 from .botslib import gettext
 from .jobqueueserver import AUTHORIZED_TASKS
-
-if sys.version_info[0] > 2:
-    basestring = unicode = str
-    import xmlrpc.client as xmlrpclib
-else:
-    import xmlrpclib
 
 
 def _(txt):
@@ -45,8 +38,8 @@ def send_job_to_jobqueue(task_args, priority=5):
     4: job is a duplicate of job already in the queue
     """
     try:
-        remote_server = xmlrpclib.ServerProxy(
-            'http://localhost:' + unicode(botsglobal.ini.getint('jobqueue', 'port', 28082))
+        remote_server = xmlrpc.client.ServerProxy(
+            f"http://localhost:{botsglobal.ini.getint('jobqueue', 'port', 28082)}"
         )
         return remote_server.addjob(task_args, priority)
 
@@ -57,19 +50,23 @@ def send_job_to_jobqueue(task_args, priority=5):
 
 
 def start():
-    # NOTE: bots directory should always be on PYTHONPATH - otherwise it will not start.
-    # ***command line arguments**************************
-    # if config (-c option):
-    #       - is before job argument:
-    #               - will be used as config-dir of job2queue it self and not for job
-    #       - is after job argument:
-    #               - use both as config-dir of job2queue and as -c option of job.
-    #       - is before and after job argument:
-    #               - use only the after...
-    #                 could change that but seems not to be useful.
+    """
+    Bots Job2queue
+
+    command line argument
+    if config (-c option):
+      - is before job argument:
+              - will be used as config-dir of job2queue it self and not for job
+      - is after job argument:
+              - use both as config-dir of job2queue and as -c option of job.
+      - is before and after job argument:
+              - use only the after...
+                could change that but seems not to be useful.
+    """
+    # pylint: disable=too-many-branches
     usage = """
     This is "%(name)s" version %(version)s,
-    part of Bots open source edi translator (http://bots.sourceforge.net).
+    part of Bots open source edi translator (https://bots-edi.org).
     Places a job in the bots jobqueue.
     Bots jobqueue takes care of correct processing of jobs.
 
@@ -84,7 +81,7 @@ def start():
         %(name)s bots-engine
         %(name)s /usr/local/bin/bots-engine
         %(name)s -p1 bots-engine -cconfig2 myroute
-        
+
     """ % {
         'name': os.path.basename(sys.argv[0]),
         'version': botsglobal.version,
@@ -98,6 +95,7 @@ def start():
             if not configdir:
                 configdir = arg[2:]
                 if not configdir:
+                    print(usage)
                     print(_('Error: configuration directory indicated, but no directory name.'))
                     sys.exit(1)
             if task_args:
@@ -107,7 +105,8 @@ def start():
             if arg.startswith('-p'):
                 try:
                     priority = int(arg[2:])
-                except:
+                except ValueError:
+                    print(usage)
                     print(_('Error: priority should be numeric (1=highest, 9=lowest).'))
                     sys.exit(1)
                 continue
@@ -126,10 +125,8 @@ def start():
     botsinit.generalinit(configdir)
     if not botsglobal.ini.getboolean('jobqueue', 'enabled', False):
         print(
-            _(
-                'Error: bots jobqueue is not enabled in %(configdir)s/bots.ini'
-                % {'configdir': botsglobal.ini.get('directories', 'config')}
-            )
+            _("Error: bots jobqueue is not enabled in %(configdir)s/bots.ini")
+            % {"configdir": botsglobal.ini.get("directories", "config")}
         )
         sys.exit(1)
 

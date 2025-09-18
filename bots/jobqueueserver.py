@@ -1,33 +1,26 @@
-#!/usr/bin/env python
 # -*- coding: utf-8 -*-
 """
 Bots jobqueue: manage bots jobs by priority
 There is the xml/rpc listner part, to add jobs in the queue
 And some threads to run jobs in the queue.
 """
-from __future__ import absolute_import, division, print_function, unicode_literals
 
 import atexit
 import logging
 import os
+import queue
 import signal
 import subprocess
 import sys
 import threading
 import time
+from xmlrpc.server import SimpleXMLRPCServer
 
 from . import botsglobal
 from . import botsinit
 from . import botslib
 from .botsinit import LOG_LEVELS, STARTINFO
 from .botslib import gettext as _
-
-if sys.version_info[0] > 2:
-    import queue
-    from xmlrpc.server import SimpleXMLRPCServer
-else:
-    import Queue as queue
-    from SimpleXMLRPCServer import SimpleXMLRPCServer
 
 
 STDOUT = STDERR = subprocess.PIPE
@@ -48,7 +41,7 @@ for path in os.environ.get('PATH', '').split(';' if os.name == 'nt' else ':'):
             AUTHORIZED_TASKS.append(task_path)
 
 
-class Jobqueue(object):
+class Jobqueue:
     """
     handles the jobqueue.
     methodes can be called over xmlrpc (except the methods starting with '_')
@@ -124,14 +117,15 @@ class Jobqueue(object):
             self.jobqueue.queue.extend(jobs)
             logger.debug(
                 'Sorted jobs queue: \n%s',
-                '\n'.join(['%s' % repr(job) for job in self.jobqueue.queue])
+                "\n".join([repr(job) for job in self.jobqueue.queue])
             )
             # Unlock queue
             self.jobqueue.mutex.release_lock()
 
 
-def action_when_time_out(maxruntime, job, proc, kill=False):
+def action_when_time_out(maxruntime, job, proc, kill=False):  # pylint: disable=unused-argument
     """Function called when a job subprocess timeout is reached."""
+    # pylint: disable=possibly-unused-variable
     jobnumber, task_to_run = job[1:]
     logger.error(_('Job %(jobnumber)s exceeded maxruntime of %(maxruntime)s minutes'), locals())
     botslib.sendbotserrorreport(
@@ -165,52 +159,55 @@ def launcher(jobqueue, maxruntime):
             logger.log(LOG_LEVELS['START'], _('Starting job %(jobnumber)s: %(task_to_run)s'), locals())
             try:
                 starttime = time.time()
-                proc = subprocess.Popen(task_to_run, stdout=STDOUT, stderr=STDERR)
-                # Start a timer thread for process timeout action
-                timer = threading.Timer(
-                    timeout,
-                    action_when_time_out,
-                    args=(
-                        maxruntime,
-                        job,
-                        proc,
-                        botsglobal.ini.getboolean('jobqueue', 'killjobsintimeout', False),
-                    ),
-                )
-                timer.start()
-                # timeout subprocess >= python 3.3
-                # proc reach timeout raise TimeoutExpired
-                # ex: proc.communicate(timeout=timeout)
-                # Useless here, keep thread timer.
-                outs, errs = proc.communicate()
-                timer.cancel()
-                time_taken = time.time() - starttime
-                returncode = proc.returncode
+                with subprocess.Popen(task_to_run, stdout=STDOUT, stderr=STDERR) as proc:
+                    # Start a timer thread for process timeout action
+                    timer = threading.Timer(
+                        timeout,
+                        action_when_time_out,
+                        args=(
+                            maxruntime,
+                            job,
+                            proc,
+                            botsglobal.ini.getboolean("jobqueue", "killjobsintimeout", False),
+                        ),
+                    )
+                    timer.start()
+                    # timeout subprocess >= python 3.3
+                    # proc reach timeout raise TimeoutExpired
+                    # ex: proc.communicate(timeout=timeout)
+                    # Useless here, keep thread timer.
+                    outs, errs = proc.communicate()
+                    timer.cancel()
+                    time_taken = time.time() - starttime
+                    returncode = proc.returncode
                 if returncode != 0:
                     logger.error(_('job %(job)s, exit with code %(returncode)s'), locals())
                 if errs:
                     if isinstance(errs, bytes):
                         errs = errs.decode()
                     if returncode != 0:
-                        logger.error(os.linesep + errs)
+                        logger.error("%s%s", os.linesep, errs)
                     else:
-                        logger.log(LOG_LEVELS['STDERR'], os.linesep + errs)
+                        logger.log(LOG_LEVELS["STDERR"], "%s %s", os.linesep, errs)
                 if outs:
                     if isinstance(outs, bytes):
                         outs = outs.decode()
-                    logger.log(LOG_LEVELS['STDOUT'], os.linesep + outs)
+                    logger.log(LOG_LEVELS['STDOUT'], "%s %s", os.linesep, outs)
                 logger.log(
                     LOG_LEVELS['DONE'],
                     _(
                         'Finished job %(jobnumber)s, elapsed time: %(time_taken)s,'
                         ' exit code %(returncode)s'
                     ),
-                    locals()
+                    {"jobnumber": jobnumber, "time_taken": time_taken, "returncode": returncode},
                 )
                 nko = 0
-            except Exception as exc:
+            except Exception as exc:  # pylint: disable=broad-exception-caught
                 nko += 1
-                logger.error(_('Error starting job %(jobnumber)s: %(exc)'), locals())
+                logger.error(
+                    _("Error starting job %(jobnumber)s: %(exc)"),
+                    {"jobnumber": jobnumber, "exc": exc},
+                )
                 botslib.sendbotserrorreport(
                     _('[Bots Job Queue] - Error starting job'),
                     _('Error starting job %(jobnumber)s:\n %(task_to_run)s\n\n %(exc)s') % locals(),
@@ -231,10 +228,12 @@ def launcher(jobqueue, maxruntime):
 
 
 def start():
-    # NOTE: bots directory should always be on PYTHONPATH - otherwise it will not start.
+    """
+    Start Bots Jobqueue
+    """
     usage = """
     This is "%(name)s" version %(version)s,
-    part of Bots open source edi translator (http://bots.sourceforge.net).
+    part of Bots open source edi translator (https://bots-edi.org).
 
     Server program that ensures only a single bots-engine runs at any time,
     and no engine run requests are lost/discarded.

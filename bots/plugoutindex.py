@@ -1,6 +1,8 @@
-#!/usr/bin/env python
-from __future__ import print_function
-from __future__ import unicode_literals
+"""
+Bots plugoutindex
+
+Create usersys/index.py
+"""
 
 import os
 import sys
@@ -10,17 +12,18 @@ from . import botsglobal
 
 
 def start():
-    # NOTE: bots directory should always be on PYTHONPATH - otherwise it will not start.
-    # ***command line arguments**************************
+    """
+    Create usersys/index.py
+    """
     usage = """
-    This is "%(name)s" version %(version)s, part of Bots open source edi translator (http://bots.sourceforge.net).
+    This is "%(name)s" version %(version)s, part of Bots open source edi translator (https://bots-edi.org).
     A utility to generate the index file of a plugin; this can be seen as a database dump of the configuration.
     This is eg useful for version control.
     Usage:
         %(name)s  -c<directory>
     Options:
         -c<directory>   directory for configuration files (default: config).
-        
+
     """ % {
         'name': os.path.basename(sys.argv[0]),
         'version': botsglobal.version,
@@ -40,7 +43,7 @@ def start():
     # find locating of bots, configfiles, init paths etc.
     botsinit.generalinit(configdir)
 
-    # import here, import at start of file gives error; first initialize.
+    # import here, import at start of file gives error; first initialize.  # pylint: disable=import-outside-toplevel
     from . import pluglib
 
     usersys = botsglobal.ini.get('directories', 'usersysabs')

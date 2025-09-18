@@ -1,12 +1,11 @@
 """
-monitors directories for new files.
-if a new file, lauch a job to the jobqueue server (so: jobqueue-server is needed).
+Bots dirmonitor
+Watch new files in directories.
+If a new file appear, lauch a job to the jobqueue server (so: jobqueue-server is needed).
 directories to wachs are in config/bots.ini
 runs as a daemon/service.
 this module contains separate implementations for linux and windows
 """
-from __future__ import print_function
-from __future__ import unicode_literals
 
 import atexit
 import fnmatch
@@ -23,6 +22,7 @@ from . import botsglobal
 from . import job2queue
 from .botsinit import STARTINFO
 from .botslib import sendbotserrorreport, gettext as _
+from .exceptions import DirmonitorError
 
 # get path to bots-engine
 BOTSENGINEPATH = os.path.join(os.path.dirname(os.path.abspath(sys.argv[0])), 'bots-engine')
@@ -43,14 +43,14 @@ def add_job(task):
     task_args = ['bots-engine']
     if os.path.dirname(BOTSENGINEPATH) not in os.environ['PATH'].split(':'):
         task_args = [BOTSENGINEPATH]
-    task_args.append('-c%s' % botsglobal.configdir)
+    task_args.append(f"-c{botsglobal.configdir}")
     task_args.append(task)
     logger.debug('task args: %s', task_args)
     ret = job2queue.send_job_to_jobqueue(task_args)
     if ret == 0:
         logger.info(job2queue.JOBQUEUEMESSAGE2TXT[ret])
     elif ret == 1:
-        err = 'Task: %s, ' % task
+        err = f"Task: {task}, "
         err += job2queue.JOBQUEUEMESSAGE2TXT[ret]
         logger.error(err)
         sendbotserrorreport(__name__, err)
@@ -61,6 +61,7 @@ def add_job(task):
 
 def process_existing_files(dir_watch_data):
     """Launch route of watching directories if files are found in it."""
+    # pylint: disable=too-many-branches
     logger.info(_('Looking for files in watched directories ...'))
     for dir_watch in dir_watch_data:
         match = False
@@ -104,15 +105,17 @@ if os.name == 'nt':
     try:
         import win32file
         import win32con
-    except ImportError:
-        raise ImportError(
+    except ImportError as exc:
+        raise DirmonitorError(
             _(
                 'Dependency failure: bots directory monitoring'
                 ' requires python library "Python Win32 Extensions" on windows.'
             )
-        )
+        ) from exc
 
     def windows_event_handler(dir_watch, cond, tasks):
+        """Bots windows event handler"""
+        # pylint: disable=invalid-name
         ACTIONS = {
             1: 'Created  ',  # tekst for printing results
             2: 'Deleted  ',
@@ -179,13 +182,13 @@ elif os.name == 'posix':
     try:
         import pyinotify
 
-    except ImportError:
+    except ImportError as exc:
         raise ImportError(
             _(
                 'Dependency failure: bots directory monitoring'
                 ' requires python library "pyinotify" on linux.'
             )
-        )
+        ) from exc
 
     class LinuxEventHandler(pyinotify.ProcessEvent):
         """
@@ -198,8 +201,15 @@ elif os.name == 'posix':
             pathname=<path>/<filename>
             wd=<int>     #the watch
         """
+        # pylint: disable=invalid-name
 
-        def my_init(self, dir_watch_data, cond, tasks):
+        dir_watch_data: list = []
+        cond = None
+        tasks: set = set()
+
+        def my_init(self, dir_watch_data: list, cond, tasks: set):
+            """Custom handler init"""
+            # pylint: disable=arguments-differ
             self.dir_watch_data = dir_watch_data
             self.cond = cond
             self.tasks = tasks
@@ -227,9 +237,9 @@ elif os.name == 'posix':
             for each incoming event: place route to run in a set.
             Main thread sends actual job.
             """
-            # ~ if event.mask == pyinotify.IN_CLOSE_WRITE \
-            # ~         and event.dir and self.watch_data[event.wd][2]:
-            # ~ logger.info('new directory!!"%s %s".',event.)
+            # if event.mask == pyinotify.IN_CLOSE_WRITE \
+            #         and event.dir and self.watch_data[event.wd][2]:
+            # logger.info('new directory!!"%s %s".', *event)
             logger.debug('Process event: %s', event)
             for dir_watch in self.dir_watch_data:
                 if event.pathname.startswith(dir_watch['path'].split('*')[0]):
@@ -246,7 +256,7 @@ elif os.name == 'posix':
                         self.cond.release()
                         break
 
-
+    # pylint: disable=no-member
     MASK = (
         pyinotify.IN_CLOSE_WRITE
         | pyinotify.IN_MOVED_TO
@@ -254,14 +264,14 @@ elif os.name == 'posix':
         | pyinotify.IN_CREATE
     )
 
-
     class WatchManager(pyinotify.WatchManager):
         """
         Init a pyinotify.WatchManager() and add watch to each path in data_watch_data arg.
         """
+        # pylint: disable=too-few-public-methods
 
         def __init__(self, dir_watch_data, *args, **kwargs):
-            super(WatchManager, self).__init__(*args, **kwargs)
+            super().__init__(*args, **kwargs)
             for dir_watch in dir_watch_data:
                 logger.info(_('Watched directory: %s'), dir_watch['path'])
                 self.add_watch(
@@ -272,7 +282,6 @@ elif os.name == 'posix':
                     do_glob=True
                 )
 
-
     def linux_event_handler(dir_watch_data, cond, tasks):
         """Function to watch and notify watched paths. (Obsolete)"""
         watch_manager = WatchManager(dir_watch_data)
@@ -281,20 +290,19 @@ elif os.name == 'posix':
             cond=cond,
             tasks=tasks
         )
-        # notifier = pyinotify.Notifier(watch_manager, handler, pid_file='/tmp/pyinotify.pid')
         notifier = pyinotify.Notifier(watch_manager, handler)
         notifier.loop()
 
     # end of linux-specific #######################################################################
 
 else:
-    raise Exception(_('Unsupported operating system: %s') % os.name)
+    raise DirmonitorError(_('Unsupported operating system: %s') % os.name)
 
 
 def start():
-    # NOTE: bots directory should always be on PYTHONPATH - otherwise it will not start.
-    usage = """
-    This is "%(name)s" version %(version)s,
+    """Start bots dirmonitor"""
+    usage = f"""
+    This is "{os.path.basename(sys.argv[0])}" version {botsglobal.version},
     bots-dirmonitor run a specific route when new file(s) arrived in a configured directory
 
     Usage:
@@ -303,11 +311,8 @@ def start():
     Options:
         -c<drrectory>   directory for configuration files (default: config).
         --reload        Reload bots-dirmonitor if already running.
-        
-    """ % {
-        'name': os.path.basename(sys.argv[0]),
-        'version': botsglobal.version,
-    }
+
+    """
     # ***command line arguments**************************
     configdir = None
     reload_dirmonitor = False
@@ -328,16 +333,14 @@ def start():
     botsinit.generalinit(configdir)
     if not botsglobal.ini.getboolean('jobqueue', 'enabled', False):
         print(
-            _(
-                'Error: bots jobqueue is not enabled in %(configdir)s/bots.ini'
-                % {'configdir': botsglobal.ini.get('directories', 'config')}
-            )
+            _("Error: bots jobqueue is not enabled in %(configdir)s/bots.ini")
+            % {'configdir': botsglobal.ini.get('directories', 'config')}
         )
         sys.exit(1)
 
     # Verify if jobqueue server is up
     if job2queue.send_job_to_jobqueue(['isup']) == 1:
-        print(job2queue.JOBQUEUEMESSAGE2TXT[1].split('. ')[-1])
+        print(job2queue.JOBQUEUEMESSAGE2TXT[1].rsplit(". ", maxsplit=1)[-1])
         sys.exit(1)
 
     # TODO: Catch if dirmonitor is already running ?
@@ -345,7 +348,8 @@ def start():
 
     if reload_dirmonitor:
         dirmonitor_trigger = botsglobal.ini.get('dirmonitor', 'trigger')
-        open(dirmonitor_trigger, 'w').write('reload')
+        with open(dirmonitor_trigger, "w", encoding="utf8") as trig:
+            trig.write("reload")
         print(_('bots dirmonitor reload task sent'))
         sys.exit(0)
 
@@ -362,8 +366,9 @@ def start():
         pass
 
 
-def dirmonitoring(tasks):
+def dirmonitoring(tasks: set) -> bool:
     """List and watch active bots directories files and launch corresponding bots route"""
+    # pylint: disable=import-outside-toplevel, too-many-branches, too-many-statements, too-many-locals
     from . import models
 
     cond = threading.Condition()
@@ -453,16 +458,6 @@ def dirmonitoring(tasks):
             dir_watch_thread.start()
             dir_watch_threads.append(dir_watch_thread)
     else:
-        """
-        # Old linux: one watch-thread, but multiple watches.
-        dir_watch_thread = threading.Thread(
-            target=linux_event_handler,
-            args=(dir_watch_data, cond, tasks),
-        )
-        # do not wait for thread when exiting
-        dir_watch_thread.daemon = True
-        dir_watch_thread.start()
-        """
         watch_manager = WatchManager(dir_watch_data)
         event_handler = LinuxEventHandler(
             dir_watch_data=dir_watch_data,
@@ -477,6 +472,7 @@ def dirmonitoring(tasks):
     timeout = 2.0
     cond.acquire()
     logger.info(_('Started.'))
+    # pylint: disable=too-many-nested-blocks
     try:
         while True:
             # this functions as a buffer: all events go into set tasks.
@@ -505,7 +501,8 @@ def dirmonitoring(tasks):
                                 task = tasks.pop()
                                 if task and task == 'dirmonitor-trigger':
                                     if os.path.isfile(dirmonitor_trigger):
-                                        todos = open(dirmonitor_trigger, 'r').read().strip().split(' ')
+                                        with open(dirmonitor_trigger, "r", encoding="utf8") as trig:
+                                            todos = trig.read().strip().split(" ")
                                         # Delete dirmonitor_trigger
                                         if os.access(dirmonitor_trigger, os.W_OK):
                                             os.remove(dirmonitor_trigger)
@@ -533,6 +530,7 @@ def dirmonitoring(tasks):
                                                     logger.error(_('Unknown request: %s'), todo)
                                 else:
                                     add_job(task)
+                        # pylint: disable=broad-exception-caught
                         except Exception as exc:
                             logger.error(
                                 _('Error in running task: "%(exc)s".'),
@@ -550,8 +548,10 @@ def dirmonitoring(tasks):
     logger.info(_('Exiting ...'))
     if os.name == 'posix':
         notifier.stop()
+    # pylint: disable=protected-access
     if cond._is_owned():
         cond.release()
+    return False
 
 
 if __name__ == '__main__':

@@ -3,37 +3,42 @@
 Base library for bots.
 Botslib should not import code from other Bots-modules.
 """
-from __future__ import unicode_literals
+# pylint: disable=missing-function-docstring, broad-exception-caught, too-many-lines
 
 import codecs
-import collections
 import datetime as python_datetime
 import importlib
 import os
 import platform
 import socket
 import sys
-import traceback
+
 import django
+from django.utils.translation import gettext
 
 # bots-modules (no code)
 from . import botsglobal
 from .botsconfig import OK, ERROR, PROCESS, DONE, FILEOUT
+from .exceptions import (
+    BotsImportError,
+    KillWholeFileException,
+    ScriptError,
+    ScriptImportError,
+    ParsePassthroughException,
+    txtexc,
+)
 
 try:
     import pickle
 except ImportError:
     import cPickle as pickle
 
-if sys.version_info[0] > 2:
-    from django.utils.translation import gettext
-    basestring = unicode = str
-else:
-    from django.utils.translation import ugettext as gettext
 
 _ = gettext
 
 MAXINT = (2 ** 31) - 1
+
+
 # **********************************************************/**
 # ************* getters/setters for some globals ***********/**
 # **********************************************************/**
@@ -48,7 +53,7 @@ def getrouteid():
 # **********************************************************/**
 # ***************** class  Transaction *********************/**
 # **********************************************************/**
-class _Transaction(object):
+class _Transaction:
     """
     abstract class for db-ta.
     This class is used for communication with db-ta.
@@ -129,10 +134,10 @@ class _Transaction(object):
 
     def deleteonlychildren_core(self, idta):
         for row in query("SELECT idta FROM ta WHERE parent=%(idta)s", {'idta': idta}):
-            self.deleteonlychildren_core(row[str('idta')])
+            self.deleteonlychildren_core(row["idta"])
             changeq(
                 """DELETE FROM ta WHERE idta=%(idta)s""",
-                {'idta': row[str('idta')]},
+                {"idta": row["idta"]},
             )
 
     def syn(self, *ta_vars):
@@ -159,10 +164,15 @@ class _Transaction(object):
         """
         script = _Transaction.processlist[-1]
         newidta = insertta(
-            """INSERT INTO ta (script,status,parent,frompartner,topartner,fromchannel,tochannel,editype,messagetype,alt,merge,testindicator,reference,frommail,tomail,charset,contenttype,filename,idroute,nrmessages,botskey,envelope,rsrv3,cc)
-               SELECT %(script)s,%(newstatus)s,idta,frompartner,topartner,fromchannel,tochannel,editype,messagetype,alt,merge,testindicator,reference,frommail,tomail,charset,contenttype,filename,idroute,nrmessages,botskey,envelope,rsrv3,cc
-               FROM ta
-               WHERE idta=%(idta)s""",
+            """INSERT INTO ta (
+                script,status,parent,frompartner,topartner,fromchannel,tochannel,editype,messagetype,
+                alt,merge,testindicator,reference,frommail,tomail,charset,contenttype,filename,idroute,
+                nrmessages,botskey,envelope,rsrv3,cc)
+            SELECT %(script)s,%(newstatus)s,idta,frompartner,topartner,fromchannel,tochannel,editype,messagetype,
+                alt,merge,testindicator,reference,frommail,tomail,charset,contenttype,filename,idroute,nrmessages,
+                botskey,envelope,rsrv3,cc
+            FROM ta
+            WHERE idta=%(idta)s""",
             {'idta': self.idta, 'script': script, 'newstatus': status},
         )
         newta = OldTransaction(newidta)
@@ -185,14 +195,9 @@ class NewTransaction(_Transaction):
         updatedict = dict((key, value) for key, value in ta_info.items() if key in self.filterlist)
         updatedict['script'] = self.processlist[-1]
         namesstring = ','.join(key for key in updatedict)
-        varsstring = ','.join('%(' + key + ')s' for key in updatedict)
+        varsstring = ",".join(f"%({key})s" for key in updatedict)
         self.idta = insertta(
-            """INSERT INTO ta ("""
-            + namesstring
-            + """)
-                   VALUES ("""
-            + varsstring
-            + """)""",
+            f"""INSERT INTO ta ({namesstring}) VALUES ({varsstring})""",
             updatedict,
         )
 
@@ -205,14 +210,12 @@ class NewProcess(NewTransaction):
     """
 
     def __init__(self, functionname=''):
-        super(NewProcess, self).__init__(
-            filename=functionname, status=PROCESS, idroute=getrouteid()
-        )
+        super().__init__(filename=functionname, status=PROCESS, idroute=getrouteid())
         self.processlist.append(self.idta)
 
     def update(self, **ta_info):
         """update process, delete from process-stack."""
-        super(NewProcess, self).update(**ta_info)
+        super().update(**ta_info)
         self.processlist.pop()
 
 
@@ -226,7 +229,7 @@ def addinfocore(change, where, wherestring):
     counter = 0
     for row in query("""SELECT idta FROM ta """ + wherestring, where):
         counter += 1
-        ta_from = OldTransaction(row[str('idta')])
+        ta_from = OldTransaction(row["idta"])
         # make new ta from ta_from, using parameters from change
         ta_from.copyta(**change)
         # update 'old' ta
@@ -246,7 +249,7 @@ def addinfo(change, where):
     # change.setdefault('statust', OK)
 
     # wherestring; does not use rootidta
-    wherestring = ' AND '.join(key + '=%(' + key + ')s ' for key in where if key != 'rootidta')
+    wherestring = " AND ".join(f"{key}=%({key})s " for key in where if key != "rootidta")
     return addinfocore(change=change, where=where, wherestring=wherestring)
 
 
@@ -256,15 +259,15 @@ def updateinfocore(change, where, wherestring=''):
     where (dict) selects ta's,
     change (dict) sets values;
     """
-    wherestring = ' WHERE idta > %(rootidta)s AND ' + wherestring
+    wherestring = f" WHERE idta > %(rootidta)s AND {wherestring}"
     # change-dict: discard empty values.
     # Change keys: this is needed because same keys can be in where-dict
     change2 = [(key, value) for key, value in change.items() if value]
     if not change2:
         return False
-    changestring = ','.join(key + '=%(change_' + key + ')s' for key, value in change2)
-    where.update(('change_' + key, value) for key, value in change2)
-    return changeq("""UPDATE ta SET """ + changestring + wherestring, where)
+    changestring = ",".join(f"{key}=%(change_{key})s" for key, value in change2)
+    where.update((f"change_{key}", value) for key, value in change2)
+    return changeq(f"""UPDATE ta SET {changestring}{wherestring}""", where)
 
 
 def updateinfo(change, where):
@@ -278,7 +281,7 @@ def updateinfo(change, where):
     where.setdefault('statust', OK)
     change.setdefault('statust', OK)
     # wherestring for copy & done
-    wherestring = ' AND '.join(key + '=%(' + key + ')s ' for key in where if key != 'rootidta')
+    wherestring = " AND ".join(f"{key}=%({key})s " for key in where if key != "rootidta")
     return updateinfocore(change=change, where=where, wherestring=wherestring)
 
 
@@ -292,8 +295,7 @@ def query(querystring, *args):
     cursor.execute(querystring, *args)
     results = cursor.fetchall()
     cursor.close()
-    for result in results:
-        yield result
+    yield from results
 
 
 def changeq(querystring, *args):
@@ -301,7 +303,7 @@ def changeq(querystring, *args):
     cursor = botsglobal.db.cursor()
     try:
         cursor.execute(querystring, *args)
-    except:
+    except Exception:
         # rollback is needed for postgreSQL as this is also used by user scripts (eg via persist)
         botsglobal.db.rollback()
         raise
@@ -413,6 +415,7 @@ def sendbotserrorreport(subject, reporttext):
     Email is send to MANAGERS in config/settings.py.
     Email parameters are in config/settings.py (EMAIL_HOST, etc).
     """
+    # pylint: disable=import-outside-toplevel
     if botsglobal.ini.getboolean('settings', 'sendreportiferror', False) \
             and not botsglobal.ini.getboolean('acceptance', 'runacceptancetest', False):
         from django.core.mail import mail_managers
@@ -429,13 +432,14 @@ def sendbotsemail(partner, subject, reporttext):
     Mail is sent to all To: and cc: addresses for the partner (but send_mail does not support cc).
     Email parameters are in config/settings.py (EMAIL_HOST, etc).
     """
+    # pylint: disable=import-outside-toplevel
     from django.core.mail import send_mail
 
     for row in query(
             """SELECT mail,cc FROM partner WHERE idpartner=%(partner)s""",
             {'partner': partner}):
-        if row[str('mail')]:
-            recipient_list = row[str('mail')].split(',') + row[str('cc')].split(',')
+        if row["mail"]:
+            recipient_list = row["mail"].split(",") + row["cc"].split(",")
             try:
                 send_mail(subject, reporttext, botsglobal.settings.SERVER_EMAIL, recipient_list)
             except Exception as exc:
@@ -452,64 +456,21 @@ def log_session(func):
     def wrapper(*args, **argv):
         try:
             ta_process = NewProcess(func.__name__)
-        except:
+        except Exception:
             botsglobal.logger.exception('System error - no new process made')
             raise
         try:
             terug = func(*args, **argv)
-        except:
+        except Exception:
             txt = txtexc()
             botsglobal.logger.error('Error in process: %(txt)s', {'txt': txt})
             ta_process.update(statust=ERROR, errortext=txt)
-        else:
-            ta_process.update(statust=DONE)
-            return terug
+            return False
+
+        ta_process.update(statust=DONE)
+        return terug
 
     return wrapper
-
-
-def txtexc(limit=0):
-    """
-    Process last exception, get an errortext.
-    Errortext should be valid unicode.
-    """
-    terug = safe_unicode(traceback.format_exc(limit=None))
-    botsglobal.logger.error(terug)
-    if limit is None or botsglobal.ini and botsglobal.ini.getboolean('settings', 'debug', False):
-        return terug
-    terug = safe_unicode(traceback.format_exc(limit=limit))
-    terug = terug.replace('Traceback (most recent call last):\n', '')
-    terug = terug.replace('bots.botslib.', '')
-    return terug
-
-
-def safe_unicode(value):
-    """For errors: return best possible unicode...should never lead to errors."""
-    # print('safe_unicode00')
-    try:
-        if isinstance(value, unicode):
-            # is already unicode, just return
-            return value
-        if isinstance(value, bytes):
-            # string/bytecode, encoding unknown.
-            for charset in ['utf_8', 'latin_1']:
-                try:
-                    # decode strict
-                    return value.decode(charset, 'strict')
-                except:
-                    continue
-            # should never get here?
-            print('safe_unicode33')
-            # decode as if it is utf-8, ignore errors.
-            return value.decode('utf_8', 'ignore')
-        # print('safe_unicode11',type(value))
-        return unicode(value)
-    except Exception as exc:
-        print('safe_unicode22', exc)
-        try:
-            return unicode(repr(value))
-        except:
-            return 'Error while displaying error'
 
 
 class ErrorProcess(NewTransaction):
@@ -525,7 +486,7 @@ class ErrorProcess(NewTransaction):
                 fromchannel = channeldict['idchannel']
             else:
                 tochannel = channeldict['idchannel']
-        super(ErrorProcess, self).__init__(
+        super().__init__(
             filename=functionname,
             status=PROCESS,
             idroute=getrouteid(),
@@ -579,7 +540,7 @@ def botsimport(*args):
         botsglobal.logger.debug(*errs)
         _exception = BotsImportError(*errs)
         _exception.__cause__ = None
-        raise _exception
+        raise _exception from exc
 
     except Exception as exc:
         errs = [
@@ -589,7 +550,7 @@ def botsimport(*args):
         botsglobal.logger.debug(*errs)
         _exception = ScriptImportError(*errs)
         _exception.__cause__ = None
-        raise _exception
+        raise _exception from exc
 
     botsglobal.logger.debug('Imported "%(modulefile)s".', {'modulefile': modulefile})
     return module, modulefile
@@ -600,14 +561,21 @@ def botsimport(*args):
 # **********************************************************/**
 def join(*paths):
     """
-    Does does more as join.....
+    Does more as join.....
      - join the paths (compare os.path.join)
-     - if path is not absolute, interpretate this as relative from bots directory.
-     - normalize"""
-    return os.path.normpath(os.path.join(botsglobal.ini.get('directories', 'botspath'), *paths))
+     - if path is not absolute, interpretate this as relative from botsenv directory.
+     - normalize
+     """
+    return os.path.normpath(os.path.join(botsglobal.ini.get("directories", "botsenv"), *paths))
 
 
-def dirshouldbethere(path):
+def dirshouldbethere(path: str) -> bool:
+    """
+    Create directory if path doesn't exist and return True
+    :return:
+        - True if one or several directory was created
+        - False if path already exist
+    """
     if path and not os.path.exists(path):
         os.makedirs(path)
         return True
@@ -642,7 +610,7 @@ def deldata(filename):
     filename = abspathdata(filename)
     try:
         os.remove(filename)
-    except:
+    except Exception:
         pass
 
 
@@ -662,12 +630,13 @@ def readdata(filename, charset, errors='strict'):
     return content
 
 
-def opendata_bin(filename, mode):
+def opendata_bin(filename, mode="rb"):
     """open internal data file as binary."""
+    # pylint: disable=unspecified-encoding
     filename = abspathdata(filename)
     if 'w' in mode:
         dirshouldbethere(os.path.dirname(filename))
-    return open(filename, mode)
+    return open(filename, mode=mode)
 
 
 def readdata_bin(filename):
@@ -679,7 +648,7 @@ def readdata_bin(filename):
 
 
 def readdata_pickled(filename):
-    # pickle is a binary/byte stream
+    """pickle is a binary/byte stream"""
     filehandler = opendata_bin(filename, mode='rb')
     content = pickle.load(filehandler)
     filehandler.close()
@@ -687,7 +656,7 @@ def readdata_pickled(filename):
 
 
 def writedata_pickled(filename, content):
-    # pickle is a binary/byte stream
+    """pickle is a binary/byte stream"""
     filehandler = opendata_bin(filename, mode='wb')
     pickle.dump(content, filehandler)
     filehandler.close()
@@ -715,13 +684,13 @@ def runscript(module, modulefile, functioninscript, **argv):
         # special cases; these exceptions are handled later in specific ways.
         raise
 
-    except:
+    except Exception as exc:
         txt = txtexc()
         _exception = ScriptError(
             _('Userscript "%(modulefile)s": "%(txt)s".'), {'modulefile': modulefile, 'txt': txt}
         )
         # _exception.__cause__ = None
-        raise _exception
+        raise _exception from exc
 
 
 def tryrunscript(module, modulefile, functioninscript, **argv):
@@ -738,15 +707,14 @@ def runscriptyield(module, modulefile, functioninscript, **argv):
     )
     functiontorun = getattr(module, functioninscript)
     try:
-        for result in functiontorun(**argv):
-            yield result
-    except:
+        yield from functiontorun(**argv)
+    except Exception as exc:
         txt = txtexc()
         _exception = ScriptError(
             _('Script file "%(modulefile)s": "%(txt)s".'), {'modulefile': modulefile, 'txt': txt}
         )
         # _exception.__cause__ = None
-        raise _exception
+        raise _exception from exc
 
 
 # **********************************************************/**
@@ -763,11 +731,17 @@ def prepare_confirmrules():
        this will almost always lead to better performance.
     """
     for confirmdict in query(
-            """SELECT confirmtype,ruletype,idroute,idchannel_id as idchannel,frompartner_id as frompartner,topartner_id as topartner,messagetype,negativerule
-               FROM confirmrule
-               WHERE active=%(active)s
-               ORDER BY negativerule ASC
-               """,
+            """SELECT confirmtype,
+                ruletype,
+                idroute,
+                idchannel_id as idchannel,
+                frompartner_id as frompartner,
+                topartner_id as topartner,
+                messagetype,negativerule
+            FROM confirmrule
+            WHERE active=%(active)s
+            ORDER BY negativerule ASC
+            """,
             {'active': True}):
         botsglobal.confirmrules.append(dict(confirmdict))
 
@@ -785,27 +759,27 @@ def set_asked_confirmrules(routedict, rootidta):
                AND statust=%(statust)s
                AND (editype='edifact' OR editype='x12') """,
             {'status': FILEOUT, 'statust': OK, 'rootidta': rootidta}):
-        if row[str('editype')] == 'x12':
-            if row[str('messagetype')][:3] in ['997', '999']:
+        if row["editype"] == "x12":
+            if row["messagetype"][:3] in ["997", "999"]:
                 continue
             confirmtype = 'ask-x12-997'
         else:
-            if row[str('messagetype')][:6] in ['CONTRL', 'APERAK']:
+            if row["messagetype"][:6] in ["CONTRL", "APERAK"]:
                 continue
             confirmtype = 'ask-edifact-CONTRL'
         if not checkconfirmrules(
                 confirmtype,
                 idroute=routedict['idroute'],
                 idchannel=routedict['tochannel'],
-                topartner=row[str('topartner')],
-                frompartner=row[str('frompartner')],
-                messagetype=row[str('messagetype')]):
+                topartner=row["topartner"],
+                frompartner=row["frompartner"],
+                messagetype=row["messagetype"]):
             continue
         changeq(
             """UPDATE ta
                    SET confirmasked=%(confirmasked)s, confirmtype=%(confirmtype)s
                    WHERE idta=%(parent)s """,
-            {'parent': row[str('parent')], 'confirmasked': True, 'confirmtype': confirmtype},
+            {"parent": row["parent"], "confirmasked": True, "confirmtype": confirmtype},
         )
 
 
@@ -818,6 +792,7 @@ def globalcheckconfirmrules(confirmtype):
 
 
 def checkconfirmrules(confirmtype, **kwargs):
+    # pylint: disable=too-many-branches
     # boolean to return: confirm of not?
     confirm = False
     # confirmrules are evaluated one by one; first the positive rules, than the negative rules.
@@ -854,7 +829,7 @@ def checkconfirmrules(confirmtype, **kwargs):
 def set_database_lock():
     try:
         changeq("""INSERT INTO mutex (mutexk) VALUES (1)""")
-    except:
+    except Exception:
         return False
     return True
 
@@ -876,8 +851,7 @@ def check_if_other_engine_is_running():
     except socket.error:
         engine_socket.close()
         raise
-    else:
-        return engine_socket
+    return engine_socket
 
 
 def trace_origin(ta, where=None):
@@ -922,9 +896,9 @@ def trace_origin(ta, where=None):
                     AND idta<%(maxidta)s
                     AND child=%(idta)s""",
                     {'idta': ta.idta, 'minidta': ta.script, 'maxidta': ta.idta}):
-                if row[str('idta')] in donelijst:
+                if row["idta"] in donelijst:
                     continue
-                yield row[str('idta')]
+                yield row["idta"]
 
     donelijst = []
     teruglijst = []
@@ -944,7 +918,7 @@ def countoutfiles(idchannel, rootidta):
                AND tochannel=%(tochannel)s
                """,
             {'status': FILEOUT, 'statust': OK, 'tochannel': idchannel, 'rootidta': rootidta}):
-        return row[str('count')]
+        return row["count"]
 
 
 def lookup_translation(frommessagetype, fromeditype, alt, frompartner, topartner):
@@ -959,12 +933,14 @@ def lookup_translation(frommessagetype, fromeditype, alt, frompartner, topartner
             AND fromeditype = %(fromeditype)s
             AND active=%(booll)s
             AND (alt='' OR alt=%(alt)s)
-            AND (frompartner_id IS NULL OR frompartner_id=%(frompartner)s OR frompartner_id in (SELECT to_partner_id
-                                                                                                FROM partnergroup
-                                                                                                WHERE from_partner_id=%(frompartner)s ))
-            AND (topartner_id IS NULL OR topartner_id=%(topartner)s OR topartner_id in (SELECT to_partner_id
-                                                                                        FROM partnergroup
-                                                                                        WHERE from_partner_id=%(topartner)s ))
+            AND (frompartner_id IS NULL OR frompartner_id=%(frompartner)s OR frompartner_id in (
+                SELECT to_partner_id
+                FROM partnergroup
+                WHERE from_partner_id=%(frompartner)s ))
+            AND (topartner_id IS NULL OR topartner_id=%(topartner)s OR topartner_id in (
+                SELECT to_partner_id
+                FROM partnergroup
+                WHERE from_partner_id=%(topartner)s ))
             ORDER BY alt DESC,
                      CASE WHEN frompartner_id IS NULL THEN 1 ELSE 0 END, frompartner_id ,
                      CASE WHEN topartner_id IS NULL THEN 1 ELSE 0 END, topartner_id """,
@@ -978,7 +954,7 @@ def lookup_translation(frommessagetype, fromeditype, alt, frompartner, topartner
             }):
         # translation is found; only the first one is used
         # - this is what the ORDER BY in the query takes care of
-        return row2[str('tscript')], row2[str('toeditype')], row2[str('tomessagetype')]
+        return row2["tscript"], row2["toeditype"], row2["tomessagetype"]
 
     # no translation found in translate table
     return None, None, None
@@ -993,6 +969,7 @@ def botsinfo():
         (_('django version'), django.VERSION),
         (_('bots version'), botsglobal.version),
         (_('bots installation path'), botsglobal.ini.get('directories', 'botspath')),
+        (_("botsenv path"), botsglobal.ini.get("directories", "botsenv")),
         (_('config path'), botsglobal.ini.get('directories', 'config')),
         (_('botssys path'), botsglobal.ini.get('directories', 'botssys')),
         (_('usersys path'), botsglobal.ini.get('directories', 'usersysabs')),
@@ -1012,9 +989,9 @@ def botsinfo():
 
 def botsinfo_display():
     """:return str: Display bots infos"""
-    txt = os.linesep + '---------- [Bots Environment] ----------' + os.linesep
+    txt = f"{os.linesep}---------- [Bots Environment] ----------{os.linesep}"
     txt += os.linesep.join([
-        '    %-22s: %s' % (key, val)
+        f"    {key:22}: {val}"
         for key, val in botsinfo() if key not in ['webserver port']])
     txt += os.linesep + "-" * 40
     return txt
@@ -1044,8 +1021,10 @@ def settimeout(milliseconds):
 
 
 def updateunlessset(updatedict, fromdict):
-    """ """
-    # !! TODO !! when is this valid? Note: prevents setting charset from grammar
+    """
+    # !! TODO !! when is this valid?
+    Note: prevents setting charset from grammar
+    """
     updatedict.update(
         (key, value)
         for key, value in fromdict.items()
@@ -1063,10 +1042,11 @@ def rreplace(org, old, new='', count=1):
     return new.join(lijst)
 
 
+# pylint: disable=invalid-name
 def get_relevant_text_for_UnicodeError(exc):
     """see python doc for details of UnicodeError"""
     start = exc.start - 10 if exc.start >= 10 else 0
-    return exc.object[start : exc.end + 35]
+    return exc.object[start: exc.end + 35]
 
 
 def indent_xml(node, level=0, indentstring='    '):
@@ -1086,7 +1066,7 @@ def indent_xml(node, level=0, indentstring='    '):
             node.tail = text2indent
 
 
-class Uri(object):
+class Uri:
     """
     generate uri from parts/components
     - different forms of uri (eg with/without password)
@@ -1099,32 +1079,32 @@ class Uri(object):
     """
 
     def __init__(self, **kw):
-        self._uri = dict(
-            scheme='',
-            username='',
-            password='',
-            hostname='',
-            port='',
-            path='',
-            filename='',
-            query={},
-            fragment='',
-        )
+        self._uri = {
+            "scheme": "",
+            "username": "",
+            "password": "",
+            "hostname": "",
+            "port": "",
+            "path": "",
+            "filename": "",
+            "query": {},
+            "fragment": "",
+        }
         self.update(**kw)
 
     def update(self, **kw):
         self._uri.update(**kw)
 
-    def uri(self, **kw):
+    def uri(self, **kw) -> str:
         """Return formated uri str"""
         self.update(**kw)
-        return self.__str__()
+        return str(self)
 
     def __str__(self):
         scheme = self._uri['scheme'] + ':' if self._uri['scheme'] else ''
         password = ':' + self._uri['password'] if self._uri['password'] else ''
         userinfo = self._uri['username'] + password + '@' if self._uri['username'] else ''
-        port = ':' + unicode(self._uri['port']) if self._uri['port'] else ''
+        port = ":" + str(self._uri["port"]) if self._uri["port"] else ""
         fullhost = self._uri['hostname'] + port if self._uri['hostname'] else ''
         authority = terug = '//' + userinfo + fullhost if fullhost else ''
         path = self._uri['path']
@@ -1132,201 +1112,6 @@ class Uri(object):
             terug = '/'.join([authority, path.lstrip('/')]) if authority else path
         if self._uri['filename']:
             if terug:
-                terug = '%s/' % terug.rstrip('/')
+                terug = terug.rstrip("/") + "/"
             terug += self._uri['filename']
         return scheme + terug
-
-
-# **********************************************************/**
-# **************  Exception classes ***************************
-# **********************************************************/**
-if sys.version_info[0] > 2:
-
-    class BotsError(Exception):
-        """
-        formats the error messages. Under all circumstances: give (reasonable) output, no errors.
-        input (exc,*args,**kwargs) can be anything: strings (any charset), unicode, objects.
-        Note that these are errors, so input can be 'not valid'!
-        to avoid the risk of 'errors during errors' catch-all solutions are used.
-
-        2 ways to raise Exceptions:
-          # this one is preferred!!
-        - BotsError('tekst %(var1)s %(var2)s',{'var1':'value1','var2':'value2'})
-
-        - BotsError('tekst %(var1)s %(var2)s',var1='value1',var2='value2')
-        """
-
-        def __init__(self, exc, *args, **kwargs):
-            self.exc = safe_unicode(exc)
-            if args:
-                # expect args[0] to be a dict
-                if isinstance(args[0], dict):
-                    xxx = args[0]
-                else:
-                    xxx = {}
-            else:
-                xxx = kwargs
-            self.xxx = collections.defaultdict(str)
-            for key, value in xxx.items():
-                self.xxx[safe_unicode(key)] = safe_unicode(value)
-
-        def __str__(self):
-            try:
-                # this is already unicode
-                return self.exc % (self.xxx)
-            except:
-                print('XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX11')
-                # errors in self.exc; non supported format codes. Don't think this happen...
-                return self.exc
-
-
-else:
-
-    class BotsError(Exception):
-        """
-        formats the error messages. Under all circumstances: give (reasonable) output, no errors.
-        input (exc,*args,**kwargs) can be anything: strings (any charset), unicode, objects.
-        Note that these are errors, so input can be 'not valid'!
-        to avoid the risk of 'errors during errors' catch-all solutions are used.
-
-        2 ways to raise Exceptions:
-          # this one is preferred!!
-        - BotsError('tekst %(var1)s %(var2)s',{'var1':'value1','var2':'value2'})
-
-        - BotsError('tekst %(var1)s %(var2)s',var1='value1',var2='value2')
-        """
-
-        def __init__(self, exc, *args, **kwargs):
-            self.exc = safe_unicode(exc)
-            if args:
-                # expect args[0] to be a dict
-                xxx = args[0] if isinstance(args[0], dict) else {}
-            else:
-                xxx = kwargs
-            self.xxx = collections.defaultdict(unicode)
-            for key, value in xxx.items():
-                self.xxx[safe_unicode(key)] = safe_unicode(value)
-
-        def __unicode__(self):
-            try:
-                # this is already unicode
-                return self.exc % (self.xxx)
-            except:
-                print('XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX12')
-                # errors in self.exc; non supported format codes. Don't think this happen...
-                return self.exc
-
-        def __str__(self):
-            try:
-                return self.exc % (self.xxx)
-            except:
-                print('XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX13')
-                # errors in self.exc; non supported format codes. Don't think this happen...
-                return self.exc.encode('utf-8', 'ignore')
-
-
-class CodeConversionError(BotsError):
-    pass
-
-
-class CommunicationError(BotsError):
-    pass
-
-
-class CommunicationInError(BotsError):
-    pass
-
-
-class CommunicationOutError(BotsError):
-    pass
-
-
-class EanError(BotsError):
-    pass
-
-
-class GrammarError(BotsError):
-    pass
-
-
-class GrammarPartMissing(BotsError):
-    pass
-
-
-class InMessageError(BotsError):
-    pass
-
-
-class LockedFileError(BotsError):
-    pass
-
-
-class MessageError(BotsError):
-    pass
-
-
-class MessageRootError(BotsError):
-    pass
-
-
-class MappingRootError(BotsError):
-    pass
-
-
-class MappingFormatError(BotsError):
-    pass
-
-
-class OutMessageError(BotsError):
-    pass
-
-
-class PanicError(BotsError):
-    pass
-
-
-class PersistError(BotsError):
-    pass
-
-
-class PluginError(BotsError):
-    pass
-
-
-class BotsImportError(BotsError):
-    """import script or recursivly imported scripts not there"""
-
-
-class ScriptImportError(BotsError):
-    """import errors in userscript; userscript is there"""
-
-
-class ScriptError(BotsError):
-    """runtime errors in a userscript"""
-
-
-class TraceError(BotsError):
-    pass
-
-
-class TranslationNotFoundError(BotsError):
-    pass
-
-
-class ParsePassthroughException(BotsError):
-    """
-    to handle Parse and passthrough.
-    Can be via translationrule or in mapping.
-    """
-
-
-class DummyException(BotsError):
-    """sometimes it is simplest to raise an error, and catch it rightaway. Like a goto ;-)"""
-
-
-class KillWholeFileException(BotsError):
-    """used to error whole edi-file out (instead of only a message)"""
-
-
-class FileTooLargeError(BotsError):
-    pass

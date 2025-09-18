@@ -1,7 +1,11 @@
 # -*- coding: utf-8 -*-
-from __future__ import unicode_literals
+"""
+Bots django filtertags
+"""
+# pylint: disable=missing-function-docstring, broad-exception-caught
 
 import os
+from typing import List
 
 from django import template
 from django.utils.translation import gettext as _
@@ -20,7 +24,7 @@ def shortpath(path):
         # url path
         if '://' in path:
             return path
-        return os.path.basename(path) or '(%s)' % _('file')  # In some cases, there is no good filename.....
+        return os.path.basename(path) or f"({_('file')})"  # In some cases, there is no good filename.....
     return ''
 
 
@@ -29,11 +33,11 @@ def adminlinkfilter(query, key, field=None):
     if query:
         count = query.count()
         if count == 1:
-            return '%s/change/?' % query.first().pk
+            return f"{query.first().pk}/change/?"
         if count >> 1:
             if field:
-                return '?%s=%s&' % (field, key)
-            return '?q=%s&' % key
+                return f"?{field}={key}&"
+            return f"?q={key}&"
     return path
 
 
@@ -43,7 +47,7 @@ def adminlinker(key, ct):
         try:
             query = models.routes.objects.filter(idroute=key)
             return adminlinkfilter(query, key, field='idroute')
-        except:
+        except Exception:
             pass
     return '?e=1'
 
@@ -57,7 +61,7 @@ def get_translate(frommessagetype, tscript):
             return translates.first()
         if translates.count() > 1:
             return translates.filter(active=True).first()
-    except:
+    except Exception:
         pass
     return None
 
@@ -85,5 +89,6 @@ def get_choice_display(value, choices):
 
 
 @register.filter
-def inchoices(value, choices):
+def inchoices(value, choices: List[tuple]) -> bool:
+    """Return True if value is in choices tuple list"""
     return value in [v[0] for v in choices]

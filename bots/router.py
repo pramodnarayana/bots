@@ -1,6 +1,7 @@
-from __future__ import unicode_literals
-
-import sys
+"""
+Bots router lib
+"""
+# pylint: disable=invalid-name
 
 # bots-modules
 from . import automaticmaintenance
@@ -25,9 +26,7 @@ from .botsconfig import (
 )
 from .botslib import gettext as _
 from .communication import LOG_LEVELS
-
-if sys.version_info[0] > 2:
-    basestring = unicode = str
+from .exceptions import BotsImportError, ScriptError
 
 
 @botslib.log_session
@@ -44,8 +43,8 @@ def rundispatcher(command, routestorun):
     return 0
 
 
-class new(object):
-    """ """
+class new:
+    """New route run"""
     def __init__(self, command, routestorun):
         self.routestorun = routestorun
         self.command = command
@@ -57,6 +56,9 @@ class new(object):
         self.scriptname = None
 
     def run(self):
+        """
+        call self.router(route) for each route in self.routestorun.
+        """
         for route in self.routestorun:
             botslib.setrouteid(route)
             self.router(route)
@@ -72,7 +74,7 @@ class new(object):
         # is there a user routescript?
         try:
             self.userscript, self.scriptname = botslib.botsimport('routescripts', route)
-        except botslib.BotsImportError:
+        except BotsImportError:
             # routescript is not there; other errors like syntax errors are not catched
             self.userscript = self.scriptname = None
 
@@ -128,6 +130,7 @@ class new(object):
          - a route can do both incoming and outgoing
          - at several points functions from a routescript are called - if function is in routescript
         """
+        # pylint: disable=too-many-branches, too-many-statements
         # if routescript has function 'main': communication.run 'main' (and do nothing else)
         if botslib.tryrunscript(self.userscript, self.scriptname, 'main', routedict=routedict):
             # so: if function ' main' : communication.run only the routescript, nothing else.
@@ -138,7 +141,7 @@ class new(object):
                 or routedict['tochannel']
                 or routedict['translateind']):
 
-            raise botslib.ScriptError(
+            raise ScriptError(
                 _('Route "%(idroute)s" is empty: no routescript, not enough parameters.'), routedict
             )
 
@@ -345,9 +348,11 @@ class new(object):
         botslib.tryrunscript(self.userscript, self.scriptname, 'end', routedict=routedict)
 
     def evaluate(self):
+        """evaluate self.command"""
+        # pylint: disable=broad-exception-caught
         try:
             return automaticmaintenance.evaluate(self.command, self.get_minta4query())
-        except:
+        except Exception:
             botsglobal.logger.exception(_('Error in automatic maintenance.'))
             return 1
 
@@ -367,7 +372,7 @@ class crashrecovery(new):
                 WHERE idta < %(rootidta_of_current_run)s
                 AND script = 0 """,
                 {'rootidta_of_current_run': self.minta4query}):
-            self.minta4query_crash = row[str('crashed_idta')]
+            self.minta4query_crash = row["crashed_idta"]
         if not self.minta4query_crash:
             # no run
             return False
@@ -394,7 +399,7 @@ class crashrecovery(new):
                 AND status != %(status)s
                 AND child != 0""",
                 {'rootofcrashedrun': rootofcrashedrun.idta, 'status': PROCESS, 'statust': OK}):
-            mergedidtatodelete.add(row[str('child')])
+            mergedidtatodelete.add(row["child"])
         for idta in mergedidtatodelete:
             ta_object = botslib.OldTransaction(idta)
             ta_object.delete()
@@ -410,10 +415,10 @@ class crashrecovery(new):
                     'statust1': OK,
                     'statust2': ERROR,
                 }):
-            ta_object = botslib.OldTransaction(row[str('idta')])
+            ta_object = botslib.OldTransaction(row["idta"])
             ta_object.deletechildren()
 
-        return super(crashrecovery, self).run()
+        return super().run()
 
     def get_minta4query(self):
         """get the first idta for queries etc in whole run."""
@@ -421,7 +426,10 @@ class crashrecovery(new):
 
 
 class automaticretrycommunication(new):
-    def run(self):
+    """
+    Bots automatic retry communication class
+    """
+    def run(self) -> bool:
         """reinjects files with failed communication."""
         # bots keeps track of last time automaticretrycommunication was done; reason: performance
         idta_lastretry = botslib.unique(
@@ -438,7 +446,7 @@ class automaticretrycommunication(new):
                 WHERE idta > %(idta_lastretry)s
                 AND statust = %(statust)s """,
                 {'statust': ERROR, 'idta_lastretry': idta_lastretry}):
-            startidta = row[str('min_idta')]
+            startidta = row["min_idta"]
         if not startidta:
             # no run
             return False
@@ -451,12 +459,12 @@ class automaticretrycommunication(new):
                 AND statust = %(statust)s """,
                 {'statust': ERROR, 'status': EXTERNOUT, 'startidta': startidta}):
             do_retransmit = True
-            ta_outgoing = botslib.OldTransaction(row[str('idta')])
+            ta_outgoing = botslib.OldTransaction(row["idta"])
             # set retransmit back to False
             ta_outgoing.update(retransmit=False, statust=RESEND)
             # parent ta with status RAWOUT; this is where the outgoing file is kept
             ta_resend = botslib.OldTransaction(
-                row[str('parent')]
+                row["parent"]
             )
             # inject; status is DONE so this ta is not used further
             ta_externin = ta_resend.copyta(
@@ -464,17 +472,20 @@ class automaticretrycommunication(new):
             )
             # reinjected file is ready as new input
             ta_externin.copyta(
-                status=FILEOUT, statust=OK, numberofresends=row[str('numberofresends')]
+                status=FILEOUT, statust=OK, numberofresends=row["numberofresends"]
             )
 
         if do_retransmit:
-            return super(automaticretrycommunication, self).run()
+            return super().run()
         # no run
         return False
 
 
 class resend(new):
-    def run(self):
+    """
+    Bots resend class
+    """
+    def run(self) -> bool:
         """
         prepare the files indicated by user to be resend.
         Resend does not have a good performance.
@@ -495,7 +506,8 @@ class resend(new):
             # how does this work?
             # a send edi-file has status EXTERNOUT (but filename is extreenal fiel name, not a stored file)
             # so need to go back to status FILEOUT...but there might be more ta with status FILEOUT.
-            # eg file->mimefile is from FILEOUT to FILEOUT. but if other postprocessing are used these also are from FILEOUT to FILEOUT...
+            # eg file->mimefile is from FILEOUT to FILEOUT.
+            # but if other postprocessing are used these also are from FILEOUT to FILEOUT...
             # solution: when mimefying set rsrv2 to 1 (is a num field)
             # than:
             #     if first ta.FILEOUT is not mime: use first ta.FILEOUT
@@ -504,12 +516,13 @@ class resend(new):
             # when a re-injected ta.FILEOUT is there pick up and send. if needed, mimified - but not post-processed.
 
             # set ta.EXTERNOUT back to retransmit=False. change statust=RESEND to indicate that file is resend.
-            ta_outgoing = botslib.OldTransaction(row[str('idta')])
+            ta_outgoing = botslib.OldTransaction(row["idta"])
             # set retransmit back to False
             ta_outgoing.update(retransmit=False, statust=RESEND)
             # get parent of ta.EXTERNOUT
-            ta_resend = botslib.OldTransaction(row[str('parent')])
+            ta_resend = botslib.OldTransaction(row["parent"])
             ta_resend.synall()
+            # pylint: disable=no-member
             if ta_resend.rsrv2 == 1:
                 # mimefile...use parent
                 ta_resend2 = botslib.OldTransaction(ta_resend.parent)
@@ -521,18 +534,21 @@ class resend(new):
 
             # reinjected file is ready as new input
             ta_externin.copyta(
-                status=FILEOUT, statust=OK, numberofresends=row[str('numberofresends')]
+                status=FILEOUT, statust=OK, numberofresends=row["numberofresends"]
             )
 
         # return: indication if files have been send.
         if do_retransmit:
-            return super(resend, self).run()
+            return super().run()
         # no run
         return False
 
 
 class rereceive(new):
-    def run(self):
+    """
+    Bots rereceive class
+    """
+    def run(self) -> bool:
         """
         prepare the files indicated by user to be rereceived.
 
@@ -551,21 +567,22 @@ class rereceive(new):
                 """UPDATE filereport
                 SET retransmit = %(retransmit)s
                 WHERE idta = %(idta)s""",
-                {'idta': row[str('idta')], 'retransmit': 0},
+                {"idta": row["idta"], "retransmit": 0},
             )
             # reinject transaction
             # how does this work?
-            # an edi-file comes in bots with status EXTERNIN (with org filename but no stored file) -> FILEIN (with stored file)
+            # an edi-file comes in bots with status EXTERNIN
+            # (with org filename but no stored file) -> FILEIN (with stored file)
             # note that filereport has same idta as the EXTERNIN.
             # copy ta.EXTERNIN
             # copy ta.FILEIN, parent is copied ta.EXTERNIN
             # so in a rereceive: run routes/routeparts as usual - but no real incommunication.
             # and as ta.EXTERNIN and ta.FILEIN are already there (re-injected), these are picked up and processed.
-            ta_org_EXTERNIN = botslib.OldTransaction(row[str('idta')])
+            ta_org_EXTERNIN = botslib.OldTransaction(row["idta"])
             ta_new_EXTERNIN = ta_org_EXTERNIN.copyta(status=EXTERNIN, statust=DONE, parent=0)
             for row2 in botslib.query(
                     """SELECT idta FROM ta WHERE parent = %(parent)s """,
-                    {'parent': row[str('idta')]}):
+                    {"parent": row["idta"]}):
                 ta_org_FILEIN = botslib.OldTransaction(row2['idta'])
                 # ta_new_FILEIN
                 ta_org_FILEIN.copyta(status=FILEIN, statust=OK, parent=ta_new_EXTERNIN.idta)
@@ -573,6 +590,6 @@ class rereceive(new):
 
         # return: indication if files have been rereceived.
         if do_retransmit:
-            return super(rereceive, self).run()
+            return super().run()
         # no run
         return False

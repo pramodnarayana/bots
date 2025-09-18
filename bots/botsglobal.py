@@ -1,3 +1,8 @@
+"""
+Bots global vars
+"""
+# pylint: disable=invalid-name
+
 from .__about__ import __version__
 
 # Globals used by Bots

@@ -1,6 +1,5 @@
 # -*- coding: utf-8 -*-
 """Django settings for bots project."""
-from __future__ import unicode_literals
 
 import os
 import platform
@@ -19,22 +18,24 @@ BOTS_CONFIG_DIR = os.path.abspath(os.path.dirname(__file__))
 config = BotsConfig()
 config.read(os.path.join(BOTS_CONFIG_DIR, 'bots.ini'))
 BOTSSYS = config.get('directories', 'botssys', 'botssys')
-if not os.path.sep in BOTSSYS:
+if os.path.sep not in BOTSSYS:
     # Set absolute botssys path
     BOTSSYS = os.path.join(BOTS_PATH, BOTSSYS)
 
 HOSTNAME = platform.node()
 
 # *******settings for sending bots error reports via email**********************************
-MANAGERS = (    # bots will send error reports to the MANAGERS
+MANAGERS = (
+    # bots will send error reports to the MANAGERS
     ('name_manager', 'adress@test.com'),
 )
 EMAIL_HOST = 'localhost'    # Default: 'localhost'
 EMAIL_PORT = '25'           # Default: 25
 EMAIL_USE_TLS = False       # Default: False
-EMAIL_HOST_USER = ''        # Default: ''. Username to use for the SMTP server defined in EMAIL_HOST. If empty, Django won't attempt authentication.
-EMAIL_HOST_PASSWORD = ''    # Default: ''. PASSWORD to use for the SMTP server defined in EMAIL_HOST. If empty, Django won't attempt authentication.
-SERVER_EMAIL = '%s@%s' % (BOTSENV, HOSTNAME)           # Sender of bots error reports. Default: 'root@localhost'
+EMAIL_HOST_USER = ""        # Default: '' Username to use for the SMTP server defined in EMAIL_HOST.
+EMAIL_HOST_PASSWORD = ""    # Default: '' PASSWORD to use for the SMTP server defined in EMAIL_HOST.
+# If EMAIL_HOST_USER is empty, Django won't attempt authentication.
+SERVER_EMAIL = f"{BOTSENV}@{HOSTNAME}"  # Sender of bots error reports. Default: 'root@localhost'
 # EMAIL_SUBJECT_PREFIX = ''   # This is prepended on email subject.
 
 # *********database settings*************************
@@ -43,25 +44,25 @@ DATABASES = {
     'default': {
         'ENGINE': 'django.db.backends.sqlite3',
         'NAME': os.path.join(BOTSSYS, 'sqlitedb', 'botsdb'),
-        'USER': '',         #not needed for SQLite
-        'PASSWORD': '',     #not needed for SQLite
-        'HOST': '',         #not needed for SQLite
-        'PORT': '',         #not needed for SQLite
-        'OPTIONS': {},      #not needed for SQLite
+        "USER": "",         # not needed for SQLite
+        "PASSWORD": "",     # not needed for SQLite
+        "HOST": "",         # not needed for SQLite
+        "PORT": "",         # not needed for SQLite
+        "OPTIONS": {},      # not needed for SQLite
     }
 }
-#~ #MySQL:
-#~ DATABASES = {
-    #~ 'default': {
-        #~ 'ENGINE': 'django.db.backends.mysql',
-        #~ 'NAME': 'botsdb',
-        #~ 'USER': 'bots',
-        #~ 'PASSWORD': 'botsbots',
-        #~ 'HOST': '127.0.0.1',
-        #~ 'PORT': '3306',
-        #~ 'OPTIONS': {'use_unicode':True,'charset':'utf8','init_command': 'SET storage_engine=INNODB'},
-    #~ }
-#~ }
+# # MySQL:
+# DATABASES = {
+#     'default': {
+#         'ENGINE': 'django.db.backends.mysql',
+#         'NAME': 'botsdb',
+#         'USER': 'bots',
+#         'PASSWORD': 'botsbots',
+#         'HOST': '127.0.0.1',
+#         'PORT': '3306',
+#         'OPTIONS': {'use_unicode':True,'charset':'utf8','init_command': 'SET storage_engine=INNODB'},
+#     }
+# }
 # PostgreSQL:
 # DATABASES = {
 #     'default': {
@@ -72,8 +73,8 @@ DATABASES = {
 #         'HOST': '127.0.0.1',
 #         'PORT': '5432',
 #         'OPTIONS': {},
-#         }
 #     }
+# }
 
 # *********setting date/time zone and formats *************************
 # Local time zone for this installation. Choices can be found here:
@@ -109,13 +110,15 @@ LOGOUT_URL = '/logout/'
 ALLOWED_HOSTS = ['*']
 
 # *********sessions, cookies, log out time*************************
-SESSION_EXPIRE_AT_BROWSER_CLOSE = True      #True: always log in when browser is closed
-SESSION_COOKIE_AGE = 3600                   #seconds a user needs to login when no activity
-SESSION_SAVE_EVERY_REQUEST = True           #if True: SESSION_COOKIE_AGE is interpreted as: since last activity
+SESSION_EXPIRE_AT_BROWSER_CLOSE = True    # True: always log in when browser is closed
+SESSION_COOKIE_AGE = 3600                 # seconds a user needs to login when no activity
+SESSION_SAVE_EVERY_REQUEST = True         # if True: SESSION_COOKIE_AGE is interpreted as: since last activity
+SESSION_COOKIE_NAME = f"bots_sessionid_{BOTSENV}"
+CSRF_COOKIE_NAME = f"bots_csrftoken_{BOTSENV}"
 
 # set in bots.ini
-#~ DEBUG = True
-#~ TEMPLATE_DEBUG = DEBUG
+# DEBUG = True
+# TEMPLATE_DEBUG = DEBUG
 SITE_ID = 1
 # Make this unique, and don't share it with anybody.
 SECRET_KEY = 'm@-u37qiujmeqfbu$daaaaz)sp^7an4u@h=wfx9dd$$$zl2i*x9#awojdc'

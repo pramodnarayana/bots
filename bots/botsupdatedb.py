@@ -1,5 +1,10 @@
-from __future__ import print_function
-from __future__ import unicode_literals
+"""
+Bots updated
+
+DEPRECATED: this is for migrating an old bots 2 to bots 3.
+"""
+# pylint: disable=missing-function-docstring, line-too-long, broad-exception-raised, broad-exception-caught, consider-using-f-string, too-many-statements
+# flake8: noqa:E501
 
 import atexit
 import logging
@@ -12,15 +17,13 @@ from . import botsglobal
 from . import botsinit
 from . import botslib
 from .botslib import gettext as _
-
-if sys.version_info[0] > 2:
-    basestring = unicode = str
+from .exceptions import txtexc
 
 
 def sqlite_database_is_version3():
     for row in botslib.query("""PRAGMA table_info(routes)"""):
-        if row[str('name')] == 'translateind':
-            if row[str('type')] == 'bool':
+        if row["name"] == "translateind":
+            if row["type"] == "bool":
                 return False
             return True
     raise Exception('Could not determine version of database')
@@ -28,8 +31,8 @@ def sqlite_database_is_version3():
 
 QUERYSTRING = """
 PRAGMA writable_schema = 1;
-UPDATE SQLITE_MASTER SET SQL = 
-'CREATE TABLE "routes" (
+UPDATE SQLITE_MASTER SET SQL =
+ 'CREATE TABLE "routes" (
     "id" integer NOT NULL PRIMARY KEY,
     "idroute" varchar(35) NOT NULL,
     "seq" integer unsigned NOT NULL,
@@ -54,10 +57,11 @@ UPDATE SQLITE_MASTER SET SQL =
     "defer" bool NOT NULL,
     "zip_incoming" integer,
     "zip_outgoing" integer,
-    UNIQUE ("idroute", "seq"))' 
+    UNIQUE ("idroute", "seq"))'
 WHERE NAME = 'routes';
 PRAGMA writable_schema = 0;
 """
+
 
 def sqlite3():
     if sqlite_database_is_version3():
@@ -109,29 +113,28 @@ def sqlite3():
         cursor.execute("""ALTER TABLE "ta" ADD COLUMN "filesize" INTEGER DEFAULT 0""")
         cursor.execute("""ALTER TABLE "ta" ADD COLUMN "numberofresends" INTEGER DEFAULT 0""")
         cursor.execute("""ALTER TABLE "ta" ADD COLUMN "rsrv5" VARCHAR(35) DEFAULT '' """)
-    except:
-        txt = botslib.txtexc()
+    except Exception:
+        txt = txtexc()
         botsglobal.db.rollback()
         cursor.close()
         print('Error in adding fields to sqlite3 database: "%s".' % (txt))
         return 1
-    else:
-        botsglobal.db.commit()
-        cursor.close()
+
+    botsglobal.db.commit()
+    cursor.close()
 
     cursor = botsglobal.db.cursor()
     try:
         cursor.executescript(QUERYSTRING)
-    except:
-        txt = botslib.txtexc()
+    except Exception:
+        txt = txtexc()
         botsglobal.db.rollback()
         cursor.close()
         print('Error in changing sqlite3 database-schema "routes": "%s".' % (txt))
         return 1
-    else:
-        botsglobal.db.commit()
-        cursor.close()
 
+    botsglobal.db.commit()
+    cursor.close()
     print('Succesful changed sqlite3 database to bots version 3.')
     return 0
 
@@ -200,16 +203,15 @@ def postgresql_psycopg2():
         cursor.execute("""ALTER TABLE "ta" ADD COLUMN "filesize" INTEGER DEFAULT 0""")
         cursor.execute("""ALTER TABLE "ta" ADD COLUMN "numberofresends" INTEGER DEFAULT 0""")
         cursor.execute("""ALTER TABLE "ta" ADD COLUMN "rsrv5" VARCHAR(35) DEFAULT '' """)
-    except:
-        txt = botslib.txtexc()
+    except Exception:
+        txt = txtexc()
         botsglobal.db.rollback()
         cursor.close()
         print('Error in changing postgresql database: "%s".' % (txt))
         return 1
-    else:
-        botsglobal.db.commit()
-        cursor.close()
 
+    botsglobal.db.commit()
+    cursor.close()
     print('Succesful changed postgresql database to bots version 3.')
     return 0
 
@@ -274,16 +276,15 @@ def mysql():
         cursor.execute("""ALTER TABLE `ta` ADD COLUMN `numberofresends` INTEGER DEFAULT 0""")
         cursor.execute("""ALTER TABLE `ta` ADD COLUMN `rsrv5` VARCHAR(35) DEFAULT '' """)
         cursor.execute("""ALTER TABLE `ta` MODIFY `errortext` TEXT """)
-    except:
-        txt = botslib.txtexc()
+    except Exception:
+        txt = txtexc()
         botsglobal.db.rollback()
         cursor.close()
         print('Error in changing mysql database: "%s".' % (txt))
         return 1
-    else:
-        botsglobal.db.commit()
-        cursor.close()
 
+    botsglobal.db.commit()
+    cursor.close()
     print('Succesful changed mysql database to bots version 3.')
     return 0
 
@@ -291,7 +292,7 @@ def mysql():
 def start():
     #********command line arguments**************************
     usage = """
-    This is "%(name)s" version %(version)s, part of Bots open source edi translator (http://bots.sourceforge.net).
+    This is "%(name)s" version %(version)s, part of Bots open source edi translator (https://bots-edi.org).
     Updates existing bots database to version %(version)s
 
     Usage:
@@ -341,9 +342,9 @@ def start():
             {'exc': exc}
         )
         sys.exit(3)
-    else:
-        botsglobal.logger.info(_('Connected to database.'))
-        atexit.register(botsglobal.db.close)
+
+    botsglobal.logger.info(_("Connected to database."))
+    atexit.register(botsglobal.db.close)
 
     # **************handle database lock****************************************
     # set a lock on the database; if not possible,
@@ -358,6 +359,7 @@ def start():
         sys.exit(3)
     atexit.register(botslib.remove_database_lock)
 
+    terug = 0
     if botsglobal.settings.DATABASES['default']['ENGINE'] == 'django.db.backends.sqlite3':
         terug = sqlite3()
     elif botsglobal.settings.DATABASES['default']['ENGINE'] == 'django.db.backends.mysql':

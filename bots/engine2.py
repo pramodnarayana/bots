@@ -2,10 +2,15 @@
 """
 Start bots-engine2: do not use database for logging and configuration. (so: no GUI).
 Parameters are hard-coded for now (inpath, infilename, outpath, outfilename, editype, messagetype)
-Translation information (as from translation table: mapping script, outgoing editype etc) is eithr hard-coded now, or via translate table.
+Translation information (as from translation table: mapping script, outgoing editype etc)
+is eithr hard-coded now, or via translate table.
+
+invalid-name, too-many-lines, too-many-branches, too-many-statements, missing-class-docstring,
+missing-function-docstring, attribute-defined-outside-init, consider-using-f-string
 """
-from __future__ import print_function
-from __future__ import unicode_literals
+# pylint: disable=invalid-name, attribute-defined-outside-init, broad-exception-caught, broad-exception-raised
+# pylint: disable=too-many-branches, too-many-statements, missing-class-docstring, missing-function-docstring, duplicate-code, line-too-long
+# flake8: noqa:E501
 
 import atexit
 import datetime
@@ -26,15 +31,13 @@ from . import transform
 from .botsconfig import OK
 from .botslib import gettext as _
 from .engine import logging_exit
+from .exceptions import BotsError, BotsImportError, CommunicationOutError, txtexc
 from .transform import handle_out_message
 
 try:
     from xml.etree import cElementTree as ET
 except ImportError:
     from xml.etree import ElementTree as ET
-
-if sys.version_info[0] > 2:
-    basestring = unicode = str
 
 
 data_storage = 'botssys/data2'
@@ -67,7 +70,7 @@ def start():
     # ********command line arguments**************************
     usage = """
     This is "%(name)s" version %(version)s,
-    part of Bots open source edi translator (http://bots.sourceforge.net).
+    part of Bots open source edi translator (https://bots-edi.org).
     Does the actual translations and communications;
     it's the workhorse. It does not have a fancy interface.
 
@@ -96,7 +99,7 @@ def start():
     botsinit.generalinit(configdir)
     # set working directory to bots installation.
     # advantage: when using relative paths it is clear that this point paths within bots installation.
-    os.chdir(botsglobal.ini.get('directories', 'botspath'))
+    os.chdir(botsglobal.ini.get("directories", "botsenv"))
 
     # **************initialise logging******************************
     botsglobal.logger = botsinit.initenginelogging(__name__)
@@ -124,7 +127,7 @@ def start():
     # import global scripts for bots-engine
     try:
         userscript, scriptname = botslib.botsimport('routescripts', 'botsengine')
-    except botslib.BotsImportError:  # userscript is not there; other errors like syntax errors are not catched
+    except BotsImportError:  # userscript is not there; other errors like syntax errors are not catched
         userscript = scriptname = None
     # ***acceptance tests: initialiase acceptance user script******************************
     acceptance_userscript = acceptance_scriptname = None
@@ -138,23 +141,24 @@ def start():
             acceptance_userscript, acceptance_scriptname = botslib.botsimport(
                 'routescripts', 'bots_acceptancetest'
             )
-        except botslib.BotsImportError:
+        except BotsImportError:
             botsglobal.logger.info(
                 _(
-                    'In acceptance test there is no script file "bots_acceptancetest.py" to check the results of the acceptance test.'
+                    'In acceptance test there is no script file "bots_acceptancetest.py" '
+                    'to check the results of the acceptance test.'
                 )
             )
 
     try:
         # ~ botslib.prepare_confirmrules()
-        # in acceptance tests: run a user script before running eg to clean output directories******************************
+        # in acceptance tests: run a user script before running eg to clean output directories**************************
         botslib.tryrunscript(acceptance_userscript, acceptance_scriptname, 'pretest')
         botslib.tryrunscript(userscript, scriptname, 'pre')
         errorinrun = engine2_run()
     except Exception as exc:
         # of course this 'should' not happen.
         botsglobal.logger.exception(
-            _('Severe error in bots system:\n%(exc)s'), {'exc': unicode(exc)}
+            _("Severe error in bots system:\n%(exc)s"), {"exc": str(exc)}
         )
         sys.exit(1)
     else:
@@ -183,6 +187,7 @@ def engine2_run():
 
 
 class Run:
+    # pylint: disable=too-few-public-methods
     inpath = None
     outpath = None
     incoming = []  # as received
@@ -205,8 +210,8 @@ def get_control_information():
     run.outpath = 'botssys/outfile'
     run.outfilename = '{messagetype}_{infile:name}_{datetime:%Y%m%d}_*.{editype}'
     # no tscript etc: will do lookup in translate-table
-    run.translation = dict(editype='edifact', messagetype='edifact')
-    # ~ run.translation = dict(editype='edifact',messagetype='edifact',tscript='orders_edifact2xml',toeditype='xml',tomessagetype='orders')
+    run.translation = {"editype": "edifact", "messagetype": "edifact"}
+    # ~ run.translation = {"editype": "edifact", "messagetype": "edifact", "tscript": "orders_edifact2xml", "toeditype": "xml", "tomessagetype": "orders"}
     return run
 
 
@@ -219,8 +224,8 @@ def read_incoming(run):
             abs_filename = botslib.abspathdata(filename)
             # move if to be delted
             shutil.copy(infilename, abs_filename)
-        except:
-            txt = botslib.txtexc()
+        except Exception:
+            txt = txtexc()
         else:
             txt = ''  # no errors
         finally:
@@ -236,6 +241,7 @@ def read_incoming(run):
 
 
 def translate(run):
+    # pylint: disable=too-many-locals, too-many-nested-blocks
     for messagedict in run.incoming:
         try:
             # read whole edi-file: read, parse and made into a inmessage-object.
@@ -257,7 +263,7 @@ def translate(run):
             edifile.checkforerrorlist()
 
             # ~ if int(routedict['translateind']) == 3: #parse & passthrough; file is parsed, partners are known, no mapping, does confirm.
-            # ~ raise botslib.GotoException('dummy')
+            # ~ raise GotoException('dummy')
             # ~ continue    #file is parsed; no errors. no translation
 
             # edifile.ta_info contains info about incoming file: QUERIES, charset etc
@@ -338,11 +344,11 @@ def translate(run):
                             del out_translated
                             # break out of while loop
                             break
-                        elif isinstance(doalttranslation, dict):
+                        if isinstance(doalttranslation, dict):
                             # some extended cases;
                             # a dict is returned that contains 'instructions' for some type of chained translations
                             if 'type' not in doalttranslation or 'alt' not in doalttranslation:
-                                raise botslib.BotsError(
+                                raise BotsError(
                                     _(
                                         'Mappingscript returned "%(alt)s". This dict should not have "type" and "alt".'
                                     ),
@@ -355,8 +361,10 @@ def translate(run):
                             if doalttranslation['type'] == 'out_as_inn':
                                 # do chained translation: use the out-object as inn-object, new out-object
                                 # use case: detected error in incoming file; use out-object to generate warning email
-                                # TODO: fix broken var, ta_translated var ??
-                                handle_out_message(out_translated, ta_translated)
+                                # to fix legacy broken var ta_translated was replaced with translated_dict
+                                # handle_out_message(out_translated, ta_translated)
+                                handle_out_message(out_translated, translated_dict)
+
                                 # out-object is now inn-object
                                 inn_splitup = out_translated
                                 if isinstance(inn_splitup, outmessage.fixed):
@@ -364,23 +372,23 @@ def translate(run):
                                     inn_splitup.root.stripnode()
                                 # get the alt-value for the next chained translation
                                 inn_splitup.ta_info['alt'] = doalttranslation['alt']
-                                if not 'frompartner' in inn_splitup.ta_info:
+                                if "frompartner" not in inn_splitup.ta_info:
                                     inn_splitup.ta_info['frompartner'] = ''
-                                if not 'topartner' in inn_splitup.ta_info:
+                                if "topartner" not in inn_splitup.ta_info:
                                     inn_splitup.ta_info['topartner'] = ''
                                 inn_splitup.ta_info.pop('statust')
                             elif doalttranslation['type'] == 'no_check_on_infinite_loop':
                                 # do chained translation: allow many loops wit hsame alt-value.
                                 # mapping script will have to handle this correctly.
                                 number_of_loops_with_same_alt = 0
-                                # TODO: fix broken var ta_translated
-                                handle_out_message(out_translated, ta_translated)
+                                # to fix legacy broken var ta_translated was replaced with translated_dict
+                                handle_out_message(out_translated, translated_dict)
                                 del out_translated
                                 # get the alt-value for the next chained translation
                                 inn_splitup.ta_info['alt'] = doalttranslation['alt']
                             else:
                                 # there is nothing else
-                                raise botslib.BotsError(
+                                raise BotsError(
                                     _(
                                         'Mappingscript returned dict with an unknown "type": "%(doalttranslation)s".'
                                     ),
@@ -398,7 +406,7 @@ def translate(run):
                             # get the alt-value for the next chained translation
                             inn_splitup.ta_info['alt'] = doalttranslation
                         if number_of_loops_with_same_alt > 10:
-                            raise botslib.BotsError(
+                            raise BotsError(
                                 _(
                                     'Mappingscript returns same alt value over and over again (infinite loop?). Alt: "%(doalttranslation)s".'
                                 ),
@@ -406,22 +414,22 @@ def translate(run):
                             )
                     # end of while-loop (trans**********************************************************************************
                 # exceptions file_out-level: exception in mappingscript or writing of out-file
-                except:
+                except Exception:
                     # 2 modes: either every error leads to skipping of  whole infile (old  mode) or errors in mappingscript/outfile only affect that branche
-                    txt = botslib.txtexc()
+                    txt = txtexc()
                     print(txt)
                     messagedict['error'] += txt.strip()
                 else:
                     pass
         # exceptions file_in-level
-        except botslib.GotoException:
-            # edi-file is OK, file is passed-through after parsing.
-            # ~ edifile.handleconfirm(ta_fromfile,error=False)
-            # ~ botsglobal.logger.debug(_('Parse & passthrough for input file "%(filename)s".'),row)
-            txt = botslib.txtexc()
-            print(txt)
-        except:
-            txt = botslib.txtexc()
+        # except GotoException:
+        #     # edi-file is OK, file is passed-through after parsing.
+        #     # ~ edifile.handleconfirm(ta_fromfile,error=False)
+        #     # ~ botsglobal.logger.debug(_('Parse & passthrough for input file "%(filename)s".'),row)
+        #     txt = txtexc()
+        #     print(txt)
+        except Exception:
+            txt = txtexc()
             messagedict['error'] += txt.strip()
             # ~ edifile.handleconfirm(ta_fromfile,error=True)
             # ~ botsglobal.logger.debug('Error in translating input file "%(filename)s":\n%(exc)s',{'filename':row['filename'],'exc':txt})
@@ -472,8 +480,8 @@ def mergemessages(run):
         ta_info['error'] = ''
         try:
             envelope.envelope(ta_info, rest_of_info[0])
-        except:
-            txt = botslib.txtexc()
+        except Exception:
+            txt = txtexc()
             ta_info['error'] = txt.strip()
         finally:
             run.outgoing.append(ta_info)
@@ -485,8 +493,8 @@ def mergemessages(run):
         ta_info['error'] = ''
         try:
             envelope.envelope(ta_info, filenames)
-        except:
-            txt = botslib.txtexc()
+        except Exception:
+            txt = txtexc()
             ta_info['error'] = txt.strip()
         finally:
             run.outgoing.append(ta_info)
@@ -502,8 +510,8 @@ def write_outgoing(run):
                 tofilepath = botslib.join(outputdir, unique_filename)
                 fromfilepath = botslib.abspathdata(outgoing['filename'])
                 shutil.move(fromfilepath, tofilepath)
-            except:
-                txt = botslib.txtexc()
+            except Exception:
+                txt = txtexc()
                 outgoing.update({'error': txt})
             else:
                 outgoing.update({'outfilename': tofilepath})
@@ -515,21 +523,21 @@ def filename_formatter(filename_mask, ta_info):
 
         def __format__(self, format_spec):
             if not format_spec:
-                return unicode(self)
-            name, ext = os.path.splitext(unicode(self))
+                return str(self)
+            name, ext = os.path.splitext(str(self))
             if format_spec == 'ext':
                 if ext.startswith('.'):
                     ext = ext[1:]
                 return ext
             if format_spec == 'name':
                 return name
-            raise botslib.CommunicationOutError(
+            raise CommunicationOutError(
                 _('Error in format of "{filename}": unknown format: "%(format)s".'),
                 {'format': format_spec},
             )
 
     # create unique part for filename
-    unique = unicode(botslib.unique('bots_outgoing_file_name'))
+    unique = str(botslib.unique("bots_outgoing_file_name"))
     # filename_mask is filename in channel where '*' is replaced by idta
     tofilename = filename_mask.replace('*', unique)
     if '{' in tofilename:
@@ -579,7 +587,7 @@ def dict2xml(d):
         if not content:
             # empty element
             pass
-        elif isinstance(content, basestring):
+        elif isinstance(content, str):
             node.text = content
         elif isinstance(content, list):
             # change node tag
@@ -627,10 +635,11 @@ def report(run):
     print(xml_string)
 
 
-def cleanup(run):
+def cleanup(_run):
     shutil.rmtree(data_storage, ignore_errors=True)
 
 
+# pylint: disable=pointless-string-statement
 """
 experiment with translation rule:
 
@@ -645,15 +654,15 @@ for d in l:
         continue
     if (d['alt']!='' and d['alt']!=alt) or (d['frompartner'] is not None and d['frompartner']!=frompartner) or (d['frompartner'] is not None and d['frompartner']!=frompartner):
         continue
-        
+
     if first:
         bestchoice = d
         continue
-    #old algoritm: sort by alt, frompartner,topartner; pick first one in sort order
-    #alt: either '' or value as in message
+    # old algoritm: sort by alt, frompartner,topartner; pick first one in sort order
+    # alt: either '' or value as in message
     if d['alt']
-    #best choice: alt,frompartner and topartner
-    #d: alt, 
-    #if 
+    # best choice: alt,frompartner and topartner
+    # d: alt,
+    # if
 
 """

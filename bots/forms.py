@@ -1,5 +1,8 @@
 # -*- coding: utf-8 -*-
-from __future__ import unicode_literals
+"""
+Bots forms
+"""
+# pylint: disable=missing-class-docstring, missing-function-docstring, protected-access, too-few-public-methods
 
 import django
 from django.core.validators import validate_unicode_slug
@@ -60,7 +63,7 @@ INDENTS = {
     'edifact': ['edifact'],
     'x12': ['x12'],
     'json': [str(i) for i in range(0, 7)],
-    'xml': ['\t', '0']  + [' ' * i for i in range(1, 7)],
+    "xml": ["\t", "0"] + [" " * i for i in range(1, 7)],
     'html': ['html'],
 }
 INDENTS.update({
@@ -103,6 +106,7 @@ DEFAULT_INDENT.update({
 
 def append_excludes(choices, num=False):
     """Return new list with input and his copy with '-' to all first elem tuple"""
+    # pylint: disable=consider-using-f-string
     if num:
         return choices + [
             ('-%s' % (choice[0]) if choice[0] == 0 else -choice[0], '- %s' % choice[1])
@@ -144,9 +148,16 @@ class BotsForm(django.forms.Form):
         size='15', title=dateuntil.label, placeholder=dateuntil.label,
     )
 
+    action = None
+
+    class Meta:
+        model = None
+        fields = []
+
     def __init__(self, *args, **kwargs):
+        # pylint: disable=too-many-branches
         self.request = kwargs.pop('request', None)
-        super(BotsForm, self).__init__(*args, **kwargs)
+        super().__init__(*args, **kwargs)
         self.fields['selection'].choices = viewlib.get_user_selections(self)
         if not self.request.user.has_perm('bots.change_mutex'):
             self.fields['admlink'].widget = HIDDENINPUT()
@@ -235,11 +246,11 @@ class Select(BotsForm):
     )
 
     def __init__(self, *args, **kwargs):
-        super(Select, self).__init__(*args, **kwargs)
+        super().__init__(*args, **kwargs)
         for field in ['page', 'limit', 'refresh']:
             self.fields[field].widget = HIDDENINPUT()
         self.fields['selection'].widget.attrs.update(
-            onchange="document.location.href='%s?select&selection=' + this.value;" % self.action)
+            onchange=f"document.location.href='{self.action}?select&selection=' + this.value;")
         # Add onchange event listner to add or remove clear field style and button
         for field in [k for k in self.fields.keys() if not self.fields[k].widget.is_hidden]:
             if field not in ['selection', 'selection_name']:
@@ -261,7 +272,7 @@ class View(BotsForm):
     })
 
     def __init__(self, *args, **kwargs):
-        super(View, self).__init__(*args, **kwargs)
+        super().__init__(*args, **kwargs)
         self.fields['actions'].choices = [models.DEFAULT_ENTRY]
         onchangesubmits = [
             k for k in self.fields.keys()
@@ -280,7 +291,7 @@ class View(BotsForm):
             title=_('Refresh page timer'),
         )
         self.fields['selection'].widget.attrs.update(
-            onchange="document.location.href='%s?selection=' + this.value;" % self.action)
+            onchange=f"document.location.href='{self.action}?selection=' + this.value;")
         if 'frompartner' in self.fields:
             self.inactive_partners = models.getinactivepartners()
 
@@ -342,7 +353,7 @@ class ReportsForm(BotsForm):
                 except AttributeError:
                     args = (args[0].copy(),) + args[1:]
                     args[0]['idta'] = idta
-        super(ReportsForm, self).__init__(*args, **kwargs)
+        super().__init__(*args, **kwargs)
         self.fields['admlink'].widget = HIDDENINPUT()
 
 
@@ -354,7 +365,7 @@ class ViewReports(View, ReportsForm):
     template = 'bots/reports.html'
 
     def __init__(self, *args, **kwargs):
-        super(ViewReports, self).__init__(*args, **kwargs)
+        super().__init__(*args, **kwargs)
         self.fields['idta'].widget = HIDDENINPUT()
         if self.request.user.has_perm('bots.delete_report'):
             self.fields['actions'].choices += [('delete', _('Delete report(s) & in/out'))]
@@ -428,7 +439,7 @@ class IncomingForm(BotsForm):
     )
 
     def __init__(self, *args, **kwargs):
-        super(IncomingForm, self).__init__(*args, **kwargs)
+        super().__init__(*args, **kwargs)
         self.fields['inmessagetype'].choices = append_excludes(models.getinmessagetypes())
         self.fields['outmessagetype'].choices = append_excludes(models.getoutmessagetypes())
 
@@ -441,7 +452,7 @@ class ViewIncoming(View, IncomingForm):
     template = 'bots/incoming.html'
 
     def __init__(self, *args, **kwargs):
-        super(ViewIncoming, self).__init__(*args, **kwargs)
+        super().__init__(*args, **kwargs)
         if self.request.user.has_perm('bots.delete_filereport'):
             self.fields['actions'].choices += [('delete', _('Delete'))]
         if self.request.user.has_perm('bots.change_mutex'):
@@ -510,7 +521,7 @@ class DocumentForm(BotsForm):
     )
 
     def __init__(self, *args, **kwargs):
-        super(DocumentForm, self).__init__(*args, **kwargs)
+        super().__init__(*args, **kwargs)
         if self.initial.get('allstatus') or args and args[0].get('allstatus'):
             self.fields['status'].choices = [models.DEFAULT_ENTRY] + models.STATUS[1:]
         getmessagetypes = models.getallmessagetypes
@@ -529,7 +540,7 @@ class ViewDocument(View, DocumentForm):
     template = 'bots/document.html'
 
     def __init__(self, *args, **kwargs):
-        super(ViewDocument, self).__init__(*args, **kwargs)
+        super().__init__(*args, **kwargs)
         self.fields['idta'].widget = HIDDENINPUT()
         self.fields['actions'].widget = HIDDENINPUT()
         self.fields['reference'].widget.attrs.update(autofocus=True)
@@ -598,7 +609,7 @@ class OutgoingForm(BotsForm):
     )
 
     def __init__(self, *args, **kwargs):
-        super(OutgoingForm, self).__init__(*args, **kwargs)
+        super().__init__(*args, **kwargs)
         self.fields['messagetype'].choices = append_excludes(models.getoutmessagetypes())
 
 
@@ -610,7 +621,7 @@ class ViewOutgoing(View, OutgoingForm):
     template = 'bots/outgoing.html'
 
     def __init__(self, *args, **kwargs):
-        super(ViewOutgoing, self).__init__(*args, **kwargs)
+        super().__init__(*args, **kwargs)
         if self.request.user.has_perm('bots.change_mutex'):
             self.fields['actions'].choices += [
                 ('resend', _('Resend')),
@@ -651,7 +662,7 @@ class ViewProcess(View, ProcessForm):
     template = 'bots/process.html'
 
     def __init__(self, *args, **kwargs):
-        super(ViewProcess, self).__init__(*args, **kwargs)
+        super().__init__(*args, **kwargs)
         self.fields['idta'].widget = HIDDENINPUT()
         self.fields['actions'].widget = HIDDENINPUT()
 
@@ -709,7 +720,7 @@ class ConfirmForm(BotsForm):
     )
 
     def __init__(self, *args, **kwargs):
-        super(ConfirmForm, self).__init__(*args, **kwargs)
+        super().__init__(*args, **kwargs)
         self.fields['messagetype'].choices = append_excludes(models.getallmessagetypes())
 
 
@@ -721,7 +732,7 @@ class ViewConfirm(View, ConfirmForm):
     template = 'bots/confirm.html'
 
     def __init__(self, *args, **kwargs):
-        super(ViewConfirm, self).__init__(*args, **kwargs)
+        super().__init__(*args, **kwargs)
         if self.request.user.has_perm('bots.change_ta'):
             self.fields['actions'].choices += [('confirm', _('Confirm manual'))]
         else:
@@ -900,7 +911,7 @@ class FilerForm(django.forms.Form):
     )
     fontsize = django.forms.ChoiceField(
         choices=[
-            (i, '%s%%' % i) for i in [
+            (i, f"{i}%") for i in [
                 25, 33, 50, 67, 75, 80, 90, 100, 110, 125, 150, 175, 200, 250, 300, 400, 500]
         ],
         required=False,
@@ -922,7 +933,7 @@ class FilerForm(django.forms.Form):
     def __init__(self, *args, **kwargs):
         self.request = kwargs.pop('request', None)
         self.instance = kwargs.pop('ta', None)
-        super(FilerForm, self).__init__(*args, **kwargs)
+        super().__init__(*args, **kwargs)
         self.initials = {}
         self.indent_type = None
         for key, field in self.fields.items():
@@ -937,7 +948,7 @@ class FilerForm(django.forms.Form):
                 self.indent_type = INDENT_TYPE[self.instance.contenttype]
             if self.indent_type:
                 self.fields['indent'].choices += INDENT_CHOICES[self.indent_type]
-                self.fields['indent'].widget.attrs['title'] += ' (%s)' % self.indent_type
+                self.fields["indent"].widget.attrs["title"] += f" ({self.indent_type})"
             else:
                 self.fields['indent'].widget.attrs['disabled'] = True
             if self.instance.contenttype == 'application/pdf':
