@@ -79,7 +79,7 @@ def read_plugin(pathzipfile):
         # importedbotsindex = myzipimport.exec_module("botsindex")
         importedbotsindex = myzipimport.load_module('botsindex')
         # Check plugin version compatibility
-        report["version"] = plugin_version = getattr(importedbotsindex, "version", 0)
+        report["version"] = plugin_version = str(getattr(importedbotsindex, "version", 0))
         if plugin_version < "3.4":
             warn = _(
                 "Bots plugin target an older version of Bots: '%s' "
@@ -126,7 +126,7 @@ def read_plugin(pathzipfile):
             for zipfileobject in myzip.infolist():
                 if zipfileobject.filename not in [
                         "botsindex.py",
-                        "README",
+                        "README.md",
                         "botssys/sqlitedb/botsdb",
                         "config/bots.ini",
                 ] and os.path.splitext(zipfileobject.filename)[1] not in [".pyo", ".pyc"]:
