@@ -70,24 +70,24 @@ def read_plugin(pathzipfile):
         raise PluginError(_("Plugin is not a valid zip file."))
 
     # to report in GUI files have been overwritten.
-    report = {}
-    # read index file
+    plugreport = {}
     try:
         myzipimport = zipimport.zipimporter(pathzipfile)
+        # read index file
         # TODO: migrate botsindex to json format
         # pylint: disable=deprecated-method  # zipimport.load_module() will be removed in python 3.15
-        # importedbotsindex = myzipimport.exec_module("botsindex")
         importedbotsindex = myzipimport.load_module('botsindex')
+        # importedbotsindex = myzipimport.exec_module("botsindex")
         # Check plugin version compatibility
-        report["version"] = plugin_version = str(getattr(importedbotsindex, "version", 0))
+        plugreport["version"] = plugin_version = str(getattr(importedbotsindex, "version", 0))
         if plugin_version < "3.4":
             warn = _(
                 "Bots plugin target an older version of Bots: '%s' "
                 "Please check if the code is Python 3 compatible."
             ) % plugin_version
             botsglobal.logger.warning(warn)
-            report.setdefault("warning", [])
-            report["warning"].append(warn)
+            plugreport.setdefault("warning", [])
+            plugreport["warning"].append(warn)
         pluglist = importedbotsindex.plugins[:]
         if 'botsindex' in sys.modules:
             del sys.modules['botsindex']
@@ -101,8 +101,8 @@ def read_plugin(pathzipfile):
             _('Error in plugin. Nothing is written. Error:\n%(txt)s'), {'txt': txt}
         ) from exc
 
-    if not report.get("warning") is None:
-        botsglobal.logger.info(_('Plugin is OK.'))
+    if plugreport.get("warning") is None:
+        botsglobal.logger.info(_('Plugin %s is OK.'), pathzipfile)
     botsglobal.logger.info(_('Start writing to database.'))
 
     # write content of index file to the bots database
@@ -123,63 +123,61 @@ def read_plugin(pathzipfile):
         if orgtargetpath[-1:] in (os.path.sep, os.path.altsep) and len(os.path.splitdrive(orgtargetpath)[1]) > 1:
             orgtargetpath = orgtargetpath[:-1]
         with zipfile.ZipFile(pathzipfile, mode="r") as myzip:
+            plugreport.update({"installed": [], "overwritten": [], "skipped": []})
             for zipfileobject in myzip.infolist():
-                if zipfileobject.filename not in [
+                # botsglobal.logger.debug('Filename in zip "%s".', zipfileobject.filename)
+                if zipfileobject.filename.endswith("/") or zipfileobject.filename in [
                         "botsindex.py",
                         "README.md",
                         "botssys/sqlitedb/botsdb",
                         "config/bots.ini",
-                ] and os.path.splitext(zipfileobject.filename)[1] not in [".pyo", ".pyc"]:
-                    # ~ botsglobal.logger.info('Filename in zip "%s".', zipfileobject.filename)
-                    if zipfileobject.filename[0] == "/":
-                        targetpath = zipfileobject.filename[1:]
-                    else:
-                        targetpath = zipfileobject.filename
+                        ]:
+                    # Skip dir and root files
+                    continue
+                targetpath = zipfileobject.filename[1:] if zipfileobject.filename[0] == "/" else zipfileobject.filename
+                if targetpath.startswith("usersys/"):
+                    if not targetpath.endswith(".py"):
+                        plugreport["skipped"].append(zipfileobject.filename)
+                        botsglobal.logger.warning(_("Skipping file: %s"), zipfileobject.filename)
+                        continue
+                    if targetpath.rsplit("/", maxsplit=1)[-1].startswith("__init__."):
+                        plugreport["skipped"].append(zipfileobject.filename)
+                        botsglobal.logger.warning(_("__init__ file detected: %s ... skipping"), zipfileobject.filename)
+                        continue
                     # convert for correct environment: repacle botssys, config, usersys in filenames
-                    if targetpath.startswith("usersys"):
-                        targetpath = targetpath.replace(
-                            "usersys", botsglobal.ini.get("directories", "usersysabs"), 1
-                        )
-                    elif targetpath.startswith("botssys"):
-                        targetpath = targetpath.replace(
-                            "botssys", botsglobal.ini.get("directories", "botssys"), 1
-                        )
-                    # elif targetpath.startswith("config"):
-                    #     targetpath = targetpath.replace(
-                    #         "config", botsglobal.ini.get("directories", "config"), 1
-                    #     )
-                    else:
-                        botsglobal.logger.warning(_("Skipping invalid plugin file: %s"), zipfileobject.filename)
-                        report.setdefault("skipped", [])
-                        report["skipped"].append(zipfileobject.filename)
-                        continue
-                    targetpath = botslib.join(orgtargetpath, targetpath)
-                    # targetpath is OK now.
+                    targetpath = targetpath.replace(
+                        "usersys", botsglobal.ini.get("directories", "usersysabs"), 1
+                    )
+                elif targetpath.startswith("botssys/"):
+                    targetpath = targetpath.replace(
+                        "botssys", botsglobal.ini.get("directories", "botssys"), 1
+                    )
+                else:
+                    botsglobal.logger.warning(_("Skipping invalid plugin file: %s"), zipfileobject.filename)
+                    plugreport["skipped"].append(zipfileobject.filename)
+                    continue
+                # format targetpath with botsenv path
+                targetpath = botslib.join(orgtargetpath, targetpath)
+                botsglobal.logger.info(
+                    _('    Start writing file: "%(targetpath)s".'), {"targetpath": targetpath}
+                )
+                if botslib.dirshouldbethere(os.path.dirname(targetpath)):
                     botsglobal.logger.info(
-                        _('    Start writing file: "%(targetpath)s".'), {"targetpath": targetpath}
+                        _('        Created directory "%(directory)s".'),
+                        {"directory": os.path.dirname(targetpath)},
                     )
-                    if botslib.dirshouldbethere(os.path.dirname(targetpath)):
-                        botsglobal.logger.info(
-                            _('        Created directory "%(directory)s".'),
-                            {"directory": os.path.dirname(targetpath)},
-                        )
-                    # check if this is a dir; if so continue
-                    if zipfileobject.filename.endswith("/"):
-                        continue
-                    # check if file already exists
-                    if os.path.isfile(targetpath):
-                        botsglobal.logger.warning(_("Overiden file: %s"), targetpath)
-                        report.setdefault("overided", [])
-                        report["overided"].append(targetpath)
-                    report.setdefault("installed", [])
-                    report["installed"].append(targetpath)
-                    source = myzip.read(zipfileobject.filename)
-                    with open(targetpath, "wb") as target:
-                        target.write(source)
-                    botsglobal.logger.log(
-                        LOG_LEVELS["DONE"],
-                        _('        File written: "%(targetpath)s".'), {"targetpath": targetpath}
-                    )
+                # check if file already exists
+                if os.path.isfile(targetpath):
+                    botsglobal.logger.warning(_("Overwritten file: %s"), targetpath)
+                    plugreport["overwritten"].append(targetpath)
+                source = myzip.read(zipfileobject.filename)
+                with open(targetpath, "wb") as target:
+                    target.write(source)
+                botsglobal.logger.log(
+                    LOG_LEVELS["DONE"],
+                    _('        File written: "%(targetpath)s".'), {"targetpath": targetpath}
+                )
+                plugreport["installed"].append(targetpath)
     except Exception as exc:
         txt = txtexc()
         raise PluginError(
@@ -188,7 +186,7 @@ def read_plugin(pathzipfile):
         ) from exc
 
     botsglobal.logger.info(_('Writing files to filesystem is OK.'))
-    return report
+    return plugreport
 
 
 # PLUGINCOMPARELIST: for filtering and sorting the plugins.

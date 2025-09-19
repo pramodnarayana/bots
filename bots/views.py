@@ -1295,29 +1295,29 @@ def plugin(request):
 
         # read the plugin
         try:
-            report = pluglib.read_plugin(request.FILES["file"].temporary_file_path())
+            plugreport = pluglib.read_plugin(request.FILES["file"].temporary_file_path())
             messages.add_message(
                 request,
-                messages.INFO if report["version"] >= "3.8" else messages.WARNING,
-                f"Plugin target Bots version: {report['version']}",
+                messages.INFO if plugreport["version"] >= "3.8" else messages.WARNING,
+                f"Plugin target Bots version: {plugreport['version']}",
             )
-            if report.get("warning"):
+            if plugreport.get("warning"):
                 messages.add_message(
                     request,
                     messages.WARNING,
-                    mark_safe("<br>".join(report["warning"])),
+                    mark_safe("<br>".join(plugreport["warning"])),
                 )
-            if report.get("skipped"):
+            if plugreport.get("skipped"):
                 messages.add_message(
                     request,
                     messages.WARNING,
-                    mark_safe(_("Skipped plugin files:<br>%s") % "<br>".join(report["skipped"])),
+                    mark_safe(_("Skipped plugin files:<br>%s") % "<br>".join(plugreport["skipped"])),
                 )
-            if report.get("overided"):
+            if plugreport.get("overwritten"):
                 messages.add_message(
                     request,
                     messages.WARNING,
-                    mark_safe(_("Overided files:<br>%s") % "<br>".join(report["overided"])),
+                    mark_safe(_("Overwritten files:<br>%s") % "<br>".join(plugreport["overwritten"])),
                 )
             notification = _('Plugin "%s" successfully installed.') % request.FILES["file"].name
             botsglobal.logger.info(notification)
