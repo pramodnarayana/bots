@@ -678,7 +678,7 @@ class RouteAdminForm(forms.ModelForm):
                     _('Please specify a "file" fromchannel to activate dirmonitor for this route.'))
             if fromchannel.type not in self.dirmonitor_types:
                 raise ValidationError(_(
-                    """"Dirmonitor doesn't work with fromchannel type "%(fromchannel_type)s","""
+                    """Dirmonitor doesn't work with fromchannel type "%(fromchannel_type)s","""
                     """ must be a fromchannel type %(dirmonitor_types)s""") % {
                         'fromchannel_type': fromchannel.type,
                         'dirmonitor_types': self.dirmonitor_types})
