@@ -52,6 +52,32 @@ class BotsConfig(configparser.RawConfigParser):
         return default
 
 
+def renew_django_secret_key(settings_file: str):
+    """
+    Renew or add SECRET_KEY in a django settings file
+
+    :param settings_file: str: Path of django settings file
+    """
+    # pylint: disable=import-outside-toplevel
+    from django.core.management.utils import get_random_secret_key
+
+    with open(settings_file, "r", encoding="utf8") as settingsfile:
+        newsettings = settingsfile.read()
+    with open(settings_file, "w", encoding="utf8") as settingsfile:
+        skidx = newsettings.find("\nSECRET_KEY =") + 1
+        if skidx > 0:
+            settingsfile.write(
+                f"{newsettings[:skidx]}"
+                f'SECRET_KEY = "{get_random_secret_key()}"'
+                f"{newsettings[skidx + newsettings[skidx:].find('\n'):]}"
+            )
+        else:
+            settingsfile.write(
+                f"{newsettings}\n"
+                f'SECRET_KEY = "{get_random_secret_key()}"\n'
+            )
+
+
 def initbotsenv(**kwargs):
     """
     Initialise bots user env (config, botssys, usersys) with bots directories bots.[config,...]
@@ -97,11 +123,11 @@ def initbotsenv(**kwargs):
             # config
             print('Installing bots config:', configdir, file=sys.stderr)
             os.makedirs(configdir)
+            with open(os.path.join(configdir, "__init__.py"), "w", encoding="utf8") as initfile:
+                initfile.write("")
             # Copy bots.ini and settings.py from bots/install/ in configdir/
             for configfile in ['bots.ini', 'settings.py']:
                 shutil.copy(os.path.join(bots_path, 'install', configfile), configdir)
-                with open(os.path.join(configdir, "__init__.py"), "w", encoding="utf8") as initfile:
-                    initfile.write("")
             # botssys
             botssys = os.path.join(botsenv_path, 'botssys')
             if not os.path.exists(botssys):
@@ -114,7 +140,8 @@ def initbotsenv(**kwargs):
             if not os.path.exists(usersys):
                 print('Installing bots usersys:', usersys, file=sys.stderr)
                 shutil.copytree(os.path.join(bots_path, 'usersys'), usersys)
-
+            # settings.py:
+            renew_django_secret_key(os.path.join(configdir, "settings.py"))
             # bots.ini: Set botssys and usersys path
             bots_ini = os.path.join(configdir, "bots.ini")
             with open(bots_ini, "r", encoding="utf8") as botsinifile:
