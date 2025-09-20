@@ -1373,6 +1373,7 @@ class db(Outmessage):
         botslib.writedata_pickled(self.ta_info['filename'], self.root)
         botsglobal.logger.debug('End writing to file "%(filename)s".', self.ta_info)
         self.ta_info['envelope'] = 'db'
+        self.ta_info["contenttype"] = "text/plain"
         self.ta_info['merge'] = False
 
 
