@@ -67,14 +67,14 @@ def renew_django_secret_key(settings_file: str):
         skidx = newsettings.find("\nSECRET_KEY =") + 1
         if skidx > 0:
             settingsfile.write(
-                f"{newsettings[:skidx]}"
-                f'SECRET_KEY = "{get_random_secret_key()}"'
-                f"{newsettings[skidx + newsettings[skidx:].find('\n'):]}"
+                newsettings[:skidx] +
+                f'SECRET_KEY = "{get_random_secret_key()}"' +
+                newsettings[skidx + newsettings[skidx:].find("\n"):]
             )
         else:
             settingsfile.write(
-                f"{newsettings}\n"
-                f'SECRET_KEY = "{get_random_secret_key()}"\n'
+                newsettings + "\n" +
+                f'SECRET_KEY = "{get_random_secret_key()}"' + "\n"
             )
 
 
