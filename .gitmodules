@@ -1,3 +1,0 @@
-[submodule "mkdist"]
-	path = mkdist
-	url = git://gitlab.com/lwatteaux/mkdist.git
