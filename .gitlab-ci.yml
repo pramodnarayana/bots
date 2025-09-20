@@ -2,7 +2,6 @@ variables:
   PYTHON_VERSION: "3.9"
   PACKAGE_NAME: ${CI_PROJECT_NAME}
   MAX_LINE_LENGTH: 120
-
   # Pip cache directory for faster builds
   PIP_CACHE_DIR: "$CI_PROJECT_DIR/.pip-cache"
 
@@ -15,14 +14,21 @@ variables:
     paths:
       - ${PIP_CACHE_DIR}
 
+.python-matrix:
+  extends: .python-job
+  parallel:
+    matrix:
+      - PYTHON_VERSION: ['3.9', '3.10', '3.11', '3.12', '3.13']
+
 stages:
   - lint
   - build
   - test
   - publish
 
+
 lint:
-  extends: .python-job
+  extends: .python-matrix
   stage: lint
   script:
     - pip install -r requirements/base.txt
@@ -47,7 +53,7 @@ build:
       - dist/
 
 test:
-  extends: .python-job
+  extends: .python-matrix
   stage: test
   script:
     - pip install -r requirements/test.txt
