@@ -72,10 +72,10 @@ def parse_edi_file(**ta_info):
     try:
         ediobject.initfromfile()
     except UnicodeError as exc:
-        # ~ raise MessageError('')      #UNITTEST_CORRECTION
+        # ~ raise MessageError("")  # UNITTEST_CORRECTION
         content = botslib.get_relevant_text_for_UnicodeError(exc)
         # exc.encoding should contain encoding, but does not (think this is not OK for UNOA, etc)
-        # pylint: disable=no-member  # pylint compain about exc.start ... this is in UnicodeError doc py 3.13
+        # pylint: disable=no-member  # pylint complain about exc.start ... this is in UnicodeError doc py 3.13
         ediobject.errorlist.append(
             str(
                 InMessageError(
@@ -1244,7 +1244,8 @@ class var(Inmessage):
         """
         list_of_fields_in_record_definition = record_definition[FIELDS]
         # isa is an exception: no strip()
-        is_x12_ISA = bool(record_definition[ID] == 'ISA' and isinstance(self, x12))
+        if bool(record_definition[ID] == "ISA" and isinstance(self, x12)):
+            self.ta_info["strip_value"] = False
         # record that is build from lex_record using ID's from record_definition
         record2build = {}
         tindex = -1
@@ -1256,7 +1257,7 @@ class var(Inmessage):
         # ********loop over all fields present in this record of edi file
         # ********identify the lexed fields in grammar, and build a dict with (fieldID:value)
         for lex_field in lex_record:
-            value = lex_field[VALUE].strip() if not is_x12_ISA else lex_field[VALUE][:]
+            value = lex_field[VALUE].strip() if self.ta_info.get("strip_value", False) else lex_field[VALUE][:]
             # *********use info of lexer: what is preceding separator (field, sub-field, repeat)
             if not lex_field[SFIELD]:
                 # preceded by field-separator
