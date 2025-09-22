@@ -2,6 +2,21 @@ Bots - CHANGELOG
 ================
 
 
+4.0.0 (2025-10-xx)
+------------------
+- Python 3 only >= 3.9
+- Django 5 support
+- Bugs fixes
+- Added responsive ui support
+- views.filer: Fix xml indent == '0' display in some cases
+- More universal and readable log format: "asctime levelname [logname] message"
+- botstable: Updates & enhancements
+- confirmrule enhancements: admin, 'confirmasked' ruletype added for x12
+- envelope.x12: Dynamic ISA14 depending on confirmrule ask-x12-997
+- inmessage.tradacoms: Fix: Add missing function set_syntax_used()
+- Add strip_value grammar syntax parameter for inmessage (EDIFACT, X12, TRADACOMS, CSV)
+
+
 3.8.5 (2023-05-30)
 ------------------
 - admin/base.html: Fix nav-bots with django < 4
