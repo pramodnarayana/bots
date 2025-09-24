@@ -1512,6 +1512,9 @@ class pop3s(pop3):
                 keyfile=self.channeldict["keyfile"],
                 certfile=self.channeldict["certfile"],
             )
+        elif self.channeldict.get("certfile"):
+            # self-signed server certificate
+            context.load_verify_locations(self.channeldict["certfile"])
         self.session = self.poplib.POP3_SSL(
             host=self.channeldict['host'],
             port=int(self.channeldict['port']),
@@ -1646,6 +1649,9 @@ class imap4s(imap4):
                 keyfile=self.channeldict["keyfile"],
                 certfile=self.channeldict["certfile"],
             )
+        elif self.channeldict.get("certfile"):
+            # self-signed server certificate
+            context.load_verify_locations(self.channeldict["certfile"])
         self.session = imaplib.IMAP4_SSL(
             host=self.channeldict['host'],
             port=int(self.channeldict['port']),
@@ -1768,6 +1774,9 @@ class smtps(smtp):
                 keyfile=self.channeldict["keyfile"],
                 certfile=self.channeldict["certfile"],
             )
+        elif self.channeldict.get("certfile"):
+            # self-signed server certificate
+            context.load_verify_locations(self.channeldict["certfile"])
         self.session = smtplib.SMTP_SSL(
             host=self.channeldict['host'],
             port=int(self.channeldict['port']),
@@ -1795,6 +1804,9 @@ class smtpstarttls(smtp):
                 keyfile=self.channeldict["keyfile"],
                 certfile=self.channeldict["certfile"],
             )
+        elif self.channeldict.get("certfile"):
+            # self-signed server certificate
+            context.load_verify_locations(self.channeldict["certfile"])
         self.session.starttls(context=context)
         self.session.ehlo()
         self.login()
@@ -2025,6 +2037,9 @@ class ftps(ftp):
                 keyfile=self.channeldict["keyfile"],
                 certfile=self.channeldict["certfile"],
             )
+        elif self.channeldict.get("certfile"):
+            # self-signed server certificate
+            context.load_verify_locations(self.channeldict["certfile"])
         self.session = ftplib.FTP_TLS(context=context)
         # set debug level (0=no, 1=medium, 2=full debug)
         self.session.set_debuglevel(min(self.debug, 2))
@@ -2137,6 +2152,9 @@ class ftpis(ftp):
                 keyfile=self.channeldict["keyfile"],
                 certfile=self.channeldict["certfile"],
             )
+        elif self.channeldict.get("certfile"):
+            # self-signed server certificate
+            context.load_verify_locations(self.channeldict["certfile"])
         self.session = Ftp_tls_implicit(context=context)
         # set debug level (0=no, 1=medium, 2=full debug)
         self.session.set_debuglevel(min(self.debug, 2))
