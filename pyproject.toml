@@ -63,10 +63,11 @@ bots-engine2 = "bots.engine2:start"
 bots-grammarcheck = "bots.grammarcheck:start"
 bots-job2queue = "bots.job2queue:start"
 bots-jobqueueserver = "bots.jobqueueserver:start"
-bots-plugoutindex = "bots.plugoutindex:start"
 bots-updatedb = "bots.botsupdatedb:start"
 bots-webserver = "bots.webserver:start"
 bots-xml2botsgrammar = "bots.xml2botsgrammar:start"
+bots-plugoutindex = "bots.plugmanager:plugoutindex"
+bots-index2json = "bots.plugmanager:index2json"
 
 
 [build-system]

@@ -235,7 +235,7 @@ def start():
     usage = """
     This is "%(name)s" version %(version)s, part of Bots open source edi translator (https://bots-edi.org).
     Creates a grammar from an xml file.'
-    Usage:'
+    Usage:
         %(name)s  -c<directory>  <xml_file>  <xml_grammar_file>
     Options:
         -c<directory>      directory for configuration files (default: config).
