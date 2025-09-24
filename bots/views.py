@@ -1016,8 +1016,7 @@ def filer(request):
                 filename = os.path.basename(currentta.filename)
                 # EXTERNOUT has no file, so go to last FILEOUT
                 currentta = models.ta.objects.filter(idta=currentta.parent).first()
-            if currentta.contenttype in [
-                    'message/rfc822', 'multipart/mixed'] and currentta.reference:
+            if currentta.contenttype in ["message/rfc822", "multipart/mixed"] and currentta.reference:
                 # email (s)mime
                 filename = '%s.eml' % currentta.reference.strip('<>')
 
@@ -1087,16 +1086,18 @@ def filer(request):
                 # Indent
                 if request.method == 'GET' or currentta.editype != ta_object.editype \
                         or currentta.contenttype != ta_object.contenttype:
-                    if ta_object.editype in forms.DEFAULT_INDENT:
+                    cleaned_data["indent"] = ""
+                    if ta_object.contenttype in forms.SKIP_INDENT_TYPES:
+                        # Skip indent for specific output com content type
+                        pass
+                    elif ta_object.editype in forms.DEFAULT_INDENT:
                         cleaned_data['indent'] = forms.DEFAULT_INDENT[ta_object.editype]
                     elif ta_object.contenttype in forms.INDENT_TYPE:
-                        cleaned_data["indent"] = forms.DEFAULT_INDENT[
-                            forms.INDENT_TYPE[ta_object.contenttype]]
-                    else:
-                        cleaned_data['indent'] = ''
+                        cleaned_data["indent"] = forms.DEFAULT_INDENT[forms.INDENT_TYPE[ta_object.contenttype]]
+                # Add FilerForm to ta_object
                 ta_object.form = forms.FilerForm(cleaned_data, ta=ta_object, request=request)
                 if ta_object.form.indent_type not in [None, 'html']:
-                    indent_func = getattr(viewlib, 'indent_%s' % ta_object.form.indent_type, None)
+                    indent_func = getattr(viewlib, f"indent_{ta_object.form.indent_type}", None)
                     ta_object.indent = indent = cleaned_data.get('indent')
                     if ta_object.indent not in ['', None]:
                         if indent_func is viewlib.indent_xml:

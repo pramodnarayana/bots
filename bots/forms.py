@@ -78,6 +78,11 @@ INDENT_TYPE = {
     'text/html': 'html',
 }
 
+SKIP_INDENT_TYPES = [
+    "message/rfc822",  # email
+    "multipart/mixed",  # email
+]
+
 INDENT_CHOICES = {
     'edifact': [('edifact', 'edifact')],
     'x12': [('x12', 'x12')],
@@ -942,7 +947,11 @@ class FilerForm(django.forms.Form):
         for field in ['idta', 'action']:
             self.fields[field].widget = HIDDENINPUT()
         if self.instance:
-            if self.instance.editype in INDENTS:
+            # Set indent type
+            if self.instance.contenttype in SKIP_INDENT_TYPES:
+                # Skip indent for specific output com content type
+                pass
+            elif self.instance.editype in INDENTS:
                 self.indent_type = self.instance.editype
             elif self.instance.contenttype in INDENT_TYPE:
                 self.indent_type = INDENT_TYPE[self.instance.contenttype]
