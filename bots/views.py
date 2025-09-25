@@ -1097,7 +1097,7 @@ def filer(request):
                 # Add FilerForm to ta_object
                 ta_object.form = forms.FilerForm(cleaned_data, ta=ta_object, request=request)
                 if ta_object.form.indent_type not in [None, 'html']:
-                    indent_func = getattr(viewlib, f"indent_{ta_object.form.indent_type}", None)
+                    indent_func = getattr(viewlib, "indent_" + ta_object.form.indent_type, None)
                     ta_object.indent = indent = cleaned_data.get('indent')
                     if ta_object.indent not in ['', None]:
                         if indent_func is viewlib.indent_xml:
