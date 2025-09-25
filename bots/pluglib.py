@@ -136,7 +136,7 @@ def read_plugin(pathzipfile):
                     continue
                 targetpath = zipfileobject.filename[1:] if zipfileobject.filename[0] == "/" else zipfileobject.filename
                 if targetpath.startswith("usersys/"):
-                    if not targetpath.endswith(".py"):
+                    if not targetpath.endswith((".py", ".html")):
                         plugreport["skipped"].append(zipfileobject.filename)
                         botsglobal.logger.warning(_("Skipping file: %s"), zipfileobject.filename)
                         continue
