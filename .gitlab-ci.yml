@@ -1,5 +1,5 @@
 variables:
-  PYTHON_VERSION: "3.9"
+  PYTHON_VERSION: "3.10"
   PACKAGE_NAME: ${CI_PROJECT_NAME}
   MAX_LINE_LENGTH: 120
   # Pip cache directory for faster builds
@@ -18,7 +18,7 @@ variables:
   extends: .python-job
   parallel:
     matrix:
-      - PYTHON_VERSION: ['3.9', '3.10', '3.11', '3.12', '3.13']
+      - PYTHON_VERSION: ['3.10', '3.11', '3.12', '3.13']
 
 stages:
   - lint

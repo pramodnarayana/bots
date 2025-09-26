@@ -31,7 +31,6 @@ classifiers = [
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
     "Programming Language :: Python :: 3.13",
-    "Programming Language :: Python :: 3.9",
     "Topic :: Communications",
     "Topic :: Office/Business",
     "Topic :: Office/Business :: Financial",
@@ -87,7 +86,7 @@ excludes = ["bots/botssys", "bots/config", "tests", "*.po"]
 [tool.pdm.version]
 source = "scm"
 version_format = "scripts.bots_packaging:format_version"
-fallback_version = "3.9.0a0+fallback"
+fallback_version = "4.0.0a0+fallback"
 
 
 [tool.black]
