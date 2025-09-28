@@ -1106,10 +1106,9 @@ class json(Outmessage):
         # either write list of messages or one message
         if self.defmessage.structure[0][MAX] > 1 or self.ta_info['force_list']:
             self.write_json_list = True
+            self._outstream.write("[")
         else:
             self.write_json_list = False
-        if self.write_json_list:
-            self._outstream.write('[')
 
     def _write(self, node_instance):
         """
@@ -1178,7 +1177,7 @@ class json(Outmessage):
                 for childnode in node_instance.children:
                     # if it is not the right NODE":
                     if childnode.record['BOTSID'] != record_definition[ID] \
-                            or childnode.record['BOTSIDnr'] != record_definition[BOTSIDNR]:
+                            or childnode.record.get("BOTSIDnr") != record_definition[BOTSIDNR]:
                         continue
                     if record_definition[MAX] == 1:
                         # misuse linpos_info to indicate this node occurs only once -> dict in json,

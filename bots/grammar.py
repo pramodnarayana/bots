@@ -1421,7 +1421,7 @@ class json(Grammar):
         'checkcharsetout': 'strict',  # strict, ignore or botsreplace (replace with char as set in bots.ini).
         'checkunknownentities': True,
         'named_root_object': True,  # outgoing: when True: as default in bots 3.2. Output: True: {'ROOT':{...}} false: {...}
-        'force_list': True,  # outgoing. when True: max 1: object, max > 1
+        "force_list": False,  # outgoing. when True: max 1: object, max > 1
         'json_write_numericals': False,  # outgoing. when False: write nums as strings
         'contenttype': 'application/json',
         'decimaal': '.',
