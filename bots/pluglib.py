@@ -4,6 +4,9 @@ Functions for reading and writing bots plugins.
 # pylint: disable=too-many-lines, consider-using-f-string
 
 import codecs
+from datetime import date, datetime
+import hashlib
+import json
 import os
 import shutil
 import sys
@@ -31,13 +34,45 @@ from .exceptions import PluginError, txtexc
 # See: https://docs.djangoproject.com/en/dev/topics/db/transactions/#managing-transactions
 # if no exception raised: commit, else rollback.
 @django.db.transaction.non_atomic_requests
-def read_index(filename='index'):
-    """process index file in default location."""
+def read_index(filename: str = "") -> dict[str, list]:
+    """process index file in default location.
+    :param filename: str: default=""
+    :return report: dict
+    """
+    plugreport = {"info": [], "warning": []}
     try:
-        importedbotsindex, _scriptname = botslib.botsimport(filename)
-        pluglist = importedbotsindex.plugins[:]
-        if importedbotsindex.__name__ in sys.modules:
-            del sys.modules[importedbotsindex.__name__]
+        if not filename:
+            filename = os.path.join(botsglobal.ini.get("directories", "usersysabs"), "index.json")
+            if not os.path.isfile(filename):
+                filename = os.path.join(botsglobal.ini.get("directories", "usersysabs"), "index.py")
+        elif not filename.startswith(os.sep):
+            filename = botslib.join(botsglobal.ini.get("directories", "usersysabs"), filename)
+        plugreport["index"] = filename
+        if os.path.isfile(filename):
+            # index.json
+            if filename.endswith(".json"):
+                with open(filename, "rb") as jsonfile:
+                    importedbotsindex = json.load(jsonfile)
+                pluglist = listplugsinplugins(importedbotsindex["plugins"], plugreport)
+            # index.py
+            # Importing python bots index will be removed
+            elif filename.endswith(".py") and filename.startswith(botsglobal.ini.get("directories", "usersysabs")):
+                index_module = os.path.basename(filename).split(".py")[0]
+                importedbotsindex, _scriptname = botslib.botsimport(index_module)
+                pluglist = importedbotsindex.plugins[:]
+                if importedbotsindex.__name__ in sys.modules:
+                    del sys.modules[importedbotsindex.__name__]
+                warn = _(
+                    "Using python bots index is deprecated, "
+                    "you can convert it to json format with bots-index2json")
+                plugreport["warning"].append(warn)
+                botsglobal.logger.warning(warn)
+            else:
+                raise PluginError(f"Invalid bots index {filename}")
+        else:
+            plugreport["warning"].append(_("No bots index found"))
+            return plugreport
+
     except Exception as exc:
         txt = txtexc()
         raise PluginError(
@@ -46,6 +81,12 @@ def read_index(filename='index'):
         ) from exc
     botsglobal.logger.info(_('Configuration index file is OK.'))
     botsglobal.logger.info(_('Start writing to database.'))
+
+    if not pluglist:
+        warn = _("No plugin found in index.")
+        botsglobal.logger.warning(warn)
+        plugreport["warning"].append(warn)
+        return plugreport
 
     # write content of index file to the bots database
     try:
@@ -56,41 +97,70 @@ def read_index(filename='index'):
             _('Error writing configuration index to database. Nothing is written. Error:\n%(txt)s'),
             {'txt': txt},
         ) from exc
-    botsglobal.logger.info(_('Writing to database is OK.'))
+    botsglobal.logger.info(_("Writing index to database is OK."))
+    plugreport["info"].append(_("Configuration index file is read successful."))
+    return plugreport
+
+
+def listplugsinplugins(plugins: dict, plugreport: dict = None) -> list[dict]:
+    """List all plugs in plugins dict"""
+    pluglist = []
+    for plugintype in plugins.keys():
+        if plugintype not in PLUGINCOMPARELIST:
+            warn = _("Invalid plugin type found: %s")
+            botsglobal.logger.warning(warn, plugintype)
+            if plugreport:
+                plugreport["warning"].append(warn % plugintype)
+            continue
+        pluglist += plugins[plugintype]
+    return pluglist
 
 
 # if no exception raised: commit, else rollback.
 @django.db.transaction.non_atomic_requests
-def read_plugin(pathzipfile):
-    """process uploaded plugin."""
-    # pylint: disable=too-many-branches, too-many-statements
+def read_plugin(pathzipfile: str) -> dict[str, list]:
+    """
+    Import a bots (uploaded) plugin.
+    """
+    # pylint: disable=too-many-locals,too-many-branches,too-many-statements
 
     # test if valid zipfile
     if not zipfile.is_zipfile(pathzipfile):
         raise PluginError(_("Plugin is not a valid zip file."))
 
-    # to report in GUI files have been overwritten.
-    plugreport = {}
+    # to report in GUI files have been overwritten, skipped, ...
+    plugreport = {"warning": []}
     try:
         myzipimport = zipimport.zipimporter(pathzipfile)
         # read index file
-        # TODO: migrate botsindex to json format
-        # pylint: disable=deprecated-method  # zipimport.load_module() will be removed in python 3.15
-        importedbotsindex = myzipimport.load_module('botsindex')
-        # importedbotsindex = myzipimport.exec_module("botsindex")
+        try:
+            # botsindex.json
+            importedbotsindex = json.loads(myzipimport.get_data("botsindex.json"))
+            plugreport["bots_version"] = plugin_version = str(importedbotsindex["bots_version"])
+            pluglist = listplugsinplugins(importedbotsindex["plugins"], plugreport)
+        except OSError:
+            # botsindex.py
+            # Importing python bots index will be removed
+            # pylint: disable=deprecated-method  # zipimport.load_module() will be removed in python 3.15
+            importedbotsindex = myzipimport.load_module("botsindex")
+            # importedbotsindex = myzipimport.exec_module("botsindex")
+            plugreport["bots_version"] = plugin_version = str(getattr(importedbotsindex, "version", 0))
+            pluglist = importedbotsindex.plugins[:]
+            if "botsindex" in sys.modules:
+                del sys.modules["botsindex"]
+
+            warn = _("Old bots index python format !")
+            plugreport["warning"].append(warn)
+            botsglobal.logger.warning(warn)
+
         # Check plugin version compatibility
-        plugreport["version"] = plugin_version = str(getattr(importedbotsindex, "version", 0))
         if plugin_version < "3.4":
             warn = _(
                 "Bots plugin target an older version of Bots: '%s' "
                 "Please check if the code is Python 3 compatible."
             ) % plugin_version
             botsglobal.logger.warning(warn)
-            plugreport.setdefault("warning", [])
             plugreport["warning"].append(warn)
-        pluglist = importedbotsindex.plugins[:]
-        if 'botsindex' in sys.modules:
-            del sys.modules['botsindex']
 
     except Exception as exc:
         if isinstance(exc, zipimport.ZipImportError):
@@ -101,7 +171,7 @@ def read_plugin(pathzipfile):
             _('Error in plugin. Nothing is written. Error:\n%(txt)s'), {'txt': txt}
         ) from exc
 
-    if plugreport.get("warning") is None:
+    if not plugreport.get("warning"):
         botsglobal.logger.info(_('Plugin %s is OK.'), pathzipfile)
     botsglobal.logger.info(_('Start writing to database.'))
 
@@ -127,6 +197,7 @@ def read_plugin(pathzipfile):
             for zipfileobject in myzip.infolist():
                 # botsglobal.logger.debug('Filename in zip "%s".', zipfileobject.filename)
                 if zipfileobject.filename.endswith("/") or zipfileobject.filename in [
+                        "botsindex.json",
                         "botsindex.py",
                         "README.md",
                         "botssys/sqlitedb/botsdb",
@@ -136,7 +207,7 @@ def read_plugin(pathzipfile):
                     continue
                 targetpath = zipfileobject.filename[1:] if zipfileobject.filename[0] == "/" else zipfileobject.filename
                 if targetpath.startswith("usersys/"):
-                    if not targetpath.endswith((".py", ".html")):
+                    if not targetpath.endswith((".py", ".html", "/index.json")):
                         plugreport["skipped"].append(zipfileobject.filename)
                         botsglobal.logger.warning(_("Skipping file: %s"), zipfileobject.filename)
                         continue
@@ -406,30 +477,111 @@ def read_index2database(orgpluglist: list):
 # *********************************************
 # * plugout / make a plugin (generate) ********
 # *********************************************
-def make_index(cleaned_data: dict, filename: str):
+def make_index(filename: str = "", cleaned_data: dict = None) -> bool:
     """
     generate only the index file of the plugin.
     used eg for configuration change management.
+    :param filename: str
+    :param cleaned_data: dict: Customs params to make bots index.
+
+    :return bool:
     """
+    if not filename.endswith(".json"):
+        raise PluginError(_("Bots index extension must be '.json'"))
+
+    plugreport = {"info": [], "warning": []}
+    botsglobal.logger.info(
+        _('Start writing configuration index file "%(file)s".'), {"file": filename}
+    )
+    dummy_cleaned_data = {
+        "databaseconfiguration": True,
+        "umlists": botsglobal.ini.getboolean("settings", "codelists_in_plugin", True),
+        "databasetransactions": False,
+    }
+    if not cleaned_data:
+        cleaned_data = dummy_cleaned_data
     plugs = all_database2plug(cleaned_data)
-    plugsasstring = make_plugs2string(plugs)
+    # Generate index content
+    indexstring = plugs2jsonstr(plugs)
     with codecs.open(filename, 'w', 'utf-8') as filehandler:
-        filehandler.write(plugsasstring)
+        filehandler.write(indexstring)
+    info = _("Bots index file written: %s")
+    botsglobal.logger.info(info, filename)
+    plugreport["info"].append(info % filename)
+    return plugreport
+
+
+def convertindex2json(infilename: str, outfilename: str) -> str:
+    """
+    Convert a python bots index to json bots index:
+    index.py > index.json
+
+    :param infilename: str: path to bots index.py
+    :param outfilename: str: path converted bots index.json
+
+    :return outfilename: if convertion success
+    """
+    # pylint: disable=import-outside-toplevel
+    import random
+    import string
+
+    copied = None
+    if not infilename.endswith(".py"):
+        raise PluginError(_("Invalid input bots index: %s") % infilename)
+    infilename = index_file = os.path.abspath(infilename)
+    outfilename = os.path.abspath(outfilename)
+    if not infilename.startswith(botsglobal.ini.get("directories", "usersysabs")):
+        index_file = os.path.join(
+            botsglobal.ini.get("directories", "usersysabs"),
+            os.path.basename(infilename)[:-3] + "_to_json_" +
+            "".join(random.choices(string.ascii_lowercase, k=12)) + ".py")
+        copied = shutil.copy(infilename, index_file)
+    index_module = index_file.split(
+        botsglobal.ini.get("directories", "usersysabs") + os.sep)[-1][:-3].replace(os.sep, ".")
+    importedbotsindex, _scriptname = botslib.botsimport(index_module)
+    # Convert plugins list to dummy plugs list
+    plugs = []
+    for plugin in importedbotsindex.plugins:
+        plugin[SortedFirstString("plugintype")] = plugin.pop("plugintype")
+        plugs.append({"fields": plugin})
+    # Generate index content
+    indexstring = plugs2jsonstr(plugs)
+    with codecs.open(outfilename, "w", "utf-8") as outfile:
+        outfile.write(indexstring)
+    info = _("Bots index file converted: %s")
+    botsglobal.logger.info(info, outfilename)
+    if copied:
+        os.remove(copied)
+    if importedbotsindex.__name__ in sys.modules:
+        del sys.modules[importedbotsindex.__name__]
+    return outfilename
 
 
 def make_plugin(cleaned_data: dict, zipfilename: str):
-    """Write bots plugin zip file."""
+    """
+    Write bots plugin zip file.
+
+    :param cleaned_data: dict
+    :param zipfilename: str:
+    """
     plugs = all_database2plug(cleaned_data)
+    plugin = plugs2dict(plugs)
     with zipfile.ZipFile(zipfilename, "w", zipfile.ZIP_DEFLATED) as pluginzipfilehandler:
-        # write index file to pluginfile
-        plugsasstring = make_plugs2string(plugs)
-        pluginzipfilehandler.writestr("botsindex.py", plugsasstring.encode("utf-8"))
-        botsglobal.logger.debug("    Write in index:\n %(index)s", {"index": plugsasstring})
+        # Files
         files4plugin = plugout_files(cleaned_data)
         for filename, plugfilename in files4plugin:
+            plugin.setdefault(SortedLastString("files"), {})
+            with open(filename, "rb") as plugfile:
+                plugin["files"][plugfilename] = {
+                    "sha256": hashlib.sha256(plugfile.read()).hexdigest(),
+                }
             pluginzipfilehandler.write(filename, plugfilename)
             botsglobal.logger.debug('    Write file "%(file)s".', {"file": plugfilename})
             botsglobal.logger.debug('    Filename: "%s"', filename)
+        # write botsindex.json to pluginfile
+        plugsasjsonstr = plugs2jsonstr(plugin)
+        pluginzipfilehandler.writestr("botsindex.json", plugsasjsonstr.encode("utf-8"))
+        botsglobal.logger.debug("    Write in index:\n %(index)s", {"index": plugsasjsonstr})
 
 
 def file4plugout(filename: str, plugdir: str, files2return: list = None) -> list:
@@ -723,9 +875,17 @@ def all_database2plug(cleaned_data):
     return plugs
 
 
-def database2plug(db_table):
-    """serialize database objects"""
-    return queryset2plug(db_table.objects.all())
+class SortedFirstString(str):
+    """Subclass of str for plugintype plugin field, to be sorted first
+    for json sorting"""
+    def __lt__(self, other):
+        return True
+
+
+class SortedLastString(str):
+    """Subclass of str for plugintype plugin field, to be sorted last"""
+    def __lt__(self, other):
+        return False
 
 
 def queryset2plug(queryset):
@@ -738,7 +898,7 @@ def queryset2plug(queryset):
         pk = table._meta.pk.name
         # adapt plugs
         for plug in plugs:
-            plug['fields']['plugintype'] = tablename
+            plug["fields"][SortedFirstString("plugintype")] = tablename
             if pk != 'id':
                 plug['fields'][pk] = plug['pk']
             # convert for correct environment: replace botssys in channels[path, mpath]
@@ -756,34 +916,51 @@ def queryset2plug(queryset):
     return plugs
 
 
-def make_plugs2string(plugs):
-    """return plugs (serialized objects) as unicode strings."""
-    lijst = [
-        '# -*- coding: utf-8 -*-',
-        '',
-        f"version = '{botsglobal.version}'",
-        'plugins = [',
-    ]
-    lijst.extend(plug2string(plug['fields']) for plug in plugs)
-    lijst.extend([']', ''])
-    return os.linesep.join(lijst)
+def database2plug(db_table):
+    """serialize database objects"""
+    return queryset2plug(db_table.objects.all())
 
 
-def plug2string(plugdict):
+def plugs2dict(plugs: list) -> dict:
+    """Make bots plugin dict"""
+    plugin = {
+        SortedFirstString("bots_version"): botsglobal.version,
+        "plugins": {},
+    }
+    for plug in plugs:
+        plugintype = plug["fields"].get("plugintype")
+        plugin["plugins"].setdefault(plugintype, [])
+        plugin["plugins"][plugintype].append(plug["fields"])
+    return plugin
+
+
+def plugin_serializer(obj):
     """
-    like repr() for a dict, but:
-     - starts with 'plugintype'
-     - other entries are sorted; this because of predictability
-     - produce unicode by using str().decode(unicode_escape): bytes->unicode
-       converts escaped unicode-chrs to correct unicode. repr produces these.
-    str().decode(): bytes->unicode
-    str().encode(): unicode->bytes
+    Convert datetime/date to iso format string
     """
-    terug = '{' + repr('plugintype') + ': ' + repr(plugdict.pop('plugintype'))
-    for key in sorted(plugdict.keys()):
-        terug += ', ' + repr(key) + ': ' + repr(plugdict[key])
-    terug += '},'
-    return terug
+    if isinstance(obj, (date, datetime)):
+        return obj.isoformat()
+    raise TypeError(f"Type {type(obj)} not serializable")
+
+
+def plugs2jsonstr(plugs: dict | list) -> str:
+    """Make botsindex.json str
+
+    :param plugs: dict | list: Plugin dict or plugs list
+
+    :return json string
+    """
+    if isinstance(plugs, list):
+        plugs = plugs2dict(plugs)
+    if not isinstance(plugs, dict):
+        raise PluginError("Invalid plugs, must be dict or list")
+    return json.dumps(
+        plugs,
+        indent=2,
+        sort_keys=True,
+        ensure_ascii=False,
+        default=plugin_serializer,
+    )
 
 
 def plugout_files(cleaned_data):
@@ -847,8 +1024,10 @@ def plugout_files_bydir(dirname, defaultdirname):
 def plugout_backup_core(request=None):
     """Make a backup plugin (database config, usersys/*, charset/*"""
     # pylint: disable=broad-exception-caught
+    backup_dir = botslib.join(botsglobal.ini.get("directories", "botssys"), "backup")
+    botslib.dirshouldbethere(backup_dir)
     filename = botslib.join(
-        botsglobal.ini.get('directories', 'botssys'),
+        backup_dir,
         f"backup_plugin_{time.strftime('%Y%m%d%H%M%S')}.zip",
     )
     botsglobal.logger.info(_('Start writing backup plugin "%(file)s".'), {'file': filename})
@@ -888,16 +1067,13 @@ def delete(**kwargs):
     :param delconfiguration: boolean
     :param delcodelists: boolean
     :param deluserscripts: boolean
-
     :param deltransactions: boolean
     :param delacceptance: boolean
-
     :param delpersist: boolean
     :param delinfile: boolean
     :param deloutfile: boolean
 
     :param request: HttpRequest object
-
     """
     # pylint: disable=too-many-locals, too-many-branches, too-many-statements
     if not kwargs:

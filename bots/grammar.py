@@ -982,6 +982,7 @@ class csv(Grammar):
         'record_sep': '\r\n',  # better is  "\n" (got some strange errors for this?)
         'skip_char': '',
         'skip_firstline': False,  # often first line in CSV is fieldnames. Usage: either False/True, or number of lines. If True, number of lines is 1
+        "strip_value": False,  # Strip field value of incoming document
         'triad': '',
         'wrap_length': 0,  # for producing wrapped format, where a file consists of fixed length records ending with crr/lf. Often seen in mainframe, as400
         # settings needed as defaults, but not useful for this editype
@@ -1305,6 +1306,7 @@ class edifact(Grammar):
         'reserve': '*',
         'sfield_sep': ':',
         'skip_char': '\r\n',
+        "strip_value": False,  # Strip field value of incoming document
         'version': '3',
         'UNB.S001.0080': '',
         'UNB.S001.0133': '',
@@ -1356,6 +1358,7 @@ class x12(Grammar):
         'reserve': '^',
         'sfield_sep': '>',  # advised '\'?
         'skip_char': '\r\n',
+        "strip_value": False,  # Strip field value of incoming document
         'version': '00403',
         'ISA01': '00',
         'ISA02': '          ',
@@ -1493,6 +1496,7 @@ class tradacoms(Grammar):
         'record_sep': "'",
         'record_tag_sep': '=',  # Tradacoms/GTDI
         'sfield_sep': ':',
+        "strip_value": False,  # Strip field value of incoming document
         'STX.STDS1': 'ANA',
         'STX.STDS2': '1',
         'STX.FROM.02': '',

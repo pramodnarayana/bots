@@ -1152,8 +1152,7 @@ def filer(request):
         err = str(exc) if botsglobal.settings.DEBUG else _("No such file.")
         exc_info = traceback.format_exc(None)
         botsglobal.logger.error("Filer error: %s", exc_info)
-        return django.shortcuts.render(
-            request, 'bots/filer.html', {'error_content': err})
+        return django.shortcuts.render(request, "bots/filer.html", {"error_content": err})
 
 
 @login_required
@@ -1297,10 +1296,11 @@ def plugin(request):
         # read the plugin
         try:
             plugreport = pluglib.read_plugin(request.FILES["file"].temporary_file_path())
+            bots_version = plugreport.get("bots_version", plugreport.get("version", "unknown"))
             messages.add_message(
                 request,
-                messages.INFO if plugreport["version"] >= "3.8" else messages.WARNING,
-                f"Plugin target Bots version: {plugreport['version']}",
+                messages.INFO if bots_version >= "3.8" else messages.WARNING,
+                f"Plugin Bots version: {bots_version}",
             )
             if plugreport.get("warning"):
                 messages.add_message(
@@ -1324,15 +1324,29 @@ def plugin(request):
             botsglobal.logger.info(notification)
             messages.add_message(request, messages.INFO, notification)
 
-        except Exception as exc:
+        except Exception:
+            txt = txtexc()
             notification = _('Error occured while reading plugin "%(name)s": %(exc)s') % {
-                'name': request.FILES['file'].name, 'exc': exc}
+                "name": request.FILES["file"].name, "exc": txt}
             botsglobal.logger.error(notification)
             messages.add_message(request, messages.ERROR, notification)
 
         return django.shortcuts.render(request, template, {'form': formin})
 
     return django.shortcuts.redirect('bots:home')
+
+
+def add_messages(request, msgs: dict):
+    """
+    Add messages to user request
+
+    :param request: django.request
+    :param msgs: dict
+    """
+    for info in msgs.get("info"):
+        messages.add_message(request, messages.INFO, info)
+    for warn in msgs.get("warning"):
+        messages.add_message(request, messages.WARNING, warn)
 
 
 @login_required
@@ -1345,13 +1359,10 @@ def plugin_index(request):
     if 'submit' in request.POST:
         # write backup plugin first
         pluglib.plugout_backup_core(request)
-
-        # read the plugin
         try:
-            pluglib.read_index('index')
-            notification = _('Configuration index file is read successful.')
-            botsglobal.logger.info(notification)
-            messages.add_message(request, messages.INFO, notification)
+            # read the plugin
+            plugreport = pluglib.read_index()
+            add_messages(request, plugreport)
 
         except Exception as exc:
             notification = _('Error occured while reading configuration index file: "%s".') % str(exc)
@@ -1364,22 +1375,12 @@ def plugin_index(request):
 @login_required
 @user_passes_test(lambda u: u.is_superuser, login_url='/')
 def plugout_index(request):
-    """Write bots database config entries in usersys/index.py"""
+    """Write bots database config entries in usersys/index.json"""
     if request.method == 'GET':
-        filename = botslib.join(botsglobal.ini.get('directories', 'usersysabs'), 'index.py')
-        botsglobal.logger.info(
-            _('Start writing configuration index file "%(file)s".'), {'file': filename}
-        )
         try:
-            dummy_for_cleaned_data = {
-                'databaseconfiguration': True,
-                'umlists': botsglobal.ini.getboolean('settings', 'codelists_in_plugin', True),
-                'databasetransactions': False,
-            }
-            pluglib.make_index(dummy_for_cleaned_data, filename)
-            notification = _('Configuration index file "%s" is written successful.') % filename
-            botsglobal.logger.info(notification)
-            messages.add_message(request, messages.INFO, notification)
+            plugreport = pluglib.make_index(
+                os.path.join(botsglobal.ini.get("directories", "usersysabs"), "index.json"))
+            add_messages(request, plugreport)
 
         except Exception as exc:
             notification = _('Error writing configuration index file: "%s".') % str(exc)

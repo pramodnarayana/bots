@@ -1237,15 +1237,12 @@ class var(Inmessage):
                     {'leftover': leftover},
                 )
 
-    def _parsefields(self, lex_record, record_definition):
+    def _parsefields(self, lex_record, record_definition) -> dict:
         """
         Identify the fields in inmessage-record using the record_definition from the grammar
         Build a record (dictionary; field-IDs are unique within record) and return this.
         """
         list_of_fields_in_record_definition = record_definition[FIELDS]
-        # isa is an exception: no strip()
-        if bool(record_definition[ID] == "ISA" and isinstance(self, x12)):
-            self.ta_info["strip_value"] = False
         # record that is build from lex_record using ID's from record_definition
         record2build = {}
         tindex = -1
@@ -1257,7 +1254,7 @@ class var(Inmessage):
         # ********loop over all fields present in this record of edi file
         # ********identify the lexed fields in grammar, and build a dict with (fieldID:value)
         for lex_field in lex_record:
-            value = lex_field[VALUE].strip() if self.ta_info.get("strip_value", False) else lex_field[VALUE][:]
+            value = lex_field[VALUE].strip() if self.ta_info["strip_value"] else lex_field[VALUE][:]
             # *********use info of lexer: what is preceding separator (field, sub-field, repeat)
             if not lex_field[SFIELD]:
                 # preceded by field-separator
@@ -2043,6 +2040,17 @@ class edifact(var):
 
 class x12(var):
     """class for x12 inmessage objects."""
+
+    def _parsefields(self, lex_record, record_definition) -> dict:
+        """Parse fields from one fixed message-record and check length of the fixed record."""
+        if record_definition[ID] != "ISA":
+            return super()._parsefields(lex_record, record_definition)
+        # x12 ISA is an exception: no strip()
+        strip_value = self.ta_info["strip_value"]
+        self.ta_info["strip_value"] = False
+        record2build = super()._parsefields(lex_record, record_definition)
+        self.ta_info["strip_value"] = strip_value
+        return record2build
 
     @staticmethod
     def _manipulatemessagetype(messagetype, inode):
