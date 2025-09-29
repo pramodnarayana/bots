@@ -736,6 +736,8 @@ class _comsession:
             'text/css',
         ])
 
+        logging.addLevelName(LOG_LEVELS["COM"], self.__class__.__name__.upper())
+
         def savemime(msg):
             """
             save contents of email as separate files.
@@ -884,7 +886,6 @@ class _comsession:
                 mdn_datetime = email.utils.formatdate(localtime=True)
             message.add_header('Date', mdn_datetime)
             message.add_header('Message-ID', mdn_reference)
-
             mdnfilename = str(ta_mdn.idta)
             with botslib.opendata_bin(mdnfilename, 'wb') as mdnfile:
                 generator = email.generator.BytesGenerator(
@@ -941,14 +942,14 @@ class _comsession:
 
                 # ******get information from email (sender, receiver etc)*************************
                 reference = self.checkheaderforcharset(msg['message-id']) or ''
-                botsglobal.logger.info('Email received: %s', reference)
+                botsglobal.logger.log(LOG_LEVELS["COM"], "Email received: %s", reference)
                 subject = self.checkheaderforcharset(msg['subject']) or ''
-                botsglobal.logger.info('Subject: %s', subject)
+                botsglobal.logger.log(LOG_LEVELS["COM"], "Subject: %s", subject)
                 contenttype = self.checkheaderforcharset(msg.get_content_type())
 
                 # frompartner
                 frommail = self.checkheaderforcharset(email.utils.parseaddr(msg['from'])[1])
-                botsglobal.logger.info('From: "%s"', frommail)
+                botsglobal.logger.log(LOG_LEVELS["COM"], 'From: "%s"', frommail)
                 frompartner = ''
                 if not self.channeldict['starttls']:
                     # authorise frompartner or skip authorisation.
@@ -1003,7 +1004,8 @@ class _comsession:
                 else:
                     topartner = ''
                     tomail = list_to_address[0] if list_to_address else ''
-                botsglobal.logger.info('To: "%s"', tomail)
+
+                botsglobal.logger.log(LOG_LEVELS["COM"], 'To: "%s"', tomail)
 
                 # update transaction of mail with information found in mail
                 # why save now not later:
