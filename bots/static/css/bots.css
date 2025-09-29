@@ -597,7 +597,7 @@ button.button,
 input[type="submit"],
 input[type="button"],
 .submit-row input {
-    padding: 8px 14px;
+    padding: 6px 12px;
 }
 
 input[type="checkbox"]:hover,
