@@ -133,7 +133,7 @@ class Inmessage(message.Message):
         # start lexing
         self._lex()
         # lex preprocessing via user exit indicated in syntax
-        preprocess_lex = self.ta_info.get('preprocess_lex', False)
+        preprocess_lex = self.ta_info["preprocess_lex"]
         if callable(preprocess_lex):
             preprocess_lex(lex=self.lex_records, ta_info=self.ta_info)
         if hasattr(self, 'rawinput'):
@@ -623,7 +623,7 @@ class Inmessage(message.Message):
     def nextmessage(self):
         """Passes each 'message' to the mapping script."""
         # node preprocessing via user exit indicated in syntax
-        preprocess_nodes = self.ta_info.get('preprocess_nodes', False)
+        preprocess_nodes = self.ta_info["preprocess_nodes"]
         if callable(preprocess_nodes):
             preprocess_nodes(thisnode=self)
         if self.defmessage.nextmessage is not None:
@@ -1067,7 +1067,7 @@ class var(Inmessage):
         field_sep   = self.ta_info['field_sep'] + self.ta_info['record_tag_sep']  # for tradacoms; field_sep and record_tag_sep have same function.
         sfield_sep  = self.ta_info['sfield_sep']
         rep_sep     = self.ta_info['reserve']
-        strict_syntax_check = self.ta_info.get('strict_syntax_check', False)
+        strict_syntax_check = self.ta_info["strict_syntax_check"]
         sfield      = 0    # 1: subfield, 0: not a subfield, 2:repeat
         quote_char  = self.ta_info["quote_char"]  # typical fo csv. example with quote_char ":  ,"1523",TEXT,"123",
         mode_quote  = 0    # 0=not in quote, 1=in quote
@@ -2118,7 +2118,7 @@ class x12(var):
         # if so assume wrong usage (and do not use repeat sep.)
         if version < '00403':
             self.ta_info['reserve'] = ''
-        elif self.ta_info['reserve'].isalnum() and not self.ta_info.get('strict_syntax_check', False):
+        elif self.ta_info["reserve"].isalnum() and not self.ta_info["strict_syntax_check"]:
             # if version >= '00403' and repetition separator is alphanum
             # and no strict checking: assume mistake.
             # If strict checking: error is catched in separatorcheck.

@@ -942,6 +942,8 @@ class test(Grammar):
         'has_structure': True,  # is True, read structure, recorddef, check these
         'checkcollision': True,
         'noBOTSID': False,
+        "preprocess_lex": False,
+        "preprocess_nodes": False,
     }
 
 
@@ -978,10 +980,13 @@ class csv(Grammar):
         'merge': True,
         'noBOTSID': False,  # allow csv records without record ID.
         'pass_all': True,  # (csv only) if only one recordtype and no nextmessageblock: would pass record for record to mapping. this fixes that.
+        "preprocess_lex": False,
+        "preprocess_nodes": False,
         'quote_char': "'",
         'record_sep': '\r\n',  # better is  "\n" (got some strange errors for this?)
         'skip_char': '',
         'skip_firstline': False,  # often first line in CSV is fieldnames. Usage: either False/True, or number of lines. If True, number of lines is 1
+        "strict_syntax_check": False,  # for strict checks: no spaces between records
         "strip_value": False,  # Strip field value of incoming document
         'triad': '',
         'wrap_length': 0,  # for producing wrapped format, where a file consists of fixed length records ending with crr/lf. Often seen in mainframe, as400
@@ -1055,6 +1060,8 @@ class fixed(Grammar):
         'escape': '',
         'field_sep': '',
         'forcequote': 0,  # csv only
+        "preprocess_lex": False,
+        "preprocess_nodes": False,
         'quote_char': '',
         'record_sep': '\r\n',
         'record_tag_sep': '',  # Tradacoms/GTDI
@@ -1149,6 +1156,8 @@ class idoc(fixed):
         'field_sep': '',
         'forcequote': 0,  # csv only
         'noBOTSID': False,  # allow fixed records without record ID.
+        "preprocess_lex": False,
+        "preprocess_nodes": False,
         'quote_char': '',
         'record_sep': '\r\n',
         'record_tag_sep': '',  # Tradacoms/GTDI
@@ -1202,6 +1211,8 @@ class xml(Grammar):
         'escape': '',
         'field_sep': '',
         'forcequote': 0,  # csv only
+        "preprocess_lex": False,
+        "preprocess_nodes": False,
         'quote_char': '',
         'record_sep': '',
         'record_tag_sep': '',  # Tradacoms/GTDI
@@ -1243,6 +1254,8 @@ class xmlnocheck(xml):
         'escape': '',
         'field_sep': '',
         'forcequote': 0,  # csv only
+        "preprocess_lex": False,
+        "preprocess_nodes": False,
         'quote_char': '',
         'record_sep': '',
         'record_tag_sep': '',  # Tradacoms/GTDI
@@ -1267,6 +1280,7 @@ class templatehtml(Grammar):
         'envelope': 'templatehtml',
         'envelope-template': '',
         'merge': True,
+        "template_engine": "genshi",  # genshi or django
         # settings needed as defaults, but not useful for this editype
         'add_crlfafterrecord_sep': '',
         'checkunknownentities': True,
@@ -1306,6 +1320,7 @@ class edifact(Grammar):
         'reserve': '*',
         'sfield_sep': ':',
         'skip_char': '\r\n',
+        "strict_syntax_check": False,  # for strict checks: no spaces between records
         "strip_value": False,  # Strip field value of incoming document
         'version': '3',
         'UNB.S001.0080': '',
@@ -1326,6 +1341,8 @@ class edifact(Grammar):
         # settings needed as defaults, but not useful for this editype
         'checkunknownentities': True,
         'forcequote': 0,  # csv only
+        "preprocess_lex": False,
+        "preprocess_nodes": False,
         'quote_char': '',
         'record_tag_sep': '',  # Tradacoms/GTDI
         'triad': '',
@@ -1358,6 +1375,7 @@ class x12(Grammar):
         'reserve': '^',
         'sfield_sep': '>',  # advised '\'?
         'skip_char': '\r\n',
+        "strict_syntax_check": False,  # for strict checks: no spaces between records
         "strip_value": False,  # Strip field value of incoming document
         'version': '00403',
         'ISA01': '00',
@@ -1375,6 +1393,8 @@ class x12(Grammar):
         # settings needed as defaults, but not useful for this editype
         'checkunknownentities': True,
         'forcequote': 0,  # csv only
+        "preprocess_lex": False,
+        "preprocess_nodes": False,
         'quote_char': '',
         'record_tag_sep': '',  # Tradacoms/GTDI
         'triad': '',
@@ -1434,6 +1454,8 @@ class json(Grammar):
         'escape': '',
         'field_sep': '',
         'forcequote': 0,  # csv only
+        "preprocess_lex": False,
+        "preprocess_nodes": False,
         'quote_char': '',
         'record_sep': '',
         'record_tag_sep': '',  # Tradacoms/GTDI
@@ -1467,6 +1489,8 @@ class jsonnocheck(json):
         'escape': '',
         'field_sep': '',
         'forcequote': 0,  # csv only
+        "preprocess_lex": False,
+        "preprocess_nodes": False,
         'quote_char': '',
         'record_sep': '',
         'record_tag_sep': '',  # Tradacoms/GTDI
@@ -1496,6 +1520,7 @@ class tradacoms(Grammar):
         'record_sep': "'",
         'record_tag_sep': '=',  # Tradacoms/GTDI
         'sfield_sep': ':',
+        "strict_syntax_check": False,  # for strict checks: no spaces between records
         "strip_value": False,  # Strip field value of incoming document
         'STX.STDS1': 'ANA',
         'STX.STDS2': '1',
@@ -1507,6 +1532,8 @@ class tradacoms(Grammar):
         'checkunknownentities': True,
         'forcequote': 0,  # csv only
         'indented': False,  # False:  output is one string (no cr/lf); True:  output is indented/human readable
+        "preprocess_lex": False,
+        "preprocess_nodes": False,
         'quote_char': '',
         'reserve': '',
         'skip_char': '\r\n',
