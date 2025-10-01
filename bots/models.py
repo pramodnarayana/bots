@@ -270,12 +270,14 @@ def list_usersys(*args, **kwargs) -> list:
         # Python import format, skip scriptdir, add dot for subdir: 'my_script', 'x12.99700510', ...
         return os.path.splitext(script.split(scriptdir)[1].lstrip(os.sep))[0].replace(os.sep, '.')
 
-    return [
+    scripts = [
         formatscript(script) for script in glob.iglob(
             os.path.join(scriptdir, '**', '*.py'),
             recursive=kwargs.get('recursive', True)
         ) if not script.endswith('__init__.py')
     ]
+    scripts.sort()
+    return scripts
 
 
 def get_userscripts(dirname=None, editypes=None, **kwargs):
