@@ -664,7 +664,7 @@ class x12(Envelope):
 
         gs06reference = self.envelope_content[1].get('GS06') or self.ta_info['reference']
         # GS08 is message version + extension. so: 850004010VICS -> 004010VICS
-        gs08messagetype = self.envelope_content[1].get('GS08') or self.ta_info['messagetype'][3:]
+        gs08messagetype = self.envelope_content[1].get("GS08") or self.ta_info["messagetype"].split(".")[-1][3:]
         self.out.put(
             {'BOTSID': 'ISA'},
             {
