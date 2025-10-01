@@ -29,7 +29,7 @@ case "$1" in
     *)
         echo "Usage: ""$(basename "$0")"" {start|stop|restart}"
         echo "    Starts the bots webserver as a daemon."
-        echo "    Bots-webserver is part of bots open source edi translator (http://bots.sourceforge.net)."
+        echo "    Bots-webserver is part of bots open source edi translator (https://bots-edi.org/)."
         exit 1
         ;;
 esac
