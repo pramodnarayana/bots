@@ -82,8 +82,8 @@ def initbotsenv(**kwargs):
     """
     Initialise bots user env (config, botssys, usersys) with bots directories bots.[config,...]
     if configdir doesn't exist.
-    By default bots env is in:
-        ~/.bots/env/$USER
+    Default bots env is here:
+        ~/.bots/env/default
 
     You can specify a different bots env with env var $BOTSENV:
         ~/.bots/env/$BOTSENV
@@ -104,10 +104,8 @@ def initbotsenv(**kwargs):
         /path/to/botsenv/botsys
         /path/to/botsenv/usersys
     """
-    botsenv = kwargs.get('botsenv') or os.environ.get('BOTSENV') \
-        or os.environ.get('USER') or 'default'
-    botsenv_path = kwargs.get('botsenv_path') \
-        or os.path.join(os.path.expanduser('~'), '.bots', 'env', botsenv)
+    botsenv = kwargs.get("botsenv") or os.environ.get("BOTSENV") or "default"
+    botsenv_path = kwargs.get("botsenv_path") or os.path.join(os.path.expanduser("~"), ".bots", "env", botsenv)
     configdir = kwargs.get('configdir') or os.path.join(botsenv_path, 'config')
 
     if os.sep in configdir and not os.path.isdir(configdir):
