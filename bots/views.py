@@ -7,6 +7,7 @@ Bots Django views
 from base64 import b64encode
 from datetime import datetime
 import glob
+from json.decoder import JSONDecodeError
 import os
 import socket
 import subprocess
@@ -20,6 +21,7 @@ from django.core.mail import mail_managers
 from django.shortcuts import get_object_or_404, Http404
 from django.utils.safestring import mark_safe
 from django.views.decorators.csrf import requires_csrf_token
+from lxml.etree import XMLSyntaxError
 
 from . import (
     botsglobal,
@@ -1018,14 +1020,13 @@ def filer(request):
                 currentta = models.ta.objects.filter(idta=currentta.parent).first()
             if currentta.contenttype in ["message/rfc822", "multipart/mixed"] and currentta.reference:
                 # email (s)mime
-                filename = '%s.eml' % currentta.reference.strip('<>')
+                filename = f"{currentta.reference.strip('<>')}.eml"
 
             # botsglobal.logger.debug('Downloaded filename: %s', currentta.filename)
             response = django.http.HttpResponse(content_type=currentta.contenttype)
-            dispositiontype = 'attachment'
-            response['Content-Disposition'] = (
-                '%s; filename=%s' % (dispositiontype, filename))
-            # ~ response['Content-Length'] = os.path.getsize(absfilename)
+            dispositiontype = "attachment"
+            response["Content-Disposition"] = f"{dispositiontype}; filename={filename}"
+            # response["Content-Length"] = os.path.getsize(absfilename)
             response.write(botslib.readdata_bin(currentta.filename))
             return response
 
@@ -1100,16 +1101,21 @@ def filer(request):
                     indent_func = getattr(viewlib, "indent_" + ta_object.form.indent_type, None)
                     ta_object.indent = indent = cleaned_data.get('indent')
                     if ta_object.indent not in ['', None]:
-                        if indent_func is viewlib.indent_xml:
-                            if indent == "0":
-                                indent = ""
-                            ta_object.content, ta_object.charset = viewlib.indent_xml(
-                                ta_object.content,
-                                indent=indent,
-                                encoding=ta_object.charset,
-                            )
-                        else:
-                            ta_object.content = indent_func(ta_object.content, indent=indent)
+                        try:
+                            if indent_func is viewlib.indent_xml:
+                                if indent == "0":
+                                    indent = ""
+                                ta_object.content, ta_object.charset = viewlib.indent_xml(
+                                    ta_object.content,
+                                    indent=indent,
+                                    encoding=ta_object.charset,
+                                )
+                            else:
+                                ta_object.content = indent_func(ta_object.content, indent=indent)
+                        except (JSONDecodeError, XMLSyntaxError) as exc:
+                            warn = _("Invalid %(syntax)s syntax: %(exc)s") % {
+                                "syntax": ta_object.form.indent_type, "exc": exc}
+                            messages.add_message(request, messages.WARNING, warn)
 
                 charsets.add(ta_object.charset if ta_object.editype != "edifact" else "us-ascii")
 

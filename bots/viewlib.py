@@ -630,21 +630,17 @@ def indent_json(content, **kwargs):
     Unfortunately, sequencing is not preserved though :-(
 
     :param content: str: json string
-
-    :param indent: int: number of space char for json indentation (default=4)
+    :param indent: int: number of space char for json indentation (default=2)
 
     :return: str: indented json
     """
-    try:
-        parsed = json.loads(content)
-        return json.dumps(
-            parsed,
-            indent=int(kwargs.get("indent", 4)),
-            sort_keys=False,
-            separators=(",", ": "),
-        )
-    except Exception:
-        return content
+    parsed = json.loads(content)
+    return json.dumps(
+        parsed,
+        indent=int(kwargs.get("indent", 2)),
+        sort_keys=False,
+        separators=(",", ": "),
+    )
 
 
 indent_jsonnocheck = indent_json
