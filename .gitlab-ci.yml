@@ -36,7 +36,7 @@ lint:
     - pip freeze
     # pylint
     - pylint --version
-    - pylint --load-plugins pylint_django --ignore="migrations,usersys,install,config" --max-line-length ${MAX_LINE_LENGTH} --fail-under 9.99 -s yes bots
+    - pylint --load-plugins pylint_django --extension-pkg-allow-list lxml --ignore="migrations,usersys,install,config" --max-line-length ${MAX_LINE_LENGTH} --fail-under 9.99 -s yes bots
     # flake8
     - flake8 --version
     - flake8 --statistics --max-line-length ${MAX_LINE_LENGTH} --exclude "bots/migrations/*,bots/usersys/*" --extend-ignore=E203,E133 --benchmark bots
