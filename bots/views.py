@@ -1344,9 +1344,9 @@ def add_messages(request, msgs: dict[str, list]):
     :param request: django.request
     :param msgs: dict
     """
-    for info in msgs.get("info"):
+    for info in msgs.get("info", []):
         messages.add_message(request, messages.INFO, mark_safe(info.replace("\n", "<br>")))
-    for warn in msgs.get("warning"):
+    for warn in msgs.get("warning", []):
         messages.add_message(request, messages.WARNING, mark_safe(warn.replace("\n", "<br>")))
 
 
