@@ -109,14 +109,13 @@ DEFAULT_INDENT.update({
 })
 
 
-def append_excludes(choices, num=False):
+def append_excludes(choices: list, num: bool = False) -> list:
     """Return new list with input and his copy with '-' to all first elem tuple"""
-    # pylint: disable=consider-using-f-string
     if num:
         return choices + [
-            ('-%s' % (choice[0]) if choice[0] == 0 else -choice[0], '- %s' % choice[1])
+            (f"-{choice[0]}" if choice[0] == 0 else -choice[0], f"- {choice[1]}")
             for choice in choices[1:]]
-    return choices + [('-%s' % choice[0], '- %s' % choice[1]) for choice in choices[1:]]
+    return choices + [(f"-{choice[0]}", f"- {choice[1]}") for choice in choices[1:]]
 
 
 STATUST_CHOICES = append_excludes([('', _('Status'))] + models.STATUST, num=True)
@@ -916,8 +915,8 @@ class FilerForm(django.forms.Form):
     )
     fontsize = django.forms.ChoiceField(
         choices=[
-            (i, f"{i}%") for i in [
-                25, 33, 50, 67, 75, 80, 90, 100, 110, 125, 150, 175, 200, 250, 300, 400, 500]
+            (i, f"{i}%")
+            for i in [25, 33, 50, 67, 75, 80, 90, 100, 110, 125, 150, 175, 200, 250, 300, 400, 500]
         ],
         required=False,
         initial=100,
