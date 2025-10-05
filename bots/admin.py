@@ -1,7 +1,7 @@
 """
 Bots configuration for django's admin site.
 """
-# pylint: disable=missing-class-docstring, missing-function-docstring, protected-access, unused-argument, too-few-public-methods, consider-using-f-string, duplicate-code, too-many-lines
+# pylint: disable=missing-class-docstring, missing-function-docstring, protected-access, unused-argument, too-few-public-methods, duplicate-code, too-many-lines
 # flake8: noqa:E501
 
 import copy
@@ -44,23 +44,18 @@ def admin_link(obj, **kwargs):
     elif isinstance(obj, models.partner):
         popup_args = ", '60%', '80%'"
     return mark_safe(
-        """<a class="%(cssclass)s" href="%(href)s" target="%(target)s" """
-        """onclick="return popup(this%(popup_args)s)" """
-        """title="%(title)s">%(text)s</a>""" % {
-            'href': get_admin_url(obj) + '?_popup=1',
-            'popup_args': popup_args,
-            'title': _('View %(model)s %(obj)s') % {'model': obj._meta.model_name, 'obj': obj},
-            'target': '%s_%s_%s' % (obj._meta.app_label, obj._meta.model_name, obj.pk),
-            'text': obj,
-            'cssclass': cssclass,
-        })
+        f"""<a class="{cssclass}" href="{get_admin_url(obj)}?_popup=1" """
+        f"""target="{obj._meta.app_label}_{obj._meta.model_name}_{obj.pk}" """
+        f"""onclick="return popup(this{popup_args})" """
+        f"""title="{_('View')} {obj._meta.model_name} {obj}">{obj}</a>"""
+        )
 
 
 @mark_safe
 def script_icon(script):
     if script and os.path.isfile(script):
-        return '<span class="icon-yes" title="%s"></span>' % (
-            script.split(botsglobal.ini.get('directories', 'usersysabs'))[1].lstrip(os.path.sep))
+        title = script.split(botsglobal.ini.get("directories", "usersysabs"))[1].lstrip(os.path.sep)
+        return f"""<span class="icon-yes" title="{title}"></span>"""
     return models.ICON_NO
 
 
@@ -70,8 +65,7 @@ def make_plugin(cls, request, queryset, cleaned_data=None):
     name = obj._meta.model_name
     if len(queryset) == 1:
         name += "_" + str(obj).replace(" ", "_")
-    filename = '%s_plugin_%s_%s.zip' % (
-        obj._meta.app_label, name, time.strftime('%Y%m%d%H%M%S'))
+    filename = f"{obj._meta.app_label}_plugin_{name}_{time.strftime('%Y%m%d%H%M%S')}.zip"
     filename = botslib.join(botsglobal.ini.get('directories', 'botssys'), filename)
     botsglobal.logger.info(_('Start writing plugin "%(file)s".'), {'file': filename})
     if not isinstance(cleaned_data, dict):
@@ -142,7 +136,7 @@ class BotsAdmin(admin.ModelAdmin):
         for obj in queryset:
             obj.active = not obj.active
             obj.save()
-            admin.ModelAdmin.log_change(None, request, obj, 'Changed active: %s' % obj.active)
+            admin.ModelAdmin.log_change(None, request, obj, f"Changed active: {obj.active}")
 
     activate.short_description = _('activate/de-activate')
     activate.allowed_permissions = ('change',)
@@ -162,7 +156,7 @@ class BotsAdmin(admin.ModelAdmin):
     def changelist_view(self, request, extra_context=None):
         """Set title with bots model._meta.verbose_name_plural"""
         extra_context = extra_context or {}
-        extra_context.setdefault('title', 'Bots %s' % self.model._meta.verbose_name_plural.title())
+        extra_context.setdefault("title", f"Bots {self.model._meta.verbose_name_plural.title()}")
         return super().changelist_view(request, extra_context=extra_context)
 
     def get_form(self, request, obj=None, change=False, **kwargs):
@@ -170,8 +164,8 @@ class BotsAdmin(admin.ModelAdmin):
         form = super().get_form(request, obj, change, **kwargs)
         for field in form.base_fields:
             if form.base_fields[field].widget.attrs.get('class') == 'vTextField':
-                form.base_fields[field].widget.attrs['style'] = 'width: %dch;' % min(
-                    70, int(form.base_fields[field].widget.attrs['maxlength']))
+                width = min(70, int(form.base_fields[field].widget.attrs["maxlength"]))
+                form.base_fields[field].widget.attrs["style"] = f"width: {width}ch;"
         return form
 
 
@@ -411,13 +405,13 @@ class ChannelAdmin(BotsAdmin):
     def changelist_view(self, request, extra_context=None):
         """Set title with bots model._meta.verbose_name_plural"""
         extra_context = extra_context or {}
-        extra_context['title'] = 'Bots %s' % self.model._meta.verbose_name_plural.title()
+        extra_context['title'] = f"Bots {self.model._meta.verbose_name_plural.title()}"
         inorout = request.GET.get('inorout__exact')
         if inorout:
-            extra_context['title'] += ': %s' % _(inorout)
+            extra_context["title"] += f": {_(inorout)}"
         channel_type = request.GET.get('type__exact')
         if channel_type:
-            extra_context['title'] += ': %s' % channel_type
+            extra_context["title"] += f": {channel_type}"
         return super().changelist_view(request, extra_context=extra_context)
 
 
@@ -733,7 +727,7 @@ class RoutesAdmin(BotsAdmin):
                     continue
             obj.active = not obj.active
             obj.save()
-            admin.ModelAdmin.log_change(self, request, obj, 'Changed active: %s' % obj.active)
+            admin.ModelAdmin.log_change(self, request, obj, f"Changed active: {obj.active}")
 
     activate.short_description = _('activate/de-activate')
     activate.allowed_permissions = ('change',)
