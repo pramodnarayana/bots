@@ -63,8 +63,8 @@ def read_index(filename: str = "") -> dict[str, list]:
                 if importedbotsindex.__name__ in sys.modules:
                     del sys.modules[importedbotsindex.__name__]
                 warn = _(
-                    "Using python bots index is deprecated, "
-                    "you can convert it to json format with bots-index2json")
+                    "Bots index python import is deprecated and will be removed in python 3.15.\n"
+                    "Make a new bots index to save it to json format.")
                 plugreport["warning"].append(warn)
                 botsglobal.logger.warning(warn)
             else:
@@ -143,20 +143,21 @@ def read_plugin(pathzipfile: str) -> dict[str, list]:
             # Importing python bots index will be removed
             # pylint: disable=deprecated-method  # zipimport.load_module() will be removed in python 3.15
             importedbotsindex = myzipimport.load_module("botsindex")
-            # importedbotsindex = myzipimport.exec_module("botsindex")
             plugreport["bots_version"] = plugin_version = str(getattr(importedbotsindex, "version", 0))
             pluglist = importedbotsindex.plugins[:]
             if "botsindex" in sys.modules:
                 del sys.modules["botsindex"]
 
-            warn = _("Old bots index python format !")
+            warn = _(
+                "Bots plugin with python botsindex is deprecated and will be removed in python 3.15.\n"
+                "Make a new bots plugin to save it with a botsindex in json format.")
             plugreport["warning"].append(warn)
             botsglobal.logger.warning(warn)
 
         # Check plugin version compatibility
         if plugin_version < "3.4":
             warn = _(
-                "Bots plugin target an older version of Bots: '%s' "
+                "Bots plugin target an older version of Bots: '%s'\n"
                 "Please check if the code is Python 3 compatible."
             ) % plugin_version
             botsglobal.logger.warning(warn)

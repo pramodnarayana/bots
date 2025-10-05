@@ -1308,12 +1308,7 @@ def plugin(request):
                 messages.INFO if bots_version >= "3.8" else messages.WARNING,
                 f"Plugin Bots version: {bots_version}",
             )
-            if plugreport.get("warning"):
-                messages.add_message(
-                    request,
-                    messages.WARNING,
-                    mark_safe("<br>".join(plugreport["warning"])),
-                )
+            add_messages(request, plugreport)
             if plugreport.get("skipped"):
                 messages.add_message(
                     request,
@@ -1342,7 +1337,7 @@ def plugin(request):
     return django.shortcuts.redirect('bots:home')
 
 
-def add_messages(request, msgs: dict):
+def add_messages(request, msgs: dict[str, list]):
     """
     Add messages to user request
 
@@ -1350,15 +1345,15 @@ def add_messages(request, msgs: dict):
     :param msgs: dict
     """
     for info in msgs.get("info"):
-        messages.add_message(request, messages.INFO, info)
+        messages.add_message(request, messages.INFO, mark_safe(info.replace("\n", "<br>")))
     for warn in msgs.get("warning"):
-        messages.add_message(request, messages.WARNING, warn)
+        messages.add_message(request, messages.WARNING, mark_safe(warn.replace("\n", "<br>")))
 
 
 @login_required
 @user_passes_test(lambda u: u.is_superuser, login_url='/')
 def plugin_index(request):
-    """Import config entries in usersys/index.py"""
+    """Import config entries in usersys/index.json"""
     if request.method == 'GET':
         return django.shortcuts.render(request, 'bots/plugin_index.html')
 
