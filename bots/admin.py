@@ -295,16 +295,14 @@ class ChannelAdmin(BotsAdmin):
 
     @mark_safe
     def idchannel_(self, obj):
-        cssicon = 'ico-%schannel' % obj.inorout
-        return '<span class="%s">%s</span>' % (cssicon, obj.idchannel)
+        return f'<span class="ico-{obj.inorout}channel">{obj.idchannel}</span>'
 
     idchannel_.admin_order_field = 'idchannel'
     idchannel_.short_description = _('Idchannel')
 
     @mark_safe
     def inorout_(self, obj):
-        cssicon = 'ico-%schannel' % obj.inorout
-        return '<span class="%s">%s</span>' % (cssicon, obj.get_inorout_display())
+        return f'<span class="ico-{obj.inorout}channel">{obj.get_inorout_display()}</span>'
 
     inorout_.admin_order_field = 'inorout'
     inorout_.short_description = _('in/out')
@@ -387,7 +385,7 @@ class ChannelAdmin(BotsAdmin):
             'fields': ('mdnchannel', 'syslock', 'lockname'),
             "description": (
                 _("For more info see ") +
-                f'<a target="_blank" href="{BOTS_DOCS_URL}/configuration/channel/file-locking.html">wiki</a><br>',
+                f'<a target="_blank" href="{BOTS_DOCS_URL}/configuration/channel/file-locking.html">wiki</a><br>'
             ),
             'classes': ('collapse',),
         }),
@@ -877,7 +875,7 @@ class RoutesAdmin(BotsAdmin):
 
     @mark_safe
     def translt_(self, obj):
-        return '%s &nbsp; %s' % (obj.translt(), obj.translate_link())
+        return f"{obj.translt()} &nbsp; {obj.translate_link()}"
 
     translt_.admin_order_field = 'translateind'
     translt_.short_description = _('Translate')
@@ -929,10 +927,10 @@ class RoutesAdmin(BotsAdmin):
     def changelist_view(self, request, extra_context=None):
         """Set title with bots model._meta.verbose_name_plural"""
         extra_context = extra_context or {}
-        extra_context['title'] = 'Bots %s' % self.model._meta.verbose_name_plural.title()
+        extra_context["title"] = f"Bots {self.model._meta.verbose_name_plural.title()}"
         idroute = request.GET.get('idroute')
         if idroute:
-            extra_context['title'] += ': %s' % idroute
+            extra_context["title"] += f": {idroute}"
         return super().changelist_view(request, extra_context=extra_context)
 
 
@@ -953,7 +951,7 @@ class TranslateAdminForm(forms.ModelForm):
         super().__init__(*args, **kwargs)
         if self.fields:
             for field in ['fromeditype', 'toeditype']:
-                self.fields[field].widget.attrs['onchange'] = "onchange_editype(this);"
+                self.fields[field].widget.attrs["onchange"] = "onchange_editype(this);"
 
     def clean(self):
         super().clean()
@@ -1006,7 +1004,7 @@ class TranslateAdmin(BotsAdmin):
         list_display = self.list_display[:]
         if request.user.has_perm('bots.change_translate'):
             for field in ['frommessagetype', 'tscript', 'tomessagetype']:
-                list_display[list_display.index(field)] = '%s_link' % field
+                list_display[list_display.index(field)] = f"{field}_link"
         return list_display
 
     list_display_links = ('fromeditype',)
@@ -1064,16 +1062,16 @@ class TranslateAdmin(BotsAdmin):
     def changelist_view(self, request, extra_context=None):
         """Set title with bots model._meta.verbose_name_plural"""
         extra_context = extra_context or {}
-        extra_context['title'] = 'Bots %s' % self.model._meta.verbose_name_plural.title()
+        extra_context["title"] = f"Bots {self.model._meta.verbose_name_plural.title()}"
         fromessagetype = request.GET.get('frommessagetype')
         if fromessagetype:
-            extra_context['title'] += ': %s' % fromessagetype
+            extra_context["title"] += f": {fromessagetype}"
         fromeditype = request.GET.get('fromeditype__exact')
         if fromeditype:
-            extra_context['title'] += ' (%s)' % fromeditype
+            extra_context["title"] += f" ({fromeditype})"
         alt = request.GET.get('alt')
         if alt:
-            extra_context['title'] += ': %s' % alt
+            extra_context["title"] += f": {alt}"
         return super().changelist_view(request, extra_context=extra_context)
 
 
