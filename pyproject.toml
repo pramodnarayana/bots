@@ -31,6 +31,7 @@ classifiers = [
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
     "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
     "Topic :: Communications",
     "Topic :: Office/Business",
     "Topic :: Office/Business :: Financial",
@@ -91,7 +92,7 @@ fallback_version = "4.0.0a0+fallback"
 
 [tool.black]
 line-length = 120
-target-version = ['py38']
+target-version = ["py310"]
 
 
 [tool.pytest.ini_options]
