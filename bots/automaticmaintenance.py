@@ -1,6 +1,7 @@
 """
 Bots automatic maintenance lib
 """
+import datetime
 import sys
 
 # bots-modules
@@ -141,9 +142,10 @@ def email_error_report(rootidtaofrun) -> int:
     else:
         raise PanicError(_("In generate report: could not find report?"))
     subject = _("[Bots Error Report] %(time)s") % {"time": str(results["ts"])[:16]}
-    reporttext = _('Bots Report; type: %(type)s, time: %(time)s\n') % {
+    reporttext = _('Bots Report; type: %(type)s, time: %(time)s, duration: %(duration)s \n') % {
         "type": results["type"],
         "time": str(results["ts"])[:19],
+        "duration": datetime.datetime.now() - results["ts"],
     }
     reporttext += _("    %d files received/processed in run.\n") % (results["lastreceived"])
     if results["lastdone"]:
