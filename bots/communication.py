@@ -2423,6 +2423,10 @@ class xmlrpc(_comsession):
         """
         # pylint: disable=import-outside-toplevel
         import xmlrpc.client as xmlrpclib
+        import defusedxml.xmlrpc
+
+        # security patch of xmlrpc lib
+        defusedxml.xmlrpc.monkey_patch()
 
         uri = "http://{username}{secret}@{host}:{port}".format_map(self.channeldict)
         # used as 'filename' in reports etc

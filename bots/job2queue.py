@@ -8,11 +8,17 @@ import socket
 import sys
 import xmlrpc.client
 
+import defusedxml.xmlrpc
+
 # Bots-modules
 from . import botsglobal
 from . import botsinit
 from .botslib import gettext
 from .jobqueueserver import AUTHORIZED_TASKS
+
+
+# security patch of xmlrpc lib
+defusedxml.xmlrpc.monkey_patch()
 
 
 def _(txt):

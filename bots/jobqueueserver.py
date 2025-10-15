@@ -16,12 +16,17 @@ import threading
 import time
 from xmlrpc.server import SimpleXMLRPCServer
 
+import defusedxml.xmlrpc
+
 from . import botsglobal
 from . import botsinit
 from . import botslib
 from .botsinit import LOG_LEVELS, STARTINFO
 from .botslib import gettext as _
 
+
+# security patch of xmlrpc lib
+defusedxml.xmlrpc.monkey_patch()
 
 STDOUT = STDERR = subprocess.PIPE
 
