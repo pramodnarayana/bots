@@ -2422,10 +2422,7 @@ class xmlrpc(_comsession):
         Init xmlrpc session
         """
         # pylint: disable=import-outside-toplevel
-        try:
-            import xmlrpclib
-        except ImportError:
-            import xmlrpc.client as xmlrpclib
+        import xmlrpc.client as xmlrpclib
 
         uri = "http://{username}{secret}@{host}:{port}".format_map(self.channeldict)
         # used as 'filename' in reports etc
@@ -2740,8 +2737,11 @@ class communicationscript(_comsession):
     """
 
     def connect(self):
+        self.stderr2log()
+        logging.addLevelName(LOG_LEVELS["COM"], "COMSCRIPT")
         if self.userscript is None or not botslib.tryrunscript(
                 self.userscript, self.scriptname, 'connect', channeldict=self.channeldict):
+            self.stderr2log_release()
             raise BotsImportError(
                 _(
                     'Channel "%(idchannel)s" is type "communicationscript",'
@@ -2913,6 +2913,7 @@ class communicationscript(_comsession):
                 ta_from.update(statust=DONE)
 
     def disconnect(self):
+        self.stderr2log_release()
         botslib.tryrunscript(
             self.userscript, self.scriptname, 'disconnect', channeldict=self.channeldict
         )
