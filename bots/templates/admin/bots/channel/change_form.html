@@ -8,9 +8,10 @@
 <script>
 const formrow_remove = document.querySelector("div.form-row.field-remove");
 {% if adminform.form.inorout %}const inorout = document.getElementById('id_inorout');
+const chantype = document.getElementById('id_type');
 
 function onchange_inorout() {
-    if (inorout.value == 'in') {
+    if (inorout.value == 'in' || chantype.value == 'communicationscript') {
         formrow_remove.style.display = '';
     } else {
         formrow_remove.style.display = 'none';

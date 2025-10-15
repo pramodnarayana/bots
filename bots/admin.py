@@ -267,7 +267,8 @@ class ChannelAdminForm(forms.ModelForm):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         if 'inorout' in self.fields:
-            self.fields['inorout'].widget.attrs['onchange'] = "onchange_inorout()"
+            self.fields["inorout"].widget.attrs["onchange"] = "onchange_inorout()"
+            self.fields["type"].widget.attrs["onchange"] = "onchange_inorout()"
 
     def clean_host(self):
         # If http auth is set and credentials are missing raise error
