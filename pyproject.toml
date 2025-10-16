@@ -8,7 +8,7 @@ authors = [
 dependencies = [
     "Cherrypy",
     "Django>=4",
-    "cheroot",
+    "cheroot<11",
     "lxml",
     "pywin32; sys_platform == 'win32'",
     "pyinotify; sys_platform == 'linux' or sys_platform == 'linux2'",

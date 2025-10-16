@@ -1,5 +1,5 @@
 Django>=4
-cheroot
+cheroot<11
 Cherrypy
 lxml
 defusedxml
