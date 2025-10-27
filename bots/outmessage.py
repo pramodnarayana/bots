@@ -1215,18 +1215,15 @@ class json(Outmessage):
             new_noderecord[field_definition[ID]] = self._formatfield(
                 value, field_definition, record_definition, node_instance
             )
-        # json has numerical types (int, floats).
-        # bots <= 3.2 only used string, so json contained strings.
-        # if indicated in syntax: use int or float.
-        # note that floats can have rounding/inaccuracy problems....
-        if self.ta_info['json_write_numericals']:
-            # loop over fields in grammar
-            for field_definition in record_definition[FIELDS]:
-                if field_definition[BFORMAT] in 'RN':
-                    try:
-                        new_noderecord[field_definition[ID]] = int(new_noderecord[field_definition[ID]])
-                    except Exception:
-                        new_noderecord[field_definition[ID]] = float(new_noderecord[field_definition[ID]])
+            # json has numerical types (int, floats).
+            # bots <= 3.2 only used string, so json contained strings.
+            # if indicated in syntax: use int or float.
+            # note that floats can have rounding/inaccuracy problems....
+            if self.ta_info['json_write_numericals'] and field_definition[BFORMAT] in 'RN':
+                try:
+                    new_noderecord[field_definition[ID]] = int(new_noderecord[field_definition[ID]])
+                except Exception:
+                    new_noderecord[field_definition[ID]] = float(new_noderecord[field_definition[ID]])
         node_instance.record = new_noderecord
 
 
