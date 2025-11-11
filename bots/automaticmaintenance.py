@@ -145,7 +145,7 @@ def email_error_report(rootidtaofrun) -> int:
     reporttext = _('Bots Report; type: %(type)s, time: %(time)s, duration: %(duration)s \n') % {
         "type": results["type"],
         "time": str(results["ts"])[:19],
-        "duration": datetime.datetime.now() - results["ts"],
+        "duration": datetime.datetime.now(results["ts"].tzinfo) - results["ts"],
     }
     reporttext += _("    %d files received/processed in run.\n") % (results["lastreceived"])
     if results["lastdone"]:
