@@ -1219,7 +1219,7 @@ class json(Outmessage):
             # bots <= 3.2 only used string, so json contained strings.
             # if indicated in syntax: use int or float.
             # note that floats can have rounding/inaccuracy problems....
-            if self.ta_info['json_write_numericals'] and field_definition[BFORMAT] in 'RN':
+            if self.ta_info["json_write_numericals"] and field_definition[BFORMAT] in "RN":
                 try:
                     new_noderecord[field_definition[ID]] = int(new_noderecord[field_definition[ID]])
                 except Exception:
