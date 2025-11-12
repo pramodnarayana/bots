@@ -56,9 +56,11 @@ def cleanup(do_cleanup_parameter, userscript, scriptname):
 
 def _vacuum():
     """Do VACUUM on sqlite database."""
-    if botsglobal.settings.DATABASES['default']['ENGINE'] == 'django.db.backends.sqlite3':
-        botsglobal.logger.info('Vacuum database')
-        botsglobal.db.execute("""VACUUM""")
+    db = botsglobal.ini.get("settings", "django_db_connection", "default")
+    if botsglobal.settings.DATABASES[db]["ENGINE"] == "django.db.backends.sqlite3":
+        cursor = botsglobal.db.cursor()
+        cursor.execute("""VACUUM""")
+        cursor.close()
 
 
 def _cleanupsession():

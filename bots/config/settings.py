@@ -48,7 +48,12 @@ DATABASES = {
         "PASSWORD": "",     # not needed for SQLite
         "HOST": "",         # not needed for SQLite
         "PORT": "",         # not needed for SQLite
-        "OPTIONS": {},      # not needed for SQLite
+        "OPTIONS": {
+            "init_command": "PRAGMA synchronous=OFF;",
+            "transaction_mode": "EXCLUSIVE",
+            "timeout": 99.0,
+            # "detect_types": sqlite3.PARSE_DECLTYPES,
+        },
     }
 }
 # # MySQL:
@@ -66,13 +71,15 @@ DATABASES = {
 # PostgreSQL:
 # DATABASES = {
 #     'default': {
-#         'ENGINE': 'django.db.backends.postgresql_psycopg2',
+#         "ENGINE": "django.db.backends.postgresql",
 #         'NAME': 'botsdb',
 #         'USER': 'bots',
 #         'PASSWORD': 'botsbots',
 #         'HOST': '127.0.0.1',
 #         'PORT': '5432',
-#         'OPTIONS': {},
+#         "OPTIONS": {
+#             "client_encoding": "utf-8",
+#         },
 #     }
 # }
 

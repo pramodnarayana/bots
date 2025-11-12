@@ -15,6 +15,7 @@ import sys
 
 import django
 from django.utils.translation import gettext
+from django.db.backends.base.base import BaseDatabaseWrapper
 
 # bots-modules (no code)
 from . import botsglobal
@@ -289,11 +290,33 @@ def changestatustinfo(change, where):
     return updateinfo({'statust': change}, where)
 
 
+def dictfetchone(cursor):
+    """
+    Return one row from a cursor as a dict.
+    Assume the column names are unique.
+    """
+    if isinstance(botsglobal.db, BaseDatabaseWrapper):
+        columns = [col[0] for col in cursor.description]
+        return dict(zip(columns, cursor.fetchone()))
+    return cursor.fetchone()
+
+
+def dictfetchall(cursor):
+    """
+    Return all rows from a cursor as a dict.
+    Assume the column names are unique.
+    """
+    if isinstance(botsglobal.db, BaseDatabaseWrapper):
+        columns = [col[0] for col in cursor.description]
+        return [dict(zip(columns, row)) for row in cursor.fetchall()]
+    return cursor.fetchall()
+
+
 def query(querystring, *args):
     """general query. yields rows from query"""
     cursor = botsglobal.db.cursor()
     cursor.execute(querystring, *args)
-    results = cursor.fetchall()
+    results = dictfetchall(cursor)
     cursor.close()
     yield from results
 
@@ -320,10 +343,11 @@ def insertta(querystring, *args):
     """
     cursor = botsglobal.db.cursor()
     cursor.execute(querystring, *args)
-    newidta = cursor.lastrowid
+    newidta = cursor.lastrowid if hasattr(cursor, "lastrowid") else 0
     if not newidta:
+        # no cursor.lastrowid with postgrSQL
         cursor.execute("""SELECT lastval() as idta""")
-        newidta = cursor.fetchone()['idta']
+        newidta = dictfetchone(cursor)["idta"]
     botsglobal.db.commit()
     cursor.close()
     return newidta
@@ -333,8 +357,6 @@ def unique_runcounter(domain, updatewith=None):
     """as unique, but per run of bots-engine."""
     # avoid using/mixing other values in botsglobal
     domain += 'bots_1_8_4_9_6'
-    if sys.version_info[0] <= 2:
-        domain = domain.encode('unicode-escape')
     nummer = getattr(botsglobal, domain, 0)
     if updatewith is None:
         nummer += 1
@@ -363,7 +385,7 @@ def unique(domein, updatewith=None):
             """SELECT nummer FROM uniek WHERE domein=%(domein)s""",
             {'domein': domein}
         )
-        nummer = cursor.fetchone()[str('nummer')]
+        nummer = dictfetchone(cursor)["nummer"]
         if updatewith is None:
             nummer += 1
             updatewith = nummer
@@ -371,13 +393,13 @@ def unique(domein, updatewith=None):
                 updatewith = 0
         cursor.execute(
             """UPDATE uniek SET nummer=%(nummer)s WHERE domein=%(domein)s""",
-            {'domein': domein, 'nummer': updatewith},
+            {"domein": domein, "nummer": updatewith},
         )
     except TypeError:
         # if domein does not exist, cursor.fetchone returns None, so TypeError
         cursor.execute(
             """INSERT INTO uniek (domein,nummer) VALUES (%(domein)s,1)""",
-            {'domein': domein}
+            {"domein": domein}
         )
         nummer = 1
     botsglobal.db.commit()
@@ -961,6 +983,8 @@ def lookup_translation(frommessagetype, fromeditype, alt, frompartner, topartner
 
 
 def botsinfo():
+    django_db_connection = botsglobal.ini.get("settings", "django_db_connection", None)
+    db_settings = botsglobal.settings.DATABASES[django_db_connection or "default"]
     infos = [
         (_('webserver port'), botsglobal.ini.getint('webserver', 'port', 8080)),
         (_('platform'), platform.platform()),
@@ -973,17 +997,19 @@ def botsinfo():
         (_('config path'), botsglobal.ini.get('directories', 'config')),
         (_('botssys path'), botsglobal.ini.get('directories', 'botssys')),
         (_('usersys path'), botsglobal.ini.get('directories', 'usersysabs')),
-        ('DATABASE_ENGINE', botsglobal.settings.DATABASES['default']['ENGINE']),
-        ('DATABASE_NAME', botsglobal.settings.DATABASES['default']['NAME']),
     ]
-    if botsglobal.settings.DATABASES['default'].get('USER'):
-        infos.append(('DATABASE_USER', botsglobal.settings.DATABASES['default']['USER']))
-    if botsglobal.settings.DATABASES['default'].get('HOST'):
-        infos.append(('DATABASE_HOST', botsglobal.settings.DATABASES['default']['HOST']))
-    if botsglobal.settings.DATABASES['default'].get('PORT'):
-        infos.append(('DATABASE_PORT', botsglobal.settings.DATABASES['default']['PORT']))
-    if botsglobal.settings.DATABASES['default'].get('OPTIONS'):
-        infos.append(('DATABASE_OPTIONS', botsglobal.settings.DATABASES['default']['OPTIONS']))
+    if django_db_connection:
+        infos.append(("django_db_connection", django_db_connection))
+    infos.append(("DATABASE_ENGINE", db_settings["ENGINE"]))
+    infos.append(("DATABASE_NAME", db_settings["NAME"]))
+    if db_settings.get("USER"):
+        infos.append(("DATABASE_USER", db_settings["USER"]))
+    if db_settings.get("HOST"):
+        infos.append(("DATABASE_HOST", db_settings["HOST"]))
+    if db_settings.get("PORT"):
+        infos.append(("DATABASE_PORT", db_settings["PORT"]))
+    if db_settings.get("OPTIONS"):
+        infos.append(("DATABASE_OPTIONS", db_settings["OPTIONS"]))
     return infos
 
 

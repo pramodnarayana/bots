@@ -283,6 +283,7 @@ def generalinit(configdir=None):
     botsglobal.ini.set('settings', 'log_when', botsglobal.ini.get('settings', 'log_when', 'report'))
     ############################################################################
     # other inits ##############################################################
+    botsglobal.ini.set("settings", "django_db_connection", botsglobal.ini.get("settings", "django_db_connection", None))
     # values in bots.ini are also used in setting up cherrypy
     if botsglobal.ini.get('webserver', 'environment', 'development') != 'development':
         # during production: if errors occurs in writing to log: ignore error.
@@ -356,47 +357,76 @@ def botsreplacechar_handler(info):
 def connect():
     """connect to database for non-django modules eg engine"""
     # pylint: disable=import-error, import-outside-toplevel
-    db_engine = botsglobal.settings.DATABASES['default']['ENGINE']
+    from django.db import connections
+
+    db = botsglobal.ini.get("settings", "django_db_connection", None)
+    if db:
+        botsglobal.db = connections[db]
+        botsglobal.logger.debug("botsglobal.db: %s", botsglobal.db)
+        botsglobal.logger.debug("botsglobal.db.__module__: %s", botsglobal.db.__module__)
+        return botsglobal.db
+
+    db_settings = botsglobal.settings.DATABASES["default"]
+    db_engine = db_settings["ENGINE"]
     if db_engine == 'django.db.backends.sqlite3':
         # sqlite has some more fiddling; in separate file.
         # Mainly because of some other method of parameter passing.
-        if not os.path.isfile(botsglobal.settings.DATABASES['default']['NAME']):
+        if not os.path.isfile(db_settings["NAME"]):
             raise PanicError('Could not find database file for SQLite')
         from . import botssqlite
 
         botsglobal.db = botssqlite.connect(
-            database=botsglobal.settings.DATABASES['default']['NAME']
+            database=db_settings["NAME"]
+        )
+    elif db_engine == "django.db.backends.postgresql":
+        import psycopg
+        from psycopg.rows import dict_row
+
+        botsglobal.db = psycopg.connect(
+            host=db_settings["HOST"],
+            port=db_settings["PORT"],
+            dbname=db_settings["NAME"],
+            user=db_settings["USER"],
+            password=db_settings["PASSWORD"],
+            row_factory=dict_row,
+            # client_encoding="utf-8",
+            **db_settings["OPTIONS"]
         )
     elif db_engine == 'django.db.backends.mysql':
         import MySQLdb
         from MySQLdb import cursors
 
         botsglobal.db = MySQLdb.connect(
-            host=botsglobal.settings.DATABASES['default']['HOST'],
-            port=int(botsglobal.settings.DATABASES['default']['PORT']),
-            db=botsglobal.settings.DATABASES['default']['NAME'],
-            user=botsglobal.settings.DATABASES['default']['USER'],
-            passwd=botsglobal.settings.DATABASES['default']['PASSWORD'],
+            host=db_settings["HOST"],
+            port=int(db_settings["PORT"]),
+            db=db_settings["NAME"],
+            user=db_settings["USER"],
+            passwd=db_settings["PASSWORD"],
             cursorclass=cursors.DictCursor,
-            **botsglobal.settings.DATABASES['default']['OPTIONS']
+            **db_settings["OPTIONS"]
         )
-    elif db_engine.startswith('django.db.backends.postgresql'):
+    elif db_engine == "django.db.backends.postgresql_psycopg2":
         import psycopg2
         import psycopg2.extensions
         import psycopg2.extras
 
         psycopg2.extensions.register_type(psycopg2.extensions.UNICODE)
         botsglobal.db = psycopg2.connect(
-            host=botsglobal.settings.DATABASES['default']['HOST'],
-            port=botsglobal.settings.DATABASES['default']['PORT'],
-            database=botsglobal.settings.DATABASES['default']['NAME'],
-            user=botsglobal.settings.DATABASES['default']['USER'],
-            password=botsglobal.settings.DATABASES['default']['PASSWORD'],
+            host=db_settings["HOST"],
+            port=db_settings["PORT"],
+            database=db_settings["NAME"],
+            user=db_settings["USER"],
+            password=db_settings["PASSWORD"],
             connection_factory=psycopg2.extras.DictConnection,
         )
         botsglobal.db.set_client_encoding('UNICODE')
+    elif db_engine:
+        botsglobal.logger.warning("Using untested django database engine: %s", db_engine)
+        botsglobal.db = connections[db]
     else:
-        raise PanicError(f'Unknown database engine "{db_engine}"')
+        raise PanicError("Database engine not set")
+    botsglobal.logger.debug("botsglobal.db: %s", botsglobal.db)
+    return botsglobal.db
 
 
 # *******************************************************************

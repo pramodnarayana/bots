@@ -166,9 +166,12 @@ def start():
     #   an earlier instance of bots-engine was terminated unexpectedly.
     if not botslib.set_database_lock():
         # for SQLite: do a integrity check on the database
-        if botsglobal.settings.DATABASES['default']['ENGINE'] == 'django.db.backends.sqlite3':
-            cursor = botsglobal.db.execute("""PRAGMA integrity_check""")
+        db = botsglobal.ini.get("settings", "django_db_connection", "default")
+        if botsglobal.settings.DATABASES[db]["ENGINE"] == "django.db.backends.sqlite3":
+            cursor = botsglobal.db.cursor()
+            cursor.execute("""PRAGMA integrity_check""")
             result = cursor.fetchone()
+            cursor.close()
             if result[0] != 'ok':
                 warn = _(
                     '!Bots database is locked!\n'
