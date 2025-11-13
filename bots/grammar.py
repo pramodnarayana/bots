@@ -1442,7 +1442,7 @@ class json(Grammar):
         'checkunknownentities': True,
         'named_root_object': True,  # outgoing: when True: as default in bots 3.2. Output: True: {'ROOT':{...}} false: {...}
         "force_list": False,  # outgoing. when True: max 1: object, max > 1
-        'json_write_numericals': False,  # outgoing. when False: write nums as strings
+        "json_write_numericals": False,  # outgoing. when True: write numerical field types (N, R) to json types (int or float).
         'contenttype': 'application/json',
         'decimaal': '.',
         "envelope": "json",

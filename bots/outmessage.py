@@ -583,13 +583,13 @@ class Outmessage(message.Message):
             lengthcorrection = 0
             if field_definition[BFORMAT] == 'R':
                 # floating point: use all decimals received
-                if self.ta_info['lengthnumericbare']:
-                    if value[0] == '-':
-                        lengthcorrection += 1
-                    if '.' in value:
-                        lengthcorrection += 1
                 try:
-                    value = str(decimal.Decimal(value))
+                    dec_value = decimal.Decimal(value)
+                    if self.ta_info.get("json_write_numericals"):
+                        if dec_value == dec_value.to_integral_exact():
+                            return int(dec_value)
+                        return float(dec_value)
+                    value = str(dec_value)
                 except decimal.InvalidOperation:
                     self.add2errorlist(
                         _(
@@ -602,6 +602,11 @@ class Outmessage(message.Message):
                             'record': self.mpathformat(structure_record[MPATH]),
                         }
                     )
+                if self.ta_info["lengthnumericbare"]:
+                    if value[0] == "-":
+                        lengthcorrection += 1
+                    if "." in value:
+                        lengthcorrection += 1
                 if field_definition[FORMAT] == 'RL':
                     # field format is numeric left aligned
                     value = value.ljust(field_definition[MINLENGTH] + lengthcorrection)
@@ -614,16 +619,14 @@ class Outmessage(message.Message):
                 value = value.replace('.', self.ta_info['decimaal'], 1)
             elif field_definition[BFORMAT] == 'N':
                 # fixed decimals; round
-                if self.ta_info['lengthnumericbare']:
-                    if value[0] == '-':
-                        lengthcorrection += 1
-                    if field_definition[DECIMALS]:
-                        lengthcorrection += 1
                 try:
                     dec_value = decimal.Decimal(value)
-                    value = str(
-                        dec_value.quantize(decimal.Decimal('10e-%d' % field_definition[DECIMALS]))
-                    )
+                    dec_value = dec_value.quantize(decimal.Decimal(f"10e-{field_definition[DECIMALS]}"))
+                    if self.ta_info.get("json_write_numericals"):
+                        if field_definition[DECIMALS] == 0:
+                            return int(dec_value)
+                        return float(dec_value)
+                    value = str(dec_value)
                 except decimal.InvalidOperation:
                     self.add2errorlist(
                         _(
@@ -636,6 +639,11 @@ class Outmessage(message.Message):
                             'record': self.mpathformat(structure_record[MPATH]),
                         }
                     )
+                if self.ta_info["lengthnumericbare"]:
+                    if value[0] == "-":
+                        lengthcorrection += 1
+                    if field_definition[DECIMALS]:
+                        lengthcorrection += 1
                 if field_definition[FORMAT] == 'NL':
                     # field format is numeric left aligned
                     value = value.ljust(field_definition[MINLENGTH] + lengthcorrection)
@@ -1193,7 +1201,6 @@ class json(Outmessage):
         Fields are sorted according to grammar.
         Fields are never added.
         """
-        # pylint: disable=broad-exception-caught
         noderecord = node_instance.record
         new_noderecord = OrderedDict()
         # loop over fields in grammar
@@ -1215,15 +1222,6 @@ class json(Outmessage):
             new_noderecord[field_definition[ID]] = self._formatfield(
                 value, field_definition, record_definition, node_instance
             )
-            # json has numerical types (int, floats).
-            # bots <= 3.2 only used string, so json contained strings.
-            # if indicated in syntax: use int or float.
-            # note that floats can have rounding/inaccuracy problems....
-            if self.ta_info["json_write_numericals"] and field_definition[BFORMAT] in "RN":
-                try:
-                    new_noderecord[field_definition[ID]] = int(new_noderecord[field_definition[ID]])
-                except Exception:
-                    new_noderecord[field_definition[ID]] = float(new_noderecord[field_definition[ID]])
         node_instance.record = new_noderecord
 
 
