@@ -1445,7 +1445,7 @@ class json(Grammar):
         'json_write_numericals': False,  # outgoing. when False: write nums as strings
         'contenttype': 'application/json',
         'decimaal': '.',
-        'envelope': '',
+        "envelope": "json",
         'indented': False,  # False:  output is one string (no cr/lf); True:  output is indented/human readable
         'merge': False,
         'triad': '',
@@ -1480,7 +1480,7 @@ class jsonnocheck(json):
         'contenttype': 'application/json',
         'decimaal': '.',
         'defaultBOTSIDroot': 'ROOT',  # only for jsonnocheck
-        'envelope': '',
+        "envelope": "json",
         'indented': False,  # False:  output is one string (no cr/lf); True: output is indented/human readable
         'merge': False,
         'triad': '',

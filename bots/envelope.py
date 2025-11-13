@@ -729,11 +729,20 @@ class x12(Envelope):
             tofile.write(self.out.record2string(self.out.lex_records[2:]))
 
 
-class jsonnocheck(noenvelope):
-    pass
-
-
 class json(noenvelope):
+    def writefilelist(self, tofile):
+        """Merge all json messages to a json list"""
+        tofile.write("[")
+        last = len(self.ta_list) - 1
+        for i, filename in enumerate(self.ta_list):
+            with botslib.opendata(filename, "rb", self.ta_info["charset"]) as fromfile:
+                tofile.write(fromfile.read().strip("[]"))
+                if i < last:
+                    tofile.write(",")
+        tofile.write("]")
+
+
+class jsonnocheck(json):
     pass
 
 
