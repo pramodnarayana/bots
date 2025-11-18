@@ -636,7 +636,7 @@ def deldata(filename):
         pass
 
 
-def opendata(filename, mode, charset, errors='strict'):
+def opendata(filename, mode, charset=None, errors="strict"):
     """open internal data file as unicode."""
     filename = abspathdata(filename)
     if 'w' in mode:
@@ -644,7 +644,7 @@ def opendata(filename, mode, charset, errors='strict'):
     return codecs.open(filename, mode, charset, errors)
 
 
-def readdata(filename, charset, errors='strict'):
+def readdata(filename, charset=None, errors="strict"):
     """read internal data file in memory as unicode."""
     filehandler = opendata(filename, 'r', charset, errors)
     content = filehandler.read()
