@@ -167,9 +167,10 @@ def generalinit(configdir=None):
         if os.environ.get('BOTS_CONFIG_DIR'):
             # config dir set from env var $BOTS_CONFIG_DIR
             configdir = os.path.normpath(os.environ.get('BOTS_CONFIG_DIR'))
+            botsenv_path = os.path.dirname(configdir.rstrip(os.sep))
         else:
-            # config dir set in user space ~/.bots/env/$BOTSENV/config
-            botsenv = os.environ.get('BOTSENV') or os.environ.get('USER') or 'default'
+            # config dir set from $BOTSENV in user space ~/.bots/env/$BOTSENV/config
+            botsenv = os.environ.get("BOTSENV") or "default"
             botsenv_path = os.path.join(os.path.expanduser('~'), '.bots', 'env', botsenv)
             configdir = os.path.join(botsenv_path, 'config')
             initbotsenv(**locals())
@@ -200,8 +201,8 @@ def generalinit(configdir=None):
                 raise PanicError(
                     f'In initilisation: path to configuration does not exists: "{configdir}"'
                 ) from exc
-            addtopythonpath = os.path.abspath(os.path.dirname(configdir))
             moduletoimport = os.path.basename(configdir)
+            botsenv_path = addtopythonpath = os.path.abspath(os.path.dirname(configdir))
             if addtopythonpath not in sys.path:
                 # print('Adding python path:', addtopythonpath)
                 sys.path.append(addtopythonpath)
@@ -209,7 +210,7 @@ def generalinit(configdir=None):
             os.environ['DJANGO_SETTINGS_MODULE'] = importnameforsettings
             # print('importnameforsettings:', importnameforsettings)
             settings = botslib.botsbaseimport(importnameforsettings)
-            if configdir not in settings.__file__:
+            if not settings.__file__.startswith(configdir):
                 raise PanicError(
                     f'Initilisation: settings file imported "{settings.__file__}" '
                     f'not in BOTS_CONFIG_DIR: "{configdir}"'
