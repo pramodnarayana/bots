@@ -88,7 +88,7 @@ excludes = ["bots/botssys", "bots/config", "tests", "*.po"]
 [tool.pdm.version]
 source = "scm"
 version_format = "scripts.bots_packaging:format_version"
-fallback_version = "4.0.0a0+fallback"
+fallback_version = "4.0.0a3+fallback"
 
 
 [tool.black]
