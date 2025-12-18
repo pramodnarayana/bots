@@ -1,4 +1,4 @@
-Django>=4
+Django>=4,<6
 cheroot!=11.0.*,!=11.1.1
 Cherrypy
 lxml
