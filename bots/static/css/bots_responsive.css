@@ -2,7 +2,7 @@
  * Author: Ludovic Watteaux
  */
 
-@media (max-width: 1024px) {
+@media (max-width: 1024px), (max-height: 800px) {
     #header {
         flex-direction: unset;
         justify-content: space-between;
@@ -36,10 +36,12 @@
     }
 
     /* Sticky > relative */
+    body.change-list #changelist form .actions,
+    body.change-list #changelist nav.toplinks,
+    body.change-list #changelist .paginator,
     table#botstable thead tr:nth-child(2) th {
         position: relative;
-        top: unset;
-        z-index: 9;
+        top: unset  !important;
     }
 
     /* Admin change form */
@@ -63,19 +65,40 @@
     }
 }
 
-@media (max-width: 800px) {
 
+@media (max-width: 767px), (max-height: 600px) {
+    .object-tools {
+        text-align: right;
+    }
+    /* Sticky > relative */
+    .change-form .submit-row,
+    fieldset.module.aligned > h2,
+    body.change-list #changelist #toolbar,
+    :not(.inline-related) .collapse summary,
+    table#botstable thead tr:first-child th,
+    table#botstable thead tr:nth-child(2) th {
+        position: relative;
+        top: unset  !important;
+    }
+}
+
+
+@media (max-width: 500px), (max-height: 500px) {
     .now,
     #user-tools {
         display: none;
     }
-
     /* Sticky > relative */
-    fieldset.module.aligned > h2,
+    .bots div#content > form > input + h1,
+    div#content > h1,
+    div#content > h1 + h2,
+    .change-form div#content > h1 + h2,
+    .sticky-title,
+    .sticky1,
     .collapse summary,
-    .change-form .submit-row,
     .object-tools,
     .action-top,
+    .paginatop,
     .bots .action-top,
     .bots label.action-top {
         position: relative;

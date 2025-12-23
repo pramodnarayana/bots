@@ -3,10 +3,11 @@ html[data-theme="light"],
 :root {
     --primary: #103f56;
     --secondary: #417690;
-    --header-bg: var(--body-bg);
-    --header-fg: var(--body-fg);
+    --header-bg: var(--primary);
     --header-branding-color: #333;
     --header-hover-bg: rgba(0,0,0, 0.6);
+    --header-color: var(--header-fg);
+    --breadcrumbs-hover-fg: var(--link-hover-color);
     --body-quiet-color: #333;
     --button-bg: #103f56;
     --button-hover-bg: #376c87;
@@ -25,6 +26,10 @@ html[data-theme="light"],
     --tr-hover-bg: #5e5e5e5e;
     --errortext-bg: #d1d1d1;
     --errortext1-bg: #cdbcbc;
+    --botslink-hover-fg: var(--body-fg);
+    --botslink-hover-bg: var(--selected-bg);
+    --link-hover-color: #467aaf;
+;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -34,6 +39,7 @@ html[data-theme="light"],
     --header-hover-bg: rgba(225,255,255, 0.9);
     --body-quiet-color: inherit;
     --breadcrumbs-bg: var(--darkened-bg);
+    --breadcrumbs-hover-fg: var(--botslink-hover-fg);
     --filteredfield-bg: rgba(180,180,180,0.6);
     --filteredfield-fg: #000;
     --filteredfield-hover-bg: rgba(255,255,255,0.8);
@@ -44,6 +50,8 @@ html[data-theme="light"],
     --tr-hover-bg: #afafafaf;
     --errortext-bg: #5c5c5c;
     --errortext1-bg: #3f1f1f;
+    --botslink-hover-fg: #fff;
+    --botslink-hover-bg: rgb(255 255 255 / 30%);
   }
   .botsstatus4,
   .botstrstatus4 {
@@ -59,6 +67,7 @@ html[data-theme="dark"] {
     --header-hover-bg: rgba(225,255,255, 0.9);
     --body-quiet-color: inherit;
     --breadcrumbs-bg: var(--darkened-bg);
+    --breadcrumbs-hover-fg: var(--botslink-hover-fg);
     --filteredfield-bg: rgba(180,180,180,0.6);
     --filteredfield-fg: #000;
     --filteredfield-hover-bg: rgba(255,255,255,0.8);
@@ -69,6 +78,8 @@ html[data-theme="dark"] {
     --tr-hover-bg: #afafafaf;
     --errortext-bg: #5c5c5c;
     --errortext1-bg: #3f1f1f;
+    --botslink-hover-fg: #fff;
+    --botslink-hover-bg: rgb(255 255 255 / 30%);
 }
 html[data-theme="dark"] div#logo {
     filter: invert(100%) sepia(0%) saturate(100%) hue-rotate(106deg) brightness(100%) contrast(100%);
@@ -105,8 +116,8 @@ div#environment > div {
     height: 30px !important;
     line-height: 25px !important;
     padding: 10px 10px;
-    background: var(--header-bg);
-    color: var(--header-fg);
+    background: var(--body-bg);
+    color: var(--body-fg);
 }
 #environment,
 #header a:link,
@@ -114,7 +125,7 @@ div#environment > div {
 #user-tools,
 #user-tools a:link,
 #user-tools a:visited {
-    color: var(--header-fg);
+    color: var(--body-fg);
 }
 #user-tools a {
     border-bottom: 1px solid rgb(0 0 0 / 25%);
@@ -126,7 +137,6 @@ div#environment > div {
     fill: var(--header-fg);
     color: transparent;
     border-radius: 50%;
-    border: 1px solid;
 }
 .theme-toggle:hover svg {
     fill: var(--header-bg);
@@ -163,7 +173,6 @@ nav[aria-label] {
 
 .bots div#content > form > input + h1,
 div#content > h1 {
-    margin: 0 0 10px !important;
     font-weight: 200;
     font-size: 22px;
     color: var(--body-quiet-color);
@@ -248,7 +257,7 @@ div#content > h1 {
 .fielddown:hover ul,
 .dropdown:hover ul {
     visibility: visible;
-    z-index: 598;
+    z-index: 5;
 }
 .fielddown ul li,
 .dropdown ul li {
@@ -329,10 +338,10 @@ div#content > h1,
 .sticky-title,
 .sticky1 {
     position: sticky;
-    top: 2.2em;
+    top: 2.3em;
     background: var(--body-bg);
-    z-index: 11;
-    padding-top: 0.2em;
+    padding-top: .2em;
+    z-index: 10;
 }
 .bots div#content > form > input + h1,
 .bots div#content > h1 {
@@ -364,8 +373,9 @@ div#content > h1,
 .object-tools,
 .action-top {
     position: sticky;
-    top: 5.5em;
-    z-index: 11;
+    top: 3.8em;
+    text-align: right;
+    z-index: 10;
 }
 .bots .action-top {
     top: 4.5em;
@@ -383,13 +393,48 @@ div#content > h1,
 .inline-block.action-top {
     float: right;
 }
-/*
-#changelist-filter {
-    position: sticky !important;
-    top: 2.5em;
-    right: 1em;
+
+/************* Sticky: Admin change_list ******************/
+body.change-list #changelist #toolbar {
+    position: sticky;
+    top: 6em;
+    padding-top: .2em;
+    padding-bottom: .2em;
+    z-index: 8;
 }
-*/
+body.change-list #changelist nav.toplinks {
+    top: 8.4em;
+    padding: 0;
+    z-index: 6;
+}
+body.change-list #changelist .paginator {
+    top: 9em;
+    padding: 0;
+    z-index: 5;
+}
+body.change-list #changelist form .actions,
+body.change-list #changelist nav.toplinks,
+body.change-list #changelist .paginator {
+    position: sticky;
+    border: none;
+    background: var(--body-bg);
+    height: 2em;
+}
+body.change-list #changelist .changelist-footer .paginator {
+    background: none;
+    z-index: unset;
+}
+body.change-list #changelist form .actions {
+    top: 10.2em;
+    padding: .2em;
+    z-index: 4;
+}
+body.change-list #changelist nav.toplinks + form > .paginator {
+    top: 10.6em;
+}
+body.change-list #changelist nav.toplinks + form .actions {
+    top: 12.6em;
+}
 
 /************* Sticky: Admin change_form submit line ******************/
 div#content > h1 + h2,
@@ -397,7 +442,7 @@ div#content > h1 + h2,
     position: sticky;
     top: 5em;
     background: var(--body-bg);
-    z-index: 10;
+    z-index: 9;
     padding-top: 0.2em;
 }
 .popup div#content > h1 + h2,
@@ -406,8 +451,9 @@ div#content > h1 + h2,
 }
 .change-form .submit-row {
     position: sticky;
-    top: 7em;
-    z-index: 9;
+    top: 7.4em;
+    padding: 8px 14px 8px;
+    z-index: 2;
 }
 .change-form h1 + #content-main .submit-row {
     top: 5.2em;
@@ -422,7 +468,7 @@ fieldset.module.aligned > h2,
 :not(.inline-related) .collapse summary {
     position: sticky;
     top: 12.2em;
-    z-index: 8;
+    z-index: 1;
 }
 .popup fieldset.module.aligned > h2,
 .popup :not(.inline-related) .collapse summary {
@@ -442,7 +488,7 @@ fieldset.module.aligned > h2,
 table#botstable thead tr:first-child th {
     position: sticky;
     top: 8.8em;
-    z-index: 11;
+    z-index: 7;
 }
 table#botstable thead th#selall {
     padding: 2px;
@@ -454,7 +500,7 @@ table#botstable thead th#selall {
 table#botstable thead tr:nth-child(2) th {
     position: sticky;
     top: 11.8em;
-    z-index: 9;
+    z-index: 6;
     background: transparent;
 }
 .popup table#botstable thead tr:nth-child(2) th {
@@ -491,10 +537,6 @@ table#botstable.detail thead th {
     border-radius: 4px;
     font-weight: bold;
 }
-.botsheader:hover {
-    background-color: var(--header-hover-bg);
-    color: var(--body-bg);
-}
 p.botsheader2 {
     border-style: none;
     margin: 0em;
@@ -509,9 +551,17 @@ a.botslink {
     white-space: nowrap;
     text-decoration: none;
 }
-a.botslink:hover {
-    background-color: rgba(0,0,0,0.6);
-    color: #fff;
+.breadcrumbs a:hover,
+tbody tr[class^="model-"] th > a:hover,
+#result_list tbody th[class^="field-"] > a:hover,
+a.botslink:hover,
+.botsheader:hover {
+    color: var(--botslink-hover-fg);
+    background-color: var(--botslink-hover-bg);
+    border-radius: 4px;
+}
+div.breadcrumbs a:hover {
+    color: var(--breadcrumbs-hover-fg);
 }
 table#botstable {
     border-collapse: collapse;
@@ -521,6 +571,9 @@ table#botstable thead th {
     text-transform: initial;
     padding: 5px 5px;
     white-space: nowrap;
+}
+table#botstable thead th div {
+    height: 2em;
 }
 table#botstable td {
     padding: 2px;
@@ -565,8 +618,8 @@ table thead th .text a {
 
 /************* input, button, a, ... ******************/
 input[type="checkbox"] {
-    height: 18px;
-    width: 18px
+    height: 16px;
+    width: 16px
 }
 table .button {
     display: inline;
@@ -825,8 +878,8 @@ input[id^="cbx_"]:checked + label,
     white-space: nowrap;
 }
 .nobg {
-    background-color: #fff6 !important;
     color: var(--body-fg) !important;
+    background-color: #fff6 !important;
 }
 .now {
     font-size: 16px;
@@ -882,8 +935,8 @@ table#botstable tbody td.filteredfield.botsstatus3 {
 }
 
 tr.errortext {
-    background: var(--errortext-bg) !important;
     color: var(--body-fg);
+    background: var(--errortext-bg) !important;
 }
 tr.errortext.botstrstatus1 {
     background: var(--errortext1-bg) !important;
@@ -927,6 +980,7 @@ div#changelist-filter:hover ul {
 }
 .object-tools {
     margin-top: -38px;
+    margin-left: 20%;
 }
 .selector-chosen h2,
 fieldset .fieldset-heading, fieldset .inline-heading,
@@ -941,4 +995,15 @@ fieldset .fieldset-heading, fieldset .inline-heading,
 }
 .change-form .button {
     display: unset;
+}
+
+
+a:not(
+    [role="button"],
+    #header a,
+    #nav-sidebar a,
+    #content-main.app-list a,
+    .object-tools a
+) {
+    text-decoration: none;
 }
