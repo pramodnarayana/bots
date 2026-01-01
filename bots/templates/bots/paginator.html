@@ -25,7 +25,7 @@
     <input disabled type="submit" name="last" value="&gt;&gt;">
 {% endif %}{% endif %}
 {% with total=queryset.paginator.count|default:0 %}{{ total }} {% if total < 2 %}{{ verbose_name|default:title|lower }}{% else %}{{ verbose_name_plural|default:title|lower }}{% endif %}{% endwith %}
-{% if not form.actions.is_hidden %} &nbsp; {% trans "Action" %}: {{ form.actions }}<button class="button" name="action" onclick="return confirmaction()" disabled>{% trans "Run" %}</button>
+{% if not form.actions.is_hidden %}{{ form.actions }}<button class="button" name="action" onclick="return confirmaction()" disabled>{% trans "Run" %}</button>
 {% with total=queryset.object_list.count|default:0 %}<span id="selcount" class="noafter" data-total="{{ total }}" data-after=" {% blocktrans %}of {{ total }} selected{% endblocktrans %}"></span>{% endwith %}{% endif %}
 </div>
 {% endspaceless %}

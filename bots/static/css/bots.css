@@ -195,7 +195,7 @@ div#content > h1 {
     border-radius: 4px;
 }
 .dropdown {
-    padding: 4px 0 4px 0;
+    padding: 4px 4px 4px 0;
 }
 #botstable.detail tbody td:nth-child(0n+3) span {
     display: block;
@@ -327,6 +327,11 @@ div.dropright table,
      margin-top: -.5em;
      margin-bottom: 0.1em;
 }
+#id_actions,
+#id_refresh {
+    margin-left: 1em;
+    margin-right: .2em;
+}
 .bots.selectform h1 {
     padding-top: 0.3em;
     padding-bottom: 0.2em;
@@ -403,13 +408,15 @@ body.change-list #changelist #toolbar {
     z-index: 8;
 }
 body.change-list #changelist nav.toplinks {
-    top: 8.4em;
+    top: 8.5em;
     padding: 0;
+    height: 1.5em;
     z-index: 6;
 }
 body.change-list #changelist .paginator {
     top: 9em;
     padding: 0;
+    height: 2em;
     z-index: 5;
 }
 body.change-list #changelist form .actions,
@@ -418,8 +425,8 @@ body.change-list #changelist .paginator {
     position: sticky;
     border: none;
     background: var(--body-bg);
-    height: 2em;
 }
+
 body.change-list #changelist .changelist-footer .paginator {
     background: none;
     z-index: unset;
@@ -427,13 +434,14 @@ body.change-list #changelist .changelist-footer .paginator {
 body.change-list #changelist form .actions {
     top: 10.2em;
     padding: .2em;
+    height: 2em;
     z-index: 4;
 }
 body.change-list #changelist nav.toplinks + form > .paginator {
     top: 10.6em;
 }
 body.change-list #changelist nav.toplinks + form .actions {
-    top: 12.6em;
+    top: 11.6em;
 }
 
 /************* Sticky: Admin change_form submit line ******************/
@@ -551,6 +559,7 @@ a.botslink {
     white-space: nowrap;
     text-decoration: none;
 }
+nav.toplinks a:hover,
 .breadcrumbs a:hover,
 tbody tr[class^="model-"] th > a:hover,
 #result_list tbody th[class^="field-"] > a:hover,

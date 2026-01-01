@@ -277,7 +277,7 @@ class View(BotsForm):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        self.fields['actions'].choices = [models.DEFAULT_ENTRY]
+        self.fields["actions"].choices = [("", f"--- {_('Action')} ---"),]
         onchangesubmits = [
             k for k in self.fields.keys()
             if isinstance(self.fields[k], (
