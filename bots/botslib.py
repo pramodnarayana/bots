@@ -5,7 +5,6 @@ Botslib should not import code from other Bots-modules.
 """
 # pylint: disable=missing-function-docstring, broad-exception-caught, too-many-lines
 
-import codecs
 import datetime as python_datetime
 import importlib
 import os
@@ -641,7 +640,7 @@ def opendata(filename, mode, charset=None, errors="strict"):
     filename = abspathdata(filename)
     if 'w' in mode:
         dirshouldbethere(os.path.dirname(filename))
-    return codecs.open(filename, mode, charset, errors)
+    return open(filename, mode, encoding=charset, errors=errors)
 
 
 def readdata(filename, charset=None, errors="strict"):

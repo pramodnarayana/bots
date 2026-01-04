@@ -3,7 +3,6 @@ Functions for reading and writing bots plugins.
 """
 # pylint: disable=too-many-lines, consider-using-f-string
 
-import codecs
 from datetime import date, datetime
 import hashlib
 import json
@@ -504,7 +503,7 @@ def make_index(filename: str = "", cleaned_data: dict = None) -> bool:
     plugs = all_database2plug(cleaned_data)
     # Generate index content
     indexstring = plugs2jsonstr(plugs)
-    with codecs.open(filename, 'w', 'utf-8') as filehandler:
+    with open(filename, "w", encoding="utf-8") as filehandler:
         filehandler.write(indexstring)
     info = _("Bots index file written: %s")
     botsglobal.logger.info(info, filename)
@@ -547,7 +546,7 @@ def convertindex2json(infilename: str, outfilename: str) -> str:
         plugs.append({"fields": plugin})
     # Generate index content
     indexstring = plugs2jsonstr(plugs)
-    with codecs.open(outfilename, "w", "utf-8") as outfile:
+    with open(outfilename, "w", encoding="utf-8") as outfile:
         outfile.write(indexstring)
     info = _("Bots index file converted: %s")
     botsglobal.logger.info(info, outfilename)

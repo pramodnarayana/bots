@@ -36,7 +36,7 @@ LIMITS = (
 )
 if LIMIT not in [a for a, b in LIMITS]:
     LIMITS += ((LIMIT, str(LIMIT)),)
-LIMITS = tuple(sorted(LIMITS))
+LIMITS = sorted(LIMITS)
 
 REFRESHS = (
     ('', '---'),
