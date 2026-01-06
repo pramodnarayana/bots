@@ -539,6 +539,36 @@ class Node:
         botsglobal.logmap.debug('"True" for put %(mpaths)s', {"mpaths": str(mpaths)})
         return True
 
+    def putraw(self, *mpaths, **kwargs):
+        """sanity check of mpaths"""
+        if not mpaths or not isinstance(mpaths, tuple):
+            raise MappingFormatError(_("Must be dicts in tuple: put(%(mpath)s)"), {"mpath": mpaths})
+        for part in mpaths:
+            if not isinstance(part, dict):
+                raise MappingFormatError(_("Must be dicts in tuple: put(%(mpath)s)"), {"mpath": mpaths})
+            if "BOTSID" not in part:
+                raise MappingFormatError(_('Section without "BOTSID": put(%(mpath)s)'), {"mpath": mpaths})
+            for key, value in part.iteritems():
+                if value is None:
+                    botsglobal.logmap.debug('"None" in put %(mpaths)s.', {"mpaths": str(mpaths)})
+                    return False
+                if not isinstance(key, str):
+                    raise botslib.MappingFormatError(_("Keys must be strings: put(%(mpath)s)"), {"mpath": mpaths})
+                if isinstance(value, list):
+                    # empty is not useful, drop it (like None)
+                    if not value:
+                        botsglobal.logmap.debug("Empty list in put %(mpaths)s.", {"mpaths": str(mpaths)})
+                        return False
+            if "BOTSIDnr" not in part:
+                part["BOTSIDnr"] = "1"
+
+        if self._sameoccurence(mpaths[0]):
+            self._putcore(mpaths[1:])
+        else:
+            raise botslib.MappingRootError(_('Error in root put "%(mpath)s".'), {"mpath": mpaths[0]})
+        botsglobal.logmap.debug('"True" for put %(mpaths)s', {"mpaths": str(mpaths)})
+        return True
+
     def _putcore(self, mpaths):
         if not mpaths:
             # newmpath is exhausted, stop searching.
