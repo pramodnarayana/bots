@@ -369,9 +369,8 @@ def mailbag(ta_from, endstatus, frommessagetype, **kwargs):
         ta_to = ta_from.copyta(status=endstatus)
         tofilename = str(ta_to.idta)
         filesize = len(edifile[headpos:endpos])
-        tofile = botslib.opendata(tofilename, 'wb', charset='iso-8859-1')
-        tofile.write(edifile[headpos:endpos])
-        tofile.close()
+        with botslib.opendata(tofilename, "w", charset="iso-8859-1") as tofile:
+            tofile.write(edifile[headpos:endpos])
         # editype is now either edifact, x12 or tradacoms
         # frommessagetype is the original frommessagetype (from route).
         # frommessagetype would normally be edifact, x12, tradacoms or mailbag,
