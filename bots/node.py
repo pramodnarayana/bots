@@ -553,7 +553,7 @@ class Node:
                     botsglobal.logmap.debug('"None" in put %(mpaths)s.', {"mpaths": str(mpaths)})
                     return False
                 if not isinstance(key, str):
-                    raise botslib.MappingFormatError(_("Keys must be strings: put(%(mpath)s)"), {"mpath": mpaths})
+                    raise MappingFormatError(_("Keys must be strings: put(%(mpath)s)"), {"mpath": mpaths})
                 if isinstance(value, list):
                     # empty is not useful, drop it (like None)
                     if not value:
@@ -565,7 +565,7 @@ class Node:
         if self._sameoccurence(mpaths[0]):
             self._putcore(mpaths[1:])
         else:
-            raise botslib.MappingRootError(_('Error in root put "%(mpath)s".'), {"mpath": mpaths[0]})
+            raise MappingRootError(_('Error in root put "%(mpath)s".'), {"mpath": mpaths[0]})
         botsglobal.logmap.debug('"True" for put %(mpaths)s', {"mpaths": str(mpaths)})
         return True
 
