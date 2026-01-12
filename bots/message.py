@@ -743,7 +743,7 @@ class Message:
 
     def putraw(self, *mpaths, **kwargs):
         if self.root.record is None and self.root.children:
-            raise botslib.MappingRootError(
+            raise MappingRootError(
                 _('put(%(mpath)s): "root" of outgoing message is empty; use out.putloop'),
                 {"mpath": mpaths})
         return self.root.putraw(*mpaths, **kwargs)
