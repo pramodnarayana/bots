@@ -5,6 +5,7 @@ Botslib should not import code from other Bots-modules.
 """
 # pylint: disable=missing-function-docstring, broad-exception-caught, too-many-lines
 
+import codecs
 import datetime as python_datetime
 import importlib
 import os
@@ -637,18 +638,17 @@ def deldata(filename):
 
 def opendata(filename, mode, charset=None, errors="strict"):
     """open internal data file as unicode."""
+    # pylint: disable=deprecated-method
     filename = abspathdata(filename)
     if 'w' in mode:
         dirshouldbethere(os.path.dirname(filename))
-    return open(filename, mode, encoding=charset, errors=errors)
+    return codecs.open(filename, mode, charset, errors)
 
 
 def readdata(filename, charset=None, errors="strict"):
     """read internal data file in memory as unicode."""
-    filehandler = opendata(filename, 'r', charset, errors)
-    content = filehandler.read()
-    filehandler.close()
-    return content
+    with opendata(filename, "r", charset, errors) as filehandler:
+        return filehandler.read()
 
 
 def opendata_bin(filename, mode="rb"):

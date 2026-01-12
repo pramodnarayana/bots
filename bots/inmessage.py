@@ -785,7 +785,7 @@ class fixed(Inmessage):
         botsglobal.logger.debug('Read edi file "%(filename)s".', self.ta_info)
         self.filehandler = botslib.opendata(
             filename=self.ta_info['filename'],
-            mode='rb',
+            mode="r",
             charset=self.ta_info['charset'],
             errors=self.ta_info['checkcharsetin'],
         )

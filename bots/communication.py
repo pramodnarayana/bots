@@ -1907,7 +1907,7 @@ class ftp(_comsession):
                         self.session.retrbinary('RETR ' + fromfilename, tofile.write)
                     else:
                         # python3 gives back a 'string'.
-                        tofile = botslib.opendata(tofilename, 'wb', charset='latin-1')
+                        tofile = botslib.opendata(tofilename, "w", charset="latin-1")
                         self.session.retrlines('RETR ' + fromfilename, writeline_callback)
                 except ftplib.error_perm as exc:
                     if str(exc)[:3] in ["550"]:
@@ -2506,7 +2506,7 @@ class xmlrpc(_comsession):
             try:
                 ta_from = botslib.OldTransaction(row["idta"])
                 ta_to = ta_from.copyta(status=EXTERNOUT)
-                with botslib.opendata(row["filename"], "rb", row["charset"]) as fromfile:
+                with botslib.opendata(row["filename"], "r", row["charset"]) as fromfile:
                     content = fromfile.read()
                 response = self.xmlrpc_call(content)
                 if self.debug:

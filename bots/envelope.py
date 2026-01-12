@@ -255,7 +255,7 @@ class Envelope:
 
     def writefilelist(self, tofile):
         for filename in self.ta_list:
-            with botslib.opendata(filename, 'rb', self.ta_info['charset']) as fromfile:
+            with botslib.opendata(filename, "r", self.ta_info["charset"]) as fromfile:
                 shutil.copyfileobj(fromfile, tofile, 1048576)
 
     def filelist2absolutepaths(self):
@@ -278,7 +278,7 @@ class noenvelope(Envelope):
             self.userscript, self.scriptname, 'ta_infocontent', ta_info=self.ta_info
         )
         if len(self.ta_list) > 1:
-            with botslib.opendata(self.ta_info["filename"], "wb", self.ta_info["charset"]) as tofile:
+            with botslib.opendata(self.ta_info["filename"], "w", self.ta_info["charset"]) as tofile:
                 self.writefilelist(tofile)
         else:
             self.ta_info['filename'] = self.ta_list[0]
@@ -301,7 +301,7 @@ class csv(noenvelope):
                 (field[ID], field[ID]) for field in self.out.defmessage.structure[0][FIELDS]
             ))
             self.out.tree2records(self.out.root)
-            with botslib.opendata(self.ta_info["filename"], "wb", self.ta_info["charset"]) as tofile:
+            with botslib.opendata(self.ta_info["filename"], "w", self.ta_info["charset"]) as tofile:
                 tofile.write(self.out.record2string(self.out.lex_records[0:1]))
                 self.writefilelist(tofile)
         else:
@@ -410,7 +410,7 @@ class edifact(Envelope):
         self.out.tree2records(self.out.root)
 
         # write to file:
-        with botslib.opendata(self.ta_info['filename'], 'wb', self.ta_info['charset']) as tofile:
+        with botslib.opendata(self.ta_info["filename"], "w", self.ta_info["charset"]) as tofile:
             if self.ta_info['forceUNA'] or self.ta_info['charset'] != 'UNOA':
                 # write UNA, hardcoded.
                 tofile.write(
@@ -491,7 +491,7 @@ class tradacoms(Envelope):
         self.out.tree2records(self.out.root)
 
         # start doing the actual writing:
-        with botslib.opendata(self.ta_info['filename'], 'wb', self.ta_info['charset']) as tofile:
+        with botslib.opendata(self.ta_info["filename"], "w", self.ta_info["charset"]) as tofile:
             tofile.write(self.out.record2string(self.out.lex_records[0:1]))
             self.writefilelist(tofile)
             tofile.write(self.out.record2string(self.out.lex_records[1:2]))
@@ -719,7 +719,7 @@ class x12(Envelope):
             )
 
         # start doing the actual writing:
-        with botslib.opendata(self.ta_info['filename'], 'wb', self.ta_info['charset']) as tofile:
+        with botslib.opendata(self.ta_info["filename"], "w", self.ta_info["charset"]) as tofile:
             # write ISA
             tofile.write(isa_string)
             # write GS
@@ -735,7 +735,7 @@ class json(noenvelope):
         tofile.write("[")
         last = len(self.ta_list) - 1
         for i, filename in enumerate(self.ta_list):
-            with botslib.opendata(filename, "rb", self.ta_info["charset"]) as fromfile:
+            with botslib.opendata(filename, "r", self.ta_info["charset"]) as fromfile:
                 tofile.write(fromfile.read().strip("[]"))
                 if i < last:
                     tofile.write(",")

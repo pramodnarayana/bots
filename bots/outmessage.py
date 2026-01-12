@@ -175,7 +175,7 @@ class Outmessage(message.Message):
         botsglobal.logger.debug('Start writing to file "%(filename)s".', self.ta_info)
         self._outstream = botslib.opendata(
             self.ta_info['filename'],
-            'wb',
+            "w",
             charset=self.ta_info['charset'],
             errors=self.ta_info['checkcharsetout'],
         )
