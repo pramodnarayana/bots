@@ -464,12 +464,14 @@ def initenginelogging(logname):
     if log_when == 'daily':
         handler = logging.handlers.TimedRotatingFileHandler(
             os.path.join(logdir, proc_name + '.log'),
+            encoding="utf-8",
             when='midnight',
             backupCount=botsglobal.ini.getint('settings', 'log_file_number', 30),
         )
     else:
         handler = logging.handlers.RotatingFileHandler(
             os.path.join(logdir, proc_name + '.log'),
+            encoding="utf-8",
             backupCount=botsglobal.ini.getint('settings', 'log_file_number', 10),
         )
         if log_when is None:
@@ -516,6 +518,7 @@ def initserverlogging(logname):
     botslib.dirshouldbethere(logdir)
     handler = logging.handlers.TimedRotatingFileHandler(
         os.path.join(logdir, proc_name + '.log'),
+        encoding="utf-8",
         when='midnight',
         backupCount=botsglobal.ini.getint(
             proc_name, 'log_file_number', botsglobal.ini.getint('settings', 'log_file_number', 30)),
