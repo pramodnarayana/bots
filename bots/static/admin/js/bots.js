@@ -1,6 +1,6 @@
 /**
  * Bots admin javascript library
- * Copyright (C) 2021-2023 © Ludovic Watteaux
+ * Copyright (C) 2021-2026 © Ludovic Watteaux
 **/
 
 function get_srcfiler_url() {
@@ -139,7 +139,7 @@ function onchange_translateind() {
     while (!fieldbox_alt.querySelector('.help')) {
         fieldbox_alt = fieldbox_alt.parentElement;
     }
-    if (translateind.value == '1') {
+    if (['0', '1'].indexOf(translateind.value) > -1) {
         var a = span.firstElementChild;
         a.href = get_translate_url();
         a.title = a.getAttribute('data-title') + ': ' + fromeditype.value;
