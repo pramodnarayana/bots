@@ -126,6 +126,9 @@ class BotsAdmin(admin.ModelAdmin):
         list_per_page = botsglobal.ini.getint(
             'settings', 'adminlimit', botsglobal.ini.getint('settings', 'limit', list_per_page)
         )
+        if botsglobal.ini.getboolean("webserver", "admin_nav_sidebar", True) is False:
+            # Disable admin nav sidebar
+            admin.site.enable_nav_sidebar = False
     save_as = True
     save_on_top = True
 
