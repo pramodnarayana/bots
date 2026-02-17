@@ -407,10 +407,13 @@ def read_index2database(orgpluglist: list):
         for fieldname in list(plug.keys()):
             fieldobject = table._meta.get_field(fieldname)
             try:
-                if fieldobject.column != fieldname:
+                if fieldobject.column and fieldobject.column != fieldname:
                     # if name in plug is not the real field name (in database)
-                    plug[fieldobject.column] = plug[fieldname]  # add new key in plug
-                    del plug[fieldname]  # delete old key in plug
+                    # and field is not a ManyToManyField (column value is None)
+                    # add new key in plug
+                    plug[fieldobject.column] = plug[fieldname]
+                    # delete old key in plug
+                    del plug[fieldname]
             except Exception as exc:
                 raise PluginError(
                     _('No field column for: "%(fieldname)s".'), {'fieldname': fieldname}
