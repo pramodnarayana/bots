@@ -277,7 +277,7 @@ class Grammar:
                     ),
                     {'grammar': self.grammarname, 'record': recordid},
                 )
-            if isinstance(self, (xml, json)):
+            if isinstance(self, (xml, json, templatehtml)):
                 if len(fields) < 1:
                     raise GrammarError(
                         _(
