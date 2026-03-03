@@ -2478,11 +2478,11 @@ class xml(Inmessage):
             # bots reads file usersys/grammars/xml/mailbag.py,
             # and uses 'mailbagsearch' to determine the messagetype mailbagsearch is a list,
             # containing python dicts.
-            # Dict consist of 'xpath', 'messagetype' and (optionally) 'content'.
+            # Dict consist of 'xpath', 'messagetype' and (optionally) 'tag' or 'content'.
             # 'xpath' is a xpath to use on xml-file (using elementtree xpath functionality)
-            # if found, and 'content' in the dict;
-            # if 'content' is equal to value found by xpath-search, then set messagetype.
-            # if found, and no 'content' in the dict; set messagetype.
+            # if found, and 'tag' or 'content' in the dict;
+            # if 'tag' or 'content' is equal to value found by xpath-search, then set messagetype.
+            # if found, and no 'tag' or 'content' in the dict; set messagetype.
             try:
                 module, _grammarname = botslib.botsimport("grammars", "xml", "mailbag")
                 mailbagsearch = getattr(module, 'mailbagsearch')
@@ -2510,6 +2510,8 @@ class xml(Inmessage):
                 found = etree.find(item['xpath'])
                 if found is not None:
                     if 'content' in item and found.text != item['content']:
+                        continue
+                    elif 'tag' in item and found.tag != item['tag']:
                         continue
                     self.ta_info['messagetype'] = item['messagetype']
                     break
