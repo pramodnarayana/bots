@@ -448,7 +448,7 @@ def sendbotserrorreport(subject, reporttext):
             botsglobal.logger.warning('Error in sending error report: %(exc)s', {'exc': exc})
 
 
-def sendbotsemail(partner, subject, reporttext):
+def sendbotsemail(partner, subject, reporttext) -> bool|None:
     """
     Send a simple email message to any bots partner.
     Mail is sent to all To: and cc: addresses for the partner (but send_mail does not support cc).
@@ -463,9 +463,11 @@ def sendbotsemail(partner, subject, reporttext):
         if row["mail"]:
             recipient_list = row["mail"].split(",") + row["cc"].split(",")
             try:
-                send_mail(subject, reporttext, botsglobal.settings.SERVER_EMAIL, recipient_list)
+                return send_mail(subject, reporttext, botsglobal.settings.SERVER_EMAIL, recipient_list)
             except Exception as exc:
                 botsglobal.logger.warning('Error sending email: %(exc)s', {'exc': exc})
+                return False
+        return None
 
 
 def log_session(func):
