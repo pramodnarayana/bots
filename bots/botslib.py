@@ -448,7 +448,7 @@ def sendbotserrorreport(subject, reporttext):
             botsglobal.logger.warning('Error in sending error report: %(exc)s', {'exc': exc})
 
 
-def sendbotsemail(partner, subject, reporttext) -> bool|None:
+def sendbotsemail(partner, subject, reporttext) -> bool | None:
     """
     Send a simple email message to any bots partner.
     Mail is sent to all To: and cc: addresses for the partner (but send_mail does not support cc).
