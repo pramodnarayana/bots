@@ -2511,7 +2511,7 @@ class xml(Inmessage):
                 if found is not None:
                     if 'content' in item and found.text != item['content']:
                         continue
-                    elif 'tag' in item and found.tag != item['tag']:
+                    if "tag" in item and found.tag != item["tag"]:
                         continue
                     self.ta_info['messagetype'] = item['messagetype']
                     break
