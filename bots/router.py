@@ -48,7 +48,7 @@ class new:
     def __init__(self, command, routestorun):
         self.routestorun = routestorun
         self.command = command
-        # the idta of rundispatcher is rootidat of run
+        # the idta of rundispatcher is rootidta of run
         self.minta4query = botslib._Transaction.processlist[-1]
         self.minta4query_crash = None
         self.keep_track_if_outchannel_deferred = {}
