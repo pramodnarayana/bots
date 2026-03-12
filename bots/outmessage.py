@@ -1289,6 +1289,19 @@ class templatehtml(Outmessage):
         # self.data can be used by mappingscript as container for content
         self.data = templatehtml.TemplateData()
 
+    def __getstate__(self):
+        """Exclude the 'template' module reference from being deepcopied/pickled."""
+        state = self.__dict__.copy()
+        if "template" in state:
+            del state["template"]
+        return state
+
+    def __setstate__(self, state):
+        """Restore the object and re-import the template module after copying."""
+        self.__dict__.update(state)
+        if self.template_engine in ["django", "genshi"]:
+            self.template = botslib.botsbaseimport(f"{self.template_engine}.template")
+
     def _write(self, node_instance):
         templatefile = botslib.abspath(self.__class__.__name__, self.ta_info['template'])
         try:
