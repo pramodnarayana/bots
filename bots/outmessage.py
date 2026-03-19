@@ -419,7 +419,7 @@ class Outmessage(message.Message):
 
     def _formatfield(self, value, field_definition, structure_record, node_instance):
         """
-        Input: value (as a string) and field definition.
+        Input: value (normally a string, except for putraw() under JSON) and field definition.
         Some parameters of self.syntax are used, eg decimaal
         Format is checked and converted (if needed).
 
@@ -463,6 +463,17 @@ class Outmessage(message.Message):
                         'field': field_definition[ID],
                         'content': value,
                         'min': field_definition[MINLENGTH],
+                    }
+                )
+        elif field_definition[BFORMAT] == "B":
+            # Boolean (json)
+            if not isinstance(value, bool):
+                self.add2errorlist(
+                    _('[F35]: Record "%(record)s" field "%(field)s" is not of type bool.\n')
+                    % {
+                        "record": self.mpathformat(structure_record[MPATH]),
+                        "field": field_definition[ID],
+                        "content": value,
                     }
                 )
         elif field_definition[BFORMAT] in 'DT':
@@ -559,9 +570,9 @@ class Outmessage(message.Message):
                             'min': field_definition[MINLENGTH],
                         }
                     )
-        else:
+        elif isinstance(value, str):
             # numerics
-
+            # only if text, not when a raw numeric value is given (putraw() json)
             # if value[0] == "-":
             #     minussign = "-"
             #     absvalue = value[1:]

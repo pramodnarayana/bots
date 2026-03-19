@@ -338,7 +338,7 @@ class Message:
                 if field_definition[MAXREPEAT] == 1:
                     # non-repeating
                     value = noderecord.get(field_definition[ID])
-                    if not value:
+                    if value is None:
                         if field_definition[MANDATORY]:
                             self.add2errorlist(
                                 _(
@@ -740,6 +740,13 @@ class Message:
                 {'mpath': mpaths},
             )
         return self.root.put(*mpaths, **kwargs)
+
+    def putraw(self, *mpaths, **kwargs):
+        if self.root.record is None and self.root.children:
+            raise MappingRootError(
+                _('put(%(mpath)s): "root" of outgoing message is empty; use out.putloop'),
+                {"mpath": mpaths})
+        return self.root.putraw(*mpaths, **kwargs)
 
     def putloop(self, *mpaths):
         if not self.root.record:
