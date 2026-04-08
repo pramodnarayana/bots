@@ -539,7 +539,7 @@ class Node:
         botsglobal.logmap.debug('"True" for put %(mpaths)s', {"mpaths": str(mpaths)})
         return True
 
-    def putraw(self, *mpaths, **kwargs):
+    def putraw(self, *mpaths, **kwargs) -> bool:
         """sanity check of mpaths"""
         if not mpaths or not isinstance(mpaths, tuple):
             raise MappingFormatError(_("Must be dicts in tuple: put(%(mpath)s)"), {"mpath": mpaths})
@@ -562,10 +562,9 @@ class Node:
             if "BOTSIDnr" not in part:
                 part["BOTSIDnr"] = "1"
 
-        if self._sameoccurence(mpaths[0]):
-            self._putcore(mpaths[1:])
-        else:
+        if not self._sameoccurence(mpaths[0]):
             raise MappingRootError(_('Error in root put "%(mpath)s".'), {"mpath": mpaths[0]})
+        self._putcore(mpaths[1:])
         botsglobal.logmap.debug('"True" for put %(mpaths)s', {"mpaths": str(mpaths)})
         return True
 
