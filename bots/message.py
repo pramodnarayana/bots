@@ -338,7 +338,8 @@ class Message:
                 if field_definition[MAXREPEAT] == 1:
                     # non-repeating
                     value = noderecord.get(field_definition[ID])
-                    if value is None:
+                    if not value and (value is None or isinstance(value, str)):
+                        # Skip json raw values (not isinstance(value, (bool, int, float)))
                         if field_definition[MANDATORY]:
                             self.add2errorlist(
                                 _(
@@ -351,6 +352,7 @@ class Message:
                                     'field': field_definition[ID],
                                 }
                             )
+
                         continue
                     noderecord[field_definition[ID]] = self._formatfield(
                         value, field_definition, record_definition, node_instance
