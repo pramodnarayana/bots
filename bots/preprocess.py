@@ -241,18 +241,19 @@ def mailbag(ta_from, endstatus, frommessagetype, **kwargs):
                 elif count == 106:
                     record_sep = char
                     break
+            escaped_record_sep = re.escape(record_sep)
             foundtrailer = re.search(
-                f"{record_sep}"
+                f"{escaped_record_sep}"
                 r"\s*"
                 "I[\n\r]*E[\n\r]*A"
                 ".+?"
-                f"{re.escape(record_sep)}",
+                f"{escaped_record_sep}",
                 edifile[headpos:],
                 re.DOTALL | re.VERBOSE,
             )
             if not foundtrailer:
                 foundtrailer2 = re.search(
-                    f"{re.escape(record_sep)}"
+                    f"{escaped_record_sep}"
                     r"\s*"
                     "I[\n\r]*E[\n\r]*A",
                     edifile[headpos:],
@@ -321,16 +322,17 @@ def mailbag(ta_from, endstatus, frommessagetype, **kwargs):
                         )
                     )
             # search trailer
+            escaped_record_sep = re.escape(record_sep)
             foundtrailer = re.search(
                 f"[^{escape}\n\r]"           # char that is not escape or cr/lf
                 " [\n\r]*?"                  # maybe some cr/lf's
-                f"{record_sep}"              # segment separator
+                f"{escaped_record_sep}"      # segment separator
                 r"\s*"                       # whitespace between segments
                 "U[\n\r]*N[\n\r]*Z"          # UNZ
                 ".+?"                        # any chars
                 f"[^{escape}\n\r]"           # char that is not escape or cr/lf
                 "[\n\r]*?"                   # maybe some cr/lf's
-                f"{re.escape(record_sep)}",  # segment separator
+                f"{escaped_record_sep}",     # segment separator
                 edifile[headpos:],
                 re.DOTALL | re.VERBOSE,
             )
@@ -343,18 +345,19 @@ def mailbag(ta_from, endstatus, frommessagetype, **kwargs):
             editype = 'tradacoms'
             # ~ field_sep = '='  # the tradacoms 'after-segment-tag-separator'
             record_sep = "'"
+            escaped_record_sep = re.escape(record_sep)
             escape = '?'
             headpos = startpos + found.start('STX')
             foundtrailer = re.search(
                 f"[^{escape}\n\r]"           # char that is not escape or cr/lf
                 "[\n\r]*?"                   # maybe some cr/lf's
-                f"{record_sep}"              # segment separator
+                f"{escaped_record_sep}"      # segment separator
                 r"\s*"                       # whitespace between segments
                 "E[\n\r]*N[\n\r]*D"
                 ".+?"
-                "[^{escape}\n\r]"            # char that is not escape or cr/lf
+                f"[^{escape}\n\r]"           # char that is not escape or cr/lf
                 "[\n\r]*?"                   # maybe some cr/lf's
-                f"{re.escape(record_sep)}",  # segment separator
+                f"{escaped_record_sep}",     # segment separator
                 edifile[headpos:],
                 re.DOTALL | re.VERBOSE,
             )
