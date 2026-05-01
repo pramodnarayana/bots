@@ -619,7 +619,11 @@ class channel(models.Model):
     parameters = StripCharField(
         max_length=70, blank=True,
         verbose_name=_('Parameters'),
-        help_text=_('For use in user communication scripting.')
+        help_text=(
+            _("For use in user communication scripting.") + "<br>" +
+            _("For use as additional parameters for channel like sftp (json format):") + "<br>" +
+            '{"disabled_algorithms": {"pubkeys": ["rsa-sha2-256", "rsa-sha2-512"]}}'
+        )
     )
     ftpaccount = StripCharField(
         max_length=35,
