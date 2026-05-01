@@ -2260,8 +2260,16 @@ class sftp(_comsession):
             # So clear secret for login (assuming: if keyfile, no password is used)
             secret = None
 
+        parameters = {}
+        if self.channeldict["parameters"]:
+            # Load sftp channel parameters:
+            # {"disabled_algorithms": {"pubkeys": ["rsa-sha2-256", "rsa-sha2-512"]}}
+            try:
+                parameters = simplejson.loads(self.channeldict["parameters"])
+            except simplejson.decoder.JSONDecodeError:
+                botsglobal.logger.error(_("Invalid sftp channel parameters, must be a valid json format."))
         # connect and use paramiko Transport to negotiate SSH2 across the connection
-        self.transport = paramiko.Transport((hostname, port))
+        self.transport = paramiko.Transport((hostname, port), **parameters)
         self.transport.connect(
             username=self.channeldict['username'], password=secret, hostkey=hostkey, pkey=pkey)
         self.session = paramiko.SFTPClient.from_transport(self.transport)
