@@ -311,7 +311,7 @@ class new:
             # actual communication: run outgoing channel (if not deferred)
             # for all files in run that are for this channel
             # (including the deferred ones from other routes)
-            if not routedict['defer']:
+            if not routedict["defer"] or botsglobal.ini.getboolean("acceptance", "runacceptancetest", False):
                 if botslib.countoutfiles(idchannel=routedict['tochannel'], rootidta=rootidta):
                     botslib.tryrunscript(
                         self.userscript, self.scriptname, 'preoutcommunication', routedict=routedict
