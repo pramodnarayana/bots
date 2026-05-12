@@ -28,7 +28,12 @@ def mergemessages(startstatus, endstatus, idroute, rootidta=None, **kwargs):
     """
     # pylint: disable=broad-exception-caught
     if rootidta is None:
-        rootidta = botsglobal.currentrun.get_minta4query()
+        if botsglobal.currentrun:
+            runid = botsglobal.currentrun.get_minta4query()
+        else:
+            runid = 0
+    else:
+        runid = rootidta
     # **********for messages only to envelope (no merging)
     # editype,messagetype: needed to get right envelope
     # envelope: envelope to use
@@ -49,7 +54,7 @@ def mergemessages(startstatus, endstatus, idroute, rootidta=None, **kwargs):
                       rsrv3,
                       rsrv5
             FROM ta
-            WHERE idta>%(rootidta)s
+            WHERE runid=%(runid)s
             AND status=%(status)s
             AND statust=%(statust)s
             AND merge=%(merge)s
@@ -57,7 +62,7 @@ def mergemessages(startstatus, endstatus, idroute, rootidta=None, **kwargs):
             ORDER BY idta
             """,
             {
-                'rootidta': rootidta,
+                'runid': runid,
                 'status': startstatus,
                 'statust': OK,
                 'merge': False,
@@ -94,7 +99,7 @@ def mergemessages(startstatus, endstatus, idroute, rootidta=None, **kwargs):
             """SELECT editype,messagetype,envelope,rsrv3,frompartner,topartner,
                       testindicator,charset,rsrv5,sum(nrmessages) as nrmessages
                FROM ta
-               WHERE idta>%(rootidta)s
+               WHERE runid=%(runid)s
                AND status=%(status)s
                AND statust=%(statust)s
                AND merge=%(merge)s
@@ -103,7 +108,7 @@ def mergemessages(startstatus, endstatus, idroute, rootidta=None, **kwargs):
                ORDER BY editype,messagetype,envelope,rsrv3,frompartner,topartner,testindicator,charset,rsrv5
             """,
             {
-                'rootidta': rootidta,
+                'runid': runid,
                 'status': startstatus,
                 'statust': OK,
                 'merge': True,
@@ -117,7 +122,7 @@ def mergemessages(startstatus, endstatus, idroute, rootidta=None, **kwargs):
             for row2 in botslib.query(
                     """SELECT idta, filename
                        FROM ta
-                       WHERE idta>%(rootidta)s
+                       WHERE runid=%(runid)s
                        AND status=%(status)s
                        AND statust=%(statust)s
                        AND merge=%(merge)s
@@ -132,7 +137,7 @@ def mergemessages(startstatus, endstatus, idroute, rootidta=None, **kwargs):
                        ORDER BY idta
                     """,
                     {
-                        'rootidta': rootidta,
+                        'runid': runid,
                         'status': startstatus,
                         'statust': OK,
                         'merge': True,

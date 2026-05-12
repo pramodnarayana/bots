@@ -12,6 +12,8 @@ import os
 import re
 from urllib.parse import quote as urllib_quote
 
+import django.contrib.auth
+
 # import django
 from django.core.exceptions import ValidationError
 from django.core.validators import validate_integer
@@ -619,11 +621,7 @@ class channel(models.Model):
     parameters = StripCharField(
         max_length=70, blank=True,
         verbose_name=_('Parameters'),
-        help_text=(
-            _("For use in user communication scripting.") + "<br>" +
-            _("For use as additional parameters for channel like sftp (json format):") + "<br>" +
-            '{"disabled_algorithms": {"pubkeys": ["rsa-sha2-256", "rsa-sha2-512"]}}'
-        )
+        help_text=_('For use in user communication scripting.')
     )
     ftpaccount = StripCharField(
         max_length=35,
@@ -1462,6 +1460,7 @@ class ta(models.Model):
     parent = models.IntegerField(db_index=True, default=0)
     child = models.IntegerField(default=0)
     script = models.IntegerField(default=0)
+    runid = models.IntegerField(default=0, db_index=True)  # Added for parallel runs
     idroute = StripCharField(max_length=35, default='')
     filename = StripCharField(max_length=256, default='')
     frompartner = StripCharField(max_length=35, default='')
@@ -1518,3 +1517,16 @@ class uniek(models.Model):
         verbose_name = _('counter')
         ordering = ['domein']
         managed = False
+
+
+class UserProfile(models.Model):
+    user = models.OneToOneField(django.contrib.auth.get_user_model(), on_delete=models.CASCADE, related_name='profile')
+    apikey = StripCharField(max_length=64, blank=True, null=True, unique=True, verbose_name=_('API Key'))
+
+    class Meta:
+        db_table = 'userprofile'
+        verbose_name = _('User profile')
+        verbose_name_plural = _('User profiles')
+
+    def __str__(self):
+        return f"Profile for {self.user.username}"

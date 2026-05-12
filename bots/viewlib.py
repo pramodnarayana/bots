@@ -173,6 +173,16 @@ def get_reportidta(data):
     return None
 
 
+def report2runid(data):
+    """Search report with reportidta value and add runid filter"""
+    if data.get('reportidta'):
+        # Use value of reportidta direct as runid filter
+        data['runid'] = data.get('reportidta')
+        # Make sure datefrom/dateuntil are not used for filtering
+        data['datefrom'] = None
+        data['dateuntil'] = None
+
+
 def report2dates(data):
     """Search report with reportidta value and add report dates(from/until)"""
     if data.get('reportidta'):
@@ -530,7 +540,7 @@ def filterquery(query, org_cleaned_data, **kwargs):
             query = query.filter(ts__lt=cleaned_data.pop(key))
             continue
         if key in [
-                'acceptance', 'status', 'statust',
+                'acceptance', 'status', 'statust', 'runid',
                 'idta', 'reportidta', 'retransmit', 'confirmidta']:
             if value < 0:
                 # Negative int value is for query.exclude()

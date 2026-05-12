@@ -34,7 +34,7 @@ JOBQUEUEMESSAGE2TXT = {
 }
 
 
-def send_job_to_jobqueue(task_args, priority=5):
+def send_job_to_jobqueue(task_args, priority=5, priority_blocking=None):
     """
     adds a new job to the bots-jobqueueserver.
     is an xmlrpc client.
@@ -45,9 +45,10 @@ def send_job_to_jobqueue(task_args, priority=5):
     """
     try:
         remote_server = xmlrpc.client.ServerProxy(
-            f"http://localhost:{botsglobal.ini.getint('jobqueue', 'port', 28082)}"
+            f"http://{botsglobal.ini.get('jobqueue', 'host', 'localhost')}:{botsglobal.ini.getint('jobqueue', 'port', 28082)}",
+            allow_none=True
         )
-        return remote_server.addjob(task_args, priority)
+        return remote_server.addjob(task_args, priority, priority_blocking)
 
     except socket.error as exc:
         print('socket.error', exc)
@@ -77,24 +78,29 @@ def start():
     Bots jobqueue takes care of correct processing of jobs.
 
     Usage:
-        %(name)s [-c<directory>] [-p<priority>] job [job-parameters]
+        %(name)s [-c<directory>] [-p<priority>] [-b] [-a<parameters>] job
 
     Options:
         -c<directory>   directory for configuration files (default: config).
         -p<priority>    priority of job, 1-9 (default: 5, highest priority is 1).
+        -b              priority blocking: job will not start if lower priority jobs are in queue.
+        -a<parameters>  parameters for the job, will be saved in botsglobal.commandline_arguments
 
     Example of usage:
         %(name)s bots-engine
         %(name)s /usr/local/bin/bots-engine
         %(name)s -p1 bots-engine -cconfig2 myroute
+        %(name)s bots-engine -a'{"key":"value"}'
+        OR %(name)s bots-engine -a"{\"key\":\"value\"}"
 
     """ % {
         'name': os.path.basename(sys.argv[0]),
         'version': botsglobal.version,
     }
     configdir = None
-    # default value
+    # default values
     priority = 5
+    priority_blocking = None
     task_args = []
     for arg in sys.argv[1:]:
         if arg.startswith('-c'):
@@ -107,6 +113,9 @@ def start():
             if task_args:
                 task_args.append(arg)
             continue
+        if arg.startswith('-a'):
+            task_args.append(arg)
+            continue
         if not task_args:
             if arg.startswith('-p'):
                 try:
@@ -115,6 +124,9 @@ def start():
                     print(usage)
                     print(_('Error: priority should be numeric (1=highest, 9=lowest).'))
                     sys.exit(1)
+                continue
+            if arg == '-b':
+                priority_blocking = True
                 continue
             if arg in ['?', '/?', '-h', '--help']:
                 print(usage)
@@ -148,7 +160,7 @@ def start():
         print(JOBQUEUEMESSAGE2TXT[3])
         sys.exit(3)
 
-    terug = send_job_to_jobqueue(task_args, priority)
+    terug = send_job_to_jobqueue(task_args, priority, priority_blocking)
     print(JOBQUEUEMESSAGE2TXT[terug])
     sys.exit(terug)
 

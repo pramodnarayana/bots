@@ -36,7 +36,10 @@ from .botslib import (
     strftime,
     gettext as _,
 )
-from .communication import run
+try:
+    from .communication import run
+except:
+    pass
 from .envelope import mergemessages
 from .exceptions import (
     BotsError,
@@ -85,7 +88,7 @@ def translate(startstatus, endstatus, routedict, rootidta):
                       frommail,
                       tomail
             FROM ta
-            WHERE idta>%(rootidta)s
+            WHERE runid=%(runid)s
             AND status=%(status)s
             AND statust=%(statust)s
             AND idroute=%(idroute)s
@@ -94,7 +97,7 @@ def translate(startstatus, endstatus, routedict, rootidta):
                 'status': startstatus,
                 'statust': OK,
                 'idroute': routedict['idroute'],
-                'rootidta': rootidta,
+                'runid': rootidta,
             }):
         # convert to real dictionary
         row = dict(rawrow)

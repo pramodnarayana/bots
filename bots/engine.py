@@ -2,6 +2,7 @@
 
 import atexit
 import logging
+import logging.handlers
 import os
 import socket
 import sys
@@ -23,16 +24,33 @@ def logging_exit():
     logging.shutdown()
     if botsglobal.ini.get('settings', 'log_when', None) == 'report' \
             and getattr(botsglobal.currentrun, 'minta4query', None):
-        # Not for classic logging, dailly or rotating
-        # Rename engine.log with "botsglobal.currentrun.minta4query
-        os.rename(
-            botsglobal.logger.handlers[0].baseFilename,
-            os.path.join(
-                botsglobal.ini.get('directories', 'logging'),
-                botsglobal.logger.name.replace(f"{__package__}.", ""),
-                str(botsglobal.currentrun.minta4query)
-            )
+        # Not for classic logging, daily or rotating
+        # Close handlers before renaming
+        for handler in botsglobal.logger.handlers[:]:
+            if isinstance(handler, logging.FileHandler):
+                handler.close()
+                botsglobal.logger.removeHandler(handler)
+
+        # Original engine log file (without extension)
+        engine_log_path = os.path.join(
+            botsglobal.ini.get('directories', 'logging'),
+            botsglobal.logger.name.replace(f"{__package__}.", ""),
+            botsglobal.logger.name.replace(f"{__package__}.", "")
         )
+
+        # New runid log file
+        runid_log_path = os.path.join(
+            botsglobal.ini.get('directories', 'logging'),
+            botsglobal.logger.name.replace(f"{__package__}.", ""),
+            str(botsglobal.currentrun.minta4query)
+        )
+
+        # Rename engine log to runid (minta4query) without .log extension
+        try:
+            if os.path.exists(engine_log_path) and not os.path.exists(runid_log_path):
+                os.rename(engine_log_path, runid_log_path)
+        except Exception:
+            pass
 
 
 def start():
@@ -54,7 +72,7 @@ def start():
     It does not have a fancy interface.
 
     Usage:
-        %(name)s  [run-options] [config-option] [routes]
+        %(name)s  [run-options] [config-option] [extra-argument] [routes]
     Run-options (can be combined):
         --new                receive new edi files (default: if no run-option given: run as new).
         --resend             resend as indicated by user.
@@ -63,7 +81,13 @@ def start():
         --cleanup            remove older data from database.
     Config-option:
         -c<directory>        directory for configuration files (default: config).
+    Extra-argument:
+        -a<parameters>       parameters for use in scripts, saved in botsglobal.commandline_arguments
     Routes: list of routes to run. Default: all active routes (in the database)
+    
+    Example of usage:
+        %(name)s bots-engine -a'{"orderId":"001234"}'
+        OR %(name)s bots-engine -a"{\"orderId\":\"001234\"}"
 
     """ % {
         'name': os.path.basename(sys.argv[0]),
@@ -81,6 +105,8 @@ def start():
             if not configdir:
                 print('Error: configuration directory indicated, but no directory name.')
                 sys.exit(1)
+        elif arg.startswith('-a'):
+            botsglobal.commandline_arguments = arg[2:]
         elif arg in commandspossible:
             commandstorun.append(arg)
         elif arg == '--cleanup':
@@ -108,9 +134,12 @@ def start():
     try:
         engine_socket = botslib.check_if_other_engine_is_running()
     except socket.error:
-        sys.exit(3)
+        if botsglobal.ini.getboolean('settings', 'enable_socket_lock', True):
+            sys.exit(3)
+        engine_socket = None
     else:
-        atexit.register(engine_socket.close)
+        if engine_socket:
+            atexit.register(engine_socket.close)
 
     # **************initialise logging******************************
     botsglobal.logger = botsinit.initenginelogging(__name__)

@@ -31,6 +31,7 @@ import zipfile
 # bots-modules
 from . import botsglobal
 from . import botslib
+from .transform import persist_add_update, persist_lookup
 from .botsconfig import (
     OK,
     DONE,
@@ -87,7 +88,10 @@ class LoggerPipe:
 def run(idchannel, command, idroute, rootidta=None):
     """run a communication session (dispatcher for communication functions)."""
     if rootidta is None:
-        rootidta = botsglobal.currentrun.get_minta4query()
+        if botsglobal.currentrun:
+            rootidta = botsglobal.currentrun.get_minta4query()
+        else:
+            rootidta = 0
     for row in botslib.query(
             """SELECT *
                FROM channel
@@ -390,7 +394,7 @@ class _comsession:
         for row in botslib.query(
                 f"""SELECT filename,idta
                 FROM ta
-                WHERE idta>%(rootidta)s
+                WHERE runid=%(rootidta)s
                 AND status=%(status)s
                 AND statust=%(statust)s
                 AND {channel}=%(idchannel)s""",
@@ -477,7 +481,7 @@ class _comsession:
         for row in botslib.query(
                 """SELECT idta,filename,frompartner,topartner,charset,contenttype,editype,frommail,tomail,cc
                    FROM ta
-                   WHERE idta>%(rootidta)s
+                   WHERE runid=%(runid)s
                    AND status=%(status)s
                    AND statust=%(statust)s
                    AND tochannel=%(idchannel)s
@@ -488,7 +492,7 @@ class _comsession:
                     'status': FILEOUT,
                     'statust': OK,
                     'idroute': self.idroute,
-                    'rootidta': self.rootidta,
+                    'runid': self.rootidta,
                 }):
             try:
                 ta_from = botslib.OldTransaction(row["idta"])
@@ -915,7 +919,7 @@ class _comsession:
         for row in botslib.query(
                 """SELECT idta,filename
                    FROM ta
-                   WHERE idta>%(rootidta)s
+                   WHERE runid=%(runid)s
                    AND status=%(status)s
                    AND statust=%(statust)s
                    AND fromchannel=%(fromchannel)s
@@ -923,7 +927,7 @@ class _comsession:
                 {
                     'status': FILEIN,
                     'statust': OK,
-                    'rootidta': self.rootidta,
+                    'runid': self.rootidta,
                     'fromchannel': self.channeldict['idchannel'],
                     'idroute': self.idroute,
                 }):
@@ -1317,7 +1321,7 @@ class file(_comsession):
         for row in botslib.query(
                 """SELECT idta,filename,numberofresends
                    FROM ta
-                   WHERE idta>%(rootidta)s
+                   WHERE runid=%(runid)s
                    AND status=%(status)s
                    AND statust=%(statust)s
                    AND tochannel=%(tochannel)s
@@ -1325,7 +1329,7 @@ class file(_comsession):
                 """,
                 {
                     'tochannel': self.channeldict['idchannel'],
-                    'rootidta': self.rootidta,
+                    'runid': self.rootidta,
                     'status': FILEOUT,
                     'statust': OK,
                 }):
@@ -1713,7 +1717,7 @@ class smtp(_comsession):
         for row in botslib.query(
                 """SELECT idta,filename,frommail,tomail,cc,numberofresends
                    FROM ta
-                   WHERE idta>%(rootidta)s
+                   WHERE runid=%(runid)s
                    AND status=%(status)s
                    AND statust=%(statust)s
                    AND tochannel=%(tochannel)s
@@ -1721,7 +1725,7 @@ class smtp(_comsession):
                 {
                     'status': FILEOUT,
                     'statust': OK,
-                    'rootidta': self.rootidta,
+                    'runid': self.rootidta,
                     'tochannel': self.channeldict['idchannel'],
                 }):
             ta_to = None
@@ -1965,7 +1969,7 @@ class ftp(_comsession):
         for row in botslib.query(
                 """SELECT idta,filename,numberofresends
                    FROM ta
-                   WHERE idta>%(rootidta)s
+                   WHERE runid=%(runid)s
                    AND status=%(status)s
                    AND statust=%(statust)s
                    AND tochannel=%(tochannel)s
@@ -1973,7 +1977,7 @@ class ftp(_comsession):
                 """,
                 {
                     'tochannel': self.channeldict['idchannel'],
-                    'rootidta': self.rootidta,
+                    'runid': self.rootidta,
                     'status': FILEOUT,
                     'statust': OK,
                 }):
@@ -2368,7 +2372,7 @@ class sftp(_comsession):
         for row in botslib.query(
                 """SELECT idta,filename,numberofresends
                    FROM ta
-                   WHERE idta>%(rootidta)s
+                   WHERE runid=%(runid)s
                    AND status=%(status)s
                    AND statust=%(statust)s
                    AND tochannel=%(tochannel)s
@@ -2376,7 +2380,7 @@ class sftp(_comsession):
                 """,
                 {
                     'tochannel': self.channeldict['idchannel'],
-                    'rootidta': self.rootidta,
+                    'runid': self.rootidta,
                     'status': FILEOUT,
                     'statust': OK,
                 }):
@@ -2498,7 +2502,7 @@ class xmlrpc(_comsession):
         for row in botslib.query(
                 """SELECT idta,filename,charset,numberofresends
                    FROM ta
-                   WHERE idta>%(rootidta)s
+                   WHERE runid=%(runid)s
                    AND status=%(status)s
                    AND statust=%(statust)s
                    AND tochannel=%(tochannel)s
@@ -2506,7 +2510,7 @@ class xmlrpc(_comsession):
                    """,
                 {
                     'tochannel': self.channeldict['idchannel'],
-                    'rootidta': self.rootidta,
+                    'runid': self.rootidta,
                     'status': FILEOUT,
                     'statust': OK,
                 }):
@@ -2659,7 +2663,7 @@ class db(_comsession):
         for row in botslib.query(
                 """SELECT idta,filename,numberofresends
                    FROM ta
-                   WHERE idta>%(rootidta)s
+                   WHERE runid=%(runid)s
                    AND status=%(status)s
                    AND statust=%(statust)s
                    AND tochannel=%(tochannel)s
@@ -2667,7 +2671,7 @@ class db(_comsession):
                 """,
                 {
                     'tochannel': self.channeldict['idchannel'],
-                    'rootidta': self.rootidta,
+                    'runid': self.rootidta,
                     'status': FILEOUT,
                     'statust': OK,
                 }):
@@ -2871,7 +2875,7 @@ class communicationscript(_comsession):
         for row in botslib.query(
                 """SELECT idta,filename,numberofresends
                    FROM ta
-                   WHERE idta>%(rootidta)s
+                   WHERE runid=%(runid)s
                    AND status=%(status)s
                    AND statust=%(statust)s
                    AND tochannel=%(tochannel)s
@@ -2879,7 +2883,7 @@ class communicationscript(_comsession):
                 """,
                 {
                     'tochannel': self.channeldict['idchannel'],
-                    'rootidta': self.rootidta,
+                    'runid': self.rootidta,
                     'status': FILEOUT,
                     'statust': OK,
                 }):
@@ -2948,7 +2952,7 @@ class trash(_comsession):
         for row in botslib.query(
                 """SELECT idta
                    FROM ta
-                   WHERE idta>%(rootidta)s
+                   WHERE runid=%(runid)s
                    AND status=%(status)s
                    AND statust=%(statust)s
                    AND tochannel=%(tochannel)s
@@ -2956,7 +2960,7 @@ class trash(_comsession):
                 """,
                 {
                     'tochannel': self.channeldict['idchannel'],
-                    'rootidta': self.rootidta,
+                    'runid': self.rootidta,
                     'status': FILEOUT,
                     'statust': OK,
                 }):
@@ -3126,7 +3130,7 @@ class http(_comsession):
         for row in botslib.query(
                 """SELECT idta,filename,numberofresends
                    FROM ta
-                   WHERE idta>%(rootidta)s
+                   WHERE runid=%(runid)s
                    AND status=%(status)s
                    AND statust=%(statust)s
                    AND tochannel=%(tochannel)s
@@ -3134,7 +3138,7 @@ class http(_comsession):
                 """,
                 {
                     'tochannel': self.channeldict['idchannel'],
-                    'rootidta': self.rootidta,
+                    'runid': self.rootidta,
                     'status': FILEOUT,
                     'statust': OK,
                 }):
