@@ -1101,17 +1101,27 @@ class UniekAdmin(BotsAdmin):
 
 
 # User - change the default display of user screen
-UserAdmin.save_on_top = True
-UserAdmin.list_display = (
-    'username',
-    'first_name',
-    'last_name',
-    'email',
-    'is_active',
-    'is_staff',
-    'is_superuser',
-    'date_joined',
-    'last_login',
-)
+class UserProfileInline(admin.StackedInline):
+    model = models.UserProfile
+    can_delete = False
+    verbose_name_plural = _('Bots API settings')
+
+
+class BotsUserAdmin(UserAdmin):
+    inlines = (UserProfileInline,)
+    save_on_top = True
+    list_display = (
+        'username',
+        'email',
+        'is_active',
+        'is_staff',
+        'get_apikey'
+    )
+
+    def get_apikey(self, obj):
+        return obj.profile.apikey if hasattr(obj, 'profile') else '-'
+    get_apikey.short_description = _('API Key')
+
+
 admin.site.unregister(User)
-admin.site.register(User, UserAdmin)
+admin.site.register(User, BotsUserAdmin)

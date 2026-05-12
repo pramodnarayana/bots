@@ -30,7 +30,7 @@ frompartner,topartner,frommail,tomail,contenttype,nrmessages,editype,messagetype
 errortext,script,rsrv1,filesize,numberofresends"""
 
 
-def evaluate(command, rootidtaofrun):
+def evaluate(command, runid):
     """
     Trace for each received file.
     Write a filereport for each file,
@@ -43,40 +43,40 @@ def evaluate(command, rootidtaofrun):
     for row in botslib.query(
             f"""SELECT {TAVARS}
             FROM ta
-            WHERE idta > %(rootidtaofrun)s
+            WHERE runid = %(runid)s
             AND status=%(status)s""",
-            {'status': EXTERNIN, 'rootidtaofrun': rootidtaofrun}):
-        traceofinfile = Trace(row, rootidtaofrun)
+            {'status': EXTERNIN, 'runid': runid}):
+        traceofinfile = Trace(row, runid)
         resultsofrun[traceofinfile.statust] += 1
         totalfilesize += traceofinfile.filesize
         traceofinfile.make_file_report()
-    make_run_report(rootidtaofrun, resultsofrun, command, totalfilesize)
+    make_run_report(runid, resultsofrun, command, totalfilesize)
     # return report status: 0 (no error) or 1 (error)
-    return email_error_report(rootidtaofrun)
+    return email_error_report(runid)
 
 
-def make_run_report(rootidtaofrun, resultsofrun, command, totalfilesize):
+def make_run_report(runid, resultsofrun, command, totalfilesize):
     """Create report entry"""
     # count nr files send
     for row in botslib.query(
             """SELECT COUNT(*) as count
             FROM ta
-            WHERE idta > %(rootidtaofrun)s
+            WHERE runid = %(runid)s
             AND status=%(status)s
             AND statust=%(statust)s """,
-            {'status': EXTERNOUT, 'rootidtaofrun': rootidtaofrun, 'statust': DONE}):
+            {'status': EXTERNOUT, 'runid': runid, 'statust': DONE}):
         send = row["count"]
     # count process errors
     for row in botslib.query(
             """SELECT COUNT(*) as count
             FROM ta
-            WHERE idta >= %(rootidtaofrun)s
+            WHERE runid = %(runid)s
             AND status=%(status)s
             AND statust=%(statust)s""",
-            {'status': PROCESS, 'rootidtaofrun': rootidtaofrun, 'statust': ERROR}):
+            {'status': PROCESS, 'runid': runid, 'statust': ERROR}):
         processerrors = row["count"]
     # generate report (in database)
-    rootta = botslib.OldTransaction(rootidtaofrun)
+    rootta = botslib.OldTransaction(runid)
     # pylint: disable=no-member
     # get the timestamp of this run
     rootta.syn('ts')
@@ -89,16 +89,16 @@ def make_run_report(rootidtaofrun, resultsofrun, command, totalfilesize):
         commandline = ' '.join(sys.argv)
     else:
         commandline = ' '.join(
-            arg for arg in sys.argv[1:] if arg != '-cconfig' and not arg.startswith('--')
+            arg for arg in sys.argv[1:] if arg != '-c' and not arg.startswith('--') and not arg.startswith('-c')
         )[:35]
     botslib.changeq(
         """INSERT INTO report (idta,lastopen,lasterror,lastok,lastdone,send,processerrors,
                                ts,lastreceived,status,type,filesize,acceptance,rsrv1)
-           VALUES (%(rootidtaofrun)s,%(lastopen)s,%(lasterror)s,%(lastok)s,%(lastdone)s,%(send)s,
+           VALUES (%(runid)s,%(lastopen)s,%(lasterror)s,%(lastok)s,%(lastdone)s,%(send)s,
                    %(processerrors)s,%(ts)s,%(lastreceived)s,%(status)s,%(type)s,
                    %(totalfilesize)s,%(acceptance)s,%(rsrv1)s) """,
         {
-            'rootidtaofrun': rootidtaofrun,
+            'runid': runid,
             'lastopen': resultsofrun[OPEN],
             'lasterror': resultsofrun[ERROR],
             'lastok': resultsofrun[OK],
@@ -117,7 +117,7 @@ def make_run_report(rootidtaofrun, resultsofrun, command, totalfilesize):
     # 20120830: if new run with nothing received and no process errors: delete ta's.
     if command == 'new' and not lastreceived and not processerrors:
         botslib.changeq(
-            """DELETE FROM ta WHERE idta>=%(rootidtaofrun)s""", {'rootidtaofrun': rootidtaofrun}
+            """DELETE FROM ta WHERE runid=%(runid)s""", {'runid': runid}
         )
 
 
@@ -183,10 +183,10 @@ def email_error_report(rootidtaofrun) -> int:
             for row in botslib.query(
                     """SELECT idroute,fromchannel,tochannel,errortext
                     FROM ta
-                    WHERE idta>=%(rootidtaofrun)s
+                    WHERE runid=%(runid)s
                     AND status=%(status)s
                     AND statust=%(statust)s""",
-                    {'rootidtaofrun': rootidtaofrun, 'status': PROCESS, 'statust': ERROR}):
+                    {'runid': rootidtaofrun, 'status': PROCESS, 'statust': ERROR}):
                 reporttext += '\nProcess error:\n'
                 for key in row.keys():
                     reporttext += f"{key}: {row[key]}\n"
@@ -195,9 +195,9 @@ def email_error_report(rootidtaofrun) -> int:
             for row in botslib.query(
                     """SELECT idroute,frompartner,fromchannel,topartner,tochannel,errortext,infilename
                     FROM filereport
-                    WHERE idta>%(rootidtaofrun)s
+                    WHERE reportidta=%(runid)s
                     AND statust!=%(statust)s""",
-                    {'rootidtaofrun': rootidtaofrun, 'statust': DONE}):
+                    {'runid': rootidtaofrun, 'statust': DONE}):
                 reporttext += '\nFile error:\n'
                 for key in row.keys():
                     reporttext += f"{key}: {row[key]}\n"
@@ -219,9 +219,9 @@ class Trace:
     """
     # pylint: disable=too-many-instance-attributes, attribute-defined-outside-init, broad-exception-caught
 
-    def __init__(self, row, rootidtaofrun):
+    def __init__(self, row, runid):
         self.rootofinfile = dict(row)
-        self.rootidtaofrun = rootidtaofrun
+        self.runid = runid
         self._buildtreeoftransactions(self.rootofinfile)
         try:
             self.statust = self._getstatusfortreeoftransactions(self.rootofinfile)
@@ -256,10 +256,10 @@ class Trace:
             for row in botslib.query(
                     f"""SELECT {TAVARS}
                     FROM ta
-                    WHERE idta > %(currentidta)s
+                    WHERE runid = %(runid)s
                     AND parent=%(currentidta)s
-                    ORDER BY idta""",  # adding the idta > %(currentidta)s to selection speeds up a lot.
-                    {'currentidta': tacurrent['idta']}):
+                    ORDER BY idta""",
+                    {'currentidta': tacurrent['idta'], 'runid': self.runid}):
                 talijst.append(dict(row))
             # there ws logic here to assure that earlier try's where not used.
             # this is only needed for communication-retries now
@@ -421,7 +421,7 @@ class Trace:
 
         asterisk = botsglobal.ini.getboolean('settings', 'multiplevaluesasterisk', True)
         self.idta = self.rootofinfile['idta']
-        self.reportidta = self.rootidtaofrun
+        self.reportidta = self.runid
         self.retransmit = 0
         self.idroute = self.rootofinfile['idroute']
         self.fromchannel = self.rootofinfile['fromchannel']

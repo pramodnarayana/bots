@@ -29,12 +29,17 @@ def preprocess(routedict, function, status=FILEIN, rootidta=None, **kwargs):
     preprocess is called right after the in-communicatiation
     """
     if rootidta is None:
-        rootidta = botsglobal.currentrun.get_minta4query()
+        if botsglobal.currentrun:
+            runid = botsglobal.currentrun.get_minta4query()
+        else:
+            runid = 0
+    else:
+        runid = rootidta
     nr_files = 0
     for row in botslib.query(
             """SELECT idta,filename
                FROM ta
-               WHERE idta>%(rootidta)s
+               WHERE runid=%(runid)s
                AND status=%(status)s
                AND statust=%(statust)s
                AND idroute=%(idroute)s
@@ -46,7 +51,7 @@ def preprocess(routedict, function, status=FILEIN, rootidta=None, **kwargs):
                 'statust': OK,
                 'idroute': routedict['idroute'],
                 'fromchannel': routedict['fromchannel'],
-                'rootidta': rootidta,
+                'runid': runid,
             }):
         try:
             botsglobal.logger.debug(
@@ -80,12 +85,17 @@ def postprocess(routedict, function, status=FILEOUT, rootidta=None, **kwargs):
     postprocess is called right before the out-communicatiation
     """
     if rootidta is None:
-        rootidta = botsglobal.currentrun.get_minta4query()
+        if botsglobal.currentrun:
+            runid = botsglobal.currentrun.get_minta4query()
+        else:
+            runid = 0
+    else:
+        runid = rootidta
     nr_files = 0
     for row in botslib.query(
             """SELECT idta,filename
                FROM ta
-               WHERE idta>%(rootidta)s
+               WHERE runid=%(runid)s
                AND status=%(status)s
                AND statust=%(statust)s
                AND idroute=%(idroute)s
@@ -97,7 +107,7 @@ def postprocess(routedict, function, status=FILEOUT, rootidta=None, **kwargs):
                 'statust': OK,
                 'idroute': routedict['idroute'],
                 'tochannel': routedict['tochannel'],
-                'rootidta': rootidta,
+                'runid': runid,
             }):
         try:
             botsglobal.logger.debug(

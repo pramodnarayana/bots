@@ -2,6 +2,9 @@
 Bots router lib
 """
 # pylint: disable=invalid-name
+import os
+import logging
+import logging.handlers
 
 # bots-modules
 from . import automaticmaintenance
@@ -45,15 +48,21 @@ def rundispatcher(command, routestorun):
 
 class new:
     """New route run"""
+    # the idta of rundispatcher is rootidta of run
     def __init__(self, command, routestorun):
         self.routestorun = routestorun
         self.command = command
-        # the idta of rundispatcher is rootidta of run
+        # if botsglobal.currentrun is set via rundispatcher, use its idta as minta4query
         self.minta4query = botslib._Transaction.processlist[-1]
         self.minta4query_crash = None
         self.keep_track_if_outchannel_deferred = {}
         self.userscript = None
         self.scriptname = None
+
+    def get_minta4query(self):
+        if not self.minta4query:
+            self.minta4query = botslib._Transaction.processlist[-1]
+        return self.minta4query
 
     def run(self):
         """
@@ -71,6 +80,45 @@ class new:
         for each route (as in self.routestorun).
         a route can have multiple parts (seq)
         """
+        # set minta4query for the current route run if it was 0
+        if not self.minta4query:
+            self.minta4query = self.get_minta4query()
+
+        # Initialise logging with runid if log_when is 'report'
+        if botsglobal.ini.get('settings', 'log_when', None) == 'report':
+            from . import botsinit
+            # Close existing handlers for engine
+            for handler in botsglobal.logger.handlers[:]:
+                if isinstance(handler, logging.FileHandler):
+                    handler.close()
+                    botsglobal.logger.removeHandler(handler)
+
+            # Initialise new logging with runid
+            # Note: initenginelogging needs to be updated to support runid or we do it manually
+            logdir = os.path.join(botsglobal.ini.get('directories', 'logging'), 'engine')
+            proc_name = str(self.minta4query)
+
+            # Move initial log content to runid log
+            engine_log_path = os.path.join(logdir, 'engine')
+            runid_log_path = os.path.join(logdir, proc_name)
+            try:
+                if os.path.exists(engine_log_path) and not os.path.exists(runid_log_path):
+                    import shutil
+                    shutil.move(engine_log_path, runid_log_path)
+            except Exception:
+                pass
+
+            handler = logging.handlers.RotatingFileHandler(
+                runid_log_path,
+                encoding="utf-8",
+                backupCount=botsglobal.ini.getint('settings', 'log_file_number', 10),
+            )
+            fileformat = logging.Formatter(botsinit.LOG_FORMAT, botsinit.LOG_DT_FORMAT)
+            handler.setFormatter(fileformat)
+            handler.setLevel(botsglobal.ini.get('settings', 'log_file_level', 'INFO'))
+            botsglobal.logger.addHandler(handler)
+            botsglobal.logger.info('Logging redirected to runid log: %s', proc_name)
+
         # is there a user routescript?
         try:
             self.userscript, self.scriptname = botslib.botsimport('routescripts', route)
@@ -176,7 +224,7 @@ class new:
                 'status': FILEIN,
                 'fromchannel': routedict['fromchannel'],
                 'idroute': routedict['idroute'],
-                'rootidta': rootidta,
+                'runid': rootidta,
             }
             change = {
                 'editype': routedict['fromeditype'],
@@ -252,7 +300,7 @@ class new:
                     'status': FILEIN,
                     'statust': OK,
                     'idroute': routedict['idroute'],
-                    'rootidta': rootidta,
+                    'runid': rootidta,
                 },
             )
         # NOTE: routedict['translateind'] == 0
@@ -292,7 +340,7 @@ class new:
                     FROM partnergroup
                     WHERE to_partner_id=%(topartner_tochannel_id)s )) """
             toset = {'status': FILEOUT, 'statust': OK, 'tochannel': routedict['tochannel']}
-            towhere['rootidta'] = rootidta
+            towhere['runid'] = rootidta
             nr_of_outgoing_files_for_channel = botslib.addinfocore(
                 change=toset, where=towhere, wherestring=wherestring)
 
@@ -311,7 +359,7 @@ class new:
             # actual communication: run outgoing channel (if not deferred)
             # for all files in run that are for this channel
             # (including the deferred ones from other routes)
-            if not routedict["defer"] or botsglobal.ini.getboolean("acceptance", "runacceptancetest", False):
+            if not routedict['defer']:
                 if botslib.countoutfiles(idchannel=routedict['tochannel'], rootidta=rootidta):
                     botslib.tryrunscript(
                         self.userscript, self.scriptname, 'preoutcommunication', routedict=routedict
@@ -335,7 +383,7 @@ class new:
                             'status': FILEOUT,
                             'statust': OK,
                             'tochannel': routedict['tochannel'],
-                            'rootidta': rootidta,
+                            'runid': rootidta,
                         },
                     )
                     botslib.tryrunscript(

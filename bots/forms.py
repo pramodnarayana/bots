@@ -189,7 +189,7 @@ class BotsForm(django.forms.Form):
                             data['dateuntil'] = None
                 else:
                     # GET (outgoing, document, ...)/?reportidta=xxxx
-                    viewlib.report2dates(data)
+                    viewlib.report2runid(data)
 
         # Fields choices
         if 'idroute' in self.fields:

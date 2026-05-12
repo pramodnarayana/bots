@@ -68,6 +68,7 @@ class _Transaction:
         'parent',
         'child',
         'script',
+        'runid',
         'frompartner',
         'topartner',
         'fromchannel',
@@ -164,17 +165,21 @@ class _Transaction:
         (new transaction is updated with these values).
         """
         script = _Transaction.processlist[-1]
+        if botsglobal.currentrun:
+            runid = botsglobal.currentrun.get_minta4query()
+        else:
+            runid = 0
         newidta = insertta(
             """INSERT INTO ta (
-                script,status,parent,frompartner,topartner,fromchannel,tochannel,editype,messagetype,
+                runid,script,status,parent,frompartner,topartner,fromchannel,tochannel,editype,messagetype,
                 alt,merge,testindicator,reference,frommail,tomail,charset,contenttype,filename,idroute,
                 nrmessages,botskey,envelope,rsrv3,cc)
-            SELECT %(script)s,%(newstatus)s,idta,frompartner,topartner,fromchannel,tochannel,editype,messagetype,
+            SELECT %(runid)s,%(script)s,%(newstatus)s,idta,frompartner,topartner,fromchannel,tochannel,editype,messagetype,
                 alt,merge,testindicator,reference,frommail,tomail,charset,contenttype,filename,idroute,nrmessages,
                 botskey,envelope,rsrv3,cc
             FROM ta
             WHERE idta=%(idta)s""",
-            {'idta': self.idta, 'script': script, 'newstatus': status},
+            {'idta': self.idta, 'script': script, 'newstatus': status, 'runid': runid},
         )
         newta = OldTransaction(newidta)
         newta.update(**ta_info)
@@ -195,6 +200,10 @@ class NewTransaction(_Transaction):
         # filter ta_info
         updatedict = dict((key, value) for key, value in ta_info.items() if key in self.filterlist)
         updatedict['script'] = self.processlist[-1]
+        if botsglobal.currentrun:
+            updatedict.setdefault('runid', botsglobal.currentrun.get_minta4query())
+        else:
+            updatedict.setdefault('runid', 0)
         namesstring = ','.join(key for key in updatedict)
         varsstring = ",".join(f"%({key})s" for key in updatedict)
         self.idta = insertta(
@@ -225,7 +234,7 @@ class NewProcess(NewTransaction):
 # **********************************************************/**
 def addinfocore(change, where, wherestring):
     """core function for add/changes information in db-ta's."""
-    wherestring = ' WHERE idta > %(rootidta)s AND ' + wherestring
+    wherestring = ' WHERE runid = %(runid)s AND ' + wherestring
     # count the number of dbta changed
     counter = 0
     for row in query("""SELECT idta FROM ta """ + wherestring, where):
@@ -245,12 +254,15 @@ def addinfo(change, where):
     change (dict): values to change.
     where (dict): selection.
     """
-    where.setdefault('rootidta', botsglobal.currentrun.get_minta4query())
+    if botsglobal.currentrun:
+        where.setdefault('runid', botsglobal.currentrun.get_minta4query())
+    else:
+        where.setdefault('runid', 0)
     # where.setdefault('statust', OK)
     # change.setdefault('statust', OK)
 
-    # wherestring; does not use rootidta
-    wherestring = " AND ".join(f"{key}=%({key})s " for key in where if key != "rootidta")
+    # wherestring; does not use runid
+    wherestring = " AND ".join(f"{key}=%({key})s " for key in where if key != "runid")
     return addinfocore(change=change, where=where, wherestring=wherestring)
 
 
@@ -260,7 +272,7 @@ def updateinfocore(change, where, wherestring=''):
     where (dict) selects ta's,
     change (dict) sets values;
     """
-    wherestring = f" WHERE idta > %(rootidta)s AND {wherestring}"
+    wherestring = f" WHERE runid = %(runid)s AND {wherestring}"
     # change-dict: discard empty values.
     # Change keys: this is needed because same keys can be in where-dict
     change2 = [(key, value) for key, value in change.items() if value]
@@ -278,11 +290,14 @@ def updateinfo(change, where):
     change (dict): values to change.
     where (dict): selection.
     """
-    where.setdefault('rootidta', botsglobal.currentrun.get_minta4query())
+    if botsglobal.currentrun:
+        where.setdefault('runid', botsglobal.currentrun.get_minta4query())
+    else:
+        where.setdefault('runid', 0)
     where.setdefault('statust', OK)
     change.setdefault('statust', OK)
     # wherestring for copy & done
-    wherestring = " AND ".join(f"{key}=%({key})s " for key in where if key != "rootidta")
+    wherestring = " AND ".join(f"{key}=%({key})s " for key in where if key != "runid")
     return updateinfocore(change=change, where=where, wherestring=wherestring)
 
 
@@ -448,7 +463,7 @@ def sendbotserrorreport(subject, reporttext):
             botsglobal.logger.warning('Error in sending error report: %(exc)s', {'exc': exc})
 
 
-def sendbotsemail(partner, subject, reporttext) -> bool | None:
+def sendbotsemail(partner, subject, reporttext, html_message=None) -> bool | None:
     """
     Send a simple email message to any bots partner.
     Mail is sent to all To: and cc: addresses for the partner (but send_mail does not support cc).
@@ -463,7 +478,7 @@ def sendbotsemail(partner, subject, reporttext) -> bool | None:
         if row["mail"]:
             recipient_list = row["mail"].split(",") + row["cc"].split(",")
             try:
-                return send_mail(subject, reporttext, botsglobal.settings.SERVER_EMAIL, recipient_list)
+                return send_mail(subject, reporttext, botsglobal.settings.SERVER_EMAIL, recipient_list, html_message=html_message)
             except Exception as exc:
                 botsglobal.logger.warning('Error sending email: %(exc)s', {'exc': exc})
                 return False
@@ -769,19 +784,21 @@ def prepare_confirmrules():
         botsglobal.confirmrules.append(dict(confirmdict))
 
 
-def set_asked_confirmrules(routedict, rootidta):
+def set_asked_confirmrules(routedict, runid=None, rootidta=None):
     """set 'ask confirmation/acknowledgements for x12 and edifact"""
+    if runid is None:
+        runid = rootidta
     if not globalcheckconfirmrules('ask-x12-997') \
             and not globalcheckconfirmrules('ask-edifact-CONTRL'):
         return
     for row in query(
             """SELECT parent,editype,messagetype,frompartner,topartner
                FROM ta
-               WHERE idta>%(rootidta)s
+               WHERE runid=%(runid)s
                AND status=%(status)s
                AND statust=%(statust)s
                AND (editype='edifact' OR editype='x12') """,
-            {'status': FILEOUT, 'statust': OK, 'rootidta': rootidta}):
+            {'status': FILEOUT, 'statust': OK, 'runid': runid}):
         if row["editype"] == "x12":
             if row["messagetype"][:3] in ["997", "999"]:
                 continue
@@ -850,15 +867,17 @@ def checkconfirmrules(confirmtype, **kwargs):
 # ***************###############  misc.   #############
 # **********************************************************/**
 def set_database_lock():
-    try:
-        changeq("""INSERT INTO mutex (mutexk) VALUES (1)""")
-    except Exception:
-        return False
+    if botsglobal.ini.getboolean('settings', 'enable_database_lock', False):
+        try:
+            changeq("""INSERT INTO mutex (mutexk) VALUES (1)""")
+        except Exception:
+            return False
     return True
 
 
 def remove_database_lock():
-    changeq("""DELETE FROM mutex WHERE mutexk=1""")
+    if botsglobal.ini.getboolean('settings', 'enable_database_lock', False):
+        changeq("""DELETE FROM mutex WHERE mutexk=1""")
 
 
 def check_if_other_engine_is_running():
@@ -867,6 +886,8 @@ def check_if_other_engine_is_running():
     this  is a good way of detecting that another bots-engien is still running.
     problem is avoided anyway if using jobqueueserver.
     """
+    if not botsglobal.ini.getboolean('settings', 'enable_socket_lock', False):
+        return None
     try:
         engine_socket = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
         port = botsglobal.ini.getint('settings', 'port', 28081)
@@ -930,17 +951,24 @@ def trace_origin(ta, where=None):
     return teruglijst
 
 
-def countoutfiles(idchannel, rootidta):
+def countoutfiles(idchannel, runid=None, rootidta=None):
     """counts the number of edifiles to be transmitted via outchannel."""
+    if runid is None:
+        runid = rootidta
+    if runid is None:
+        if botsglobal.currentrun:
+            runid = botsglobal.currentrun.get_minta4query()
+        else:
+            runid = 0
     for row in query(
             """SELECT COUNT(*) as count
                FROM ta
-               WHERE idta>%(rootidta)s
+               WHERE runid=%(runid)s
                AND status=%(status)s
                AND statust=%(statust)s
                AND tochannel=%(tochannel)s
                """,
-            {'status': FILEOUT, 'statust': OK, 'tochannel': idchannel, 'rootidta': rootidta}):
+            {'status': FILEOUT, 'statust': OK, 'tochannel': idchannel, 'runid': runid}):
         return row["count"]
 
 
